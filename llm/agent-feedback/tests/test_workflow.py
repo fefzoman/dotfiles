@@ -294,6 +294,54 @@ class RepositoryTestCase(unittest.TestCase):
         return subprocess.run(["git", "-C", str(self.repo), *args], capture_output=True, text=True, check=True, **kwargs)
 
 
+class TranscriptWorkflowTests(RepositoryTestCase):
+    def test_scan_analyze_propose_share_transcript_evidence(self):
+        self.git("remote", "remove", "origin")
+        subdir = self.repo / "subdir"
+        subdir.mkdir()
+        other = self.home / "other"
+        subprocess.run(["git", "init", "-q", str(other)], check=True, capture_output=True)
+        for day, session, cwd, profile in ((1, "local1", subdir, ".claude"), (2, "local1", self.repo, ".claude"),
+                                          (3, "local2", self.repo, ".claude"), (3, "foreign", other, ".claude-work")):
+            call = f"{session}-{day}"
+            base = {"sessionId": session, "cwd": str(cwd), "timestamp": f"2026-11-{day:02d}T00:00:00Z"}
+            rows = [{**base, "type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": call, "name": "Bash", "input": {"command": SECRET}}]}},
+                    {**base, "type": "user", "message": {"content": [
+                        {"type": "tool_result", "tool_use_id": call, "content": SECRET * 2000}]}}]
+            path = self.home / profile / "projects/test" / f"{call}.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+            os.utime(path, (1_800_000_000, 1_800_000_000))
+
+        def run(*args, since="2026-11-01T00:00:00Z", status=0, format="json"):
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with patch.dict(os.environ, {"HOME": str(self.home)}), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(main([*args, "--since", since, "--format", format]), status, stderr.getvalue())
+            self.assertNotIn(SECRET, stdout.getvalue())
+            return json.loads(stdout.getvalue()) if status == 0 else stderr.getvalue()
+
+        scanned = run("scan")["findings"]
+        self.assertEqual(run("analyze"), scanned)
+        [account] = [row for row in scanned if row["repository_id"] == "account-wide"]
+        [local] = run("analyze", "--repo", str(self.repo))
+        [foreign] = run("analyze", "--repo", str(other))
+        self.assertEqual((account["incidents"], local["incidents"], foreign["incidents"]), (4, 3, 1))
+        advisory = run("propose", "--issue", account["issue_id"])
+        self.assertFalse(advisory["eligible_for_draft"])
+        self.assertNotIn("patch", advisory)
+        self.assertIn("do not produce patches", run("propose", "--issue", account["issue_id"], format="patch", status=1))
+        issue = ["propose", "--issue", local["issue_id"]]
+        self.assertIn("Pass --repo", run(*issue, status=1))
+        self.assertIn("Issue not found", run(*issue, "--repo", str(other), status=1))
+        self.assertIn("requires at least three", run(*issue, "--repo", str(self.repo), since="2026-11-02T00:00:00Z", status=1))
+        proposal = run(*issue, "--repo", str(self.repo))
+        self.assertEqual(proposal["evidence"], local["evidence"])
+        self.git("apply", "--check", "-", input=proposal["patch"])
+        self.assertFalse((self.repo / "AGENTS.md").exists())
+        self.assertFalse((self.home / ".local/state/agent-feedback").exists())
+
+
 class InstallerTests(RepositoryTestCase):
     def setUp(self):
         super().setUp()
@@ -475,12 +523,12 @@ class ProposalTests(RepositoryTestCase):
         base = ["--state-dir", str(state)]
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
-            self.assertEqual(main(base + ["analyze", "--repo", str(self.repo), "--format", "json"]), 0)
+            self.assertEqual(main(base + ["analyze", "--hooks", "--repo", str(self.repo), "--format", "json"]), 0)
         findings = json.loads(stdout.getvalue())
         self.assertTrue(all(row["incidents"] == 6 for row in findings))
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
-            self.assertEqual(main(base + ["propose", "--repo", str(self.repo), "--issue", findings[0]["issue_id"], "--format", "json"]), 0)
+            self.assertEqual(main(base + ["propose", "--hooks", "--repo", str(self.repo), "--issue", findings[0]["issue_id"], "--format", "json"]), 0)
         proposal = json.loads(stdout.getvalue())
         self.assertEqual(proposal["status"], "draft")
         self.git("apply", "--check", "-", input=proposal["patch"])

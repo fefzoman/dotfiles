@@ -10,13 +10,10 @@ It works with both Claude Code and Codex, in personal and work profiles. The
 CLI has no dependencies and runs entirely on the local machine: analysis is
 deterministic and makes no network or model requests.
 
-There are two ways to feed it:
-
-- **`scan`** reads every local transcript on demand. It needs no setup and
-  stores nothing, which makes it the right starting point.
-- **Hook collection** records allowlisted metadata as sessions run, for
-  repositories you opt in. It keeps a seven-day history that `analyze`,
-  `report` and `propose` work from.
+The default workflow is **scan → analyze → propose**, using local transcripts
+from across your user account. It needs no hook setup and stores nothing.
+For events that transcripts don't record, such as approval requests, opt-in
+hooks offer a separate seven-day history.
 
 ## Install
 
@@ -32,19 +29,28 @@ uv tool install --python 3.13 --reinstall llm/agent-feedback
 This provides two commands: `agent-feedback` and `agent-feedback-install-hooks`.
 Reinstall after changing the source, because `uv tool` installs a copy.
 
-## Scanning all sessions
+## From scan to proposal
 
 ```sh
-agent-feedback scan                       # markdown report
-agent-feedback scan --format json         # full findings and evidence
-agent-feedback scan --details             # name executables and files
-agent-feedback scan --since 2026-11-21    # only activity from this date on
+agent-feedback scan --since 2026-11-14
+agent-feedback analyze --since 2026-11-14
+agent-feedback propose --since 2026-11-14 --issue ISSUE-0123456789abcdef
 ```
 
-`scan` reads Claude transcripts (`~/.claude*/projects`) and Codex transcripts
-(`~/.codex*/sessions` and `archived_sessions`) in every profile and applies the
-rules in memory. Nothing is written to disk, so `propose` can't use scan
-findings.
+`scan` reports coverage and findings. `analyze` shows the findings, including
+which issues qualify for a draft. Copy an issue ID into `propose`. All three
+commands read Claude (`~/.claude*/projects`) and Codex (`~/.codex*/sessions`
+and `archived_sessions`) transcripts in memory. They don't scan other user
+accounts. Reuse the same `--since` cutoff at each step: each command rereads the
+transcripts, so new activity can change the evidence between steps.
+
+When a rule fires in multiple repositories or workspaces, the report adds an
+`account-wide` issue. Proposing it prints a recommendation, not a patch. For a
+repository issue, pass `--repo /path/to/repo` to `propose`. A patch needs at
+least three incidents of a supported rule across two independent sessions in
+that repository; other workspaces can't make it eligible. The tool prints the
+draft for review and never applies it. Use `analyze --repo /path/to/repo` to
+see only that repository's findings.
 
 Findings are ranked by cost, measured two ways. **Tokens** are those of the
 model replies that issued the flagged calls, cache reads included. **Time** is
@@ -106,12 +112,11 @@ point at a likely cause, not proof of one.
 
 ### Names stay out of the report by default
 
-Transcripts contain commands, paths and sometimes secrets. By default the
-report contains none of them: shell commands are labelled only with fixed
-families (read, remote, wait, run), errors with fixed kinds and files with a
-location. Because those labels come from the commands themselves, the turn
-breakdown works for Codex as well, even though Codex runs everything through
-the shell.
+Transcripts contain commands, paths and sometimes secrets. By default,
+suggestions label shell commands by family (read, remote, wait, run), errors
+by kind and files by location. `scan` lists repository identities and workspace
+paths separately. The turn breakdown works for Codex as well, even though
+Codex runs everything through the shell.
 
 `--details` adds executable names, the next word when it looks like a
 subcommand (as in `git diff`), and file paths, so a suggestion can say "`ruff` is not on PATH"
@@ -174,22 +179,21 @@ backup instead can overwrite settings changed since.
 ### Reading collected data
 
 ```sh
-agent-feedback analyze --repo /absolute/path/to/project
+agent-feedback analyze --hooks --repo /absolute/path/to/project
 agent-feedback report --format json
-agent-feedback propose --repo /absolute/path/to/project --issue ISSUE-0123456789abcdef
+agent-feedback propose --hooks --repo /absolute/path/to/project --issue ISSUE-0123456789abcdef
 ```
 
-`analyze` applies the same rules and suggestions as `scan`, limited to one
-repository's collected events. `report` summarizes collected sessions: events,
+With `--hooks`, `analyze` and `propose` read only the selected repository's
+collected events. Hook and transcript evidence are not merged. `report`
+summarizes collected sessions: events,
 tool failures and known gaps. It never treats an unknown outcome as a failed
 task.
 
-`propose` prints a review-only patch that adds recovery guidance to the
-repository's root `AGENTS.md` and `CLAUDE.md`. It needs at least three
-incidents of a supported rule across two independent sessions. Permission and
-collection-health findings never produce a patch. The tool never applies the
-patch and never claims an improvement: review it against existing policy and
-run the relevant checks yourself.
+Repository patches add recovery guidance to the root `AGENTS.md` and
+`CLAUDE.md`. Permission and collection-health findings never produce a patch.
+Review drafts against existing policy and validate the change before claiming
+an improvement.
 
 `ingest --provider PROVIDER --repository ID --mode metadata --source-id EXPORT`
 imports immutable hook JSONL from stdin. It accepts hook payloads, not client

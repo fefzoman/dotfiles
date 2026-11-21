@@ -1,4 +1,4 @@
-"""Explicit opt-in collection; hook failures must not block coding."""
+"""Local transcript diagnosis and opt-in hook collection."""
 
 import argparse
 from datetime import datetime
@@ -30,21 +30,26 @@ def parser():
             command.add_argument("--scope-root", type=Path, help="ignore hooks outside this opted-in Git worktree")
         else:
             command.add_argument("--source-id", required=True, help="stable unique ID for this immutable hook JSONL export")
-    for name in ("report", "scan"):
-        commands.add_parser(name).add_argument("--format", choices=("markdown", "json"), default="markdown")
-    commands.choices["scan"].add_argument("--details", action="store_true",
-                                          help="name executables, subcommands and file paths in suggestions; never stored")
-    commands.choices["scan"].add_argument("--since", type=datetime.fromisoformat, metavar="DATE",
-                                          help="only calls from this ISO date or time on (local time unless an offset is given)")
-    for name in ("analyze", "propose"):
+    commands.add_parser("report").add_argument("--format", choices=("markdown", "json"), default="markdown")
+    for name in ("scan", "analyze", "propose"):
         command = commands.add_parser(name)
-        command.add_argument("--repo", type=Path, default=Path.cwd())
-        command.add_argument("--repository", help="same explicit identity used during collection, otherwise origin")
-        if name == "analyze":
-            command.add_argument("--format", choices=("markdown", "json"), default="markdown")
+        if name == "scan":
+            command.set_defaults(hooks=False, repo=None, repository=None)
+            source = command
         else:
+            command.add_argument("--repo", type=Path, help="limit to this Git repository; required for transcript patches")
+            command.add_argument("--repository", help="explicit identity used during hook collection (requires --hooks)")
+            source = command.add_mutually_exclusive_group()
+            source.add_argument("--hooks", action="store_true", help="use retained hook data for one repository instead")
+        source.add_argument("--since", type=datetime.fromisoformat, metavar="DATE",
+                            help="only transcript calls from this ISO date or time on (local time unless an offset is given)")
+        command.add_argument("--details", action="store_true",
+                             help="name executables, subcommands and file paths in transcript suggestions; never stored")
+        if name == "propose":
             command.add_argument("--issue", required=True)
-            command.add_argument("--format", choices=("patch", "json"), default="patch")
+            command.add_argument("--format", choices=("patch", "json"), help="default: advisory text or repository patch")
+        else:
+            command.add_argument("--format", choices=("markdown", "json"), default="markdown")
     return root
 
 
@@ -62,8 +67,62 @@ def bounded_lines(stream):
             yield raw
 
 
+def workflow(args):
+    repo = root(args.repo or Path.cwd()) if args.repo or args.hooks else None
+    if args.hooks:
+        selected = repository_id(identity(repo, args.repository))
+        store = Store(args.state_dir)
+        try:
+            findings = diagnosis.analyze(event for event in store.events() if event["repository_id"] == selected)
+        finally:
+            store.close()
+    else:
+        labels, stats = {}, {"transcripts": 0, "tool_calls": 0, "tokens": 0, "seconds": 0}
+        since = args.since.timestamp() if args.since else None
+        events = scan.events(Path.home(), labels, stats, args.details, since)
+        if repo is not None:
+            selected = repository_id(scan.repository(str(repo)))
+            events = (event for event in events if event["repository_id"] == selected)
+        findings = diagnosis.analyze(events, account=repo is None)
+
+    if args.command == "scan":
+        stats.update(seconds=round(stats["seconds"], 1), since=args.since.isoformat() if args.since else None)
+        if args.format == "json":
+            print(json.dumps({**stats, "repositories": labels, "findings": findings}, indent=2))
+        else:
+            window = f" since {stats['since']}" if args.since else ""
+            print(diagnosis.markdown(findings, stats["tokens"], stats["tool_calls"])
+                  + f"\nScanned {stats['transcripts']} transcripts{window}, "
+                  f"{stats['tool_calls']} tool calls, {stats['tokens']:,} tokens, "
+                  f"{stats['seconds'] / 3600:.1f} h of tool steps. Findings can overlap.\n\nRepositories:\n"
+                  + "".join(f"- {key[:12]}: {value}\n" for key, value in sorted(labels.items(), key=lambda item: item[1])),
+                  end="")
+    elif args.command == "analyze":
+        print(json.dumps(findings, indent=2) if args.format == "json" else diagnosis.markdown(findings))
+    else:
+        finding = next((row for row in findings if row["issue_id"] == args.issue), None)
+        if finding is None:
+            raise ProposalError("Issue not found in the selected evidence; check the issue ID, source, cutoff and repository.")
+        if finding["repository_id"] == diagnosis.ACCOUNT:
+            if args.format == "patch":
+                raise ProposalError("Account-wide recommendations do not produce patches.")
+            print(json.dumps(finding, indent=2) if args.format == "json" else diagnosis.markdown([finding]).rstrip())
+        else:
+            if repo is None:
+                raise ProposalError("Pass --repo to target a Git repository for this patch.")
+            proposal = propose(repo, finding)
+            print(json.dumps(proposal, indent=2) if args.format == "json" else proposal["patch"], end="\n" if args.format == "json" else "")
+    return 0
+
+
 def main(argv=None):
-    args = parser().parse_args(argv)
+    command_line = parser()
+    args = command_line.parse_args(argv)
+    if args.command in ("scan", "analyze", "propose"):
+        if args.repository and not args.hooks:
+            command_line.error("--repository requires --hooks")
+        if args.details and args.hooks:
+            command_line.error("--details is only available for transcripts")
     if args.command in ("collect", "ingest") and args.mode == "off":
         return 0
     store = None
@@ -72,23 +131,8 @@ def main(argv=None):
             raw = sys.stdin.buffer.read(MAX_MESSAGE_BYTES + 1)
             if args.scope_root and (len(raw) > MAX_MESSAGE_BYTES or not in_scope(raw, args.scope_root)):
                 return 0
-        elif args.command == "scan":
-            labels, stats = {}, {"transcripts": 0, "tool_calls": 0, "tokens": 0, "seconds": 0}
-            since = args.since.timestamp() if args.since else None
-            findings = diagnosis.analyze(scan.events(Path.home(), labels, stats, args.details, since))
-            stats["seconds"] = round(stats["seconds"], 1)
-            stats["since"] = args.since.isoformat() if args.since else None
-            if args.format == "json":
-                print(json.dumps({**stats, "repositories": labels, "findings": findings}, indent=2))
-            else:
-                window = f" since {stats['since']}" if args.since else ""
-                print(diagnosis.markdown(findings, stats["tokens"], stats["tool_calls"])
-                      + f"\nScanned {stats['transcripts']} transcripts{window}, "
-                      f"{stats['tool_calls']} tool calls, {stats['tokens']:,} tokens, "
-                      f"{stats['seconds'] / 3600:.1f} h of tool steps. Findings can overlap.\n\nRepositories:\n"
-                      + "".join(f"- {key[:12]}: {value}\n" for key, value in sorted(labels.items(), key=lambda item: item[1])),
-                      end="")
-            return 0
+        elif args.command in ("scan", "analyze", "propose"):
+            return workflow(args)
         store = Store(args.state_dir)
         if args.command == "report":
             rows = summarize(store.events())
@@ -96,22 +140,10 @@ def main(argv=None):
         elif args.command == "collect":
             event = normalize(raw, args.provider, args.repository, store.installation_id, args.cursor)
             store.append(event)
-        elif args.command == "ingest":
+        else:
             for offset, raw in enumerate(bounded_lines(sys.stdin.buffer)):
                 cursor = f"{args.source_id}:{offset}"
                 store.append(normalize(raw, args.provider, args.repository, store.installation_id, cursor))
-        else:
-            repo = root(args.repo)
-            selected_repository = repository_id(identity(repo, args.repository))
-            findings = diagnosis.analyze(event for event in store.events() if event["repository_id"] == selected_repository)
-            if args.command == "analyze":
-                print(json.dumps(findings, indent=2) if args.format == "json" else diagnosis.markdown(findings))
-            else:
-                finding = next((row for row in findings if row["issue_id"] == args.issue), None)
-                if finding is None:
-                    raise ProposalError("Issue not found for this repository in retained evidence; run analyze first.")
-                proposal = propose(repo, finding)
-                print(json.dumps(proposal, indent=2) if args.format == "json" else proposal["patch"], end="\n" if args.format == "json" else "")
         return 0
     except ProposalError as error:
         print(f"agent-feedback: {error}", file=sys.stderr)

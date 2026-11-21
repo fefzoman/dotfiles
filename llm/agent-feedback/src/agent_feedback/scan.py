@@ -234,13 +234,14 @@ def local(call, details):
     return info
 
 
-def repository(cwd, cache):
-    if cwd not in cache:
-        try:
-            cache[cwd] = identity(root(cwd))
-        except (OSError, TypeError, ValueError, subprocess.SubprocessError):
-            cache[cwd] = f"path:{cwd or 'unknown'}"
-    return cache[cwd]
+def repository(cwd):
+    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
+        return "path:unknown"
+    try:
+        cwd = root(cwd)
+        return identity(cwd)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return f"path:{cwd}"
 
 
 def events(home, labels, stats, details=False, since=None):
@@ -259,7 +260,10 @@ def events(home, labels, stats, details=False, since=None):
             if since is not None and (call["start"] is None or call["start"] < since):
                 continue
             seen.add((provider, call["id"]))
-            name = repository(call["cwd"], cache)
+            cwd = call["cwd"] if isinstance(call["cwd"], str) else None
+            if cwd not in cache:
+                cache[cwd] = repository(cwd)
+            name = cache[cwd]
             stats["tool_calls"] += 1
             stats["seconds"] += call.get("seconds", 0)
             for payload in payloads(call):

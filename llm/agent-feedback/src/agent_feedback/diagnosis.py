@@ -9,6 +9,7 @@ OVERSIZED_BYTES = 20_000
 LONG_TURN_CALLS = 50
 EVIDENCE_LINES = 10
 SUGGESTION_LINES = 15
+ACCOUNT = "account-wide"
 RULES = {
     "missing_executable": {
         "category": "environment", "classification": "suspected_cause",
@@ -70,7 +71,7 @@ def reference(event):
     return {key: event[key] for key in ("installation_id", "provider", "repository_id", "session_id", "event_id")}
 
 
-def analyze(events):
+def analyze(events, *, account=False):
     calls, terminal, auxiliary = {}, {}, defaultdict(list)
     for event in events:
         key = tuple(event.get(field) for field in ("installation_id", "provider", "repository_id", "session_id"))
@@ -121,21 +122,31 @@ def analyze(events):
         if kind == "collector.gap" or len(evidence) >= 3:
             rule = "collection_gap" if kind == "collector.gap" else "permission_friction"
             groups[(key[2], rule, None)].extend(evidence)
+    if account:
+        by_rule = defaultdict(dict)
+        for (repo, rule, _), evidence in groups.items():
+            by_rule[rule].setdefault(repo, []).extend(evidence)
+        for rule, workspaces in by_rule.items():
+            if len(workspaces) > 1:
+                groups[(ACCOUNT, rule, None)] = [row for evidence in workspaces.values() for row in evidence]
     findings = []
     for (repo, rule, command), evidence in sorted(groups.items(), key=lambda item: str(item[0])):
         spec = RULES[rule]
         sessions = {(row["installation_id"], row["provider"], row["session_id"]) for row in evidence}
         issue = "ISSUE-" + fingerprint(f"{repo}:{rule}:{command}")[:16]
+        measured = cost(evidence)
+        suggestions = ([{"target": "account", "change": spec["recommendation"], "incidents": len(evidence),
+                         "tokens": measured["tokens"] or 0}] if repo == ACCOUNT else suggest(rule, evidence))
         findings.append({
             "issue_id": issue, "repository_id": repo, "rule": rule,
             **{key: spec[key] for key in ("category", "classification", "description", "recommendation")},
             "command_fingerprint": command, "incidents": len(evidence), "sessions": len(sessions),
-            "cost": cost(evidence),
+            "cost": measured,
             "providers": sorted({row["provider"] for row in evidence}),
-            "suggestions": suggest(rule, evidence),
+            "suggestions": suggestions,
             "evidence": [reference(row) for row in evidence],
             "task_outcome": "unknown", "coverage": "metadata_only",
-            "eligible_for_draft": "instruction" in spec and len(evidence) >= 3 and len(sessions) >= 2,
+            "eligible_for_draft": repo != ACCOUNT and "instruction" in spec and len(evidence) >= 3 and len(sessions) >= 2,
             "limitations": ["Signals do not establish an instruction defect or avoidable waste.",
                             "Ordering, policy/environment versions and task intent may be missing.",
                             "No correctness, regression or causal improvement has been established."],
@@ -160,7 +171,7 @@ def markdown(findings, total_tokens=None, total_calls=None):
         lines.extend(["## Suggested fixes", ""])
         lines.extend(f"- [{row['target']}] {row['change']} ({row['tokens']:,} tokens, {row['incidents']} incidents"
                      + (f" in {row['turns']} long turn{'s' * (row['turns'] != 1)}" if "turns" in row else "")
-                     + f"; {finding['rule']}, repository {finding['repository_id'][:12]})"
+                     + f"; {finding['rule']}, {scope(finding)})"
                      for row, finding in ranked[:SUGGESTION_LINES])
         if len(ranked) > SUGGESTION_LINES:
             lines.append(f"- and {len(ranked) - SUGGESTION_LINES} more (use --format json)")
@@ -168,7 +179,7 @@ def markdown(findings, total_tokens=None, total_calls=None):
     for finding in findings:
         lines.extend([f"## {finding['issue_id']}: {finding['rule']}", "",
                       finding["description"], "", finding["recommendation"], "",
-                      f"Repository: {finding['repository_id'][:12]}. "
+                      f"Evidence scope: {scope(finding)}. "
                       f"Incidents: {finding['incidents']}; independent provider-scoped sessions: {finding['sessions']}. "
                       f"Classification: {finding['classification']}. Draft eligible: {finding['eligible_for_draft']}.", ""])
         tokens, seconds = finding["cost"]["tokens"], finding["cost"]["seconds"]
@@ -186,3 +197,8 @@ def markdown(findings, total_tokens=None, total_calls=None):
     if not findings:
         lines.append("No supported signals found. Missing telemetry is not proof of success.")
     return "\n".join(lines) + "\n"
+
+
+def scope(finding):
+    repo = finding["repository_id"]
+    return ACCOUNT if repo == ACCOUNT else f"repository {repo[:12]}"
