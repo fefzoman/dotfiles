@@ -32,6 +32,7 @@ call plug#end()
 
 let g:airline_section_x = ''
 let g:airline_section_y = ''
+let g:airline_section_z = '%l/%L:%{charcol(".")}'
 let g:webdevicons_enable_airline_statusline_fileformat_symbols = 0
 
 let mapleader = " "
