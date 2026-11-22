@@ -368,7 +368,6 @@ Bash loads `bash-completion` directly. It also registers completions from
 Terraform, kubectl, Helm, Minikube, uv, and AWS CLI when present and not already
 registered. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or `xsel` when available.
 
-Run `tldr <command>` for community examples. If you installed Navi separately,
-`navi --tldr <command>` opens them in an interactive picker.
+Run `tldr <command>` for community examples
 
 See [keybindings.md](./keybindings.md) for terminal, editor, and AI client controls.

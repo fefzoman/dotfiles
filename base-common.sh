@@ -64,7 +64,7 @@ install_uv_python() {
 finish_setup() {
   local decorations="$1" clangd="$2" tmux_shell="$3" wrapper="$4" themes="$HOME/.config/alacritty/themes" conf
 
-  echo "==> Installing tldr, updating npm globals and Navi cheatsheets..."
+  echo "==> Installing tldr, updating npm globals"
   npm install --global --prefix "$HOME/.local" tldr
   npm update --global --prefix "$HOME/.local"
 
