@@ -75,8 +75,8 @@ repository does not install them.
 | tmux | Persistent terminal sessions, windows, and panes | `tmux new -s NAME`, `tmux ls`, `tmux attach -t NAME`, `tmux kill-session -t NAME` |
 | JetBrainsMono Nerd Font | Terminal text and icons used by the prompt, tmux, and Neovim | Select `JetBrainsMono Nerd Font`; Alacritty is configured automatically |
 
-See [terminal_keybindings.md](./terminal_keybindings.md) for all configured
-tmux, shell, and Neovim keybindings.
+See [keybindings.md](./keybindings.md) for configured shortcuts and useful
+defaults across the installed interactive tools.
 
 ### Core CLI
 
@@ -96,8 +96,7 @@ tmux, shell, and Neovim keybindings.
 | ldd (Linux, via libc-bin) | List shared library dependencies | `ldd /usr/bin/ls` |
 | ranger | Terminal file manager with Vim-style navigation | `ranger`, `ranger PATH`; press `q` to quit |
 | fzf | Fuzzy selection from files, history, or piped text | `fzf`, `fd -t f \| fzf`, `git branch --format='%(refname:short)' \| fzf` |
-| Navi | Interactive command cheatsheets backed by TLDR pages | `navi`, `navi --tldr kubectl`, `navi --tldr terraform` |
-| TLDR | Short, example-oriented command documentation; the npm client is used on both platforms because Navi requires its `--markdown` output | `tldr tar`, `tldr kubectl`, `tldr --update` |
+| TLDR | Short, example-oriented command documentation | `tldr tar`, `tldr kubectl`, `tldr --update` |
 
 ### Infrastructure
 
@@ -368,10 +367,7 @@ Bash loads `bash-completion` directly. It also registers completions from
 Terraform, kubectl, Helm, Minikube, uv, and AWS CLI when present and not already
 registered. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or `xsel` when available.
 
-Run `navi`, `navi --tldr <command>`, or `tldr <command>` for community examples.
-The installer clones and updates
-[denisidoro/navi-tldr-pages](https://github.com/denisidoro/navi-tldr-pages) in
-Navi's platform-specific cheatsheet directory.
+Run `tldr <command>` for community examples. If you installed Navi separately,
+`navi --tldr <command>` opens them in an interactive picker.
 
-See [terminal_keybindings.md](./terminal_keybindings.md) for Neovim, LSP, tmux,
-and shell controls.
+See [keybindings.md](./keybindings.md) for terminal, editor, and AI client controls.

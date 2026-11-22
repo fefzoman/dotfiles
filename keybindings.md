@@ -1,8 +1,30 @@
 # Terminal Keybindings
 
+This guide covers the interactive tools set up by `activate.sh`. For tools
+driven by command arguments rather than keybindings, see the
+[installed tools list](./README.md#installed-tools).
+
 Neovim uses `Space` as `<leader>`. tmux uses `Ctrl+b` as its prefix; press the
 prefix, release it, then press the action key.
 
+## Alacritty
+
+The dotfiles leave Alacritty’s keyboard shortcuts at their defaults.
+
+| Action | macOS | Linux |
+|---|---|---|
+| Copy selection / paste | `Cmd+c` / `Cmd+v` | `Ctrl+Shift+c` / `Ctrl+Shift+v` |
+| Increase / decrease / reset font size | `Cmd+=` / `Cmd+-` / `Cmd+0` | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
+
+## Bash
+
+| Keybinding | Action |
+|---|---|
+| `Ctrl+Left` / `Ctrl+Right` | Move one word left / right (configured by the dotfiles) |
+| `Alt+Left` / `Alt+Right` | Same, when the terminal sends Alt-arrow sequences (configured by the dotfiles) |
+| `Tab` | Complete a command, path, or supported command argument |
+| `Ctrl+r` | Search command history backward |
+| `Ctrl+a` / `Ctrl+e` | Move to the start / end of the command line |
 
 ## Neovim
 
@@ -134,7 +156,7 @@ Equivalent commands are `:Telescope find_files`, `:Telescope live_grep`,
 
 ### LazyGit
 
-Open with `Space lg` or `:LazyGit`.
+Open with `Space lg` or `:LazyGit` in Neovim, or run `lazygit` in Bash.
 
 | Keybinding | Action |
 |---|---|
@@ -186,6 +208,36 @@ and pane numbering starts at `1`, and mouse support is enabled.
 | `Ctrl+b [` | Enter copy mode |
 | Arrow keys or `h j k l` | Move |
 | `q` | Exit copy mode |
+
+## Other Interactive Tools
+
+These tools use their own defaults. Launch them from Bash before using the
+keys below.
+
+| Launch | Keybinding | Action |
+|---|---|---|
+| `ranger` | `h` / `j` / `k` / `l`; `q` | Move left / down / up / right; close the current tab or quit |
+| `fzf` | Type to filter; arrow keys; `Enter` / `Esc` | Narrow matches; move through results; accept / cancel |
+| `btop` | `?` / `q` | Open help / quit from the main view (installation is best-effort on Linux) |
+| `python` or `node` | `Ctrl+d` at an empty prompt | Exit the interactive interpreter |
+
+Activation installs `fzf` but does not enable its Bash keybindings. `Ctrl+r`
+at the Bash prompt searches Readline history, not the `fzf` picker.
+
+## AI Terminals
+
+The personal and work commands launch the same clients with different profiles.
+
+| Launch | Keybinding or command | Action |
+|---|---|---|
+| `codex` / `codex-work` | Type `/` at an empty prompt | Open the slash-command menu |
+| | `/status` / `/quit` | Show session status / exit |
+| `claude` / `claude-work` | `Esc` | Interrupt the current response or close a dialog |
+| | `/help` | Show help |
+
+See the [Codex CLI command reference](https://developers.openai.com/codex/cli/slash-commands)
+and [Claude Code interactive mode reference](https://code.claude.com/docs/en/interactive-mode)
+for more controls.
 
 ## Daily Workflow
 
