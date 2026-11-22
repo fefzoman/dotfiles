@@ -22,13 +22,14 @@ password authentication; privileged `sudo` or `chsh` steps are skipped with a
 clear error if non-interactive administrator access is unavailable. Run
 `sudo -v` immediately before activation when administrator access is required.
 
-Run the stages separately when debugging:
+Run the base installer or AI setup separately when debugging:
 
 ```bash
 bash ./base-macos.sh   # or ./base-linux.sh on Debian/Ubuntu
-bash ./reset-to-bash.sh
 bash ./llm/ai-install.sh
 ```
+
+Only `activate.sh` switches your login shell and backs up existing shell configs.
 
 Run the read-only LLM toolchain smoke test separately:
 
@@ -46,8 +47,8 @@ profiler, and AI profile shell commands. It configures every applicable tool
 for personal and work Codex/Claude profiles and installs `llm/codex/__AGENTS.md`
 in both Codex profiles and `llm/claude/__AGENTS.md` in both Claude profiles.
 When executed it installs the tools; when sourced it only loads the AI
-environment, functions, and aliases. `activate.sh` runs all three stages in
-dependency order.
+environment, functions, and aliases. `activate.sh` runs the base installer,
+resets the shell to Bash, then installs the AI tooling.
 
 Restart Alacritty after installation. Existing tmux shells may also need to be
 restarted before they load the new Bash configuration.
