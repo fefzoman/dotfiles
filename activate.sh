@@ -11,7 +11,7 @@ if [[ ${1:-} == auto-approve ]]; then
 fi
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-RESET_SCRIPT="${SCRIPT_DIR}/reset-to-bash-ohmybash.sh"
+RESET_SCRIPT="${SCRIPT_DIR}/reset-to-bash.sh"
 AI_INSTALL="${SCRIPT_DIR}/llm/ai-install.sh"
 
 case "$(uname -s)" in
@@ -31,7 +31,7 @@ if ! command -v brew >/dev/null 2>&1; then
   done
 fi
 
-echo "==> Resetting to Bash + Oh My Bash..."
+echo "==> Resetting to Bash..."
 BASH_BIN="$(command -v bash || true)"
 if command -v brew >/dev/null 2>&1; then
   BREW_BASH_PREFIX="$(brew --prefix bash 2>/dev/null || true)"

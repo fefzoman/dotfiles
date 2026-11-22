@@ -1,6 +1,6 @@
 # Dotfiles
 
-Terminal setup for macOS, Debian, and Ubuntu with Bash, Oh My Bash, Alacritty,
+Terminal setup for macOS, Debian, and Ubuntu with Bash, Alacritty,
 tmux, Neovim, Python, Terraform, Kubernetes, and common CLI tools. Linux
 installations support x86-64 and ARM64.
 
@@ -26,7 +26,7 @@ Run the stages separately when debugging:
 
 ```bash
 bash ./base-macos.sh   # or ./base-linux.sh on Debian/Ubuntu
-bash ./reset-to-bash-ohmybash.sh
+bash ./reset-to-bash.sh
 bash ./llm/ai-install.sh
 ```
 
@@ -70,7 +70,7 @@ repository does not install them.
 | Tool | Purpose | Common commands and examples |
 |---|---|---|
 | Bash | Login shell and command interpreter; macOS uses the latest Homebrew Bash | `bash --version`, `source ~/.bashrc`, `history`, `type COMMAND` |
-| Oh My Bash | Bash themes, aliases, and completions; background update checks are disabled to avoid stale locks in concurrent tmux shells | `source ~/.bashrc` reloads it; rerun `./activate.sh` to refresh it |
+| bash-completion | Command-aware tab completion without a shell framework | `git switch <Tab>` suggests branches |
 | Alacritty | GPU-accelerated terminal that automatically attaches to tmux session `main` | `alacritty`, `alacritty --version`; aliases: `term`, `terminal`, `alac` |
 | tmux | Persistent terminal sessions, windows, and panes | `tmux new -s NAME`, `tmux ls`, `tmux attach -t NAME`, `tmux kill-session -t NAME` |
 | JetBrainsMono Nerd Font | Terminal text and icons used by the prompt, tmux, and Neovim | Select `JetBrainsMono Nerd Font`; Alacritty is configured automatically |
@@ -326,13 +326,12 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 
 | Path | Purpose |
 |---|---|
-| `~/.bashrc` | Oh My Bash, aliases, completions, terminal variables, word navigation |
+| `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
 | `~/.config/dotfiles/ai-install.sh` | Sourced Codex/Claude profiles, Codex `??` helper, and AI telemetry settings |
 | `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `llm/codex/__AGENTS.md` |
 | `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | RTK, read hints, idle checkpoints, and context-warning hooks |
 | `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `llm/claude/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
-| `~/.oh-my-bash/custom/themes/font/font.theme.sh` | Two-line prompt with clock, host, path, Git branch, and status arrow |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |
 | `~/.tmux.conf` | Top status bar, mouse support, pane/window/session bindings |
@@ -343,10 +342,11 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 | `~/.claude/.claude.json`, `~/.claude-work/.claude.json` | Claude user-level MCP and plugin registration |
 
 Existing Alacritty, Neovim, and tmux files receive timestamped `.bak.*` copies.
-Shell files and frameworks replaced by the Bash reset are moved to:
+The Bash reset moves previous shell files and frameworks, including Oh My Bash,
+into a backup instead of deleting them:
 
 ```text
-~/.shell-reset-backup/<timestamp>/
+~/.shell-reset-backup/<timestamp>.<suffix>/
 ```
 
 ## Shell Shortcuts
@@ -356,6 +356,7 @@ Shell files and frameworks replaced by the Bash reset are moved to:
 | `k` | `kubectl` |
 | `tf` | `terraform` |
 | `v` | `nvim` |
+| `ll`, `gst` | Detailed file listing and `git status` |
 | `term`, `terminal`, `alac` | Open Alacritty |
 | `codex [ARGS]` | Ponytail-enabled Codex with `~/.codex` |
 | `codex-work [ARGS]` | Same with `~/.codex-work` |
@@ -363,9 +364,9 @@ Shell files and frameworks replaced by the Bash reset are moved to:
 | `claude-work [ARGS]` | Same with `~/.claude-work` |
 | `?? [QUESTION]` | Answer through Codex using `gpt-6-sol` with medium reasoning |
 
-Oh My Bash completions are enabled for AWS CLI, Terraform, kubectl, Helm,
-Minikube, pip, pip3, and uv. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or
-`xsel` when available.
+Bash loads `bash-completion` directly. It also registers completions from
+Terraform, kubectl, Helm, Minikube, uv, and AWS CLI when present and not already
+registered. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or `xsel` when available.
 
 Run `navi`, `navi --tldr <command>`, or `tldr <command>` for community examples.
 The installer clones and updates

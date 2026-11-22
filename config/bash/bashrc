@@ -24,6 +24,69 @@ alias terminal="alacritty"
 alias alac="alacritty"
 
 if [[ $- == *i* ]]; then
+  shopt -s histappend checkwinsize autocd cdspell promptvars
+  HISTSIZE=-1 HISTFILESIZE=-1
+  HISTCONTROL=erasedups:ignoreboth
+  HISTIGNORE='exit:ls:bg:fg:history:clear'
+  HISTTIMEFORMAT='%F %T '
+
+  __dotfiles_prompt() {
+    local status=$? branch venv=${VIRTUAL_ENV:-}
+    branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || branch=
+    venv=${venv%/}
+    venv=${venv##*/}
+    __dotfiles_branch=${branch:+"  $branch"}
+    __dotfiles_venv=${venv:+"(${venv//[[:cntrl:]]/?}) "}
+    __dotfiles_status_color=240
+    (( status == 0 )) || __dotfiles_status_color=136
+    history -a
+    # Expand names as data after Bash decodes prompt escapes.
+    PS1='\[\e[38;5;240m\]\D{%I:%M:%S} \[\e[97m\]${__dotfiles_venv}\[\e[38;5;240m\]\u@\h \[\e[38;5;37m\]\W\[\e[38;5;240m\]${__dotfiles_branch}\n\[\e[38;5;${__dotfiles_status_color}m\]❯ \[\e[0;1m\]'
+  }
+  PROMPT_COMMAND=__dotfiles_prompt
+  PS0='\[\e[0m\]'
+
+  if ! declare -p BASH_COMPLETION_VERSINFO &>/dev/null; then
+    for completion in /opt/homebrew/etc/profile.d/bash_completion.sh \
+      /usr/local/etc/profile.d/bash_completion.sh /usr/share/bash-completion/bash_completion; do
+      [[ -r $completion ]] || continue
+      source "$completion"
+      break
+    done
+  fi
+  for cli in kubectl helm minikube; do
+    if ! complete -p "$cli" &>/dev/null && type -P "$cli" &>/dev/null; then
+      source <("$cli" completion bash 2>/dev/null)
+    fi
+  done
+  if ! complete -p uv &>/dev/null && type -P uv &>/dev/null; then
+    source <(uv generate-shell-completion bash 2>/dev/null)
+  fi
+  if ! complete -p terraform &>/dev/null && type -P terraform &>/dev/null; then
+    complete -C "$(type -P terraform)" terraform
+  fi
+  if ! complete -p aws &>/dev/null && type -P aws_completer &>/dev/null; then
+    complete -C "$(type -P aws_completer)" aws
+  fi
+  alias cp='cp -iv' mv='mv -iv' mkdir='mkdir -pv'
+  alias ll='ls -lAFh' less='less -FSRXc' wget='wget -c' c='clear' src='source ~/.bashrc'
+  alias g='command git' ga='command git add' gaa='command git add --all'
+  alias gb='command git branch' gco='command git checkout' gcb='command git checkout -b'
+  alias gc='command git commit --verbose' gca='command git commit --verbose --all'
+  alias gd='command git diff' gds='command git diff --staged' gst='command git status'
+  alias gf='command git fetch' gl='command git pull' gp='command git push' glg='command git log --stat'
+  if ! declare -F __git_complete >/dev/null && [[ -r /usr/share/bash-completion/completions/git ]]; then
+    source /usr/share/bash-completion/completions/git
+  fi
+  if declare -F __git_complete >/dev/null; then
+    __git_complete g git
+    for completion in ga:add gaa:add gb:branch gco:checkout gcb:checkout gc:commit gca:commit \
+      gd:diff gds:diff gst:status gf:fetch gl:pull gp:push glg:log; do
+      __git_complete "${completion%%:*}" "git_${completion#*:}"
+    done
+  fi
+  unset completion cli
+
   bind '"\e[1;5D": backward-word'
   bind '"\e[5D": backward-word'
   bind '"\e[1;5C": forward-word'

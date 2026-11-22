@@ -3,10 +3,8 @@ set -euo pipefail
 
 DOTFILES_AUTO_APPROVE=${DOTFILES_AUTO_APPROVE:-0}
 CONFIG_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/config/bash"
-BACKUP_DIR="$HOME/.shell-reset-backup/$(date +%Y%m%d%H%M%S)"
 LOGIN_USER="${SUDO_USER:-${USER:-$(id -un)}}"
 OS="$(uname -s)"
-mkdir -p "$BACKUP_DIR"
 
 bold() { printf "\033[1m%s\033[0m\n" "$*"; }
 warn() { printf "\033[33m%s\033[0m\n" "$*"; }
@@ -110,6 +108,8 @@ else
 fi
 
 bold $'\n=== 2) Back up and remove Bash/Zsh customizations ==='
+mkdir -p "$HOME/.shell-reset-backup"
+BACKUP_DIR="$(mktemp -d "$HOME/.shell-reset-backup/$(date +%Y%m%d%H%M%S).XXXXXX")"
 for path in \
   .bashrc .bash_profile .bash_login .profile .inputrc .bash_aliases \
   .zshrc .zprofile .zshenv .zlogin .zlogout .oh-my-zsh .zinit .antigen .p10k.zsh \
@@ -121,30 +121,10 @@ for path in \
 done
 warn "If you use chezmoi (or similar), it may re-apply old dotfiles after this."
 
-bold $'\n=== 3) Install Oh My Bash, prompt and completions ==='
+bold $'\n=== 3) Install Bash prompt and shell settings ==='
 install_pkgs git curl wget dconf-cli
-
-if [[ -d $HOME/.oh-my-bash ]]; then
-  ok "Oh My Bash already installed."
-else
-  bold "Installing Oh My Bash..."
-  tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
-  curl -fsSL https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh -o "$tmp/install-omb.sh"
-  bash "$tmp/install-omb.sh" --unattended
-fi
-
-# Activation updates Oh My Bash itself; parallel tmux shells racing on auto-update leave a stale lock.
-sed -i.bak 's/^# DISABLE_AUTO_UPDATE="true"$/DISABLE_AUTO_UPDATE="true"/' "$HOME/.bashrc"
-rm -f "$HOME/.bashrc.bak"
-
-mkdir -p "$HOME/.oh-my-bash/custom/themes/font"
-cp "$CONFIG_DIR/font.theme.sh" "$HOME/.oh-my-bash/custom/themes/font/font.theme.sh"
-cp "$CONFIG_DIR/tool-completions.sh" "$HOME/.oh-my-bash/custom/tool-completions.sh"
 cp "$CONFIG_DIR/bash_profile" "$HOME/.bash_profile"
-if ! grep -qx '# BEGIN DOTFILES' "$HOME/.bashrc"; then
-  { echo; cat "$CONFIG_DIR/bashrc"; } >> "$HOME/.bashrc"
-fi
+cp "$CONFIG_DIR/bashrc" "$HOME/.bashrc"
 
 if [[ $OS == Darwin ]]; then
   if have brew; then
