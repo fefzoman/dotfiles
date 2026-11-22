@@ -41,7 +41,7 @@ The smoke test makes no model or API requests. `llm/ai-install.sh` runs the
 non-strict test automatically after installation.
 
 `base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `llm/ai-install.sh` owns
-Codex, Claude Code, Fabric, RTK, Ponytail, the token
+Codex, Claude Code, RTK, Ponytail, the token
 profiler, and AI profile shell commands. It configures every applicable tool
 for personal and work Codex/Claude profiles and installs `llm/codex/__AGENTS.md`
 in both Codex profiles and `llm/claude/__AGENTS.md` in both Claude profiles.
@@ -170,8 +170,6 @@ Python, Vim, Vimdoc, and YAML.
 |---|---|---|
 | Codex | Coding agent with shell, repository, MCP, plugin, and current-environment access | `codex`, `codex-work`, `codex exec 'PROMPT'`, `codex resume`; `?? 'QUESTION'` uses `gpt-6-sol` with medium reasoning |
 | Claude Code | Coding agent configured with the same optimization stack | `claude`, `claude-work`, `claude -p 'PROMPT'`, `claude --version` |
-| VS Code profile launchers | Open an existing VS Code installation with separate personal or work agent state | `code .`, `code-work .` |
-| Fabric | Pattern-based text transformation through a selected model provider; it does not inherit Codex CLI tools or live environment access | `fabric --setup`, `fabric --listpatterns`, `fabric -p summarize < FILE`, `fabric --stream 'PROMPT'` |
 | RTK | Compacts supported shell output before it enters an agent's context | `rtk gain`, `rtk gain --history`, `rtk discover --all --since 7`, `RTK_DISABLED=1 COMMAND` |
 | Ponytail | Guides agents toward the smallest correct implementation | Codex: `@ponytail`, `@ponytail-review`; Claude: `/ponytail`, `/ponytail-review` |
 | token-profiler | Local usage, inner-session, context, and optimization reports for all four agent profiles | `token-profiler codex`, `token-profiler codex-work short`, `token-profiler claude current`, `token-profiler codex top --by command` |
@@ -217,7 +215,7 @@ and installs RTK awareness instructions into both profiles:
 ~/.codex-work/{AGENTS.md,RTK.md}
 ```
 
-`codex` and `code` default to `~/.codex`; `codex-work` and `code-work` use
+`codex` defaults to `~/.codex`; `codex-work` uses
 `~/.codex-work`. Claude and Claude Work receive native RTK hooks in
 `~/.claude` and `~/.claude-work`. Restart the clients after activation so they
 load the instructions and hooks. Stable RTK currently integrates with Codex
@@ -364,13 +362,6 @@ Shell files and frameworks replaced by the Bash reset are moved to:
 | `claude [ARGS]` | Ponytail-enabled Claude with `~/.claude` |
 | `claude-work [ARGS]` | Same with `~/.claude-work` |
 | `?? [QUESTION]` | Answer through Codex using `gpt-6-sol` with medium reasoning |
-
-VS Code:
-
-| Command | Codex profile | Claude profile | VS Code data |
-|---|---|---|---|
-| `code [ARGS]` | `~/.codex` | `~/.claude` | default |
-| `code-work [ARGS]` | `~/.codex-work` | `~/.claude-work` | `~/.vscode-work` |
 
 Oh My Bash completions are enabled for AWS CLI, Terraform, kubectl, Helm,
 Minikube, pip, pip3, and uv. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or

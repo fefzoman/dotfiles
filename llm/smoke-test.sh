@@ -65,7 +65,7 @@ with_claude_profile() {
 echo "LLM toolchain smoke test"
 echo "========================"
 
-for command_name in python codex claude fabric rtk token-profiler token-count smart-read agent-feedback agent-feedback-install-hooks node uv code code-work; do
+for command_name in python codex claude rtk token-profiler token-count smart-read agent-feedback agent-feedback-install-hooks node uv; do
   check "$command_name is available" "$command_name is missing" \
     command -v "$command_name"
 done
@@ -108,7 +108,7 @@ check "Platform plugins are scoped out of personal Claude" "Platform plugins are
 check "Sourcing AI configuration loads functions without running the installer" \
   "AI configuration source-only mode is broken" \
   bash --noprofile --norc -c \
-  'codex() { return 1; }; source "$1"; ! declare -F codex >/dev/null || exit 1; declare -F code >/dev/null; declare -F __codex_answer >/dev/null; alias "??" >/dev/null; alias codex-work >/dev/null; declare -F claude >/dev/null; alias claude-work >/dev/null; ! declare -F install_ai_tools >/dev/null' \
+  'codex() { return 1; }; source "$1"; ! declare -F codex >/dev/null || exit 1; declare -F __codex_answer >/dev/null; alias "??" >/dev/null; alias codex-work >/dev/null; declare -F claude >/dev/null; alias claude-work >/dev/null; ! declare -F install_ai_tools >/dev/null' \
   _ "$HOME/.config/dotfiles/ai-install.sh"
 
 rtk_dir="$(dirname "$(command -v rtk)")"

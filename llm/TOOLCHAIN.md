@@ -32,9 +32,6 @@ flowchart TB
 
     session["Hooks + checkpoints + pitstop<br/>guard context, save and resume"] -.-> agent
     agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
-
-    user --> fabric["Fabric: standalone text patterns"]
-    fabric <--> models
 ```
 
 Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `ai-install.sh` wires the stack into personal and work profiles; `smoke-test.sh` checks the setup.

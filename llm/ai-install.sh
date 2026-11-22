@@ -33,10 +33,6 @@ alias '??'='__codex_answer'
 
 unset -f codex
 
-code() {
-  env -u CLAUDE_CONFIG_DIR CODEX_HOME="$HOME/.codex" code "$@"
-}
-
 # Claude has no persistent setting for this; the VS Code extension keeps the default prompt.
 claude() {
   local prompt="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/system-prompt.md" arg
@@ -118,8 +114,6 @@ install_ai_tools() {
   fi
 
   curl -fsSL https://claude.ai/install.sh | bash -s latest
-  curl -fsSL https://raw.githubusercontent.com/danielmiessler/Fabric/main/scripts/installer/install.sh |
-    env INSTALL_DIR="$HOME/.local/bin" bash
   UV_TOOL_BIN_DIR="$HOME/.local/bin" "$(type -P uv)" tool install \
     --python "$PYTHON_VERSION" --reinstall "$SCRIPT_DIR/smart-read"
   UV_TOOL_BIN_DIR="$HOME/.local/bin" "$(type -P uv)" tool install \
@@ -132,21 +126,6 @@ install_feedback_hooks() {
     CLAUDE_CONFIG_DIR="$HOME/.claude$suffix" CODEX_HOME="$HOME/.codex$suffix" \
       agent-feedback-install-hooks --repo "$SCRIPT_DIR/.." || return
   done
-}
-
-install_vscode_commands() {
-  local vscode_cli="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-
-  mkdir -p "$HOME/.local/bin"
-  if ! type -P code >/dev/null 2>&1; then
-    if [[ "$OS" != Darwin || ! -x "$vscode_cli" ]]; then
-      echo "VS Code's code command is required." >&2
-      return 1
-    fi
-    ln -s "$vscode_cli" "$HOME/.local/bin/code"
-  fi
-
-  install -m 0755 "$SCRIPT_DIR/code-work" "$HOME/.local/bin/code-work"
 }
 
 configure_rtk() {
@@ -368,8 +347,6 @@ fi
 warn_live_sessions || exit 1
 echo "==> Installing AI command-line tools..."
 install_ai_tools
-echo "==> Installing VS Code commands..."
-install_vscode_commands
 echo "==> Installing global Codex and Claude instructions..."
 install_global_agents
 echo "==> Installing Codex command and compact-warning hooks..."
@@ -398,7 +375,6 @@ echo "==> Installing Codex and Claude token profiler..."
 bash "$SCRIPT_DIR/token-profiler/install.sh"
 echo "==> Installing AI shell configuration..."
 install_shell_config
-echo "==> Run 'fabric --setup' once to select Fabric's AI provider."
 echo "==> Review new or changed Codex hooks in /hooks; Claude user and plugin hooks run by default."
 echo "==> Running LLM toolchain smoke test..."
 bash "$SCRIPT_DIR/smoke-test.sh"
