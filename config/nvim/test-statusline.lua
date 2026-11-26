@@ -9,10 +9,18 @@ local function git(...)
 end
 
 local ok, err = pcall(function()
+  assert(vim.o.laststatus == 3 and vim.o.cmdheight == 0)
+  assert(not vim.o.showmode and not vim.o.showcmd and not vim.o.ruler)
+  assert(StatusMode() == '', 'Normal mode should have no label')
+  for _, group in ipairs({ 'StatusLine', 'StatusLineNC', 'MinimalStatus', 'MinimalGit' }) do
+    local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+    assert(hl.bg == 0x1C1C1C and hl.fg == (group == 'MinimalGit' and 0x87AFAF or 0xC7C7C7), group)
+  end
+
   git('init', '--initial-branch=first')
   vim.fn.writefile({ 'example' }, repo .. '/file.txt')
   vim.cmd.edit(vim.fn.fnameescape(repo .. '/file.txt'))
-  assert(vim.o.laststatus == 3 and StatusBranch() == '   first')
+  assert(StatusBranch() == '   first')
 
   git('symbolic-ref', 'HEAD', 'refs/heads/second%l')
   assert(StatusBranch() == '   first', 'the statusline should use the cached branch')

@@ -5,9 +5,7 @@ set tabstop=2
 set shiftwidth=2
 set softtabstop=2
 set autoindent termguicolors
-set laststatus=3 showmode ruler cmdheight=1
 set showtabline=0
-set rulerformat=%18(%=%l/%L:%c%)
 lua << EOF
 vim.opt.fillchars:append({
   eob = ' ',
@@ -166,7 +164,6 @@ vim.api.nvim_set_hl(0, 'Function', { fg = '#AD2835' })
 vim.api.nvim_set_hl(0, '@type.builtin', { link = 'Type' })
 vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
 vim.api.nvim_set_hl(0, 'CodePunctuation', { fg = '#C7C7C7' })
-vim.api.nvim_set_hl(0, 'StatusBranch', { link = 'StatusLine' })
 
 local function update_git_branch()
   local file = vim.api.nvim_buf_get_name(0)
@@ -184,10 +181,6 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'FocusGained', 'TermClose', 'BufWriteP
   callback = update_git_branch,
 })
 
-function _G.StatusMode()
-  return ' ' .. vim.fn.keytrans(vim.fn.mode())
-end
-
 function _G.StatusBranch()
   local branch = vim.b.git_branch
   if not branch or branch == '' then
@@ -196,13 +189,46 @@ function _G.StatusBranch()
   return '   ' .. branch
 end
 
+vim.opt.laststatus = 3
+vim.opt.cmdheight = 0
+vim.opt.showmode = false
+vim.opt.showcmd = false
+vim.opt.ruler = false
+
+local modes = {
+  n = '',
+  i = '-- INSERT --',
+  v = '-- VISUAL --',
+  V = '-- VISUAL LINE --',
+  R = '-- REPLACE --',
+  c = '-- COMMAND --',
+  t = '-- TERMINAL --',
+  ['\22'] = '-- VISUAL BLOCK --',
+}
+
+function _G.StatusMode()
+  return modes[vim.api.nvim_get_mode().mode] or ''
+end
+
 vim.opt.statusline = table.concat({
+  '%#MinimalStatus#',
   '%{v:lua.StatusMode()}',
-  '%#StatusBranch#',
+  '%#MinimalGit#',
   '%{v:lua.StatusBranch()}',
-  '%#StatusLine#',
+  '%#MinimalStatus#',
   '%=',
   '%l/%L:%c',
+})
+
+vim.api.nvim_set_hl(0, 'StatusLine', { fg = '#C7C7C7', bg = '#1C1C1C' })
+vim.api.nvim_set_hl(0, 'StatusLineNC', { fg = '#C7C7C7', bg = '#1C1C1C' })
+vim.api.nvim_set_hl(0, 'MinimalStatus', { fg = '#C7C7C7', bg = '#1C1C1C' })
+vim.api.nvim_set_hl(0, 'MinimalGit', { fg = '#87AFAF', bg = '#1C1C1C' })
+
+vim.api.nvim_create_autocmd('ModeChanged', {
+  callback = function()
+    vim.cmd('redrawstatus')
+  end,
 })
 
 local punctuation = vim.api.nvim_create_namespace('CodePunctuation')
