@@ -6,6 +6,7 @@ set shiftwidth=2
 set softtabstop=2
 set autoindent termguicolors
 set laststatus=3 showmode ruler cmdheight=1
+set showtabline=0
 set rulerformat=%18(%=%l/%L:%c%)
 lua << EOF
 vim.opt.fillchars:append({
