@@ -7,7 +7,6 @@ padding = { x = 10, y = 10 }
 
 [font]
 size = 15
-offset = { x = 0, y = 2 }
 
 [colors.primary]
 foreground = "#BAB7AD"
