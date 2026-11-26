@@ -5,7 +5,7 @@ set tabstop=2
 set shiftwidth=2
 set softtabstop=2
 set autoindent termguicolors
-set laststatus=0 showmode ruler cmdheight=1
+set laststatus=3 showmode ruler cmdheight=1
 set rulerformat=%18(%=%l/%L:%c%)
 lua << EOF
 vim.opt.fillchars:append({
@@ -165,6 +165,44 @@ vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })
 vim.api.nvim_set_hl(0, '@type.builtin', { link = 'Type' })
 vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
 vim.api.nvim_set_hl(0, 'CodePunctuation', { fg = '#C7C7C7' })
+vim.api.nvim_set_hl(0, 'StatusBranch', { link = 'StatusLine' })
+
+local function update_git_branch()
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == '' or vim.bo.buftype ~= '' then
+    return
+  end
+
+  local dir = vim.fn.fnamemodify(file, ':h')
+  local result = vim.fn.systemlist({ 'git', '-C', dir, 'branch', '--show-current' })
+  vim.b.git_branch = vim.v.shell_error == 0 and (result[1] or '') or ''
+  vim.cmd('redrawstatus')
+end
+
+vim.api.nvim_create_autocmd({ 'BufEnter', 'FocusGained', 'TermClose', 'BufWritePost', 'DirChanged' }, {
+  callback = update_git_branch,
+})
+
+function _G.StatusMode()
+  return ' ' .. vim.fn.keytrans(vim.fn.mode())
+end
+
+function _G.StatusBranch()
+  local branch = vim.b.git_branch
+  if not branch or branch == '' then
+    return ''
+  end
+  return '   ' .. branch
+end
+
+vim.opt.statusline = table.concat({
+  '%{v:lua.StatusMode()}',
+  '%#StatusBranch#',
+  '%{v:lua.StatusBranch()}',
+  '%#StatusLine#',
+  '%=',
+  '%l/%L:%c',
+})
 
 local punctuation = vim.api.nvim_create_namespace('CodePunctuation')
 vim.api.nvim_set_decoration_provider(punctuation, {
