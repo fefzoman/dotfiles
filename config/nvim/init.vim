@@ -160,5 +160,32 @@ highlight Normal guifg=NONE ctermfg=NONE
 highlight MatchParen guifg=NONE ctermfg=NONE gui=underline cterm=underline
 highlight EditorText gui=bold cterm=bold
 set winhighlight+=Normal:EditorText
-lua vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })
-lua vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
+lua << EOF
+vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })
+vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
+vim.api.nvim_set_hl(0, 'CodePunctuation', { fg = '#C7C7C7' })
+
+local punctuation = vim.api.nvim_create_namespace('CodePunctuation')
+vim.api.nvim_set_decoration_provider(punctuation, {
+  on_win = function(_, _, buf)
+    return vim.bo[buf].buftype == ''
+  end,
+  on_range = function(_, _, buf, first, start_col, last, end_col)
+    local lines = vim.api.nvim_buf_get_lines(buf, first, last + (end_col > 0 and 1 or 0), false)
+    for i, line in ipairs(lines) do
+      local row = first + i - 1
+      local from = row == first and start_col + 1 or 1
+      local to = row == last and end_col or #line
+      for col in line:sub(from, to):gmatch('()[(){};]') do
+        local byte = from + col - 2
+        vim.api.nvim_buf_set_extmark(buf, punctuation, row, byte, {
+          end_col = byte + 1,
+          hl_group = 'CodePunctuation',
+          priority = vim.hl.priorities.treesitter + 1,
+          ephemeral = true,
+        })
+      end
+    end
+  end,
+})
+EOF
