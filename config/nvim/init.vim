@@ -7,6 +7,7 @@ set softtabstop=2
 set autoindent termguicolors
 set laststatus=0 showmode ruler cmdheight=1
 set rulerformat=%l/%L:%c
+lua vim.opt.fillchars:append({ eob = ' ' })
 set guicursor=n-v-c-sm-i-ci-ve:ver10,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor
 syntax on
 
