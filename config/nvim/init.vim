@@ -162,6 +162,7 @@ highlight EditorText gui=bold cterm=bold
 set winhighlight+=Normal:EditorText
 lua << EOF
 vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })
+vim.api.nvim_set_hl(0, '@type.builtin', { link = 'Type' })
 vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
 vim.api.nvim_set_hl(0, 'CodePunctuation', { fg = '#C7C7C7' })
 
