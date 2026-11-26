@@ -70,6 +70,21 @@ end
 local ok_neotree, neotree = pcall(require, 'neo-tree')
 if ok_neotree then
   neotree.setup({})
+  -- Let :quit check for unsaved changes after closing the tree.
+  vim.api.nvim_create_autocmd('QuitPre', {
+    callback = function()
+      local current = vim.api.nvim_get_current_win()
+      local windows = vim.tbl_filter(function(win)
+        return vim.api.nvim_win_get_config(win).relative == ''
+      end, vim.api.nvim_tabpage_list_wins(0))
+      if #windows == 2 and (windows[1] == current or windows[2] == current) then
+        local other = windows[1] == current and windows[2] or windows[1]
+        if vim.bo[vim.api.nvim_win_get_buf(other)].filetype == 'neo-tree' then
+          vim.api.nvim_win_close(other, false)
+        end
+      end
+    end,
+  })
 end
 
 vim.diagnostic.config({ virtual_text = true, signs = true, underline = true })
