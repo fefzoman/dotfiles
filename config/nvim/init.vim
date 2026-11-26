@@ -5,11 +5,12 @@ set tabstop=2
 set shiftwidth=2
 set softtabstop=2
 set autoindent termguicolors
+set laststatus=0 showmode ruler cmdheight=1
+set rulerformat=%l/%L:%c
 set guicursor=n-v-c-sm-i-ci-ve:ver10,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor
 syntax on
 
 call plug#begin('~/.local/share/nvim/plugged')
-Plug 'vim-airline/vim-airline'
 Plug 'ryanoasis/vim-devicons'
 Plug 'nvim-lua/plenary.nvim'
 Plug 'neovim/nvim-lspconfig'
@@ -28,11 +29,6 @@ Plug 'lukas-reineke/indent-blankline.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', { 'do': ':TSUpdate' }
 
 call plug#end()
-
-let g:airline_section_x = ''
-let g:airline_section_y = ''
-let g:airline_section_z = '%l/%L:%{charcol(".")}'
-let g:webdevicons_enable_airline_statusline_fileformat_symbols = 0
 
 let mapleader = " "
 lua << EOF
