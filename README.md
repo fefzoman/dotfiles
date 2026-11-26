@@ -156,7 +156,6 @@ On Debian or Ubuntu, use `gcc` and `g++` in place of `clang` and `clang++`.
 | vim-terraform | Terraform/HCL syntax, alignment, and format-on-save | `:TerraformFmt`; `*.tf`, `*.tfvars`, and `*.hcl` are detected automatically |
 | mini.pairs | Inserts matching brackets and quotes | Type `(`, `[`, `{`, `"`, or `'` in insert mode |
 | mini.surround | Adds, removes, and replaces surrounding characters | `sa`, `sd`, `sr`; use `:help MiniSurround` |
-| indent-blankline.nvim | Displays indentation guides | Enabled automatically |
 | nvim-treesitter | Syntax-aware parsing and highlighting for configured languages | `:TSUpdate`, `:checkhealth nvim-treesitter` |
 
 Treesitter parsers are installed for Bash, C, C++, HCL/Terraform, Lua,

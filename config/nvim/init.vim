@@ -37,7 +37,6 @@ Plug 'towolf/vim-helm'
 Plug 'hashivim/vim-terraform'
 Plug 'nvim-mini/mini.pairs', { 'branch': 'stable' }
 Plug 'nvim-mini/mini.surround', { 'branch': 'stable' }
-Plug 'lukas-reineke/indent-blankline.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', { 'do': ':TSUpdate' }
 
 call plug#end()
@@ -53,7 +52,6 @@ end
 
 setup_plugin('mini.pairs')
 setup_plugin('mini.surround')
-setup_plugin('ibl')
 
 local ok_treesitter, treesitter = pcall(require, 'nvim-treesitter')
 if ok_treesitter then

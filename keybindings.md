@@ -120,9 +120,8 @@ The following mappings appear when a language server attaches:
 | `:TSUpdate` | Update installed Treesitter parsers |
 | `:checkhealth nvim-treesitter` | Check Treesitter configuration |
 
-Indent Blankline displays indentation guides automatically. Treesitter provides
-syntax-aware highlighting for Bash, C, C++, HCL/Terraform, Lua, Python,
-Vim, and YAML.
+Treesitter provides syntax-aware highlighting for Bash, C, C++, HCL/Terraform,
+Lua, Python, Vim, and YAML.
 
 ### Telescope
 
