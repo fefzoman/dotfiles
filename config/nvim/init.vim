@@ -7,7 +7,18 @@ set softtabstop=2
 set autoindent termguicolors
 set laststatus=0 showmode ruler cmdheight=1
 set rulerformat=%l/%L:%c
-lua vim.opt.fillchars:append({ eob = ' ' })
+lua << EOF
+vim.opt.fillchars:append({
+  eob = ' ',
+  vert = '│',
+  vertleft = '┤',
+  vertright = '├',
+  verthoriz = '┼',
+  horiz = '─',
+  horizup = '┴',
+  horizdown = '┬',
+})
+EOF
 set guicursor=n-v-c-sm-i-ci-ve:ver10,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor
 syntax on
 
@@ -152,3 +163,4 @@ highlight MatchParen guifg=NONE ctermfg=NONE gui=underline cterm=underline
 highlight EditorText gui=bold cterm=bold
 set winhighlight+=Normal:EditorText
 lua vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })
+lua vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
