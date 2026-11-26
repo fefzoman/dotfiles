@@ -10,7 +10,6 @@ syntax on
 
 call plug#begin('~/.local/share/nvim/plugged')
 Plug 'vim-airline/vim-airline'
-Plug 'ashfinal/vim-colors-violet'
 Plug 'ryanoasis/vim-devicons'
 Plug 'nvim-lua/plenary.nvim'
 Plug 'neovim/nvim-lspconfig'
@@ -135,6 +134,5 @@ autocmd BufRead,BufNewFile *.tf,*.tfvars set filetype=terraform
 autocmd BufRead,BufNewFile *.hcl set filetype=hcl
 autocmd BufRead,BufNewFile Chart.yaml,values.yaml,*.yaml,*.yml set filetype=yaml
 
-if !empty(globpath(&rtp, 'colors/violet.vim'))
-  colorscheme violet
-endif
+colorscheme habamax
+lua vim.api.nvim_set_hl(0, 'Function', { fg = '#F2F7F4' })

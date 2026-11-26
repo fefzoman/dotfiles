@@ -143,7 +143,6 @@ On Debian or Ubuntu, use `gcc` and `g++` in place of `clang` and `clang++`.
 | Plugin | Purpose | Common command, key, or behavior |
 |---|---|---|
 | vim-airline | Status line and tab information | Enabled automatically |
-| vim-colors-violet | Editor color scheme | `:colorscheme violet` |
 | vim-devicons | File icons for Vim-style plugins | Enabled automatically; requires the Nerd Font |
 | plenary.nvim | Shared Lua utilities required by Telescope and other plugins | Support dependency; no direct command |
 | nvim-lspconfig | Connects BasedPyright and clangd to Neovim's LSP client | `:checkhealth vim.lsp`; use `gd`, `gr`, `K`, `Space rn`, `Space ca` |
