@@ -59,6 +59,7 @@ would otherwise have read every shown file in full. Range reads the agent makes 
 
 The [v3 audit](benchmark/v3/w0.md) separates candidate, ranked, and displayed retrieval.
 The [evaluation](benchmark/v3/w9.md) compares the candidate with pinned v2 and Semble and explains why v3 is not ready to release.
+The [W20–W29 continuation](benchmark/v3/w29.md) traces the interaction between semantic, signature and graph retrieval and keeps W9 unchanged.
 
 Search shows at most 40 source lines per result. A clipped result keeps the indexed symbol label in its header,
 separate from source lines. Use `--ranges-only` for numbered path/range headers without source text. With

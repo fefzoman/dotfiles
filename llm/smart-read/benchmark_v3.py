@@ -147,11 +147,12 @@ def loss(stages):
     return "below_5"
 
 
-def common_output(root, spans, budget):
+def common_output(root, spans, budget, *, source=None):
     """Matched renderer: original source, 40 lines/result, complete lines only."""
     shown, used = [], 0
     for rank, (path, start, end) in enumerate(spans, 1):
-        lines = (root / path).read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = source[path] if source is not None else (root / path).read_text(
+            encoding="utf-8", errors="replace").splitlines()
         if not 1 <= start <= end <= len(lines):
             raise ValueError(f"invalid comparator span: {path}:{start}-{end}")
         used += len(f"[{rank}] {path}:{start}-{end}\n".encode())

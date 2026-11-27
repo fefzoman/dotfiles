@@ -26,7 +26,7 @@ def mask(span, targets):
     return sum(1 << i for i, (p, a, b) in enumerate(targets) if p == path and start <= a <= b <= end)
 
 
-def oracle(spans, case, source):
+def oracle(spans, case, source, *, include_roles=False):
     """Best raw ordering and matched renderer ceiling before overlap trimming."""
     targets = case["targets"]
     if not targets:
@@ -34,7 +34,15 @@ def oracle(spans, case, source):
     masks = {mask(s, targets) for s in spans} - {0}
     states = {0: 0.0}
     ideal = sum(1 / math.log2(i + 2) for i in range(min(10, len(targets))))
+    roles = [sum(1 << i for i in group) for group in (case.get("roles") or {}).values()]
+    if not roles and case.get("required"):
+        roles = [1 << i for i in range(len(targets))]
+
+    def complete(covered):
+        return bool(roles) and all(covered & role for role in roles)
+
     dcg = recall = 0
+    ranked_complete = False
     for i in range(1, min(10, len(targets)) + 1):
         next_states = {}
         for covered, gain in states.items():
@@ -47,6 +55,7 @@ def oracle(spans, case, source):
             dcg = max(dcg, max(states.values()))
             if i <= 5:
                 recall = max(recall, max(m.bit_count() for m in states))
+                ranked_complete |= include_roles and any(map(complete, states))
     options = {}
     for p, a, b in dict.fromkeys(spans):
         end = min(b, a + 39)
@@ -64,6 +73,7 @@ def oracle(spans, case, source):
                 old = options.get(key, (math.inf, math.inf))
                 options[key] = (min(old[0], full_cost), min(old[1], cost))
     displayed, states = {n: 0 for n in BUDGETS}, {0: 0}
+    displayed_complete = dict.fromkeys(BUDGETS, False)
     for _ in range(min(5, len(targets))):
         next_states = {}
         for covered, used in states.items():
@@ -73,11 +83,13 @@ def oracle(spans, case, source):
                 for n in BUDGETS:
                     if used + prefix <= n * 4:
                         displayed[n] = max(displayed[n], (covered | partial).bit_count())
+                        displayed_complete[n] |= include_roles and complete(covered | partial)
                 new = covered | m
                 next_states[new] = min(next_states.get(new, math.inf), used + full)
         states = next_states
     return {"recall5": recall / len(targets), "ndcg10": dcg / ideal,
-            "matched_recall5": {n: c / len(targets) for n, c in displayed.items()}}
+            "matched_recall5": {n: c / len(targets) for n, c in displayed.items()},
+            **({"ranked_complete5": ranked_complete, "matched_complete5": displayed_complete} if include_roles else {})}
 
 
 def audit(sr, db, root, cases, depth):

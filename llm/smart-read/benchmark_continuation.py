@@ -146,12 +146,12 @@ def select(pool, chunks, tokens, arm, bridges, depth=10):
     return list(dict.fromkeys([*chosen, *pool]))
 
 
-def evaluate(sr, db, root, case, pool, chunks, budget_cache):
+def evaluate(sr, db, root, case, pool, chunks, budget_cache, *, source=None):
     hits = sr.unique_hits(db, pool, 10)
     spans = [(h.path, h.start, h.end) for h in hits]
     span_key = tuple(spans)
     if span_key not in budget_cache:
-        budget_cache[span_key] = {n: common_output(root, spans, n) for n in BUDGETS}
+        budget_cache[span_key] = {n: common_output(root, spans, n, source=source) for n in BUDGETS}
     covered = 0
     for cid in pool:
         covered |= mask(chunks[cid][:3], case["targets"])
