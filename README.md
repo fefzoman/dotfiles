@@ -237,7 +237,7 @@ Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 
 ## Retrieval and retired-tool cleanup
 
-The `code-retrieval` skill uses direct reads for known files and bounded `rg`
+The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
 for text matches. Use ast-grep when syntax matters, such as finding calls or
 nesting, and smart-read to find code by behavior or outline a file. Unresolved
 API contracts use the pinned version, installed source/help, then matching
@@ -253,11 +253,12 @@ bash llm/ai-install.sh --retrieval-only
 
 This refreshes policies and retrieval skills across both clients' personal/work
 profiles. It preserves model, reasoning, permissions, RTK imports and unrelated
-hooks. Restart clients and shells afterward; existing processes retain their
-loaded settings.
+hooks. The old `code-retrieval` skill is moved to a `.code-retrieval-backup.*`
+directory in its profile. Restart clients and shells afterward; existing
+processes retain their loaded settings.
 
 To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
-`natural-article`/`code-retrieval` skills in all four profiles, keeping RTK
+`natural-article`/`navigation-retrieval` skills in all four profiles, keeping RTK
 imports and touching nothing else:
 
 ```bash

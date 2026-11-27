@@ -96,7 +96,7 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 
 Use bounded `rg`/`sed` reads for known identifiers when text matches suffice.
 Load the retrieval skill for syntax-shape queries, behavior discovery, unclear
-structure, or unknown sources. Use [ast-grep](skills/code-retrieval/references/structural-search.md)
+structure, or unknown sources. Use [ast-grep](skills/navigation-retrieval/references/structural-search.md)
 for syntax matches. Neither text nor syntax matches prove symbol identity;
 trace imports, aliases, overrides, callers, and tests before changing shared
 behavior. Use focused tests or report unresolved dynamic edges.
@@ -295,7 +295,7 @@ Each piece has exactly one owner:
 | Agent policies | `llm/ai-install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes; RTK imports added by `configure_rtk` |
 | Codex base prompt | `llm/ai-install.sh` `install_global_agents` | `llm/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
 | Claude base prompt | `llm/ai-install.sh` `install_global_agents`, `claude()` | `llm/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
-| Shared local skills | `llm/ai-install.sh` `install_global_agents` | Installs `natural-article`, `code-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
+| Shared local skills | `llm/ai-install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
 | Startup context defaults | `llm/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and managed Superpowers plugins and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
 | Platform plugin scope | `llm/agent_config.py` `scope_plugins`, called by the installer | `WORK_PLUGINS` (currently `dlm@dlm-user`) is disabled in personal profiles; work selections and unrelated plugins are preserved |
 | smart-read | `llm/ai-install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall llm/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |

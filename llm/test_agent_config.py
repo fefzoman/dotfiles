@@ -27,10 +27,13 @@ class AgentInstallationTests(unittest.TestCase):
             pgrep.write_text("#!/bin/sh\nexit 1\n")
             pgrep.chmod(0o755)
             original = 'model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
+            old_skill = "---\nname: code-retrieval\n---\nLocal edits\n"
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    profile.mkdir()
+                    legacy = profile / "skills/code-retrieval"
+                    legacy.mkdir(parents=True)
+                    (legacy / "SKILL.md").write_text(old_skill)
                     (profile / "RTK.md").write_text("custom RTK guidance\n")
                     if agent == "codex":
                         (profile / "config.toml").write_text(original)
@@ -50,8 +53,11 @@ class AgentInstallationTests(unittest.TestCase):
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")),
                                     str(profile / "RTK.md"), reference))
                     self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
-                    for path in ("ui-engineering/SKILL.md", "code-retrieval/SKILL.md",
-                                 "code-retrieval/references/structural-search.md"):
+                    self.assertFalse((profile / "skills/code-retrieval").exists())
+                    backup, = profile.glob(".code-retrieval-backup.*/code-retrieval/SKILL.md")
+                    self.assertEqual(backup.read_text(), old_skill)
+                    for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
+                                 "navigation-retrieval/references/structural-search.md"):
                         self.assertEqual((profile / "skills" / path).read_bytes(),
                                          (SCRIPT_DIR / "skills" / path).read_bytes())
             for name in (".codex", ".codex-work"):
@@ -269,13 +275,13 @@ class AgentInstallationTests(unittest.TestCase):
                         str(home / profile / "config.toml"), str(SCRIPT_DIR / "codex-model-instructions.md")))
                     self.assertEqual(agent_config.load_toml(str(home / profile / "config.toml"))["model_instructions_file"],
                                      str((home / profile / "model-instructions.md").resolve()))
-                for skill in ("natural-article", "code-retrieval", "md-to-html", "ui-engineering"):
+                for skill in ("natural-article", "navigation-retrieval", "md-to-html", "ui-engineering"):
                     self.assertEqual(
                         (home / profile / f"skills/{skill}/SKILL.md").read_text(),
                         (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text(),
                     )
-                for source in (SCRIPT_DIR / "skills/code-retrieval/references").glob("*.md"):
-                    self.assertEqual((home / profile / "skills/code-retrieval/references" / source.name).read_bytes(),
+                for source in (SCRIPT_DIR / "skills/navigation-retrieval/references").glob("*.md"):
+                    self.assertEqual((home / profile / "skills/navigation-retrieval/references" / source.name).read_bytes(),
                                      source.read_bytes())
 
     def test_docs_only_updates_policies_and_skills_only(self):
@@ -299,7 +305,7 @@ class AgentInstallationTests(unittest.TestCase):
                     self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")),
                                     str(profile / "RTK.md"), reference))
-                    for skill in ("natural-article", "code-retrieval", "ui-engineering"):
+                    for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
                         self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                          (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
                     policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()

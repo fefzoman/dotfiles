@@ -1,5 +1,5 @@
 ---
-name: code-retrieval
+name: navigation-retrieval
 description: Apply for syntax-shape searches, behavior discovery, unclear structure, or unknown source locations. Skip for direct reads, exact text lookups, issue keys and connected tools.
 ---
 

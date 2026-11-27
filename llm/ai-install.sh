@@ -215,9 +215,9 @@ install_superpowers() {
 }
 
 install_global_agents() {
-  local profile skill
-  local skills=(natural-article code-retrieval md-to-html ui-engineering)
-  [[ "${1:-}" != --retrieval-only ]] || skills=(code-retrieval ui-engineering)
+  local profile skill legacy backup
+  local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
+  [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
 
   # Partial modes skip configure_rtk, so they restore its RTK import themselves.
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
@@ -246,6 +246,11 @@ install_global_agents() {
       mkdir -p "$profile/skills/$skill"
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
     done
+    legacy="$profile/skills/code-retrieval"
+    if [[ -f "$legacy/SKILL.md" ]] && grep -Fxq 'name: code-retrieval' "$legacy/SKILL.md"; then
+      backup="$(mktemp -d "$profile/.code-retrieval-backup.XXXXXX")"
+      mv "$legacy" "$backup/"
+    fi
   done
 }
 
