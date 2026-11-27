@@ -645,15 +645,28 @@ def unique_hits(db: sqlite3.Connection, ranked: list[int], k: int) -> list[Hit]:
 
 
 def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: int,
-           use_dense: bool = True) -> tuple[list[Hit], str]:
+           use_dense: bool = True, *, semantic_only: bool = False, diagnostics: bool = False) -> tuple[list[Hit], str]:
     refresh(db, root)
     note = ""
+    requested = "semantic" if semantic_only else "hybrid" if use_dense else "lexical"
+    effective = requested
+    coverage = ""
+    if use_dense or semantic_only:
+        ids, state, ready, total = semantic(db, query, path)
+        coverage = f" semantic={state} ready={ready}/{total}"
+        if not ids:
+            effective = "none" if semantic_only else "lexical"
+        if semantic_only and not ids:
+            note = f"No semantic matches: {state} ({ready}/{total} ready). Use `smart-read status` to check coverage."
+        elif total and state != "ready":
+            note = f"note: semantic {state} ({ready}/{total} ready); run `smart-read index` explicitly to refresh vectors"
+    if diagnostics:
+        print(f"smart-read: requested={requested} effective={effective}{coverage}", file=sys.stderr)
+    if semantic_only:
+        return unique_hits(db, ids, k), note
     rankings = [lexical(db, query, path), trigram(db, query, path)]
     boosts = lexical_boosts(db, query.removeprefix(f"{root}/"), path, rankings)
     if use_dense:
-        ids, state, ready, total = semantic(db, query, path)
-        if total and state != "ready":
-            note = f"note: semantic {state} ({ready}/{total} ready); run `smart-read index` explicitly to refresh vectors"
         rankings.append(ids)
     return unique_hits(db, rrf(rankings, boosts=boosts), k), note
 
@@ -791,7 +804,12 @@ def main() -> int:
     find.add_argument("query")
     find.add_argument("--path", help="limit to a file, directory prefix or glob (repo-relative)")
     find.add_argument("-k", type=int, default=5)
-    find.add_argument("--lexical", action="store_true", help="BM25 + trigram only, no models")
+    mode = find.add_mutually_exclusive_group()
+    mode.add_argument("--lexical", dest="mode", action="store_const", const="lexical", help="BM25 + trigram only, no models")
+    mode.add_argument("--hybrid", dest="mode", action="store_const", const="hybrid", help="lexical plus valid local vectors (default)")
+    mode.add_argument("--semantic", dest="mode", action="store_const", const="semantic", help="valid local vectors only")
+    find.set_defaults(mode="hybrid")
+    find.add_argument("--diagnostics", action="store_true", help="report requested and effective modes on stderr")
     find.add_argument("--max-tokens", type=int, help="estimated output budget (UTF-8 bytes capped at four per token)")
     find.add_argument("--ranges-only", action="store_true", help="print path/range headers without source lines")
     show = commands.add_parser("outline", help="symbols of a file with line ranges")
@@ -838,14 +856,15 @@ def main() -> int:
                     path = args.path
                     if path and Path(path).is_absolute():
                         path = os.path.relpath(path, root)
-                    hits, note = search(db, root, args.query, path, args.k, use_dense=not args.lexical)
+                    hits, note = search(db, root, args.query, path, args.k, use_dense=args.mode != "lexical",
+                                        semantic_only=args.mode == "semantic", diagnostics=args.diagnostics)
                     print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
     except PermissionError:
-        if args.command != "search" or not args.lexical:
+        if args.command != "search" or args.mode != "lexical":
             raise
         with closing(connect(root, memory=True)) as db:
             path = os.path.relpath(args.path, root) if args.path and Path(args.path).is_absolute() else args.path
-            hits, note = search(db, root, args.query, path, args.k, use_dense=False)
+            hits, note = search(db, root, args.query, path, args.k, use_dense=False, diagnostics=args.diagnostics)
             print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
     except KeyboardInterrupt:
         print("Index/search interrupted; completed embedding batches are saved.", file=sys.stderr)

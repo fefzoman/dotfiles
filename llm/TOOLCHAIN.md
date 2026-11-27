@@ -112,7 +112,7 @@ starts a local server through headless Neovim. No MCP server or editor session i
   - It prints the best line ranges with line numbers.
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. An OS lock prevents overlapping commands in that repository.
-- Model choice and retrieval quality are in `llm/smart-read/README.md`.
+- Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
 - `read_hint.py`, a PreToolUse hook for Claude Read/Bash and Codex Bash, adds a short note pointing at `smart-read` before a whole-file read of 80 or more lines, including `rtk cat`, `rtk proxy cat` and large skill files; at 300 or more it denies the first such read of that file in a session, and repeating the call goes through. Ranged and piped reads pass through.
 
 ## 5. External dependency evidence

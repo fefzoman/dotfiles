@@ -3,6 +3,9 @@
 Hybrid code search for Claude Code and Codex. It returns the few line ranges a task needs instead of whole files, so
 less code enters, and is then re-read from, the conversation context.
 
+Install from this checkout with `uv tool install --reinstall ./llm/smart-read`. Use
+`uv tool install --reinstall './llm/smart-read[sql]'` only to opt into the SQL pilot.
+
 ```bash
 cd /path/to/repository
 smart-read search "where are spend API retries configured" --lexical # agent default, no models
@@ -10,11 +13,19 @@ smart-read search "token refresh" --path src/auth/ -k 3          # file, directo
 smart-read search "facebook_spend" --lexical                     # no models: BM25 + trigram only
 smart-read search "refresh token" --lexical --max-tokens 1200    # estimated token budget, with a hard byte limit
 smart-read search "refresh token" --lexical --ranges-only       # numbered path/range headers, no source
+smart-read search "how are files reconciled" --hybrid --diagnostics
+smart-read search "how are files reconciled" --semantic
 smart-read outline models/marts/ad_spend_daily.sql               # symbols with line ranges, no models
 smart-read status                                                # report current semantic coverage, no downloads
 smart-read index                                                 # explicit request only; foreground, Ctrl-C to stop
 smart-read gain                                                  # calls, ranges, files and estimated token savings
 ```
+
+Search accepts exactly one mode. `--lexical` never loads a model. `--hybrid` is equivalent to omitting the
+mode flag and falls back to lexical when no valid local vectors are available. `--semantic` only returns
+validated vector matches; when none are available it prints a coverage message and exits successfully without
+substituting lexical results. `--diagnostics` reports the requested mode, effective mode, and any semantic
+coverage on stderr. There is no automatic routing mode.
 
 ## Usage stats
 
@@ -62,6 +73,11 @@ starts background workers. Hybrid search uses only validated local vectors and f
 are unavailable. `--lexical` skips models entirely. `smart-read status` checks local coverage and reports the ready
 and total chunk counts; `status --lexical` reports disabled without loading a model. Use an explicit `smart-read index`
 to generate vectors for the current cache.
+
+For offline provisioning, make the supported FastEmbed snapshot available under `SMART_READ_CACHE/models`
+(default `~/.cache/smart-read/models`). Once the files are in place, an explicitly requested
+`HF_HUB_OFFLINE=1 smart-read index` can use the local assets without fetching any missing ones. Check coverage
+with `smart-read status`. For migration, rollback, and release checks, see the [release notes](benchmark/w8.md).
 
 Search, status, and index require a Git repository; a parent folder containing multiple repositories is rejected. `--path`
 filters search results, not discovery: cd into the actual repository first. `outline` works anywhere. It uses

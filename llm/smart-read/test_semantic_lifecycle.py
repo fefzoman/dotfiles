@@ -105,6 +105,23 @@ class SemanticLifecycleTest(unittest.TestCase):
         self.load.assert_not_called()
         self.assertEqual(output.getvalue(), "semantic disabled (0/1 ready)\n")
 
+    def test_semantic_only_uses_valid_vectors_without_lexical_substitution(self):
+        (self.root / "fresh.py").write_text("def freshword(): return 2\n")
+        self.sr.embed_pending(self.db)
+        for state, error, identity, expected in (
+            ("partial", None, "revision-A", True),
+            ("stale", None, "revision-B", False),
+            ("disabled", ImportError, "revision-A", False),
+        ):
+            with self.subTest(state=state):
+                self.load.side_effect = error
+                self.load.return_value = (self.model, identity, 2)
+                with patch.object(self.sr, "lexical", side_effect=AssertionError("semantic ran lexical search")), \
+                     patch.object(self.sr, "trigram", side_effect=AssertionError("semantic ran trigram search")):
+                    hits, note = self.sr.search(self.db, self.root, "freshword", None, 5, semantic_only=True)
+                self.assertEqual([hit.path for hit in hits], ["needle.py"] if expected else [])
+                self.assertIn(state, note)
+
     def test_branch_switch_preserves_the_unchanged_worktree_cache_only(self):
         self.git("add", "needle.py")
         commit = ("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm")

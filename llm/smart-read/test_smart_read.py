@@ -40,6 +40,23 @@ SQL = "with spend as (\n  select * from raw\n)\nselect * from spend\n\ncreate ta
 
 
 class SmartReadTest(unittest.TestCase):
+    def test_cli_modes_are_exclusive_and_hybrid_preserves_the_default(self):
+        def search(*flags):
+            return subprocess.run([*CLI, "search", "refresh_token", *flags], cwd=self.root,
+                                  capture_output=True, text=True)
+
+        default, hybrid = search(), search("--hybrid", "--diagnostics")
+        self.assertEqual((default.returncode, hybrid.returncode), (0, 0))
+        self.assertEqual(default.stdout, hybrid.stdout)
+        self.assertEqual(default.stderr, "")
+        self.assertIn("requested=hybrid effective=lexical semantic=missing", hybrid.stderr)
+        semantic = search("--semantic", "--diagnostics")
+        self.assertEqual(semantic.returncode, 0)
+        self.assertIn("No semantic matches: missing", semantic.stdout)
+        self.assertNotIn("[1]", semantic.stdout)
+        self.assertIn("requested=semantic effective=none", semantic.stderr)
+        self.assertEqual(search("--lexical", "--semantic").returncode, 2)
+
     def test_lexical_search_works_when_cache_is_not_writable(self):
         with patch.object(sr, "CACHE", Path("/unwritable/cache")), \
                 patch.object(Path, "mkdir", side_effect=PermissionError("sandbox")), \
