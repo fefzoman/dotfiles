@@ -48,13 +48,17 @@ would otherwise have read every shown file in full. Range reads the agent makes 
    - Files come from `git ls-files` (tracked and untracked, honoring ignores). Symlinks, non-regular files, binary files, and files over 512 KB are skipped.
 2. **Three rankings are fused** with Reciprocal Rank Fusion (k = 60):
    - **BM25** over SQLite FTS5 with Porter stemming. camelCase and snake_case identifiers are split, and symbol and path are weighted 5 and 2.
-   - **Trigram** FTS5, for partial identifiers and paths.
+   - **Trigram** FTS5 over source text, for partial identifiers and strings.
    - **Dense cosine** over local ONNX embeddings, computed exactly by brute force.
 3. **Fusion is weighted** BM25 0.7 / trigram 0.3 / dense 1. Up to 50 results per channel enter fusion, with stable
-   ties on an unchanged index. Full path queries get bounded exact-path candidates. Identifier-shaped queries boost
-   visible Python definitions by name (including qualified names), with a smaller camelCase/snake_case boost.
+   ties on an unchanged index. Exact paths and strong path suffixes contribute bounded candidates.
+   Identifier-shaped queries prefer visible Python definitions by exact or normalized name, then partial
+   names when there is no exact or normalized definition match.
    Before taking the top `k`, repeated ranges are dropped and overlaps are clipped to unseen lines.
    Lower-ranked candidates backfill available slots. The default numbered format and 9,000-character cap are unchanged.
+
+The [v3 audit](benchmark/v3/w0.md) separates candidate, ranked, and displayed retrieval.
+The [evaluation](benchmark/v3/w9.md) compares the candidate with pinned v2 and Semble and explains why v3 is not ready to release.
 
 Search shows at most 40 source lines per result. A clipped result keeps the indexed symbol label in its header,
 separate from source lines. Use `--ranges-only` for numbered path/range headers without source text. With

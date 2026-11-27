@@ -2,7 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmark_v3 import common_output, loss, scores
+import smart_read as sr
+from benchmark_compare import summarize
+from benchmark_retrieval import cte_segments, identifier_score
+from benchmark_v3 import budget_spans, common_output, loss, scores
 
 
 class BenchmarkV3Test(unittest.TestCase):
@@ -25,3 +28,24 @@ class BenchmarkV3Test(unittest.TestCase):
             root = Path(folder)
             (root / "x").write_text("a\n" + "é" * 100 + "\n")
             self.assertEqual(common_output(root, [("x", 1, 2)], 12), [("x", 1, 1)])
+
+    def test_explicit_renderer_does_not_drop_a_complete_last_line(self):
+        text = "[1] a.py:1-3  module  (1.00)\n    1  x = 1\n" + sr.CAP_NOTICE
+        self.assertEqual(budget_spans(text, sr.CAP_NOTICE), [("a.py", 1, 1)])
+
+    def test_prototypes_scope_short_identifiers_and_preserve_cte_lines(self):
+        self.assertEqual(identifier_score("fê", "Fête"), 3)
+        self.assertEqual(identifier_score("êt", "Fête"), 0)
+        lines = ["with", "  first as (", "    select 1", "  ),", "  second as (", "    select 2", "  )"]
+        segments = cte_segments(sr, "a.sql", lines, sr.segments_of)
+        self.assertEqual([(s.start, s.end, s.name) for s in segments],
+                         [(1, 1, "statement"), (2, 4, "first"), (5, 7, "second")])
+
+    def test_comparison_rejects_mismatched_judgments(self):
+        row = {"id": "r1", "query": "x", "targets": [["x", 1, 1]], "grades": [3], "required": False,
+               "repo": "r", "category": "exact", "ranked": {"recall5": 1.0}}
+        v2 = {"rows": [row]}
+        compared = summarize({"v2": v2, "candidate": v2, "semble": v2})
+        self.assertEqual(compared["all"]["ranked_r5"]["repo_ci95"], [0, 0])
+        with self.assertRaisesRegex(ValueError, "mismatched qrels"):
+            summarize({"v2": v2, "candidate": v2, "semble": {"rows": [row | {"query": "y"}]}})

@@ -35,6 +35,7 @@ RRF_K, CANDIDATES = 60, 50
 # BM25, trigram, dense; tuned on the README eval (trigram only helps partial identifiers, so it weighs least).
 RRF_WEIGHTS = (0.7, 0.3, 1.0)
 PATH_BOOST, DEFINITION_BOOST, NORMALIZED_DEFINITION_BOOST = 0.02, 0.01, 0.006
+PARTIAL_DEFINITION_BOOST = 0.02
 HIT_LINES, OUTPUT_CAP = 40, 9000
 CAP_NOTICE = "… output capped; narrow with --path or -k"
 EMBED_CHARS = 2000
@@ -60,6 +61,7 @@ FAMILY = {".sql": "sql", ".j2": "sql", ".jinja": "sql", ".tf": "hcl", ".hcl": "h
 WORD = re.compile(r"[A-Za-z0-9]+")
 CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
 DEFINITION_QUERY = re.compile(r"(?:def )?([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?: definition)?")
+PATH_SUFFIX_QUERY = re.compile(r"[\w./-]+")
 LANGUAGE = {**FAMILY, ".py": "python", ".pyi": "python", ".j2": "jinja", ".jinja": "jinja",
             ".md": "markdown", ".rst": "rst"}
 
@@ -406,6 +408,13 @@ def fts(db: sqlite3.Connection, table: str, rank: str, terms: set[str], path: st
         return []
     clause, args = path_clause(path)
     match = " OR ".join('"' + t.replace('"', '""') + '"' for t in sorted(terms))
+    if not clause:
+        rows = db.execute(
+            f"SELECT best.id,c.id FROM (SELECT rowid AS id,{rank} AS score FROM {table} "
+            f"WHERE {table} MATCH ? ORDER BY score,id LIMIT {CANDIDATES}) best "
+            "LEFT JOIN chunks c ON c.id=best.id ORDER BY best.score,best.id", (match,)).fetchall()
+        if all(live is not None for _, live in rows):
+            return [cid for cid, _ in rows]
     return [r[0] for r in db.execute(
         f"SELECT c.id FROM {table} JOIN chunks c ON c.id = {table}.rowid WHERE {table} MATCH ? {clause} "
         f"ORDER BY {rank}, c.id LIMIT {CANDIDATES}", (match, *args))]
@@ -581,6 +590,15 @@ def lexical_boosts(db: sqlite3.Connection, query: str, path: str | None, ranking
         exact_path = {i: PATH_BOOST for i, in rows}
         if exact_path:
             return exact_path
+        if PATH_SUFFIX_QUERY.fullmatch(query) and Path(query).suffix.lower() in TEXT_SUFFIXES:
+            rows = db.execute(
+                f"SELECT c.path, substr(c.path,-length(?)-1,1)='/' AS boundary FROM files c "
+                f"WHERE substr(c.path,-length(?))=? {clause} "
+                "ORDER BY boundary DESC,length(c.path),c.path LIMIT 2", (query, query, query, *args)).fetchall()
+            if rows and (len(rows) == 1 or rows[0][1] > rows[1][1] or
+                         (not rows[0][1] and len(rows[0][0]) < len(rows[1][0]))):
+                return {i: PATH_BOOST for i, in db.execute(
+                    "SELECT id FROM chunks WHERE path=? ORDER BY start,id LIMIT ?", (rows[0][0], CANDIDATES))}
     match = DEFINITION_QUERY.fullmatch(query)
     candidates = set().union(*rankings)
     if not match or not candidates:
@@ -590,6 +608,8 @@ def lexical_boosts(db: sqlite3.Connection, query: str, path: str | None, ranking
     rows = db.execute(f"SELECT id,start,end,segments FROM chunks WHERE id IN ({','.join('?' * len(candidates))})",
                       sorted(candidates))
     boosts = {}
+    partial = {}
+    folded = name.casefold()
     for cid, start, end, segments in rows:
         for part in json.loads(segments or "[]"):
             if part["kind"] != "definition" or not start <= part["start"] <= min(end, start + HIT_LINES - 1):
@@ -600,7 +620,16 @@ def lexical_boosts(db: sqlite3.Connection, query: str, path: str | None, ranking
                 break
             if any(normalized == value.replace("_", "").casefold() for value in names):
                 boosts[cid] = NORMALIZED_DEFINITION_BOOST
-    return boosts
+            if len(folded) >= 3:
+                for value in names:
+                    value = value.casefold()
+                    if folded in value:
+                        fit = (not value.startswith(folded), not value.endswith(folded), len(value))
+                        partial[cid] = min(partial.get(cid, fit), fit)
+    if boosts or not partial:
+        return boosts
+    best = min(partial.values())
+    return {cid: PARTIAL_DEFINITION_BOOST for cid, fit in partial.items() if fit == best}
 
 
 def uncovered(first: int, last: int, shown: list[tuple[int, int]]):

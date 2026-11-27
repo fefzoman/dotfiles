@@ -16,8 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-os.environ["SMART_READ_CACHE"] = tempfile.mkdtemp()
-import smart_read as sr  # noqa: E402
+import smart_read as sr
 
 CLI = [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(Path(sr.__file__).parent)!r}); "
        "import smart_read as sr; "
@@ -69,7 +68,13 @@ class SmartReadTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name).resolve() / "repo"
+        work = Path(directory.name).resolve()
+        cache = work / "cache"
+        cache.mkdir()
+        self.enterContext(patch.multiple(sr, CACHE=cache, USAGE=cache / "usage.jsonl",
+                                         SANDBOX_USAGE=work / "fallback.jsonl"))
+        self.enterContext(patch.dict(os.environ, {"SMART_READ_CACHE": str(cache)}))
+        self.root = work / "repo"
         self.root.mkdir()
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         (self.root / "auth.py").write_text(PYTHON)
@@ -247,6 +252,33 @@ class SmartReadTest(unittest.TestCase):
             with patch.object(sr, "CANDIDATES", 1):
                 self.assertEqual(len(sr.lexical_boosts(db, "auth.py", None, [])), 1)
 
+    def test_partial_path_prefers_the_closest_suffix_and_respects_filter(self):
+        folder = self.root / "other"
+        folder.mkdir()
+        (folder / "test_auth.py").write_text("# aut h.py\n# uth.py\n")
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            for path, expected in ((None, "auth.py"), ("other/", "other/test_auth.py")):
+                hits, _ = sr.search(db, self.root, "uth.py", path, 1, False)
+                self.assertEqual(hits[0].path, expected)
+            (self.root / "auth.py").rename(self.root / "login.py")
+            hits, _ = sr.search(db, self.root, "uth.py", None, 1, False)
+            self.assertEqual(hits[0].path, "other/test_auth.py")
+            other = self.root / "a_longer_dir"
+            other.mkdir()
+            (other / "test_auth.py").write_text("x = 1\n")
+            sr.refresh(db, self.root)
+            self.assertEqual(sr.lexical_boosts(db, "test_auth.py", None, []), {})
+
+    def test_partial_definition_ranks_above_repeated_mentions_without_overriding_exact(self):
+        (self.root / "auth.py").write_text("def split_identifiers():\n    return 1\n")
+        (self.root / "noise.py").write_text("# " + "dentifier " * 20 + "\n")
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            hits, _ = sr.search(db, self.root, "dentifier", None, 1, False)
+            self.assertEqual(hits[0].path, "auth.py")
+            (self.root / "noise.py").write_text("def dentifier():\n    return 2\n")
+            hits, _ = sr.search(db, self.root, "dentifier", None, 1, False)
+            self.assertEqual(hits[0].path, "noise.py")
+
     def test_fts_ties_and_quoted_reserved_terms(self):
         with contextlib.closing(sr.connect(self.root, memory=True)) as db:
             db.executemany("INSERT INTO chunks(id,path) VALUES(?,?)", [(2, "z.py"), (1, "a.py")])
@@ -255,6 +287,13 @@ class SmartReadTest(unittest.TestCase):
             for rank in (sr.lexical, sr.trigram):
                 self.assertEqual(rank(db, '"tie_token" OR ("...")', None), [1, 2])
                 self.assertEqual(rank(db, ' "" ... ', None), [])
+
+    def test_unfiltered_fts_backfills_if_a_posting_has_no_chunk(self):
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db, patch.object(sr, "CANDIDATES", 1):
+            db.execute("INSERT INTO chunks(id,path) VALUES(2,'a.py')")
+            db.executemany("INSERT INTO tri(rowid,body) VALUES(?,?)", [(1, "same_word"), (2, "same_word")])
+            self.assertEqual(sr.trigram(db, "same_word", None), [2])
+            self.assertEqual(sr.trigram(db, "same_word", "missing/"), [])
 
     def test_lexical_query_shapes(self):
         with contextlib.closing(sr.connect(self.root, memory=True)) as db:

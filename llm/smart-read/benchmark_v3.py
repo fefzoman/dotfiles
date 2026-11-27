@@ -27,7 +27,8 @@ BUDGETS = (256, 512, 1024, 2048)
 
 
 def engine(work, revision):
-    source = subprocess.check_output(["git", "-C", HERE, "show", f"{revision}:llm/smart-read/smart_read.py"])
+    source = ((HERE / "smart_read.py").read_bytes() if revision == "worktree" else
+              subprocess.check_output(["git", "-C", HERE, "show", f"{revision}:llm/smart-read/smart_read.py"]))
     path = work / "engine.py"
     path.write_bytes(source)
     spec = importlib.util.spec_from_file_location("v3_bench_engine", path)
@@ -63,6 +64,10 @@ def scores(spans, case):
     return values
 
 
+def budget_spans(output, notice):
+    return snippet_spans(output.removesuffix("\n" + notice) + "\n")
+
+
 def trace(sr, db, root, case, mode):
     query, targets = case["query"], case["targets"]
     path = case.get("path")
@@ -89,11 +94,11 @@ def trace(sr, db, root, case, mode):
     output, ms["render"] = timed(sr.render, db, hits, note)
     printed = snippet_spans(output + "\n")
     head = [(p, a, min(b, a + sr.HIT_LINES - 1)) for p, a, b in ranked]
-    budgeted = {n: snippet_spans(sr.render(db, hits, note, max_tokens=n) + "\n") for n in BUDGETS}
+    budgeted = {n: budget_spans(sr.render(db, hits, note, max_tokens=n), sr.CAP_NOTICE) for n in BUDGETS}
     names = ("lexical", "trigram", "lexical_boosts", "semantic")
     channels = {name: list(observed.get(name, [])) for name in names[:2]}
     extra = set(observed.get("lexical_boosts", ())).difference(*channels.values())
-    channels["exact_path_only"] = sorted(extra)
+    channels["path_only"] = sorted(extra)
     if "semantic" in observed:
         channels["semantic"] = observed["semantic"][0]
     fused = observed.get("rrf", channels.get("semantic", []))
@@ -193,9 +198,28 @@ def report(rows):
             "query_latency": latency([row["ms"]["search"] for row in rows])}
 
 
+def corpora_at(parent, split):
+    manifest = json.loads((DATA / "v3/repos.json").read_text())
+    cases = [json.loads(s) for s in (DATA / "v3/qrels.jsonl").read_text().splitlines()]
+    for repo, entry in manifest.items():
+        if entry["split"] != split:
+            continue
+        root = (parent / repo).resolve()
+        if (subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
+                != entry["revision"] or subprocess.check_output(
+                    ["git", "-C", root, "status", "--porcelain", "--untracked-files=all"])):
+            raise ValueError(f"{repo}: expected clean checkout at {entry['revision']}")
+        group = [r for r in cases if r["repo"] == repo]
+        for case in group:
+            for path, start, end in case["targets"]:
+                if not 1 <= start <= end <= len((root / path).read_text().splitlines()):
+                    raise ValueError(f"{case['id']}: invalid target {path}:{start}-{end}")
+        yield repo, (root, group)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", default=V2, help="Git revision of the engine")
+    parser.add_argument("--engine", default=V2, help="Git revision of the engine, or worktree")
     parser.add_argument("--mode", choices=("lexical", "semantic", "hybrid", "rg-literal", "rg-normalized",
                                           "semble", "semble-bm25"), default="lexical")
     parser.add_argument("--models", type=Path, help="preprovisioned FastEmbed cache; required for vectors")
@@ -219,22 +243,10 @@ def main():
             sr.CACHE.mkdir()
             (sr.CACHE / "models").symlink_to(args.models.resolve(), target_is_directory=True)
         if args.corpus:
-            manifest = json.loads((DATA / "v3/repos.json").read_text())
-            cases = [json.loads(s) for s in (DATA / "v3/qrels.jsonl").read_text().splitlines()]
-            corpora = {}
-            for repo, entry in manifest.items():
-                if entry["split"] == args.split:
-                    root = (args.corpus / repo).resolve()
-                    if (subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
-                            != entry["revision"] or subprocess.check_output(
-                                ["git", "-C", root, "status", "--porcelain", "--untracked-files=all"])):
-                        parser.error(f"{repo}: expected clean checkout at {entry['revision']}")
-                    group = [r for r in cases if r["repo"] == repo]
-                    for case in group:
-                        for path, start, end in case["targets"]:
-                            if not 1 <= start <= end <= len((root / path).read_text().splitlines()):
-                                parser.error(f"{case['id']}: invalid target {path}:{start}-{end}")
-                    corpora[repo] = (root, group)
+            try:
+                corpora = dict(corpora_at(args.corpus, args.split))
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                parser.error(str(exc))
         else:
             cases = load_cases()
             corpora = {"legacy": (prepare_corpus(work, cases), cases)}
@@ -254,7 +266,11 @@ def main():
             else:
                 with closing(sr.connect(root)) as db:
                     files, refresh = timed(sr.refresh, db, root)
-                    vectors, embedding = timed(sr.embed_pending, db) if semantic else (0, 0)
+                    vectors, embedding = 0, 0
+                    if semantic:
+                        local = sr.embedder
+                        with patch.object(sr, "embedder", side_effect=lambda **_: local(local_files_only=True)):
+                            vectors, embedding = timed(sr.embed_pending, db)
                     chunks, = db.execute("SELECT count(*) FROM chunks").fetchone()
                     if semantic and (not chunks or vectors != chunks):
                         raise RuntimeError(f"{repo}: expected complete fresh vector coverage, got {vectors}/{chunks}")
