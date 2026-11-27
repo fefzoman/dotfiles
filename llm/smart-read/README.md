@@ -62,6 +62,9 @@ the evaluation below.
 
 ## Evaluation
 
+For the pinned v2 W0 lexical baseline, see [the benchmark and source audit](benchmark/README.md).
+It measures labeled source ranges, rendered context, and CLI/index costs separately.
+
 Run `python eval.py` against your own repositories to reproduce it. It uses the CodeSearchNet protocol on this
 machine's repositories: Python docstrings are stripped from the indexed copy, each docstring's first sentence is the
 query, and the target is the chunk holding that function.

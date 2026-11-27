@@ -115,8 +115,34 @@ class SmartReadTest(unittest.TestCase):
         self.assertEqual(sr.rrf([[1, 2, 3], [2, 3, 1], [2]])[0], 2)
         self.assertEqual(sr.rrf([[1], [2], [3]])[0], 3)  # dense outweighs BM25 and trigram
 
+    def test_lexical_query_shapes(self):
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            for query, expected in (
+                ("refresh_token", "auth.py"),
+                ("refreshToken", "auth.py"),
+                ("acebook_spen", "models/spend.sql"),
+                ("models/spend.sql", "models/spend.sql"),
+            ):
+                with self.subTest(query=query):
+                    hits, _ = sr.search(db, self.root, query, None, 1, use_dense=False)
+                    self.assertEqual(db.execute("SELECT path FROM chunks WHERE id=?", (hits[0][0],)).fetchone(),
+                                     (expected,))
+
+    def test_refresh_indexes_new_files_and_removes_deleted_but_skips_ignored(self):
+        (self.root / ".gitignore").write_text("local_only.py\n")
+        (self.root / "local_only.py").write_text("ignoredmarker = 1\n")
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            sr.refresh(db, self.root)
+            (self.root / "fresh.py").write_text("freshmarker = 1\n")
+            (self.root / "auth.py").unlink()
+            self.assertEqual(sr.refresh(db, self.root), 1)
+            self.assertEqual(sr.lexical(db, "ignoredmarker refresh_token", None), [])
+            self.assertEqual(sr.trigram(db, "ignoredmarker refresh_token", None), [])
+            self.assertTrue(sr.lexical(db, "freshmarker", None))
+
     def test_outline_lists_symbol_ranges(self):
         text = sr.outline(self.root / "auth.py")
+        self.assertTrue(text.startswith(f"{self.root / 'auth.py'} ({len(PYTHON.splitlines())} lines)\n"))
         self.assertIn("def refresh_token", text)
         self.assertIn("class TokenStore", text)
 
