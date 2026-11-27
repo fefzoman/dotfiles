@@ -3,9 +3,11 @@
 
 import contextlib
 import fcntl
+import hashlib
 import io
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -92,6 +94,44 @@ class SmartReadTest(unittest.TestCase):
         self.assertIn("refresh Token", sr.split_identifiers("refreshToken"))
         self.assertIn("facebook spend", sr.split_identifiers("facebook_spend"))
 
+    def test_metadata_keeps_merged_definitions_and_window_parent(self):
+        (self.root / "long.py").write_text("def long_job():\n" + "    work()\n" * 90)
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            sr.refresh(db, self.root)
+            language, content, body, parts = db.execute(
+                "SELECT language,content_id,text,segments FROM chunks WHERE path='auth.py' ORDER BY start LIMIT 1"
+            ).fetchone()
+            self.assertEqual(language, "python")
+            self.assertEqual(content, hashlib.sha256(body.encode()).hexdigest())
+            definitions = [p for p in json.loads(parts) if p["kind"] == "definition"]
+            self.assertEqual([p["name"] for p in definitions[:3]], ["refresh_token", "TokenStore", "load"])
+            self.assertEqual(definitions[2]["qualified"], "TokenStore.load")
+            start, parts = db.execute("SELECT start,segments FROM chunks WHERE path='long.py' ORDER BY start DESC LIMIT 1").fetchone()
+            self.assertGreater(start, 1)
+            self.assertEqual(json.loads(parts)[0]["name"], "long_job")
+            language, parts = db.execute("SELECT language,segments FROM chunks WHERE path='models/spend.sql' LIMIT 1").fetchone()
+            self.assertEqual(language, "sql")
+            self.assertTrue(all(p["name"] is None for p in json.loads(parts)))
+
+    def test_versioned_cache_rebuild_leaves_legacy_cache_untouched(self):
+        key = sr.cache_key(self.root)
+        legacy = sr.CACHE / f"{key}.db"
+        with contextlib.closing(sqlite3.connect(legacy)) as db:
+            db.executescript("CREATE TABLE chunks(vec BLOB); INSERT INTO chunks VALUES (X'01');")
+        original = legacy.read_bytes()
+        with contextlib.closing(sr.connect(self.root)) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (sr.INDEX_VERSION,))
+            with patch.object(sr, "chunk_file", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                sr.refresh(db, self.root)
+        with contextlib.closing(sr.connect(self.root)) as db:
+            self.assertEqual(sr.refresh(db, self.root), 2)
+            self.assertEqual(sr.refresh(db, self.root), 0)
+            self.assertEqual(db.execute("SELECT count(vec) FROM chunks").fetchone(), (0,))
+            db.execute("PRAGMA user_version=999")
+        self.assertEqual(legacy.read_bytes(), original)
+        with self.assertRaisesRegex(sqlite3.DatabaseError, "incompatible index schema"):
+            sr.connect(self.root)
+
     def test_lexical_search_refresh_and_path_filter(self):
         db = sr.connect(self.root)
         self.addCleanup(db.close)
@@ -114,6 +154,47 @@ class SmartReadTest(unittest.TestCase):
     def test_rrf_rewards_agreement(self):
         self.assertEqual(sr.rrf([[1, 2, 3], [2, 3, 1], [2]])[0], 2)
         self.assertEqual(sr.rrf([[1], [2], [3]])[0], 3)  # dense outweighs BM25 and trigram
+        self.assertEqual(sr.rrf([[2], [1]], (1, 1)), [1, 2])
+
+    def test_ranking_boosts_definitions_without_overriding_callsite_intent(self):
+        (self.root / "auth.py").write_text("def refresh_token(session):\n    return session.renew()\n")
+        (self.root / "store.py").write_text("class TokenStore:\n    def load(self):\n        return 42\n")
+        (self.root / "first.py").write_text("def relay():\n    return refreshToken()  # refreshToken\n")
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            sr.refresh(db, self.root)
+            reference, = db.execute("SELECT id FROM chunks WHERE path='first.py'").fetchone()
+            definition, = db.execute("SELECT id FROM chunks WHERE path='auth.py' AND start=1").fetchone()
+            method, = db.execute("SELECT id FROM chunks WHERE path='store.py' AND start=1").fetchone()
+            ranks = [sr.lexical(db, "refreshToken", None), sr.trigram(db, "refreshToken", None)]
+            self.assertEqual(sr.rrf(ranks)[0], reference)
+            for query, expected in (("refreshToken", definition), ("refresh_token definition", definition),
+                                    ("TokenStore.load", method), ("where is refreshToken called", reference)):
+                with self.subTest(query=query):
+                    hits, _ = sr.search(db, self.root, query, None, 1, False)
+                    self.assertEqual(hits[0][0], expected)
+
+    def test_ranked_path_is_exact_bounded_and_respects_filter(self):
+        folder = self.root / "a directory"
+        folder.mkdir()
+        (folder / "x.py").write_text("def show():\n    return 42\n")
+        (self.root / "decoy.py").write_text("# a directory/x.py\n")
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            for query in ("a directory/x.py", "./a directory/x.py", str(folder / "x.py")):
+                with self.subTest(query=query):
+                    hits, note = sr.search(db, self.root, query, None, 1, False)
+                    self.assertIn("[1] a directory/x.py:", sr.render(db, hits, note))
+            self.assertEqual(sr.lexical_boosts(db, "a directory/x.py", "models/", []), {})
+            with patch.object(sr, "CANDIDATES", 1):
+                self.assertEqual(len(sr.lexical_boosts(db, "auth.py", None, [])), 1)
+
+    def test_fts_ties_and_quoted_reserved_terms(self):
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            db.executemany("INSERT INTO chunks(id,path) VALUES(?,?)", [(2, "z.py"), (1, "a.py")])
+            for table in ("lex", "tri"):
+                db.executemany(f"INSERT INTO {table}(rowid,body) VALUES(?,?)", [(2, "tie_token"), (1, "tie_token")])
+            for rank in (sr.lexical, sr.trigram):
+                self.assertEqual(rank(db, '"tie_token" OR ("...")', None), [1, 2])
+                self.assertEqual(rank(db, ' "" ... ', None), [])
 
     def test_lexical_query_shapes(self):
         with contextlib.closing(sr.connect(self.root, memory=True)) as db:

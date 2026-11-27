@@ -30,8 +30,10 @@ MAX_FILE_BYTES = 512_000
 RRF_K, CANDIDATES = 60, 50
 # BM25, trigram, dense; tuned on the README eval (trigram only helps partial identifiers, so it weighs least).
 RRF_WEIGHTS = (0.7, 0.3, 1.0)
+PATH_BOOST, DEFINITION_BOOST, NORMALIZED_DEFINITION_BOOST = 0.02, 0.01, 0.006
 HIT_LINES, OUTPUT_CAP = 40, 9000
 EMBED_CHARS = 2000
+INDEX_VERSION = 1
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".sql", ".j2", ".jinja", ".tf", ".hcl", ".tfvars", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg",
     ".md", ".rst", ".txt", ".sh", ".bash", ".zsh", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java", ".kt", ".scala",
@@ -52,6 +54,20 @@ FAMILY = {".sql": "sql", ".j2": "sql", ".jinja": "sql", ".tf": "hcl", ".hcl": "h
           ".yaml": "yaml", ".yml": "yaml", ".md": "md", ".rst": "md"}
 WORD = re.compile(r"[A-Za-z0-9]+")
 CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
+DEFINITION_QUERY = re.compile(r"(?:def )?([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?: definition)?")
+LANGUAGE = {**FAMILY, ".py": "python", ".pyi": "python", ".j2": "jinja", ".jinja": "jinja",
+            ".md": "markdown", ".rst": "rst"}
+
+
+@dataclass(frozen=True)
+class Segment:
+    start: int
+    end: int
+    label: str
+    kind: str | None = None
+    name: str | None = None
+    qualified: str | None = None
+    members: tuple[Segment, ...] = ()
 
 
 @dataclass
@@ -61,6 +77,7 @@ class Chunk:
     end: int
     symbol: str
     text: str
+    segments: list[Segment]
 
 
 def split_identifiers(text: str) -> str:
@@ -73,27 +90,27 @@ def split_identifiers(text: str) -> str:
     return text + "\n" + " ".join(extra)
 
 
-def windows(path: str, lines: list[str], start: int, end: int, symbol: str) -> list[Chunk]:
+def windows(path: str, lines: list[str], start: int, end: int, segments: list[Segment]) -> list[Chunk]:
     """Lines start..end (1-based, inclusive), split into overlapping windows when longer than MAX_SEGMENT."""
+    symbol = label([segment.label for segment in segments])
     if end - start + 1 <= MAX_SEGMENT:
-        return [Chunk(path, start, end, symbol, "\n".join(lines[start - 1:end]))]
+        return [Chunk(path, start, end, symbol, "\n".join(lines[start - 1:end]), segments)]
     out = []
     for first in range(start, end + 1, WINDOW - OVERLAP):
         last = min(end, first + WINDOW - 1)
-        out.append(Chunk(path, first, last, symbol, "\n".join(lines[first - 1:last])))
+        out.append(Chunk(path, first, last, symbol, "\n".join(lines[first - 1:last]), segments))
         if last == end:
             break
     return out
 
 
-def python_segments(text: str) -> list[tuple[int, int, str]] | None:
+def python_segments(text: str) -> list[Segment] | None:
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
         return None
-    segments: list[tuple[int, int, str]] = []
-
-    def visit(nodes: list[ast.stmt], prefix: str) -> None:
+    def visit(nodes: list[ast.stmt], prefix: str) -> list[Segment]:
+        segments = []
         for node in nodes:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 continue
@@ -102,23 +119,25 @@ def python_segments(text: str) -> list[tuple[int, int, str]] | None:
             methods = [n for n in node.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
             if isinstance(node, ast.ClassDef) and methods and node.end_lineno - first + 1 > MAX_SEGMENT:
                 header_end = min(m.lineno for m in methods) - 1
-                segments.append((first, max(first, header_end), f"class {name}"))
-                visit(node.body, name + ".")
+                segments.append(Segment(first, max(first, header_end), f"class {name}", "definition", node.name, name))
+                segments.extend(visit(node.body, name + "."))
             else:
                 kind = "class" if isinstance(node, ast.ClassDef) else "def"
-                segments.append((first, node.end_lineno, f"{kind} {name}"))
+                members = tuple(visit(methods, name + ".")) if isinstance(node, ast.ClassDef) else ()
+                segments.append(Segment(first, node.end_lineno, f"{kind} {name}", "definition", node.name, name, members))
+        return segments
 
-    visit(tree.body, "")
-    return segments
+    return visit(tree.body, "")
 
 
-def boundary_segments(lines: list[str], family: str) -> list[tuple[int, int, str]]:
+def boundary_segments(lines: list[str], family: str) -> list[Segment]:
     pattern = re.compile(STARTS[family], re.I)
     starts = [i for i, line in enumerate(lines, 1) if pattern.search(line)]
     if not starts or starts[0] != 1:
         starts.insert(0, 1)
     bounds = [*starts, len(lines) + 1]
-    return [(a, b - 1, lines[a - 1].strip()[:80]) for a, b in zip(bounds, bounds[1:]) if b - 1 >= a]
+    kind = {"md": "section", "yaml": "config", "hcl": "config"}.get(family)
+    return [Segment(a, b - 1, lines[a - 1].strip()[:80], kind) for a, b in zip(bounds, bounds[1:]) if b > a]
 
 
 def label(symbols: list[str]) -> str:
@@ -126,19 +145,20 @@ def label(symbols: list[str]) -> str:
     return ", ".join(named[:3]) + (f" +{len(named) - 3}" if len(named) > 3 else "")
 
 
-def segments_of(path: str, lines: list[str]) -> list[tuple[int, int, str]]:
+def segments_of(path: str, lines: list[str]) -> list[Segment]:
     suffix = Path(path).suffix.lower()
     segments = python_segments("\n".join(lines)) if suffix in (".py", ".pyi") else None
     if segments is not None:
         # Module-level code between definitions becomes its own segments.
-        covered, gaps, cursor = sorted(segments), [], 1
-        for first, last, _ in covered:
-            if first > cursor:
-                gaps.append((cursor, first - 1, "module"))
-            cursor = max(cursor, last + 1)
+        covered, gaps, cursor = sorted(segments, key=lambda s: s.start), [], 1
+        for segment in covered:
+            if segment.start > cursor:
+                gaps.append(Segment(cursor, segment.start - 1, "module", "body"))
+            cursor = max(cursor, segment.end + 1)
         if cursor <= len(lines):
-            gaps.append((cursor, len(lines), "module"))
-        return sorted(covered + [g for g in gaps if any(lines[i - 1].strip() for i in range(g[0], g[1] + 1))])
+            gaps.append(Segment(cursor, len(lines), "module", "body"))
+        return sorted(covered + [g for g in gaps if any(line.strip() for line in lines[g.start - 1:g.end])],
+                      key=lambda s: s.start)
     return boundary_segments(lines, FAMILY.get(suffix, "code"))
 
 
@@ -148,13 +168,14 @@ def chunk_file(path: str, text: str) -> list[Chunk]:
         return []
     # Merge small neighbours so one chunk holds about WINDOW lines.
     merged: list[list] = []
-    for first, last, symbol in segments_of(path, lines):
+    for segment in segments_of(path, lines):
+        first, last = segment.start, segment.end
         if merged and last - merged[-1][0] + 1 <= WINDOW and merged[-1][1] - merged[-1][0] < WINDOW // 2:
             merged[-1][1] = last
-            merged[-1][2].append(symbol)
+            merged[-1][2].append(segment)
         else:
-            merged.append([first, last, [symbol]])
-    return [c for first, last, symbols in merged for c in windows(path, lines, first, last, label(symbols))]
+            merged.append([first, last, [segment]])
+    return [c for first, last, segments in merged for c in windows(path, lines, first, last, segments)]
 
 
 def repo_root(start: Path) -> Path:
@@ -177,23 +198,43 @@ def cache_key(root: Path) -> str:
     return hashlib.sha1(str(root).encode()).hexdigest()[:16]
 
 
+def segment_metadata(segments: list[Segment] | tuple[Segment, ...], first: int, last: int):
+    for segment in segments:
+        if segment.start <= last and segment.end >= first:
+            yield dict(start=segment.start, end=segment.end, kind=segment.kind, name=segment.name,
+                       qualified=segment.qualified)
+            yield from segment_metadata(segment.members, first, last)
+
+
 def connect(root: Path, memory: bool = False) -> sqlite3.Connection:
     if not memory:
         CACHE.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(":memory:" if memory else CACHE / f"{cache_key(root)}.db")
-    db.executescript("""
+    db = sqlite3.connect(":memory:" if memory else CACHE / f"{cache_key(root)}-v{INDEX_VERSION}.db")
+    try:
+        version, = db.execute("PRAGMA user_version").fetchone()
+        if version not in (0, INDEX_VERSION) or (not version and db.execute("SELECT 1 FROM sqlite_schema LIMIT 1").fetchone()):
+            raise sqlite3.DatabaseError("incompatible index schema; move this version's cache aside and retry")
+        if not version:
+            db.executescript(f"""
         PRAGMA journal_mode=WAL;
+        BEGIN;
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
         CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime REAL, size INTEGER);
         CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY, path TEXT, start INTEGER, end INTEGER,
-                                          symbol TEXT, text TEXT, vec BLOB);
+                                          symbol TEXT, text TEXT, vec BLOB, language TEXT,
+                                          content_id TEXT, segments TEXT);
         CREATE INDEX IF NOT EXISTS chunks_path ON chunks(path);
         CREATE VIRTUAL TABLE IF NOT EXISTS lex USING fts5(symbol, path, body, tokenize='porter unicode61');
         CREATE VIRTUAL TABLE IF NOT EXISTS tri USING fts5(body, tokenize='trigram');
-    """)
-    if db.execute("SELECT value FROM meta WHERE key='embed'").fetchone() not in (None, (EMBED_MODEL,)):
-        db.execute("UPDATE chunks SET vec=NULL")
-    db.execute("INSERT OR REPLACE INTO meta VALUES('embed', ?)", (EMBED_MODEL,))
+        PRAGMA user_version={INDEX_VERSION};
+        COMMIT;
+            """)
+        if db.execute("SELECT value FROM meta WHERE key='embed'").fetchone() not in (None, (EMBED_MODEL,)):
+            db.execute("UPDATE chunks SET vec=NULL")
+        db.execute("INSERT OR REPLACE INTO meta VALUES('embed', ?)", (EMBED_MODEL,))
+    except BaseException:
+        db.close()
+        raise
     return db
 
 
@@ -219,9 +260,12 @@ def refresh(db: sqlite3.Connection, root: Path) -> int:
         raw = (root / name).read_bytes()
         if b"\0" in raw[:4096]:
             continue
+        language = LANGUAGE.get(Path(name).suffix.lower())
         for chunk in chunk_file(name, raw.decode("utf-8", "replace")):
-            cur = db.execute("INSERT INTO chunks(path, start, end, symbol, text) VALUES(?,?,?,?,?)",
-                             (name, chunk.start, chunk.end, chunk.symbol, chunk.text))
+            segments = json.dumps(list(segment_metadata(chunk.segments, chunk.start, chunk.end)))
+            cur = db.execute("INSERT INTO chunks(path,start,end,symbol,text,language,content_id,segments) VALUES(?,?,?,?,?,?,?,?)",
+                             (name, chunk.start, chunk.end, chunk.symbol, chunk.text, language,
+                              hashlib.sha256(chunk.text.encode()).hexdigest(), segments))
             db.execute("INSERT INTO lex(rowid, symbol, path, body) VALUES(?,?,?,?)",
                        (cur.lastrowid, split_identifiers(chunk.symbol), split_identifiers(name), split_identifiers(chunk.text)))
             db.execute("INSERT INTO tri(rowid, body) VALUES(?,?)", (cur.lastrowid, chunk.text))
@@ -241,7 +285,7 @@ def fts(db: sqlite3.Connection, table: str, rank: str, terms: set[str], path: st
     match = " OR ".join('"' + t.replace('"', '""') + '"' for t in sorted(terms))
     return [r[0] for r in db.execute(
         f"SELECT c.id FROM {table} JOIN chunks c ON c.id = {table}.rowid WHERE {table} MATCH ? {clause} "
-        f"ORDER BY {rank} LIMIT {CANDIDATES}", (match, *args))]
+        f"ORDER BY {rank}, c.id LIMIT {CANDIDATES}", (match, *args))]
 
 
 def lexical(db: sqlite3.Connection, query: str, path: str | None) -> list[int]:
@@ -294,12 +338,44 @@ def dense(db: sqlite3.Connection, query: str, path: str | None) -> list[int]:
     return [rows[i][0] for i in np.argsort(-scores)[:CANDIDATES]]
 
 
-def rrf(rankings: list[list[int]], weights: tuple[float, ...] = RRF_WEIGHTS) -> list[int]:
-    scores: dict[int, float] = {}
+def rrf(rankings: list[list[int]], weights: tuple[float, ...] = RRF_WEIGHTS,
+        boosts: dict[int, float] | None = None) -> list[int]:
+    scores = dict(boosts or {})
     for ranking, weight in zip(rankings, weights):
         for rank, item in enumerate(ranking):
             scores[item] = scores.get(item, 0.0) + weight / (RRF_K + rank + 1)
-    return sorted(scores, key=lambda i: -scores[i])
+    return sorted(scores, key=lambda i: (-scores[i], i))
+
+
+def lexical_boosts(db: sqlite3.Connection, query: str, path: str | None, rankings: list[list[int]]) -> dict[int, float]:
+    query = query.strip()
+    if "/" in query or query in TEXT_NAMES or Path(query).suffix.lower() in TEXT_SUFFIXES:
+        clause, args = path_clause(path)
+        rows = db.execute(f"SELECT c.id FROM chunks c WHERE c.path=? {clause} ORDER BY c.id LIMIT ?",
+                          (query.removeprefix("./"), *args, CANDIDATES))
+        exact_path = {i: PATH_BOOST for i, in rows}
+        if exact_path:
+            return exact_path
+    match = DEFINITION_QUERY.fullmatch(query)
+    candidates = set().union(*rankings)
+    if not match or not candidates:
+        return {}
+    name = match[1]
+    normalized = name.replace("_", "").casefold()
+    rows = db.execute(f"SELECT id,start,end,segments FROM chunks WHERE id IN ({','.join('?' * len(candidates))})",
+                      sorted(candidates))
+    boosts = {}
+    for cid, start, end, segments in rows:
+        for part in json.loads(segments or "[]"):
+            if part["kind"] != "definition" or not start <= part["start"] <= min(end, start + HIT_LINES - 1):
+                continue
+            names = (part["name"], part["qualified"])
+            if name in names:
+                boosts[cid] = DEFINITION_BOOST
+                break
+            if any(normalized == value.replace("_", "").casefold() for value in names):
+                boosts[cid] = NORMALIZED_DEFINITION_BOOST
+    return boosts
 
 
 def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: int,
@@ -307,12 +383,13 @@ def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: 
     refresh(db, root)
     note = ""
     rankings = [lexical(db, query, path), trigram(db, query, path)]
+    boosts = lexical_boosts(db, query.removeprefix(f"{root}/"), path, rankings)
     if use_dense:
         pending = db.execute("SELECT count(*) FROM chunks WHERE vec IS NULL").fetchone()[0]
         if pending:
             note = f"note: {pending} chunks use lexical retrieval only; run `smart-read index` explicitly to embed them"
         rankings.append(dense(db, query, path))
-    fused = rrf(rankings)
+    fused = rrf(rankings, boosts=boosts)
     return [(i, 1.0 / (n + 1)) for n, i in enumerate(fused[:k])], note
 
 
@@ -416,7 +493,7 @@ def ast_grep_outline(file: Path, lines: list[str]) -> list[tuple[int, int, str]]
 
 def outline(file: Path) -> str:
     lines = file.read_text(encoding="utf-8", errors="replace").splitlines()
-    rows = (ast_grep_outline(file, lines) or segments_of(file.name, lines)) if lines else []
+    rows = ast_grep_outline(file, lines) or [(s.start, s.end, s.label) for s in segments_of(file.name, lines)] if lines else []
     return f"{file} ({len(lines)} lines)\n" + "\n".join(f"{a:>5}-{b:<5} {s}" for a, b, s in rows)
 
 
@@ -475,6 +552,9 @@ def main() -> int:
     except KeyboardInterrupt:
         print("Index/search interrupted; completed embedding batches are saved.", file=sys.stderr)
         return 130
+    except sqlite3.DatabaseError as exc:
+        print(f"{root}: cannot use smart-read cache: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

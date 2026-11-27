@@ -43,7 +43,7 @@ The ordinary single-file modification took 19.5 ms to refresh; index files occup
 
 A local Jina model cache existed, but the dotfiles search database had zero vectors and there was no prebuilt vector index for the pinned corpus. No vectors were created for this run. The optional Semble reference and end-to-end agent task measurements were not run.
 
-## Actual behavior
+## Behavior at W0
 
 | Layer | Source and contract |
 |---|---|

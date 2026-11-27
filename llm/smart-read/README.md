@@ -36,10 +36,16 @@ would otherwise have read every shown file in full. Range reads the agent makes 
    - **BM25** over SQLite FTS5 with Porter stemming. camelCase and snake_case identifiers are split, and symbol and path are weighted 5 and 2.
    - **Trigram** FTS5, for partial identifiers and paths.
    - **Dense cosine** over local ONNX embeddings, computed exactly by brute force.
-3. **Fusion is weighted** BM25 0.7 / trigram 0.3 / dense 1. The top `k` are printed with line numbers, capped at 9,000
-   characters.
+3. **Fusion is weighted** BM25 0.7 / trigram 0.3 / dense 1. Up to 50 results per channel enter fusion, with stable
+   ties on an unchanged index. Full path queries get bounded exact-path candidates. Identifier-shaped queries boost
+   visible Python definitions by name (including qualified names), with a smaller camelCase/snake_case boost.
+   The top `k` are printed with line numbers, capped at 9,000 characters.
 
-The index is one SQLite file per repository under `~/.cache/smart-read`; models live in `~/.cache/smart-read/models` (fastembed defaults to `$TMPDIR`, which macOS purges). Each query re-chunks only files whose mtime or
+The active index is one versioned SQLite file per repository under `~/.cache/smart-read` (or `SMART_READ_CACHE`).
+The first search after upgrading builds the new `*-v1.db` cache under the existing lock. It does not use or delete
+the old `*.db` cache, so reverting the executable still works. Existing vectors are not migrated: the new cache
+works lexically until an explicit `smart-read index`. Both caches can occupy disk until you no longer need rollback.
+Models live in `~/.cache/smart-read/models` (fastembed defaults to `$TMPDIR`, which macOS purges). Each query re-chunks only files whose mtime or
 size changed. Search never creates embeddings or starts background workers: it combines existing embeddings with
 lexical retrieval, including unembedded chunks. `--lexical` skips models entirely. Changing the embedding model
 invalidates existing vectors; only an explicit `smart-read index` rebuilds them.
@@ -64,6 +70,7 @@ the evaluation below.
 
 For the pinned v2 W0 lexical baseline, see [the benchmark and source audit](benchmark/README.md).
 It measures labeled source ranges, rendered context, and CLI/index costs separately.
+The [W1/W2 results](benchmark/w1-w2.md) compare the versioned cache and ranking changes against that baseline.
 
 Run `python eval.py` against your own repositories to reproduce it. It uses the CodeSearchNet protocol on this
 machine's repositories: Python docstrings are stripped from the indexed copy, each docstring's first sentence is the
