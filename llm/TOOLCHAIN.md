@@ -2,6 +2,15 @@
 
 ## 1. Purpose
 
+A small fix can still need careful tracing. Cut work that doesn't change the decision or verify the fix, not work that establishes correctness.
+
+### Default workflow
+
+1. **Find the implementation.** Start with a supplied path, symbol, or failing test. Read known ranges directly; use the retrieval skill when the location or structure is unclear. Resolve third-party API questions only when they affect the fix.
+2. **Trace callers before editing.** Follow references to actual consumers and tests. Read the relevant bodies and contracts, including validation and error paths. Widen the search if an indirect caller or shared contract could change the fix.
+3. **Make the smallest complete fix.** Reuse existing patterns and fix the root cause once. Include affected callers and a regression check where behavior changes; preserve security, accessibility, and data-loss safeguards.
+4. **Run focused checks and review the diff.** Start with the affected tests and required project checks. Broaden validation when focused checks don't cover the change's reach or a failure points beyond it. Inspect the diff, then stop when the requested behavior is covered; report any checks you couldn't run.
+
 | Tool | Layer | Question | Effect |
 |---|---|---|---|
 | **Ponytail** | Solution policy | How much should we build? | Smaller implementations; fewer abstractions/dependencies/files |
@@ -271,18 +280,9 @@ defaults, hook installation, storage and limitations.
 
 ## 8. How the tools reinforce each other
 
-Prevent waste as early as possible — earlier cuts remove downstream work entirely:
+Give the agent the symptom, expected behavior, and any known starting point or constraint. For example: “`GET /users` still returns soft-deleted accounts. Hide them from public listings without changing admin restore.” The policy supplies the workflow; the prompt doesn't need to prescribe tools.
 
-Ponytail (unneeded implementation) → retrieval skill (unneeded reads) → version-matched evidence → RTK (shell-output volume).
-
-**Example — "Deleted users still appear in /users."** Without the stack: broad grep, whole-file reads, patch only the named route, noisy full test run, large logs/diffs over several turns. With it:
-
-1. **Ponytail**: find the root cause, fix it once in the shared path.
-2. **Retrieval skill**: locate the endpoint and shared implementation, then trace callers and tests.
-3. **Official dependency evidence**, only if the fix depends on unresolved third-party behavior.
-4. Read only required bodies and docs; make the smallest root-cause diff.
-5. **RTK** compacts test/git output.
-6. **Ponytail review** checks the diff for accidental abstractions or files.
+Suppose tracing shows that the list and export share a public query, while admin restore uses a separate lookup. Reuse the existing soft-delete filter in the public query rather than patching each route. Check that list and export still include active accounts and omit deleted ones. The caller trace tells you where to fix the bug and which checks to run; RTK keeps the output short, but doesn't decide which checks matter.
 
 ## 9. Configuration ownership
 
@@ -319,14 +319,9 @@ Describe behavior, not install manuals: use bounded source retrieval; version-ma
 
 Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Resolve conflicts in this order: explicit user requirements, applicable agent policy, then Superpowers defaults.
 
-## 12. Task workflow
+To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash llm/ai-install.sh --docs-only` from the repo root before starting a new session.
 
-1. Understand the request.
-2. Use the retrieval dispatcher to locate implementations and trace callers.
-3. Check installed source/help and matching official docs if an API contract remains unresolved.
-4. Apply Ponytail's ladder; edit the fewest files.
-5. Run the narrowest useful validation (RTK compacts output).
-6. Inspect the final diff; `@ponytail-review` for non-trivial changes when available.
+## 12. Session configuration
 
 ### Startup context
 
