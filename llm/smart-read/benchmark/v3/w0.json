@@ -1,0 +1,269 @@
+{
+  "trace": {
+    "queries": 35,
+    "positives": 32,
+    "recall5": 0.78125,
+    "ndcg10": 0.7105390673267539,
+    "matched_budget_1024_recall5": 0.671875,
+    "negatives_with_hits": 1,
+    "latency": {
+      "n": 48,
+      "p50_ms": 71.17312506306916,
+      "p95_ms": 113.93487500026822
+    },
+    "peak_rss_bytes": 51380224,
+    "indexing": {
+      "legacy": {
+        "files": 109,
+        "chunks": 403,
+        "vectors": 0,
+        "refresh_ms": 633.3183749811724,
+        "embedding_ms": 0,
+        "index_bytes": 6504448
+      }
+    },
+    "loss_at_5_all_rows": {
+      "displayed": 36,
+      "below_5": 6,
+      "output_cap": 3,
+      "no_candidate": 5
+    },
+    "packages": {
+      "semble": null,
+      "semble-grammars": null,
+      "model2vec": null,
+      "vicinity": null,
+      "fastembed": null,
+      "numpy": null
+    }
+  },
+  "dev": {
+    "queries": 35,
+    "positives": 30,
+    "recall5": 0.7277777777777777,
+    "ndcg10": 0.6057175388435253,
+    "matched_budget_1024_recall5": 0.6944444444444444,
+    "negatives_with_hits": 5,
+    "latency": {
+      "n": 35,
+      "p50_ms": 41.926790960133076,
+      "p95_ms": 54.67624997254461
+    },
+    "peak_rss_bytes": 59981824,
+    "indexing": {
+      "click": {
+        "files": 160,
+        "chunks": 1007,
+        "vectors": 0,
+        "refresh_ms": 566.8497910955921,
+        "embedding_ms": 0,
+        "index_bytes": 10530816
+      },
+      "sh": {
+        "files": 109,
+        "chunks": 1398,
+        "vectors": 0,
+        "refresh_ms": 582.657583989203,
+        "embedding_ms": 0,
+        "index_bytes": 13742080
+      },
+      "jaffle-shop": {
+        "files": 41,
+        "chunks": 69,
+        "vectors": 0,
+        "refresh_ms": 62.75920895859599,
+        "embedding_ms": 0,
+        "index_bytes": 598016
+      },
+      "bats-core": {
+        "files": 101,
+        "chunks": 225,
+        "vectors": 0,
+        "refresh_ms": 153.62479200121015,
+        "embedding_ms": 0,
+        "index_bytes": 2109440
+      }
+    },
+    "loss_at_5_all_rows": {
+      "displayed": 24,
+      "below_5": 7,
+      "no_candidate": 4
+    },
+    "packages": {
+      "semble": null,
+      "semble-grammars": null,
+      "model2vec": null,
+      "vicinity": null,
+      "fastembed": null,
+      "numpy": null
+    }
+  },
+  "dev-semble": {
+    "queries": 35,
+    "positives": 30,
+    "recall5": 0.42777777777777776,
+    "ndcg10": 0.3375488809261986,
+    "matched_budget_1024_recall5": 0.42777777777777776,
+    "negatives_with_hits": 5,
+    "latency": {
+      "n": 35,
+      "p50_ms": 5.406999960541725,
+      "p95_ms": 39.49679201468825
+    },
+    "peak_rss_bytes": 197050368,
+    "indexing": {
+      "click": {
+        "semble_build_ms": 4833.98345799651,
+        "semble_chunks": 2292
+      },
+      "sh": {
+        "semble_build_ms": 2656.2733340542763,
+        "semble_chunks": 2479
+      },
+      "jaffle-shop": {
+        "semble_build_ms": 199.17408400215209,
+        "semble_chunks": 124
+      },
+      "bats-core": {
+        "semble_build_ms": 388.5112500283867,
+        "semble_chunks": 445
+      }
+    },
+    "loss_at_5_all_rows": {},
+    "packages": {
+      "semble": "0.7.4",
+      "semble-grammars": "0.1.2",
+      "model2vec": "0.10.0",
+      "vicinity": "0.4.6",
+      "fastembed": null,
+      "numpy": "2.5.5"
+    }
+  },
+  "semble": {
+    "queries": 35,
+    "positives": 32,
+    "recall5": 0.484375,
+    "ndcg10": 0.4418779031415207,
+    "matched_budget_1024_recall5": 0.484375,
+    "negatives_with_hits": 3,
+    "latency": {
+      "n": 48,
+      "p50_ms": 3.6474790540523827,
+      "p95_ms": 105.68858403712511
+    },
+    "peak_rss_bytes": 170246144,
+    "indexing": {
+      "legacy": {
+        "semble_build_ms": 4279.27604096476,
+        "semble_chunks": 1247
+      }
+    },
+    "loss_at_5_all_rows": {},
+    "packages": {
+      "semble": "0.7.4",
+      "semble-grammars": "0.1.2",
+      "model2vec": "0.10.0",
+      "vicinity": "0.4.6",
+      "fastembed": null,
+      "numpy": "2.5.5"
+    }
+  },
+  "semble-bm25": {
+    "queries": 35,
+    "positives": 32,
+    "recall5": 0.46875,
+    "ndcg10": 0.41178905177933106,
+    "matched_budget_1024_recall5": 0.46875,
+    "negatives_with_hits": 1,
+    "latency": {
+      "n": 48,
+      "p50_ms": 4.138666961807758,
+      "p95_ms": 67.00804096180946
+    },
+    "peak_rss_bytes": 172244992,
+    "indexing": {
+      "legacy": {
+        "semble_build_ms": 3158.8950409786776,
+        "semble_chunks": 1247
+      }
+    },
+    "loss_at_5_all_rows": {},
+    "packages": {
+      "semble": "0.7.4",
+      "semble-grammars": "0.1.2",
+      "model2vec": "0.10.0",
+      "vicinity": "0.4.6",
+      "fastembed": null,
+      "numpy": "2.5.5"
+    }
+  },
+  "rg-literal": {
+    "queries": 35,
+    "positives": 32,
+    "recall5": 0.21875,
+    "ndcg10": 0.18414966439732414,
+    "matched_budget_1024_recall5": 0.21875,
+    "negatives_with_hits": 1,
+    "latency": {
+      "n": 48,
+      "p50_ms": 39.24841701518744,
+      "p95_ms": 54.92512497585267
+    },
+    "peak_rss_bytes": 38862848,
+    "indexing": {
+      "legacy": {}
+    },
+    "loss_at_5_all_rows": {},
+    "packages": {
+      "semble": null,
+      "semble-grammars": null,
+      "model2vec": null,
+      "vicinity": null,
+      "fastembed": null,
+      "numpy": null
+    }
+  },
+  "rg-normalized": {
+    "queries": 35,
+    "positives": 32,
+    "recall5": 0.5625,
+    "ndcg10": 0.4422408660895601,
+    "matched_budget_1024_recall5": 0.46875,
+    "negatives_with_hits": 1,
+    "latency": {
+      "n": 48,
+      "p50_ms": 44.33764598798007,
+      "p95_ms": 82.3235830757767
+    },
+    "peak_rss_bytes": 64520192,
+    "indexing": {
+      "legacy": {}
+    },
+    "loss_at_5_all_rows": {},
+    "packages": {
+      "semble": null,
+      "semble-grammars": null,
+      "model2vec": null,
+      "vicinity": null,
+      "fastembed": null,
+      "numpy": null
+    }
+  },
+  "cli_pair": {
+    "w0": {
+      "n": 96,
+      "p50_ms": 131.2852084520273,
+      "p95_ms": 399.9827499501407
+    },
+    "w8": {
+      "n": 96,
+      "p50_ms": 125.46275003114715,
+      "p95_ms": 386.2573340302333
+    },
+    "python": "3.13.18",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O"
+  },
+  "engine_sha256": "8e8164ceab92840e3acc26702f548ecdbcfe39d95a837c7e91cdb38e716758b2",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "sqlite": "3.54.1"
+}

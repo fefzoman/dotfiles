@@ -1,0 +1,42 @@
+{
+  "click": {
+    "url": "https://github.com/pallets/click.git",
+    "revision": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "split": "dev"
+  },
+  "jq": {
+    "url": "https://github.com/jqlang/jq.git",
+    "revision": "5c001b18d7237cce1fdba63608732163f978dd23",
+    "split": "eval"
+  },
+  "sh": {
+    "url": "https://github.com/mvdan/sh.git",
+    "revision": "9780540a62e186b4bf02b61752daebbe797afb63",
+    "split": "dev"
+  },
+  "jaffle-shop": {
+    "url": "https://github.com/dbt-labs/jaffle-shop.git",
+    "revision": "5beb145b00f5465ec759cfcdd9745e858818cf95",
+    "split": "dev"
+  },
+  "terraform-aws-vault": {
+    "url": "https://github.com/hashicorp/terraform-aws-vault.git",
+    "revision": "96afcb4ad7166182ef33398d54db5eaa9d1f79c3",
+    "split": "eval"
+  },
+  "execa": {
+    "url": "https://github.com/sindresorhus/execa.git",
+    "revision": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
+    "split": "eval"
+  },
+  "bats-core": {
+    "url": "https://github.com/bats-core/bats-core.git",
+    "revision": "e3175e2f39ef170dccdee3f7a4e404e82a5fd4f7",
+    "split": "dev"
+  },
+  "semble": {
+    "url": "https://github.com/MinishLab/semble.git",
+    "revision": "aaeb5f6d45e703b2e2f082974261d6d4d93098a3",
+    "split": "eval"
+  }
+}

@@ -1,0 +1,68 @@
+{"id": "click-01", "repo": "click", "category": "exact", "query": "_OptionParser._match_long_opt", "targets": [["src/click/parser.py", 363, 363]], "grades": [3], "required": false}
+{"id": "click-02", "repo": "click", "category": "partial", "query": "npack_arg", "targets": [["src/click/parser.py", 51, 51]], "grades": [3], "required": false}
+{"id": "click-03", "repo": "click", "category": "partial", "query": "atch_short_o", "targets": [["src/click/parser.py", 390, 390]], "grades": [3], "required": false}
+{"id": "click-04", "repo": "click", "category": "conceptual", "query": "how does the parser consume positional values into fixed slots", "targets": [["src/click/parser.py", 51, 51]], "grades": [3], "required": false}
+{"id": "click-05", "repo": "click", "category": "conceptual", "query": "ask a user to enter a concealed value interactively", "targets": [["src/click/termui.py", 168, 168]], "grades": [3], "required": false}
+{"id": "click-06", "repo": "click", "category": "multi_file", "query": "where is the password option declared and where is the concealed interactive prompt implemented", "targets": [["src/click/decorators.py", 400, 400], ["src/click/termui.py", 168, 168]], "grades": [3, 2], "required": true}
+{"id": "click-07", "repo": "click", "category": "error_config", "query": "token_normalize_func", "targets": [["src/click/parser.py", 120, 120]], "grades": [3], "required": false}
+{"id": "click-08", "repo": "click", "category": "negative", "query": "lambert orbit determination library", "targets": [], "grades": [], "required": false}
+{"id": "click-09", "repo": "click", "category": "negative", "query": "??? && NOT OR []", "targets": [], "grades": [], "required": false}
+{"id": "jq-01", "repo": "jq", "category": "exact", "query": "jv_parser init definition", "targets": [["src/jv_parse.c", 69, 69]], "grades": [3], "required": false}
+{"id": "jq-02", "repo": "jq", "category": "partial", "query": "rser_fre", "targets": [["src/jv_parse.c", 116, 116]], "grades": [3], "required": false}
+{"id": "jq-03", "repo": "jq", "category": "partial", "query": "ame_local_va", "targets": [["src/execute.c", 100, 100]], "grades": [3], "required": false}
+{"id": "jq-04", "repo": "jq", "category": "conceptual", "query": "reuse local variables owned by an enclosing evaluation frame", "targets": [["src/execute.c", 91, 91], ["src/execute.c", 100, 100]], "grades": [3, 2], "required": false}
+{"id": "jq-05", "repo": "jq", "category": "conceptual", "query": "recognize single-dash and double-dash command arguments", "targets": [["src/main.c", 129, 129]], "grades": [3], "required": false}
+{"id": "jq-06", "repo": "jq", "category": "multi_file", "query": "find the high level group_by wrapper and the native implementation", "targets": [["src/builtin.jq", 6, 6], ["src/builtin.c", 924, 924]], "grades": [3, 2], "required": true}
+{"id": "jq-07", "repo": "jq", "category": "error_config", "query": "\"flatten depth must not be negative\"", "targets": [["src/builtin.jq", 73, 73]], "grades": [3], "required": false}
+{"id": "jq-08", "repo": "jq", "category": "path", "query": "src/jv_parse.c", "targets": [["src/jv_parse.c", 69, 69]], "grades": [3], "required": false}
+{"id": "jq-09", "repo": "jq", "category": "negative", "query": "gradient clipping for a torch optimizer", "targets": [], "grades": [], "required": false}
+{"id": "sh-01", "repo": "sh", "category": "exact", "query": "DefaultExecHandler", "targets": [["interp/handler.go", 174, 174]], "grades": [3], "required": false}
+{"id": "sh-02", "repo": "sh", "category": "partial", "query": "rithmExprTern", "targets": [["syntax/parser_arithm.go", 50, 50]], "grades": [3], "required": false}
+{"id": "sh-03", "repo": "sh", "category": "partial", "query": "acesSeqRe", "targets": [["expand/braces.go", 94, 94]], "grades": [3], "required": false}
+{"id": "sh-04", "repo": "sh", "category": "conceptual", "query": "visit each syntax tree element with a callback", "targets": [["syntax/walk.go", 17, 17]], "grades": [3], "required": false}
+{"id": "sh-05", "repo": "sh", "category": "conceptual", "query": "retry an executable text file as a script if the operating system cannot execute its format", "targets": [["interp/handler.go", 254, 254]], "grades": [3], "required": false}
+{"id": "sh-06", "repo": "sh", "category": "multi_file", "query": "find the shell brace syntax parser and runtime expansion", "targets": [["syntax/braces.go", 22, 22], ["expand/braces.go", 47, 47]], "grades": [3, 2], "required": true}
+{"id": "sh-07", "repo": "sh", "category": "config", "query": "keep comments while parsing shell source", "targets": [["syntax/parser.go", 25, 25]], "grades": [3], "required": false}
+{"id": "sh-08", "repo": "sh", "category": "exact", "query": "RedirOperator.UnmarshalText", "targets": [["syntax/tokens_parse.go", 7, 7]], "grades": [3], "required": false}
+{"id": "sh-09", "repo": "sh", "category": "negative", "query": "renew expired oauth access tokens using a refresh endpoint", "targets": [], "grades": [], "required": false}
+{"id": "jaffle-shop-01", "repo": "jaffle-shop", "category": "exact", "query": "metricflow_time_spine", "targets": [["models/marts/metricflow_time_spine.sql", 1, 4]], "grades": [3], "required": false}
+{"id": "jaffle-shop-02", "repo": "jaffle-shop", "category": "partial", "query": "nt_food_ite", "targets": [["models/marts/orders.sql", 25, 28]], "grades": [3], "required": false}
+{"id": "jaffle-shop-03", "repo": "jaffle-shop", "category": "partial", "query": "st_ordere", "targets": [["models/marts/customers.sql", 22, 23]], "grades": [3], "required": false}
+{"id": "jaffle-shop-04", "repo": "jaffle-shop", "category": "conceptual", "query": "calculate the time of each buyer's earliest and most recent purchase", "targets": [["models/marts/customers.sql", 22, 23]], "grades": [3], "required": false}
+{"id": "jaffle-shop-05", "repo": "jaffle-shop", "category": "conceptual", "query": "enrich individual purchases with merchandise attributes", "targets": [["models/marts/order_items.sql", 55, 59]], "grades": [3], "required": false}
+{"id": "jaffle-shop-06", "repo": "jaffle-shop", "category": "multi_file", "query": "trace order lines from the raw source to the per-order count", "targets": [["models/staging/stg_order_items.sql", 5, 5], ["models/marts/order_items.sql", 5, 5], ["models/marts/orders.sql", 19, 22]], "grades": [3, 2, 2], "required": true}
+{"id": "jaffle-shop-07", "repo": "jaffle-shop", "category": "path", "query": "models/staging/stg_locations.sql", "targets": [["models/staging/stg_locations.sql", 5, 5]], "grades": [3], "required": false}
+{"id": "jaffle-shop-08", "repo": "jaffle-shop", "category": "negative", "query": "snowplow web event attribution window", "targets": [], "grades": [], "required": false}
+{"id": "terraform-aws-vault-01", "repo": "terraform-aws-vault", "category": "exact", "query": "vault_fully_qualified_domain_name", "targets": [["outputs.tf", 1, 3]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-02", "repo": "terraform-aws-vault", "category": "partial", "query": "nsul_cluster_si", "targets": [["variables.tf", 81, 81]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-03", "repo": "terraform-aws-vault", "category": "partial", "query": "ult_elb_dns", "targets": [["outputs.tf", 5, 5]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-04", "repo": "terraform-aws-vault", "category": "conceptual", "query": "which input chooses the machine image for the cluster", "targets": [["variables.tf", 33, 37]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-05", "repo": "terraform-aws-vault", "category": "conceptual", "query": "look up the address clients use to reach the load balancer", "targets": [["outputs.tf", 5, 7]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-06", "repo": "terraform-aws-vault", "category": "multi_file", "query": "where is the vault cluster instantiated and where is its autoscaling group exposed", "targets": [["main.tf", 58, 58], ["outputs.tf", 9, 11]], "grades": [3, 2], "required": true}
+{"id": "terraform-aws-vault-07", "repo": "terraform-aws-vault", "category": "config", "query": "use_default_vpc", "targets": [["variables.tf", 57, 61]], "grades": [3], "required": false}
+{"id": "terraform-aws-vault-08", "repo": "terraform-aws-vault", "category": "negative", "query": "sqlite busy_timeout WAL checkpoint", "targets": [], "grades": [], "required": false}
+{"id": "execa-01", "repo": "execa", "category": "exact", "query": "createDuplex", "targets": [["lib/convert/duplex.js", 21, 21]], "grades": [3], "required": false}
+{"id": "execa-02", "repo": "execa", "category": "partial", "query": "WaitForSubprocessSt", "targets": [["lib/convert/shared.js", 4, 4]], "grades": [3], "required": false}
+{"id": "execa-03", "repo": "execa", "category": "partial", "query": "ormalizeKillSig", "targets": [["lib/terminate/signal.js", 6, 6]], "grades": [3], "required": false}
+{"id": "execa-04", "repo": "execa", "category": "conceptual", "query": "where can stream capture be disabled instead of collecting all output in memory", "targets": [["lib/io/contents.js", 21, 21]], "grades": [3], "required": false}
+{"id": "execa-05", "repo": "execa", "category": "conceptual", "query": "determine whether the capture limit counts bytes or characters", "targets": [["lib/io/max-buffer.js", 30, 31]], "grades": [3], "required": false}
+{"id": "execa-06", "repo": "execa", "category": "multi_file", "query": "default process termination signal and the option validator", "targets": [["lib/arguments/options.js", 93, 93], ["lib/terminate/signal.js", 6, 8]], "grades": [3, 2], "required": true}
+{"id": "execa-07", "repo": "execa", "category": "config", "query": "stripFinalNewline option", "targets": [["lib/arguments/specific.js", 103, 103]], "grades": [3], "required": false}
+{"id": "execa-08", "repo": "execa", "category": "negative", "query": "MIDI note octave difference", "targets": [], "grades": [], "required": false}
+{"id": "bats-core-01", "repo": "bats-core", "category": "exact", "query": "bats_prefix_lines_for_tap_output", "targets": [["lib/bats-core/common.bash", 3, 3]], "grades": [3], "required": false}
+{"id": "bats-core-02", "repo": "bats-core", "category": "partial", "query": "near_reverse_sea", "targets": [["lib/bats-core/common.bash", 69, 69]], "grades": [3], "required": false}
+{"id": "bats-core-03", "repo": "bats-core", "category": "partial", "query": "apture_stack_trac", "targets": [["lib/bats-core/tracing.bash", 11, 11]], "grades": [3], "required": false}
+{"id": "bats-core-04", "repo": "bats-core", "category": "conceptual", "query": "where are failed test call stacks recorded", "targets": [["lib/bats-core/tracing.bash", 11, 11]], "grades": [3], "required": false}
+{"id": "bats-core-05", "repo": "bats-core", "category": "conceptual", "query": "enforce a lower bound on the compatible runner version", "targets": [["lib/bats-core/common.bash", 55, 64]], "grades": [3], "required": false}
+{"id": "bats-core-06", "repo": "bats-core", "category": "multi_file", "query": "where does the parallel runner grab and relinquish concurrency slots", "targets": [["lib/bats-core/semaphore.bash", 45, 45], ["lib/bats-core/semaphore.bash", 61, 61]], "grades": [3, 2], "required": true}
+{"id": "bats-core-07", "repo": "bats-core", "category": "error_config", "query": "\"Could not find library\"", "targets": [["lib/bats-core/test_functions.bash", 123, 123]], "grades": [3], "required": false}
+{"id": "bats-core-08", "repo": "bats-core", "category": "config", "query": "BATS_LIB_PATH path separator", "targets": [["lib/bats-core/test_functions.bash", 26, 26]], "grades": [3], "required": false}
+{"id": "bats-core-09", "repo": "bats-core", "category": "negative", "query": "websocket message compression handshake", "targets": [], "grades": [], "required": false}
+{"id": "semble-01", "repo": "semble", "category": "exact", "query": "resolve_model_name", "targets": [["src/semble/utils.py", 67, 69]], "grades": [3], "required": false}
+{"id": "semble-02", "repo": "semble", "category": "partial", "query": "esolve_chunk", "targets": [["src/semble/utils.py", 21, 21]], "grades": [3], "required": false}
+{"id": "semble-03", "repo": "semble", "category": "partial", "query": "ormat_result", "targets": [["src/semble/utils.py", 39, 39]], "grades": [3], "required": false}
+{"id": "semble-04", "repo": "semble", "category": "conceptual", "query": "combine ranked positions from lexical and vector candidates", "targets": [["src/semble/search.py", 93, 113]], "grades": [3], "required": false}
+{"id": "semble-05", "repo": "semble", "category": "conceptual", "query": "limit file preview to its leading lines without changing reported span", "targets": [["src/semble/utils.py", 56, 59]], "grades": [3], "required": false}
+{"id": "semble-06", "repo": "semble", "category": "multi_file", "query": "where is the default encoder name declared and where is it initialized", "targets": [["src/semble/utils.py", 11, 11], ["src/semble/index/dense.py", 44, 49]], "grades": [3, 2], "required": true}
+{"id": "semble-07", "repo": "semble", "category": "config", "query": "SEMBLE_CACHE_LOCATION", "targets": [["src/semble/cache.py", 65, 65]], "grades": [3], "required": false}
+{"id": "semble-08", "repo": "semble", "category": "negative", "query": "format calendar events as an iCalendar feed", "targets": [], "grades": [], "required": false}
