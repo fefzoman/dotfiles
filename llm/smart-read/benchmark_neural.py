@@ -65,8 +65,9 @@ def run(args, sr, root, cases, db):
     if args.recipe == "body":
         items = [chunks[c][4][:2000] for c in ids]
     arm = args.arm
+    depths = (10, 20, 50, 100) if arm == "jina-maxsim" else (10, 20, 50)
     revision = {"blink": BLINK, "potion": POTION, "bge": BGE, "maxsim": BGE, "cross": MINILM, "splade": SPLADE,
-                "jina": MODELS["jina"][1]}[arm]
+                "jina": MODELS["jina"][1], "jina-maxsim": MODELS["jina"][1]}[arm]
     if args.snapshot.name != revision:
         raise ValueError(f"expected pinned local snapshot {revision}")
     static = arm in ("blink", "potion")
@@ -124,7 +125,7 @@ def run(args, sr, root, cases, db):
     def build():
         if arm == "cross":
             return None
-        if arm == "maxsim":
+        if arm in ("maxsim", "jina-maxsim"):
             for i in range(0, len(ids), args.batch):
                 vecs = token_vectors(*infer(items[i:i + args.batch]))
                 tokens.update(zip(ids[i:i + args.batch], vecs))
@@ -197,7 +198,7 @@ def run(args, sr, root, cases, db):
             if dense_seed:
                 rankings["sparse_hybrid"] = sr.rrf([lex, tri, dense_seed, found], weights=(0.7, 0.3, 1.0, 0.7), boosts=boosts)
         elif base:
-            for depth in (10, 20, 50):
+            for depth in depths:
                 prefix = base[:depth]
 
                 def neural():
@@ -212,8 +213,8 @@ def run(args, sr, root, cases, db):
                 neural_rank = [prefix[i] for i in np.argsort(-np.asarray(raw), kind="stable")]
                 rankings[f"neural{depth}"] = neural_rank + base[depth:]
                 rankings[f"blend{depth}"] = sr.rrf([prefix, neural_rank], weights=(1.0, 1.0)) + base[depth:]
-        if not base and arm in ("maxsim", "cross"):
-            rankings.update({f"{kind}{depth}": [] for depth in (10, 20, 50) for kind in ("neural", "blend")})
+        if not base and arm in ("maxsim", "cross", "jina-maxsim"):
+            rankings.update({f"{kind}{depth}": [] for depth in depths for kind in ("neural", "blend")})
         values = {}
         for key, ranked in rankings.items():
             hits = sr.unique_hits(db, ranked, 10)
@@ -231,7 +232,7 @@ def run(args, sr, root, cases, db):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("arm", choices=("blink", "potion", "bge", "jina", "maxsim", "cross", "splade"))
+    parser.add_argument("arm", choices=("blink", "potion", "bge", "jina", "maxsim", "jina-maxsim", "cross", "splade"))
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--length", type=int, default=128)
     parser.add_argument("--batch", type=int, default=16)
@@ -241,7 +242,7 @@ def main():
     args = parser.parse_args()
     if not (args.snapshot.is_dir() and 1 <= args.threads and 1 <= args.batch and 16 <= args.length <= 512):
         parser.error("expected local model snapshot, positive thread/batch counts and length of 16–512")
-    if args.seed_blink and (args.seed_blink.name != BLINK or args.arm not in ("maxsim", "cross", "splade")):
+    if args.seed_blink and (args.seed_blink.name != BLINK or args.arm not in ("maxsim", "jina-maxsim", "cross", "splade")):
         parser.error("--seed-blink requires the pinned Blink snapshot and a second-stage or sparse arm")
     if args.recipe != "path-symbol-body" and args.arm not in ("blink", "potion"):
         parser.error("representation ablations use a static encoder")

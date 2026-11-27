@@ -248,15 +248,18 @@ def summarize(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path)
+    parser.add_argument("--continuation", action="store_true", help="include the W11 pilot in development runs")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     parser.add_argument("--engine", default=V2)
     args = parser.parse_args()
+    if args.continuation and not args.corpus:
+        parser.error("--continuation requires --corpus")
     os.environ["SMART_READ_SQL_PARSER"] = "regex"
     with tempfile.TemporaryDirectory(prefix="smart-read-ablation-") as tmp:
         work = Path(tmp)
         sr, _ = load_engine(work, args.engine)
         if args.corpus:
-            roots = dict(corpora_at(args.corpus, "dev"))
+            roots = dict(corpora_at(args.corpus, "dev", continuation=args.continuation))
         else:
             cases = load_cases()
             roots = {"corpus": (prepare_corpus(work, cases), cases)}

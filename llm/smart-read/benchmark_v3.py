@@ -15,6 +15,7 @@ import sys
 import tempfile
 from collections import Counter
 from contextlib import ExitStack, closing
+from itertools import zip_longest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -60,7 +61,9 @@ def scores(spans, case):
     values.update(hit5=float(values["recall5"] > 0), graded_ndcg10=sum(
         g / math.log2(rank + 1) for rank, g in gain.items()) / ideal)
     if case.get("required"):
-        values["required5"] = float(values["recall5"] == 1)
+        roles = case.get("roles")
+        values["required5"] = float(all(any(ranks[i] and ranks[i] <= 5 for i in options)
+                                       for options in roles.values()) if roles else values["recall5"] == 1)
     return values
 
 
@@ -68,7 +71,7 @@ def budget_spans(output, notice):
     return snippet_spans(output.removesuffix("\n" + notice) + "\n")
 
 
-def trace(sr, db, root, case, mode):
+def trace(sr, db, root, case, mode, *, audit=False):
     query, targets = case["query"], case["targets"]
     path = case.get("path")
     observed, ms = {}, {}
@@ -105,6 +108,8 @@ def trace(sr, db, root, case, mode):
     chunks = {cid: (p, a, b) for cid, p, a, b in db.execute("SELECT id,path,start,end FROM chunks")}
     clause, args = sr.path_clause(path)
     scoped = set(chunks) if not path else {cid for cid, in db.execute(f"SELECT c.id FROM chunks c WHERE 1 {clause}", args)}
+    if audit:
+        union = list(dict.fromkeys(cid for peers in zip_longest(*channels.values()) for cid in peers if cid is not None))
     evidence = []
     for target in targets:
         stages = {
@@ -113,11 +118,14 @@ def trace(sr, db, root, case, mode):
             "channels": {name: order(ids, chunks, target) for name, ids in channels.items()},
             "fusion_rank": order(fused, chunks, target),
         }
+        if audit:
+            stages["union_rank"] = order(union, chunks, target)
         for name, spans in (("selected_rank", ranked), ("snippet_rank", head), ("display_rank", printed)):
             stages[name] = order(range(len(spans)), dict(enumerate(spans)), target)
         reason = loss(stages)
         evidence.append({"target": target, **stages, "first_loss_at_5": reason})
     return {**case, "evidence": evidence, "ranked": scores(ranked, case), "displayed": scores(printed, case),
+            **({"pool": fused, "union": union, "channels": channels} if audit else {}),
             "hits": len(ranked), "displayed_budgets": {n: scores(s, case) for n, s in budgeted.items()},
             "count": {**{name: len(ids) for name, ids in channels.items()}, "fused": len(fused),
                       "files_discovered": len(observed.get("repo_files", [])), "files_changed": observed.get("refresh", 0),
@@ -198,9 +206,13 @@ def report(rows):
             "query_latency": latency([row["ms"]["search"] for row in rows])}
 
 
-def corpora_at(parent, split):
+def corpora_at(parent, split, *, continuation=False):
     manifest = json.loads((DATA / "v3/repos.json").read_text())
     cases = [json.loads(s) for s in (DATA / "v3/qrels.jsonl").read_text().splitlines()]
+    if continuation:
+        if split != "dev":
+            raise ValueError("continuation queries are development-only")
+        cases.extend(json.loads(s) for s in (DATA / "v3/continuation-dev.jsonl").read_text().splitlines())
     for repo, entry in manifest.items():
         if entry["split"] != split:
             continue
@@ -225,8 +237,11 @@ def main():
     parser.add_argument("--models", type=Path, help="preprovisioned FastEmbed cache; required for vectors")
     parser.add_argument("--corpus", type=Path, help="parent of local corpus checkouts; otherwise run legacy cases")
     parser.add_argument("--split", choices=("dev", "eval"), default="dev")
+    parser.add_argument("--continuation", action="store_true", help="include W11 development pilot queries")
     parser.add_argument("--blink", type=Path, help="preprovisioned Blink model snapshot for pinned Semble")
     args = parser.parse_args()
+    if args.continuation and (not args.corpus or args.split != "dev"):
+        parser.error("--continuation requires a development --corpus")
     semantic = args.mode in ("semantic", "hybrid")
     if semantic and (not args.models or not args.models.is_dir()):
         parser.error("semantic/hybrid baselines require an existing --models cache")
@@ -244,7 +259,7 @@ def main():
             (sr.CACHE / "models").symlink_to(args.models.resolve(), target_is_directory=True)
         if args.corpus:
             try:
-                corpora = dict(corpora_at(args.corpus, args.split))
+                corpora = dict(corpora_at(args.corpus, args.split, continuation=args.continuation))
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 parser.error(str(exc))
         else:
