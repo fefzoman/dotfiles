@@ -21,7 +21,7 @@ import smart_read as sr  # noqa: E402
 
 CLI = [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(Path(sr.__file__).parent)!r}); "
        "import smart_read as sr; "
-       "sr.embedder = lambda: (_ for _ in ()).throw(AssertionError('models disabled in CLI tests')); "
+       "sr.embedder = lambda **kw: (_ for _ in ()).throw(AssertionError('models disabled in CLI tests')); "
        "sys.exit(sr.main())"]
 
 PYTHON = '''import os
@@ -319,16 +319,22 @@ class SmartReadTest(unittest.TestCase):
 
         with contextlib.closing(sr.connect(self.root)) as db:
             sr.refresh(db, self.root)
-            cid = db.execute("SELECT id FROM chunks WHERE path='models/spend.sql'").fetchone()[0]
-            db.execute("UPDATE chunks SET vec=? WHERE id=?", (np.array([1, 0], dtype=np.float32).tobytes(), cid))
+            cid, symbol, content, parser = db.execute(
+                "SELECT c.id,c.symbol,c.content_id,f.parser FROM chunks c JOIN files f USING(path) "
+                "WHERE c.path='models/spend.sql' LIMIT 1"
+            ).fetchone()
+            blob = np.array([1, 0], dtype="<f4").tobytes()
+            key = sr.vector_key("test-model", "models/spend.sql", symbol, content, parser, blob)
+            db.execute("UPDATE chunks SET vec=?,vec_key=? WHERE id=?", (blob, key, cid))
             db.commit()
 
             def no_index(*args, **kwargs):
                 self.fail("search tried to embed chunks")
 
             model = SimpleNamespace(query_embed=lambda queries: iter([[1, 0]]), embed=no_index)
-            with patch.object(sr, "embedder", return_value=model):
+            with patch.object(sr, "embedder", return_value=(model, "test-model", 2)) as load:
                 hits, note = sr.search(db, self.root, "renew token", None, 50)
+                load.assert_called_once_with(local_files_only=True)
             self.assertIn(cid, [hit.cid for hit in hits])
             self.assertTrue(any(hit.path == "auth.py" for hit in hits))
             self.assertIn("smart-read index", note)
@@ -362,7 +368,7 @@ class SmartReadTest(unittest.TestCase):
 
             db.row_factory = row_factory
             output = io.StringIO()
-            with patch.object(sr, "embedder", return_value=SimpleNamespace(embed=embed)), \
+            with patch.object(sr, "embedder", return_value=(SimpleNamespace(embed=embed), "test-model", 2)), \
                  contextlib.redirect_stderr(output):
                 self.assertEqual(sr.embed_pending(db), 130)
             self.assertEqual(sizes, [64, 64, 2])
@@ -379,13 +385,13 @@ class SmartReadTest(unittest.TestCase):
                     raise KeyboardInterrupt
                 return ([1, 0] for _ in texts)
 
-            with patch.object(sr, "embedder", return_value=SimpleNamespace(embed=embed)), \
+            with patch.object(sr, "embedder", return_value=(SimpleNamespace(embed=embed), "test-model", 2)), \
                  contextlib.redirect_stderr(io.StringIO()), self.assertRaises(KeyboardInterrupt):
                 sr.embed_pending(db)
         with contextlib.closing(sr.connect(self.root)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM chunks WHERE vec IS NOT NULL").fetchone()[0], 64)
             model = SimpleNamespace(embed=lambda texts, batch_size: ([1, 0] for _ in texts))
-            with patch.object(sr, "embedder", return_value=model), contextlib.redirect_stderr(io.StringIO()):
+            with patch.object(sr, "embedder", return_value=(model, "test-model", 2)), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(sr.embed_pending(db), 1)
 
     def test_cli_lock_prevents_overlap_and_survives_stale_timestamp(self):
@@ -413,8 +419,9 @@ class SmartReadTest(unittest.TestCase):
             except KeyboardInterrupt:
                 result = None
             self.assertEqual(result, 130)
+        model = SimpleNamespace(embed=lambda texts, batch_size: ([1, 0] for _ in texts))
         with patch.object(sys, "argv", argv), \
-             patch.object(sr, "embedder", return_value=SimpleNamespace(embed=lambda texts, batch_size: ([1, 0] for _ in texts))), \
+             patch.object(sr, "embedder", return_value=(model, "test-model", 2)), \
              contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(sr.main(), 0)
         with contextlib.closing(sr.connect(self.root)) as db:

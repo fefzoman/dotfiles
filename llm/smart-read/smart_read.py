@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ import time
 from collections import defaultdict
 from contextlib import closing
 from dataclasses import dataclass
+from functools import cache
+from importlib.metadata import version as package_version
 from pathlib import Path
 
 EMBED_MODEL = os.environ.get("SMART_READ_EMBED", "jinaai/jina-embeddings-v2-base-code")
@@ -35,7 +38,7 @@ PATH_BOOST, DEFINITION_BOOST, NORMALIZED_DEFINITION_BOOST = 0.02, 0.01, 0.006
 HIT_LINES, OUTPUT_CAP = 40, 9000
 CAP_NOTICE = "… output capped; narrow with --path or -k"
 EMBED_CHARS = 2000
-INDEX_VERSION = 1
+INDEX_VERSION = 2
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".sql", ".j2", ".jinja", ".tf", ".hcl", ".tfvars", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg",
     ".md", ".rst", ".txt", ".sh", ".bash", ".zsh", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java", ".kt", ".scala",
@@ -151,6 +154,83 @@ def boundary_segments(lines: list[str], family: str) -> list[Segment]:
     return [Segment(a, b - 1, lines[a - 1].strip()[:80], kind) for a, b in zip(bounds, bounds[1:]) if b > a]
 
 
+@cache
+def sql_parser():
+    try:
+        from tree_sitter import Language, Parser
+        from tree_sitter_sql import language
+
+        identity = f"sql-tree-sitter-v1/{package_version('tree-sitter')}/{package_version('tree-sitter-sql')}"
+        return Parser(Language(language())), identity
+    except (ImportError, OSError, AttributeError, TypeError, ValueError):
+        return None, "sql-regex-v1"
+
+
+def sql_parser_identity() -> str:
+    return "sql-regex-v1" if os.environ.get("SMART_READ_SQL_PARSER") == "regex" else sql_parser()[1]
+
+
+def sql_tree_segments(root, lines: list[str]) -> list[Segment]:
+    statements = []
+    previous_end = 0
+    for node in root.named_children:
+        if node.type == "comment":
+            continue
+        start = node.start_point.row + 1
+        if start > previous_end:
+            statements.append((start, node))
+        previous_end = node.end_point.row + bool(node.end_point.column)
+    ends = [first - 1 for first, _ in statements[1:]] + [len(lines)]
+    segments = []
+    for (first, node), last in zip(statements, ends):
+        title = lines[first - 1].strip()[:80]
+        body = next((n for n in node.named_children if n.type.startswith("create_")), node)
+        relation = next((n.text.decode() for n in body.named_children if n.type == "object_reference"), None)
+        query = next((n for n in body.named_children if n.type == "create_query"), body)
+        members = []
+        for cte in (n for n in query.named_children if n.type == "cte"):
+            name = next((n.text.decode() for n in cte.named_children if n.type == "identifier"), None)
+            if name:
+                members.append(Segment(cte.start_point.row + 1, cte.end_point.row + bool(cte.end_point.column),
+                                       f"CTE {name}", "section", name, f"{relation}.{name}" if relation else None))
+        segments.append(Segment(first if segments else 1, last, title, "section", members=tuple(members)))
+    return segments
+
+
+def sql_segments(path: str, lines: list[str]) -> list[Segment]:
+    parser = None if os.environ.get("SMART_READ_SQL_PARSER") == "regex" else sql_parser()[0]
+    reason = "parser disabled or unavailable"
+    if parser is not None:
+        source = "\n".join(lines).encode()
+        if len(source) <= MAX_FILE_BYTES:
+            root = parser.parse(source).root_node
+            if not root.has_error and (segments := sql_tree_segments(root, lines)):
+                return segments
+            reason = "no complete SQL syntax tree"
+        else:
+            reason = "file exceeds parser size limit"
+    if os.environ.get("SMART_READ_SQL_DIAGNOSTICS") == "1":
+        print(f"smart-read: {path}: SQL regex fallback ({reason})", file=sys.stderr)
+    return boundary_segments(lines, "sql")
+
+
+def sql_chunk_segments(segment: Segment):
+    if segment.end - segment.start + 1 <= MAX_SEGMENT or not segment.members:
+        yield segment
+        return
+    cursor = segment.start
+    for member in segment.members:
+        start = max(cursor, member.start)
+        if start > member.end:
+            continue
+        if start > cursor:
+            yield Segment(cursor, start - 1, segment.label, segment.kind)
+        yield Segment(start, member.end, f"{member.label} ({segment.label})", member.kind, member.name, member.qualified)
+        cursor = member.end + 1
+    if cursor <= segment.end:
+        yield Segment(cursor, segment.end, segment.label, segment.kind)
+
+
 def label(symbols: list[str]) -> str:
     named = [s for s in dict.fromkeys(symbols) if s != "module"] or ["module"]
     return ", ".join(named[:3]) + (f" +{len(named) - 3}" if len(named) > 3 else "")
@@ -158,6 +238,8 @@ def label(symbols: list[str]) -> str:
 
 def segments_of(path: str, lines: list[str]) -> list[Segment]:
     suffix = Path(path).suffix.lower()
+    if suffix == ".sql":
+        return sql_segments(path, lines)
     segments = python_segments("\n".join(lines)) if suffix in (".py", ".pyi") else None
     if segments is not None:
         # Module-level code between definitions becomes its own segments.
@@ -179,7 +261,10 @@ def chunk_file(path: str, text: str) -> list[Chunk]:
         return []
     # Merge small neighbours so one chunk holds about WINDOW lines.
     merged: list[list] = []
-    for segment in segments_of(path, lines):
+    segments = segments_of(path, lines)
+    if Path(path).suffix.lower() == ".sql":
+        segments = [part for segment in segments for part in sql_chunk_segments(segment)]
+    for segment in segments:
         first, last = segment.start, segment.end
         if merged and last - merged[-1][0] + 1 <= WINDOW and merged[-1][1] - merged[-1][0] < WINDOW // 2:
             merged[-1][1] = last
@@ -230,58 +315,85 @@ def connect(root: Path, memory: bool = False) -> sqlite3.Connection:
         PRAGMA journal_mode=WAL;
         BEGIN;
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
-        CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime REAL, size INTEGER);
+        CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, signature TEXT, size INTEGER, parser TEXT);
         CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY, path TEXT, start INTEGER, end INTEGER,
                                           symbol TEXT, text TEXT, vec BLOB, language TEXT,
-                                          content_id TEXT, segments TEXT);
+                                          content_id TEXT, segments TEXT, vec_key TEXT);
         CREATE INDEX IF NOT EXISTS chunks_path ON chunks(path);
         CREATE VIRTUAL TABLE IF NOT EXISTS lex USING fts5(symbol, path, body, tokenize='porter unicode61');
         CREATE VIRTUAL TABLE IF NOT EXISTS tri USING fts5(body, tokenize='trigram');
         PRAGMA user_version={INDEX_VERSION};
         COMMIT;
             """)
-        if db.execute("SELECT value FROM meta WHERE key='embed'").fetchone() not in (None, (EMBED_MODEL,)):
-            db.execute("UPDATE chunks SET vec=NULL")
-        db.execute("INSERT OR REPLACE INTO meta VALUES('embed', ?)", (EMBED_MODEL,))
     except BaseException:
         db.close()
         raise
     return db
 
 
+def file_signature(info: os.stat_result) -> str:
+    return f"{info.st_dev}:{info.st_ino}:{info.st_mtime_ns}:{info.st_ctime_ns}:{info.st_size}"
+
+
+def read_current(file: Path, root: Path, signature: str) -> bytes | None:
+    try:
+        if not file.resolve().is_relative_to(root.resolve()):
+            return None
+        with open(file, "rb", opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or file_signature(info) != signature:
+                return None
+            raw = stream.read(MAX_FILE_BYTES + 1)
+            if (file_signature(os.fstat(stream.fileno())) == signature
+                    and file_signature(file.stat(follow_symlinks=False)) == signature
+                    and len(raw) == info.st_size):
+                return raw
+    except OSError:
+        return None
+    return None
+
+
 def refresh(db: sqlite3.Connection, root: Path) -> int:
-    """Re-chunk files whose mtime or size changed; returns the number of files re-indexed."""
-    known = {p: (m, s) for p, m, s in db.execute("SELECT path, mtime, size FROM files")}
+    """Re-chunk changed files; publish lexical rows and vector invalidation together."""
+    known = {p: (signature, size, parser) for p, signature, size, parser in db.execute(
+        "SELECT path, signature, size, parser FROM files")}
     current = {}
+    sql_parser = None
     for name in repo_files(root):
         try:
-            stat = (root / name).stat()
+            info = (root / name).stat(follow_symlinks=False)
         except OSError:
             continue
-        if stat.st_size <= MAX_FILE_BYTES:
-            current[name] = (stat.st_mtime, stat.st_size)
+        if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_FILE_BYTES:
+            parser = ""
+            if name.lower().endswith(".sql"):
+                if sql_parser is None:
+                    sql_parser = sql_parser_identity()
+                parser = sql_parser
+            current[name] = (file_signature(info), info.st_size, parser)
     changed = [n for n, sig in current.items() if known.get(n) != sig]
-    for name in [*changed, *(set(known) - set(current))]:
-        ids = [r[0] for r in db.execute("SELECT id FROM chunks WHERE path=?", (name,))]
-        db.executemany("DELETE FROM lex WHERE rowid=?", [(i,) for i in ids])
-        db.executemany("DELETE FROM tri WHERE rowid=?", [(i,) for i in ids])
-        db.execute("DELETE FROM chunks WHERE path=?", (name,))
-        db.execute("DELETE FROM files WHERE path=?", (name,))
-    for name in changed:
-        raw = (root / name).read_bytes()
-        if b"\0" in raw[:4096]:
-            continue
-        language = LANGUAGE.get(Path(name).suffix.lower())
-        for chunk in chunk_file(name, raw.decode("utf-8", "replace")):
-            segments = json.dumps(list(segment_metadata(chunk.segments, chunk.start, chunk.end)))
-            cur = db.execute("INSERT INTO chunks(path,start,end,symbol,text,language,content_id,segments) VALUES(?,?,?,?,?,?,?,?)",
-                             (name, chunk.start, chunk.end, chunk.symbol, chunk.text, language,
-                              hashlib.sha256(chunk.text.encode()).hexdigest(), segments))
-            db.execute("INSERT INTO lex(rowid, symbol, path, body) VALUES(?,?,?,?)",
-                       (cur.lastrowid, split_identifiers(chunk.symbol), split_identifiers(name), split_identifiers(chunk.text)))
-            db.execute("INSERT INTO tri(rowid, body) VALUES(?,?)", (cur.lastrowid, chunk.text))
-        db.execute("INSERT INTO files VALUES(?,?,?)", (name, *current[name]))
-    db.commit()
+    with db:
+        for name in [*changed, *(set(known) - set(current))]:
+            ids = [r[0] for r in db.execute("SELECT id FROM chunks WHERE path=?", (name,))]
+            db.executemany("DELETE FROM lex WHERE rowid=?", [(i,) for i in ids])
+            db.executemany("DELETE FROM tri WHERE rowid=?", [(i,) for i in ids])
+            db.execute("DELETE FROM chunks WHERE path=?", (name,))
+            db.execute("DELETE FROM files WHERE path=?", (name,))
+        for name in changed:
+            raw = read_current(root / name, root, current[name][0])
+            if raw is None:
+                continue
+            if b"\0" not in raw[:4096]:
+                language = LANGUAGE.get(Path(name).suffix.lower())
+                for chunk in chunk_file(name, raw.decode("utf-8", "replace")):
+                    segments = json.dumps(list(segment_metadata(chunk.segments, chunk.start, chunk.end)))
+                    cur = db.execute("INSERT INTO chunks(path,start,end,symbol,text,language,content_id,segments) VALUES(?,?,?,?,?,?,?,?)",
+                                     (name, chunk.start, chunk.end, chunk.symbol, chunk.text, language,
+                                      hashlib.sha256(chunk.text.encode()).hexdigest(), segments))
+                    db.execute("INSERT INTO lex(rowid, symbol, path, body) VALUES(?,?,?,?)",
+                               (cur.lastrowid, split_identifiers(chunk.symbol), split_identifiers(name), split_identifiers(chunk.text)))
+                    db.execute("INSERT INTO tri(rowid, body) VALUES(?,?)", (cur.lastrowid, chunk.text))
+            db.execute("INSERT INTO files VALUES(?,?,?,?)", (name, *current[name]))
     return len(changed)
 
 
@@ -308,45 +420,147 @@ def trigram(db: sqlite3.Connection, query: str, path: str | None) -> list[int]:
     return fts(db, "tri", "bm25(tri)", set(re.findall(r"[\w./-]{3,}", query)), path)
 
 
-def embedder():
+class EmbeddingError(RuntimeError):
+    pass
+
+
+def embedder(*, local_files_only: bool):
     from fastembed import TextEmbedding
 
-    return TextEmbedding(EMBED_MODEL, threads=os.cpu_count(), cache_dir=str(CACHE / "models"))
+    model = TextEmbedding(EMBED_MODEL, threads=os.cpu_count(), cache_dir=str(CACHE / "models"),
+                          local_files_only=local_files_only, lazy_load=True)
+    # FastEmbed 0.9.x does not expose the resolved artifacts through its public API.
+    directory = Path(model.model._model_dir)
+    files = [(str(path.relative_to(directory)), file_signature(info))
+             for path in sorted(directory.rglob("*"))
+             if stat.S_ISREG((info := path.stat()).st_mode)]
+    dimension = model.embedding_size
+    if not files or dimension < 1:
+        raise EmbeddingError("cannot verify the local model artifacts")
+    identity = json.dumps(["fastembed", package_version("fastembed"), EMBED_MODEL, directory.name, files,
+                           dimension, INDEX_VERSION, EMBED_CHARS, "path-symbol-text/l2-unit/little-endian-f32-v1"])
+    return model, hashlib.sha256(identity.encode()).hexdigest(), dimension
+
+
+def vector_key(identity: str, path: str, symbol: str, content: str, parser: str, vector: bytes) -> str:
+    digest = hashlib.sha256(json.dumps([identity, path, symbol, content, parser]).encode())
+    digest.update(vector)
+    return digest.hexdigest()
+
+
+def unit_vector(value, dimension: int):
+    import numpy as np
+
+    vector = np.asarray(value, dtype="<f4")
+    if vector.shape != (dimension,) or not np.isfinite(vector).all():
+        raise EmbeddingError("model returned an incompatible vector")
+    norm = np.linalg.norm(vector.astype(np.float64))
+    if not norm or not np.isfinite(norm):
+        raise EmbeddingError("model returned a zero or non-finite vector")
+    return (vector / norm).astype("<f4")
+
+
+def keyed_vectors(db: sqlite3.Connection, identity: str, dimension: int, path: str | None):
+    clause, args = path_clause(path)
+    for cid, name, symbol, content, parser, vector, key in db.execute(
+        "SELECT c.id,c.path,c.symbol,c.content_id,f.parser,c.vec,c.vec_key "
+        f"FROM chunks c LEFT JOIN files f ON c.path=f.path WHERE c.vec IS NOT NULL {clause}", args
+    ):
+        if (isinstance(vector, bytes) and len(vector) == 4 * dimension
+                and key == vector_key(identity, name, symbol, content, parser, vector)):
+            yield cid, vector
+
+
+def normalized(matrix):
+    import numpy as np
+
+    return np.isfinite(matrix).all(axis=-1) & np.isclose(np.linalg.norm(matrix, axis=-1), 1, atol=1e-4)
+
+
+def valid_vectors(db: sqlite3.Connection, identity: str, dimension: int, path: str | None):
+    import numpy as np
+
+    rows = list(keyed_vectors(db, identity, dimension, path))
+    matrix = np.frombuffer(b"".join(vector for _, vector in rows), dtype="<f4").reshape(len(rows), dimension)
+    valid = normalized(matrix)
+    return [cid for (cid, _), keep in zip(rows, valid) if keep], matrix[valid]
 
 
 def embed_pending(db: sqlite3.Connection) -> int:
-    import numpy as np
+    count, = db.execute("SELECT count(*) FROM chunks").fetchone()
+    if not count:
+        return 0
+    print(f"Loading {EMBED_MODEL} for indexing (Ctrl-C to stop)", file=sys.stderr, flush=True)
+    try:
+        import numpy as np
 
-    total = db.execute("SELECT count(*) FROM chunks WHERE vec IS NULL").fetchone()[0]
+        model, identity, dimension = embedder(local_files_only=False)
+    except Exception:
+        raise EmbeddingError("cannot load the embedding model; check FastEmbed and the local model cache") from None
+    ready = {cid for cid, blob in keyed_vectors(db, identity, dimension, None)
+             if normalized(np.frombuffer(blob, dtype="<f4"))}
+    total = count - len(ready)
     if not total:
         return 0
-    print(f"Embedding 0/{total} chunks; loading {EMBED_MODEL} (Ctrl-C to stop)", file=sys.stderr, flush=True)
-    model = embedder()
     completed, last_id = 0, 0
-    while batch := db.execute("SELECT id, path, symbol, text FROM chunks WHERE vec IS NULL AND id > ? "
-                             "ORDER BY id LIMIT 64", (last_id,)).fetchall():
-        vectors = model.embed([f"{p}\n{s}\n{t}"[:EMBED_CHARS] for _, p, s, t in batch], batch_size=64)
-        db.executemany("UPDATE chunks SET vec=? WHERE id=?",
-                       [(np.asarray(v, dtype=np.float32).tobytes(), i) for (i, *_), v in zip(batch, vectors)])
-        db.commit()
+    while batch := db.execute(
+        "SELECT c.id,c.path,c.symbol,c.text,c.content_id,f.parser FROM chunks c "
+        "LEFT JOIN files f ON c.path=f.path WHERE c.id > ? ORDER BY c.id LIMIT 64", (last_id,)
+    ).fetchall():
         last_id = batch[-1][0]
-        completed += len(batch)
+        pending = [row for row in batch if row[0] not in ready]
+        if not pending:
+            continue
+        texts = [f"{p}\n{s}\n{t}"[:EMBED_CHARS] for _, p, s, t, _, _ in pending]
+        try:
+            vectors = list(model.embed(texts, batch_size=64))
+            if len(vectors) != len(pending):
+                raise EmbeddingError("model returned an incomplete embedding batch")
+            updates = []
+            for (cid, name, symbol, _, content, parser), value in zip(pending, vectors):
+                vector = unit_vector(value, dimension).tobytes()
+                updates.append((vector, vector_key(identity, name, symbol, content, parser, vector), cid))
+        except Exception:
+            raise EmbeddingError("could not embed a complete, valid batch; previous batches were kept") from None
+        with db:
+            db.executemany("UPDATE chunks SET vec=?,vec_key=? WHERE id=?", updates)
+            db.execute("INSERT OR IGNORE INTO meta VALUES('indexed_vectors','1')")
+        completed += len(updates)
         print(f"Embedded {completed}/{total} chunks", file=sys.stderr, flush=True)
     return completed
 
 
-def dense(db: sqlite3.Connection, query: str, path: str | None) -> list[int]:
-    import numpy as np
-
+def semantic(db: sqlite3.Connection, query: str | None, path: str | None, *, enabled: bool = True, loaded=None):
     clause, args = path_clause(path)
-    rows = db.execute(f"SELECT c.id, c.vec FROM chunks c WHERE c.vec IS NOT NULL {clause}", args).fetchall()
-    if not rows:
-        return []
-    # ponytail: exact brute-force cosine; switch to an ANN index (HNSW) past ~100K chunks.
-    matrix = np.frombuffer(b"".join(v for _, v in rows), dtype=np.float32).reshape(len(rows), -1)
-    q = np.asarray(next(iter(embedder().query_embed([query]))), dtype=np.float32)
-    scores = matrix @ q / (np.linalg.norm(matrix, axis=1) * np.linalg.norm(q) + 1e-9)
-    return [rows[i][0] for i in np.argsort(-scores)[:CANDIDATES]]
+    total, stored = db.execute(f"SELECT count(*),count(c.vec) FROM chunks c WHERE 1 {clause}", args).fetchone()
+    if not enabled:
+        return [], "disabled", 0, total
+    if not stored:
+        state = "stale" if total and db.execute("SELECT 1 FROM meta WHERE key='indexed_vectors'").fetchone() else "missing"
+        return [], state, 0, total
+    try:
+        model, identity, dimension = loaded or embedder(local_files_only=True)
+        ids, matrix = valid_vectors(db, identity, dimension, path)
+    except ImportError:
+        return [], "disabled", 0, total
+    except sqlite3.DatabaseError:
+        raise
+    except Exception:
+        return [], "stale", 0, total
+    ready = len(ids)
+    state = "ready" if ready == total else "partial" if ready else "stale"
+    if not ready or query is None:
+        return [], state, ready, total
+    try:
+        vector = unit_vector(next(iter(model.query_embed([query]))), dimension)
+    except Exception:
+        return [], "stale", 0, total
+    scores = matrix @ vector
+    return [ids[i] for i in (-scores).argsort(kind="stable")[:CANDIDATES]], state, ready, total
+
+
+def dense(db: sqlite3.Connection, query: str, path: str | None, *, loaded=None) -> list[int]:
+    return semantic(db, query, path, loaded=loaded)[0]
 
 
 def rrf(rankings: list[list[int]], weights: tuple[float, ...] = RRF_WEIGHTS,
@@ -437,10 +651,10 @@ def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: 
     rankings = [lexical(db, query, path), trigram(db, query, path)]
     boosts = lexical_boosts(db, query.removeprefix(f"{root}/"), path, rankings)
     if use_dense:
-        pending = db.execute("SELECT count(*) FROM chunks WHERE vec IS NULL").fetchone()[0]
-        if pending:
-            note = f"note: {pending} chunks use lexical retrieval only; run `smart-read index` explicitly to embed them"
-        rankings.append(dense(db, query, path))
+        ids, state, ready, total = semantic(db, query, path)
+        if total and state != "ready":
+            note = f"note: semantic {state} ({ready}/{total} ready); run `smart-read index` explicitly to refresh vectors"
+        rankings.append(ids)
     return unique_hits(db, rrf(rankings, boosts=boosts), k), note
 
 
@@ -559,7 +773,14 @@ def ast_grep_outline(file: Path, lines: list[str]) -> list[tuple[int, int, str]]
 
 def outline(file: Path) -> str:
     lines = file.read_text(encoding="utf-8", errors="replace").splitlines()
-    rows = ast_grep_outline(file, lines) or [(s.start, s.end, s.label) for s in segments_of(file.name, lines)] if lines else []
+    rows = []
+    if lines:
+        is_sql = file.suffix.lower() == ".sql"
+        rows = [] if is_sql else ast_grep_outline(file, lines)
+        if not rows:
+            segments = segments_of(file.name, lines)
+            rows = [(s.start, s.end, s.label) for segment in segments
+                    for s in ((segment, *segment.members) if is_sql else (segment,))]
     return f"{file} ({len(lines)} lines)\n" + "\n".join(f"{a:>5}-{b:<5} {s}" for a, b, s in rows)
 
 
@@ -577,6 +798,9 @@ def main() -> int:
     show.add_argument("file")
     build = commands.add_parser("index", help="refresh and embed pending chunks in the foreground (Ctrl-C to stop)")
     build.add_argument("--root")
+    status = commands.add_parser("status", help="refresh lexical rows and report semantic coverage without downloads")
+    status.add_argument("--root")
+    status.add_argument("--lexical", action="store_true", help="report disabled without loading a model")
     commands.add_parser("gain", help="usage and estimated token savings of search and outline calls")
     args = parser.parse_args()
     if args.command == "search" and args.max_tokens is not None and args.max_tokens < 1:
@@ -606,6 +830,10 @@ def main() -> int:
                     files = refresh(db, root)
                     print(f"{root}: {files} files re-chunked", file=sys.stderr, flush=True)
                     print(f"{root}: {embed_pending(db)} chunks embedded")
+                elif args.command == "status":
+                    refresh(db, root)
+                    _, state, ready, total = semantic(db, None, None, enabled=not args.lexical)
+                    print(f"semantic {state} ({ready}/{total} ready)")
                 else:
                     path = args.path
                     if path and Path(path).is_absolute():
@@ -624,6 +852,9 @@ def main() -> int:
         return 130
     except sqlite3.DatabaseError as exc:
         print(f"{root}: cannot use smart-read cache: {exc}", file=sys.stderr)
+        return 1
+    except EmbeddingError as exc:
+        print(f"{root}: {exc}", file=sys.stderr)
         return 1
     return 0
 

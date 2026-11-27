@@ -11,6 +11,7 @@ smart-read search "facebook_spend" --lexical                     # no models: BM
 smart-read search "refresh token" --lexical --max-tokens 1200    # estimated token budget, with a hard byte limit
 smart-read search "refresh token" --lexical --ranges-only       # numbered path/range headers, no source
 smart-read outline models/marts/ad_spend_daily.sql               # symbols with line ranges, no models
+smart-read status                                                # report current semantic coverage, no downloads
 smart-read index                                                 # explicit request only; foreground, Ctrl-C to stop
 smart-read gain                                                  # calls, ranges, files and estimated token savings
 ```
@@ -31,9 +32,9 @@ would otherwise have read every shown file in full. Range reads the agent makes 
 
 1. **Chunks follow symbols.**
    - Python uses `ast`: each function or class is one chunk, and large classes split into their methods.
-   - SQL/Jinja, Terraform, YAML, Markdown and C-like languages split where a definition starts.
+   - Plain SQL can use the optional Tree-sitter SQL pilot. Missing grammar, unsupported syntax, and Jinja use the existing regex boundaries. Terraform, YAML, Markdown and C-like languages keep their existing boundaries.
    - Chunks are merged up to about 60 lines; longer ones split into overlapping 60-line windows.
-   - Files come from `git ls-files` (tracked and untracked, honoring ignores); binary files and files over 512 KB are skipped.
+   - Files come from `git ls-files` (tracked and untracked, honoring ignores). Symlinks, non-regular files, binary files, and files over 512 KB are skipped.
 2. **Three rankings are fused** with Reciprocal Rank Fusion (k = 60):
    - **BM25** over SQLite FTS5 with Porter stemming. camelCase and snake_case identifiers are split, and symbol and path are weighted 5 and 2.
    - **Trigram** FTS5, for partial identifiers and paths.
@@ -51,29 +52,32 @@ UTF-8 byte cap of `min(4 × N, 9000)`, including headers, separators, any notice
 modes cut output at line boundaries and show a cap notice (just `...` if the budget is very small).
 
 The active index is one versioned SQLite file per repository under `~/.cache/smart-read` (or `SMART_READ_CACHE`).
-The first search after upgrading builds the new `*-v1.db` cache under the existing lock. It does not use or delete
-the old `*.db` cache, so reverting the executable still works. Existing vectors are not migrated: the new cache
-works lexically until an explicit `smart-read index`. Both caches can occupy disk until you no longer need rollback.
-Models live in `~/.cache/smart-read/models` (fastembed defaults to `$TMPDIR`, which macOS purges). Each query re-chunks only files whose mtime or
-size changed. Search never creates embeddings or starts background workers: it combines existing embeddings with
-lexical retrieval, including unembedded chunks. `--lexical` skips models entirely. Changing the embedding model
-invalidates existing vectors; only an explicit `smart-read index` rebuilds them.
+The first search after upgrading builds the new `*-v2.db` cache under the existing lock. Older caches are left on disk
+for rollback; their vectors are not reused because they lack identity information. Each query checks file identity,
+including nanosecond change and modification times, and re-chunks changed files. Changing the SQL parser refreshes SQL
+rows without rebuilding unrelated files.
 
-Search and index require a Git repository; a parent folder containing multiple repositories is rejected. `--path`
+Models live in `~/.cache/smart-read/models` by default. Search never downloads a model, embeds repository chunks, or
+starts background workers. Hybrid search uses only validated local vectors and falls back to lexical results if they
+are unavailable. `--lexical` skips models entirely. `smart-read status` checks local coverage and reports the ready
+and total chunk counts; `status --lexical` reports disabled without loading a model. Use an explicit `smart-read index`
+to generate vectors for the current cache.
+
+Search, status, and index require a Git repository; a parent folder containing multiple repositories is rejected. `--path`
 filters search results, not discovery: cd into the actual repository first. `outline` works anywhere. It uses
 [`ast-grep outline`](https://ast-grep.github.io/reference/cli/outline) for symbol and member ranges, falling back to the
-built-in parser if ast-grep is unavailable, returns no symbols, or can't run. Decorated Python files keep the built-in
-parser so the ranges include decorators. This does not change how search chunks files.
+built-in parser if ast-grep is unavailable, returns no symbols, or can't run. SQL uses the same boundary extractor
+for search and outline. Decorated Python files keep the built-in parser so the ranges include decorators.
 
 Indexing runs in the foreground, loads pending text in batches of 64, and prints progress before model loading and
 after each committed batch. Ctrl-C exits with status 130; rerunning resumes the remaining chunks. Model inference
 can still use substantial RAM, which is released when the process exits. Never detach indexing.
-An OS lock is held until the command exits, without a time-based expiry. Concurrent search/index commands in the
+An OS lock is held until the command exits, without a time-based expiry. Concurrent search, status, or index commands in the
 same repository fail with an "index in use" message; retry afterward. The lock file stays on disk but does not
 represent a running process by itself. Completed batches remain saved after interruption.
 
-Models (fastembed, CPU) can be overridden with `SMART_READ_EMBED`; the default was chosen by
-the evaluation below.
+Set `SMART_READ_EMBED` to override the default FastEmbed CPU model. The selected model must expose verifiable local
+artifacts for vector reuse; the default Jina ONNX model does. The evaluation below describes the original model selection.
 
 ## Evaluation
 
@@ -81,6 +85,8 @@ For the pinned v2 W0 lexical baseline, see [the benchmark and source audit](benc
 It measures labeled source ranges, rendered context, and CLI/index costs separately.
 The [W1/W2 results](benchmark/w1-w2.md) compare the versioned cache and ranking changes against that baseline.
 The [W3 results](benchmark/w3.md) measure overlap removal and printed context.
+The [W4 SQL pilot](benchmark/w4.md) documents the optional grammar, fallback, and boundary checks.
+The [W5 lifecycle notes](benchmark/w5.md) document vector identity, coverage states, and cache migration.
 
 Run `python eval.py` against your own repositories to reproduce it. It uses the CodeSearchNet protocol on this
 machine's repositories: Python docstrings are stripped from the indexed copy, each docstring's first sentence is the

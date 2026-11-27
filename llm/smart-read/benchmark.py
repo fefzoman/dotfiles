@@ -208,6 +208,7 @@ def main():
                   packages={name: package(name) for name in ("fastembed", "numpy", "onnxruntime")},
                   peak_child_rss_bytes=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
                   * (1 if sys.platform == "darwin" else 1024),
+                  index_schema=sr.INDEX_VERSION, sql_parser=sr.sql_parser_identity(),
                   candidate_limit=sr.CANDIDATES, rrf_weights=sr.RRF_WEIGHTS[:2], rrf_k=sr.RRF_K,
                   hit_lines=sr.HIT_LINES, output_cap_chars=sr.OUTPUT_CAP, token_estimator="Unicode characters / 4",
                   engine_sha256=hashlib.sha256(Path(sr.__file__).read_bytes()).hexdigest(),

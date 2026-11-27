@@ -70,19 +70,15 @@ def main() -> int:
     print("| Method | MRR@10 | R@1 | R@5 | ms/query |\n|---|---:|---:|---:|---:|")
     report("BM25", lambda q: sr.lexical(db, q, None))
     report("BM25 + trigram", lambda q: sr.rrf([sr.lexical(db, q, None), sr.trigram(db, q, None)]))
-    load_embedder = sr.embedder
     for embed in embeds:
         sr.EMBED_MODEL = embed
-        db.execute("UPDATE chunks SET vec=NULL")
         sr.embed_pending(db)
-        model = load_embedder()
-        sr.embedder = lambda model=model: model
+        model = sr.embedder(local_files_only=True)
         short = embed.split("/")[-1]
-        report(f"dense {short}", lambda q: sr.dense(db, q, None))
-        fused = {q: sr.rrf([sr.lexical(db, q, None), sr.trigram(db, q, None), sr.dense(db, q, None)])
+        report(f"dense {short}", lambda q: sr.dense(db, q, None, loaded=model))
+        fused = {q: sr.rrf([sr.lexical(db, q, None), sr.trigram(db, q, None), sr.dense(db, q, None, loaded=model)])
                  for q, _, _ in queries}
         report(f"hybrid RRF {short}", lambda q: fused[q])
-        sr.embedder = load_embedder
     return 0
 
 
