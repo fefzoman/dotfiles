@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import defaultdict
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,7 @@ RRF_K, CANDIDATES = 60, 50
 RRF_WEIGHTS = (0.7, 0.3, 1.0)
 PATH_BOOST, DEFINITION_BOOST, NORMALIZED_DEFINITION_BOOST = 0.02, 0.01, 0.006
 HIT_LINES, OUTPUT_CAP = 40, 9000
+CAP_NOTICE = "… output capped; narrow with --path or -k"
 EMBED_CHARS = 2000
 INDEX_VERSION = 1
 TEXT_SUFFIXES = {
@@ -78,6 +80,15 @@ class Chunk:
     symbol: str
     text: str
     segments: list[Segment]
+
+
+@dataclass
+class Hit:
+    cid: int
+    path: str
+    start: int
+    end: int
+    score: float
 
 
 def split_identifiers(text: str) -> str:
@@ -378,8 +389,49 @@ def lexical_boosts(db: sqlite3.Connection, query: str, path: str | None, ranking
     return boosts
 
 
+def uncovered(first: int, last: int, shown: list[tuple[int, int]]):
+    for start, end in sorted(shown):
+        if start > last:
+            break
+        if first < start:
+            yield first, start - 1
+        first = max(first, end + 1)
+    if first <= last:
+        yield first, last
+
+
+def unique_hits(db: sqlite3.Connection, ranked: list[int], k: int) -> list[Hit]:
+    if not ranked or k == 0:
+        return []
+    spans = {cid: (path, start, end) for cid, path, start, end in db.execute(
+        f"SELECT id,path,start,end FROM chunks WHERE id IN ({','.join('?' * len(ranked))})", ranked)}
+    seen = set()
+    shown = defaultdict(list)
+    hits = []
+    for cid in ranked:
+        span = spans[cid]
+        if span in seen:
+            continue
+        seen.add(span)
+        path, start, end = span
+        for first, last in uncovered(start, end, shown[path]):
+            hits.append(Hit(cid, path, first, last, 1 / (len(hits) + 1)))
+            shown[path].append((first, min(last, first + HIT_LINES - 1)))
+            if len(hits) == k:
+                break
+        if len(hits) == k:
+            break
+    hits = hits[:k]
+    next_start = {}
+    # A hidden tail must not claim lines displayed by another result.
+    for hit in sorted(hits, key=lambda h: -h.start):
+        hit.end = min(hit.end, next_start.get(hit.path, hit.end + 1) - 1)
+        next_start[hit.path] = hit.start
+    return hits
+
+
 def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: int,
-           use_dense: bool = True) -> tuple[list[tuple[int, float]], str]:
+           use_dense: bool = True) -> tuple[list[Hit], str]:
     refresh(db, root)
     note = ""
     rankings = [lexical(db, query, path), trigram(db, query, path)]
@@ -389,31 +441,45 @@ def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: 
         if pending:
             note = f"note: {pending} chunks use lexical retrieval only; run `smart-read index` explicitly to embed them"
         rankings.append(dense(db, query, path))
-    fused = rrf(rankings, boosts=boosts)
-    return [(i, 1.0 / (n + 1)) for n, i in enumerate(fused[:k])], note
+    return unique_hits(db, rrf(rankings, boosts=boosts), k), note
 
 
-def render(db: sqlite3.Connection, hits: list[tuple[int, float]], note: str) -> str:
+def render(db: sqlite3.Connection, hits: list[Hit], note: str, *,
+           max_tokens: int | None = None, ranges_only: bool = False) -> str:
     out = [note] if note else []
-    for n, (cid, score) in enumerate(hits, 1):
-        path, start, end, symbol, text = db.execute(
-            "SELECT path, start, end, symbol, text FROM chunks WHERE id=?", (cid,)).fetchone()
-        lines = text.splitlines()
+    for n, hit in enumerate(hits, 1):
+        path, start, end = hit.path, hit.start, hit.end
+        header = f"[{n}] {path}:{start}-{end}"
+        if ranges_only:
+            out.append(header)
+            continue
+        origin, symbol, text = db.execute("SELECT start,symbol,text FROM chunks WHERE id=?", (hit.cid,)).fetchone()
+        lines = text.split("\n")[start - origin:end - origin + 1]
         shown = lines[:HIT_LINES]
         body = "\n".join(f"{start + i:>5}  {line}" for i, line in enumerate(shown))
         more = f"\n      … {len(lines) - len(shown)} more lines (read {path} lines {start + len(shown)}-{end})" \
             if len(lines) > len(shown) else ""
-        out.append(f"[{n}] {path}:{start}-{end}  {symbol}  ({score:.2f})\n{body}{more}")
-    text = "\n\n".join(out) or "No matches."
-    return text if len(text) <= OUTPUT_CAP else text[:OUTPUT_CAP] + "\n… output capped; narrow with --path or -k"
+        out.append(f"{header}  {symbol}  ({hit.score:.2f})\n{body}{more}")
+    text = ("\n" if ranges_only else "\n\n").join(out) or "No matches."
+    if max_tokens is None and not ranges_only:
+        return text if len(text) <= OUTPUT_CAP else text[:OUTPUT_CAP] + "\n" + CAP_NOTICE
+    limit = min(OUTPUT_CAP, max_tokens * CHARS_PER_TOKEN if max_tokens is not None else OUTPUT_CAP) - 1
+    encoded = text.encode("utf-8")
+    if len(encoded) <= limit:
+        return text
+    notice = CAP_NOTICE.encode("utf-8")
+    if len(notice) >= limit:
+        return "..."
+    kept = encoded[:limit - len(notice)].rpartition(b"\n")[0].rstrip(b"\n")
+    return kept.decode("utf-8") + "\n" + CAP_NOTICE if kept else CAP_NOTICE
 
 
-def found(db: sqlite3.Connection, hits: list[tuple[int, float]], note: str) -> str:
-    text = render(db, hits, note)
-    ids = [cid for cid, _ in hits]
+def found(db: sqlite3.Connection, hits: list[Hit], note: str, *,
+          max_tokens: int | None = None, ranges_only: bool = False) -> str:
+    text = render(db, hits, note, max_tokens=max_tokens, ranges_only=ranges_only)
+    paths = sorted({hit.path for hit in hits})
     files, size = db.execute(
-        f"SELECT count(*), coalesce(sum(size), 0) FROM files WHERE path IN "
-        f"(SELECT path FROM chunks WHERE id IN ({','.join('?' * len(ids))}))", ids).fetchone()
+        f"SELECT count(*), coalesce(sum(size), 0) FROM files WHERE path IN ({','.join('?' * len(paths))})", paths).fetchone()
     record("search", len(hits), files, size, text)
     return text
 
@@ -505,12 +571,16 @@ def main() -> int:
     find.add_argument("--path", help="limit to a file, directory prefix or glob (repo-relative)")
     find.add_argument("-k", type=int, default=5)
     find.add_argument("--lexical", action="store_true", help="BM25 + trigram only, no models")
+    find.add_argument("--max-tokens", type=int, help="estimated output budget (UTF-8 bytes capped at four per token)")
+    find.add_argument("--ranges-only", action="store_true", help="print path/range headers without source lines")
     show = commands.add_parser("outline", help="symbols of a file with line ranges")
     show.add_argument("file")
     build = commands.add_parser("index", help="refresh and embed pending chunks in the foreground (Ctrl-C to stop)")
     build.add_argument("--root")
     commands.add_parser("gain", help="usage and estimated token savings of search and outline calls")
     args = parser.parse_args()
+    if args.command == "search" and args.max_tokens is not None and args.max_tokens < 1:
+        find.error("--max-tokens must be positive")
     if args.command == "gain":
         print(gain())
         return 0
@@ -541,14 +611,14 @@ def main() -> int:
                     if path and Path(path).is_absolute():
                         path = os.path.relpath(path, root)
                     hits, note = search(db, root, args.query, path, args.k, use_dense=not args.lexical)
-                    print(found(db, hits, note))
+                    print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
     except PermissionError:
         if args.command != "search" or not args.lexical:
             raise
         with closing(connect(root, memory=True)) as db:
             path = os.path.relpath(args.path, root) if args.path and Path(args.path).is_absolute() else args.path
             hits, note = search(db, root, args.query, path, args.k, use_dense=False)
-            print(found(db, hits, note))
+            print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
     except KeyboardInterrupt:
         print("Index/search interrupted; completed embedding batches are saved.", file=sys.stderr)
         return 130

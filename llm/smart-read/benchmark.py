@@ -158,7 +158,7 @@ def baseline(work, cases):
         cold.append(ms)
     with closing(sr.connect(root)) as db:
         db.commit()
-        chunks = {i: (p, a, b) for i, p, a, b in db.execute("SELECT id,path,start,end FROM chunks")}
+        chunks, = db.execute("SELECT count(*) FROM chunks").fetchone()
         for case in cases:
             query, targets = case["query"], case["targets"]
             for _ in range(REPEATS):
@@ -167,7 +167,7 @@ def baseline(work, cases):
                 warm.append(cli_ms)
                 in_process.append(search_ms)
                 assert sr.render(db, hits, note) + "\n" == output, query
-            ranked = [chunks[i] for i, _ in hits]
+            ranked = [(hit.path, hit.start, hit.end) for hit in hits]
             shown = snippet_spans(output)
             rows.append({**case, "ranked": quality(ranked, targets), "displayed": quality(shown, targets),
                          "hits": len(ranked), "duplicates": duplicates(ranked),
@@ -176,7 +176,7 @@ def baseline(work, cases):
                          "estimated_tokens": len(output) / 4, "capped": "… output capped;" in output})
         db_size = sum(p.stat().st_size for p in sr.CACHE.glob("*.db*") if p.suffix != ".db-shm")
         probes = freshness(db, root)
-    return {"revision": REVISION, "files": files, "chunks": len(chunks), "index_bytes": db_size,
+    return {"revision": REVISION, "files": files, "chunks": chunks, "index_bytes": db_size,
             "initial_index": latency(initial), "cold_index_cli": latency(cold), "warm_index_cli": latency(warm),
             "warm_in_process_search": latency(in_process), "freshness": probes,
             "stale_probe_rate": statistics.mean(probe["stale"] for probe in probes.values()),

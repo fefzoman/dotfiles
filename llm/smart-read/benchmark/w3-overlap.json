@@ -1,0 +1,225 @@
+{
+  "control": "633dd2c82485eba9110489f88b15d4497fabb635",
+  "k": 5,
+  "estimate": "Unicode characters / 4",
+  "w2": [
+    {
+      "query": "quarterledger",
+      "targets": [
+        [
+          "quarterledger.py",
+          1,
+          2
+        ],
+        [
+          "quarterledger.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "quarterledger.py",
+          1,
+          40
+        ],
+        [
+          "quarterledger.py",
+          2,
+          41
+        ],
+        [
+          "quarterledger.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 1,
+      "recall": 1.0,
+      "bytes": 6903,
+      "estimated_tokens": 1724.75
+    },
+    {
+      "query": "rollupinvoice",
+      "targets": [
+        [
+          "rollupinvoice.py",
+          1,
+          2
+        ],
+        [
+          "rollupinvoice.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "rollupinvoice.py",
+          1,
+          40
+        ],
+        [
+          "rollupinvoice.py",
+          2,
+          41
+        ],
+        [
+          "rollupinvoice.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 1,
+      "recall": 1.0,
+      "bytes": 6903,
+      "estimated_tokens": 1724.75
+    },
+    {
+      "query": "warehousecarry",
+      "targets": [
+        [
+          "warehousecarry.py",
+          1,
+          2
+        ],
+        [
+          "warehousecarry.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "warehousecarry.py",
+          1,
+          40
+        ],
+        [
+          "warehousecarry.py",
+          2,
+          41
+        ],
+        [
+          "warehousecarry.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 1,
+      "recall": 1.0,
+      "bytes": 6988,
+      "estimated_tokens": 1746.0
+    }
+  ],
+  "w3": [
+    {
+      "query": "quarterledger",
+      "targets": [
+        [
+          "quarterledger.py",
+          1,
+          2
+        ],
+        [
+          "quarterledger.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "quarterledger.py",
+          1,
+          40
+        ],
+        [
+          "quarterledger.py",
+          41,
+          61
+        ],
+        [
+          "quarterledger.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 0,
+      "recall": 1.0,
+      "bytes": 5350,
+      "estimated_tokens": 1337.5
+    },
+    {
+      "query": "rollupinvoice",
+      "targets": [
+        [
+          "rollupinvoice.py",
+          1,
+          2
+        ],
+        [
+          "rollupinvoice.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "rollupinvoice.py",
+          1,
+          40
+        ],
+        [
+          "rollupinvoice.py",
+          41,
+          61
+        ],
+        [
+          "rollupinvoice.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 0,
+      "recall": 1.0,
+      "bytes": 5350,
+      "estimated_tokens": 1337.5
+    },
+    {
+      "query": "warehousecarry",
+      "targets": [
+        [
+          "warehousecarry.py",
+          1,
+          2
+        ],
+        [
+          "warehousecarry.py",
+          63,
+          63
+        ]
+      ],
+      "snippets": [
+        [
+          "warehousecarry.py",
+          1,
+          40
+        ],
+        [
+          "warehousecarry.py",
+          41,
+          61
+        ],
+        [
+          "warehousecarry.py",
+          62,
+          87
+        ]
+      ],
+      "duplicates": 0,
+      "recall": 1.0,
+      "bytes": 5412,
+      "estimated_tokens": 1353.0
+    }
+  ]
+}

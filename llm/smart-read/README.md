@@ -8,6 +8,8 @@ cd /path/to/repository
 smart-read search "where are spend API retries configured" --lexical # agent default, no models
 smart-read search "token refresh" --path src/auth/ -k 3          # file, directory prefix or glob
 smart-read search "facebook_spend" --lexical                     # no models: BM25 + trigram only
+smart-read search "refresh token" --lexical --max-tokens 1200    # estimated token budget, with a hard byte limit
+smart-read search "refresh token" --lexical --ranges-only       # numbered path/range headers, no source
 smart-read outline models/marts/ad_spend_daily.sql               # symbols with line ranges, no models
 smart-read index                                                 # explicit request only; foreground, Ctrl-C to stop
 smart-read gain                                                  # calls, ranges, files and estimated token savings
@@ -39,7 +41,14 @@ would otherwise have read every shown file in full. Range reads the agent makes 
 3. **Fusion is weighted** BM25 0.7 / trigram 0.3 / dense 1. Up to 50 results per channel enter fusion, with stable
    ties on an unchanged index. Full path queries get bounded exact-path candidates. Identifier-shaped queries boost
    visible Python definitions by name (including qualified names), with a smaller camelCase/snake_case boost.
-   The top `k` are printed with line numbers, capped at 9,000 characters.
+   Before taking the top `k`, repeated ranges are dropped and overlaps are clipped to unseen lines.
+   Lower-ranked candidates backfill available slots. The default numbered format and 9,000-character cap are unchanged.
+
+Search shows at most 40 source lines per result. A clipped result keeps the indexed symbol label in its header,
+separate from source lines. Use `--ranges-only` for numbered path/range headers without source text. With
+`--max-tokens N`, smart-read estimates tokens as characters / 4, not with a tokenizer. It enforces a conservative
+UTF-8 byte cap of `min(4 × N, 9000)`, including headers, separators, any notice, and the final newline. The opt-in
+modes cut output at line boundaries and show a cap notice (just `...` if the budget is very small).
 
 The active index is one versioned SQLite file per repository under `~/.cache/smart-read` (or `SMART_READ_CACHE`).
 The first search after upgrading builds the new `*-v1.db` cache under the existing lock. It does not use or delete
@@ -71,6 +80,7 @@ the evaluation below.
 For the pinned v2 W0 lexical baseline, see [the benchmark and source audit](benchmark/README.md).
 It measures labeled source ranges, rendered context, and CLI/index costs separately.
 The [W1/W2 results](benchmark/w1-w2.md) compare the versioned cache and ranking changes against that baseline.
+The [W3 results](benchmark/w3.md) measure overlap removal and printed context.
 
 Run `python eval.py` against your own repositories to reproduce it. It uses the CodeSearchNet protocol on this
 machine's repositories: Python docstrings are stripped from the indexed copy, each docstring's first sentence is the

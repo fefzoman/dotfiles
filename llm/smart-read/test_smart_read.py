@@ -138,13 +138,12 @@ class SmartReadTest(unittest.TestCase):
         self.assertEqual(sr.refresh(db, self.root), 2)
         self.assertEqual(sr.refresh(db, self.root), 0)
         hits, _ = sr.search(db, self.root, "renew the token", None, 3, use_dense=False)
-        path, symbol = db.execute("SELECT path, symbol FROM chunks WHERE id=?", (hits[0][0],)).fetchone()
+        path, symbol = db.execute("SELECT path, symbol FROM chunks WHERE id=?", (hits[0].cid,)).fetchone()
         self.assertEqual(path, "auth.py")
         self.assertTrue(symbol.startswith("def refresh_token"))
         hits, _ = sr.search(db, self.root, "facebook spend", "models/", 3, use_dense=False)
         self.assertTrue(hits)
-        self.assertTrue(all(db.execute("SELECT path FROM chunks WHERE id=?", (i,)).fetchone()[0] == "models/spend.sql"
-                            for i, _ in hits))
+        self.assertTrue(all(hit.path == "models/spend.sql" for hit in hits))
         (self.root / "auth.py").write_text("def other():\n    pass\n")
         self.assertEqual(sr.refresh(db, self.root), 1)
         hits, _ = sr.search(db, self.root, "renew", None, 3, use_dense=False)
@@ -171,7 +170,51 @@ class SmartReadTest(unittest.TestCase):
                                     ("TokenStore.load", method), ("where is refreshToken called", reference)):
                 with self.subTest(query=query):
                     hits, _ = sr.search(db, self.root, query, None, 1, False)
-                    self.assertEqual(hits[0][0], expected)
+                    self.assertEqual(hits[0].cid, expected)
+
+    def test_overlaps_keep_unique_lines_and_backfill_top_k(self):
+        lines = [f"line {i}" for i in range(1, 111)]
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            db.executemany("INSERT INTO chunks(id,path,start,end,symbol,text) VALUES(?,?,?,?,?,?)", [
+                (1, "long.py", 1, 60, "def long_job", "\n".join(lines[:60])),
+                (2, "long.py", 1, 60, "def long_job", "\n".join(lines[:60])),
+                (3, "long.py", 2, 55, "def long_job", "\n".join(lines[1:55])),
+                (4, "long.py", 51, 110, "def long_job", "\n".join(lines[50:])),
+                (5, "other.py", 1, 1, "other", "other()"),
+            ])
+            hits = sr.unique_hits(db, [1, 2, 3, 4, 5], 4)
+            self.assertEqual([(h.cid, h.start, h.end) for h in hits],
+                             [(1, 1, 40), (3, 41, 55), (4, 56, 110), (5, 1, 1)])
+            text = sr.render(db, hits, "")
+            self.assertIn("[2] long.py:41-55  def long_job  (0.50)\n   41  line 41", text)
+            self.assertEqual(text.count("   55  line 55"), 1)
+            hits = sr.unique_hits(db, [4, 1], 2)
+            self.assertEqual([(h.start, h.end) for h in hits], [(51, 110), (1, 50)])
+
+    def test_explicit_budget_keeps_whole_utf8_lines_and_counts_the_newline(self):
+        with contextlib.closing(sr.connect(self.root, memory=True)) as db:
+            db.execute("INSERT INTO chunks(id,path,start,end,symbol,text) VALUES(1,?,?,?,?,?)",
+                       ("é.py", 10, 12, "def show", "é🙂\n" + "🙂" * 10000 + "\n"))
+            hits = sr.unique_hits(db, [1], 1)
+            text = sr.render(db, hits, "", max_tokens=30)
+            self.assertEqual(text.count("é🙂"), 1)
+            self.assertNotIn("   11", text)
+            self.assertIn(sr.CAP_NOTICE, text)
+            self.assertLessEqual(len((text + "\n").encode("utf-8")), 120)
+            self.assertEqual(sr.render(db, hits, "", max_tokens=1), "...")
+            self.assertEqual(sr.render(db, [], "", max_tokens=30), "No matches.")
+            db.execute("UPDATE chunks SET text='one' || char(10) || 'two' || char(10) WHERE id=1")
+            self.assertTrue(sr.render(db, hits, "").endswith("\n   12  "))
+
+    def test_cli_range_only_and_budget_validation(self):
+        command = [*CLI, "search", "--lexical", "--ranges-only", "--max-tokens"]
+        result = subprocess.run([*command, "30", "refresh_token"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"^\[1\] auth\.py:\d+-\d+\n")
+        self.assertNotIn("def refresh_token", result.stdout)
+        result = subprocess.run([*command, "0", "token"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--max-tokens must be positive", result.stderr)
 
     def test_ranked_path_is_exact_bounded_and_respects_filter(self):
         folder = self.root / "a directory"
@@ -206,8 +249,7 @@ class SmartReadTest(unittest.TestCase):
             ):
                 with self.subTest(query=query):
                     hits, _ = sr.search(db, self.root, query, None, 1, use_dense=False)
-                    self.assertEqual(db.execute("SELECT path FROM chunks WHERE id=?", (hits[0][0],)).fetchone(),
-                                     (expected,))
+                    self.assertEqual(hits[0].path, expected)
 
     def test_refresh_indexes_new_files_and_removes_deleted_but_skips_ignored(self):
         (self.root / ".gitignore").write_text("local_only.py\n")
@@ -287,9 +329,8 @@ class SmartReadTest(unittest.TestCase):
             model = SimpleNamespace(query_embed=lambda queries: iter([[1, 0]]), embed=no_index)
             with patch.object(sr, "embedder", return_value=model):
                 hits, note = sr.search(db, self.root, "renew token", None, 50)
-            self.assertIn(cid, [i for i, _ in hits])
-            self.assertTrue(any(db.execute("SELECT path FROM chunks WHERE id=?", (i,)).fetchone()[0] == "auth.py"
-                                for i, _ in hits))
+            self.assertIn(cid, [hit.cid for hit in hits])
+            self.assertTrue(any(hit.path == "auth.py" for hit in hits))
             self.assertIn("smart-read index", note)
 
     def test_cli_rejects_parent_directory_without_creating_cache(self):
