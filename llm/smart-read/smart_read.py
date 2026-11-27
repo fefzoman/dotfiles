@@ -393,9 +393,30 @@ def gain() -> str:
                              "follow-up range reads are not subtracted.")
 
 
+def ast_grep_outline(file: Path, lines: list[str]) -> list[tuple[int, int, str]]:
+    # shortcut: keep Python's decorator ranges until ast-grep includes them.
+    if file.suffix.lower() in (".py", ".pyi") and any(line.lstrip().startswith("@") for line in lines):
+        return []
+    try:
+        result = subprocess.run(["ast-grep", "outline", "--config", os.devnull, "--items", "all",
+                                 "--view", "expanded", "--json=compact", "--", str(file.absolute())],
+                                capture_output=True, encoding="utf-8", check=True, timeout=5)
+        document, = json.loads(result.stdout)
+        rows = []
+        for item in document["items"]:
+            for entry in (item, *item.get("members", [])):
+                start, end = entry["range"]["start"], entry["range"]["end"]
+                first, last = start["line"] + 1, end["line"] + bool(end["column"])
+                if 1 <= first <= last <= len(lines):
+                    rows.append((first, last, " ".join(entry["signature"].split())[:80]))
+        return rows
+    except (OSError, subprocess.SubprocessError, ValueError, LookupError, TypeError, AttributeError):
+        return []
+
+
 def outline(file: Path) -> str:
     lines = file.read_text(encoding="utf-8", errors="replace").splitlines()
-    rows = segments_of(file.name, lines) if lines else []
+    rows = (ast_grep_outline(file, lines) or segments_of(file.name, lines)) if lines else []
     return f"{file} ({len(lines)} lines)\n" + "\n".join(f"{a:>5}-{b:<5} {s}" for a, b, s in rows)
 
 

@@ -109,7 +109,7 @@ No semantic MCP backend or language-server initialization is required.
 - `search "<question>" [--path P] [-k N]` inside the target Git repository:
   - Fuses BM25, trigram, and existing local code embeddings (`jina-embeddings-v2-base-code`); pending chunks use lexical retrieval. Search never creates embeddings or starts workers. Agents default to `--lexical` to avoid loading models.
   - It prints the best line ranges with line numbers.
-- `outline FILE` lists symbols with line ranges.
+- `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. An OS lock prevents overlapping commands in that repository.
 - Model choice and retrieval quality are in `llm/smart-read/README.md`.
 - `read_hint.py`, a PreToolUse hook for Claude Read/Bash and Codex Bash, adds a short note pointing at `smart-read` before a whole-file read of 80 or more lines, including `rtk cat`, `rtk proxy cat` and large skill files; at 300 or more it denies the first such read of that file in a session, and repeating the call goes through. Ranged and piped reads pass through.

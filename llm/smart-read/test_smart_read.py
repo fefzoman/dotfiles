@@ -120,6 +120,31 @@ class SmartReadTest(unittest.TestCase):
         self.assertIn("def refresh_token", text)
         self.assertIn("class TokenStore", text)
 
+    def test_outline_uses_ast_grep_and_keeps_inclusive_ranges(self):
+        file = self.root / "-sample.ts"
+        file.write_text("class Example {\n    work() {}\n}\n\nconst other = 1;\n")
+        member = {"signature": "work()", "range": {"start": {"line": 1}, "end": {"line": 1, "column": 13}}}
+        item = {"signature": "class Example", "range": {"start": {"line": 0}, "end": {"line": 3, "column": 0}},
+                "members": [member]}
+        with patch.object(sr.subprocess, "run", return_value=SimpleNamespace(
+                stdout=json.dumps([{"items": [item]}]))) as run:
+            text = sr.outline(file)
+        command, = run.call_args.args
+        self.assertEqual(command[:2], ["ast-grep", "outline"])
+        self.assertEqual(command[-2:], ["--", str(file)])
+        self.assertIn("1-3     class Example", text)
+        self.assertIn("2-2     work()", text)
+
+    def test_outline_falls_back_for_missing_ast_grep_and_python_decorators(self):
+        file = self.root / "auth.py"
+        with patch.object(sr.subprocess, "run", side_effect=FileNotFoundError) as run:
+            self.assertIn("def refresh_token", sr.outline(file))
+            run.assert_called_once()
+            run.reset_mock()
+            file.write_text("@cached\ndef get():\n    return 1\n")
+            self.assertIn("1-3     def get", sr.outline(file))
+            run.assert_not_called()
+
     def test_search_never_embeds_pending_chunks_or_starts_workers(self):
         for extra in (0, 201):
             with self.subTest(extra=extra), contextlib.closing(sr.connect(self.root)) as db:

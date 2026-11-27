@@ -45,7 +45,10 @@ lexical retrieval, including unembedded chunks. `--lexical` skips models entirel
 invalidates existing vectors; only an explicit `smart-read index` rebuilds them.
 
 Search and index require a Git repository; a parent folder containing multiple repositories is rejected. `--path`
-filters search results, not discovery: cd into the actual repository first. `outline` works anywhere.
+filters search results, not discovery: cd into the actual repository first. `outline` works anywhere. It uses
+[`ast-grep outline`](https://ast-grep.github.io/reference/cli/outline) for symbol and member ranges, falling back to the
+built-in parser if ast-grep is unavailable, returns no symbols, or can't run. Decorated Python files keep the built-in
+parser so the ranges include decorators. This does not change how search chunks files.
 
 Indexing runs in the foreground, loads pending text in batches of 64, and prints progress before model loading and
 after each committed batch. Ctrl-C exits with status 130; rerunning resumes the remaining chunks. Model inference
