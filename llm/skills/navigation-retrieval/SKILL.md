@@ -1,6 +1,6 @@
 ---
 name: navigation-retrieval
-description: Apply for syntax-shape searches, behavior discovery, unclear structure, or unknown source locations. Skip for direct reads, exact text lookups, issue keys and connected tools.
+description: Apply for symbol resolution, syntax-shape searches, behavior discovery, unclear structure, or unknown source locations. Skip for direct reads, exact text lookups, issue keys and connected tools.
 ---
 
 # Choose one route
@@ -12,6 +12,7 @@ Start with supplied paths/identifiers. Reuse evidence; batch independent searche
 | Named file or source | Read directly, using known ranges. |
 | Exact text or filename | Bounded `rg -n -F -m 20 -- 'TEXT' PATH`; filenames: `rg --files -g 'GLOB' PATH`. |
 | Code shape or syntactic relationship | Use [`ast-grep`](references/structural-search.md) for calls, declarations, or nested constructs. |
+| Which definition or references belong to a symbol at a known position | Use the [local language server](references/language-servers.md) for Bash, Python, C/C++, or SQL. |
 | Behavior without an identifier | `smart-read search "behavior" --lexical --path PATH`. |
 | Ambiguous definition boundaries | `smart-read outline FILE`, then `sed` ranges. |
 | Unresolved API contract | Pinned version → installed source/help → matching official docs. See [library lookup](references/library-docs.md) only if unresolved. |

@@ -113,6 +113,7 @@ install_ai_tools() {
     exit 1
   fi
 
+  npm install --global --prefix "$HOME/.local" bash-language-server sqllens-language-server@0.5.0
   curl -fsSL https://claude.ai/install.sh | bash -s latest
   UV_TOOL_BIN_DIR="$HOME/.local/bin" "$(type -P uv)" tool install \
     --python "$PYTHON_VERSION" --reinstall "$SCRIPT_DIR/smart-read"

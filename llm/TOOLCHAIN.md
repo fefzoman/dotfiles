@@ -100,7 +100,8 @@ structure, or unknown sources. Use [ast-grep](skills/navigation-retrieval/refere
 for syntax matches. Neither text nor syntax matches prove symbol identity;
 trace imports, aliases, overrides, callers, and tests before changing shared
 behavior. Use focused tests or report unresolved dynamic edges.
-No semantic MCP backend or language-server initialization is required.
+When symbol identity matters, the [LSP helper](skills/navigation-retrieval/references/language-servers.md)
+starts a local server through headless Neovim. No MCP server or editor session is required.
 
 ### smart-read
 

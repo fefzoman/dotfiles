@@ -57,7 +57,9 @@ class AgentInstallationTests(unittest.TestCase):
                     backup, = profile.glob(".code-retrieval-backup.*/code-retrieval/SKILL.md")
                     self.assertEqual(backup.read_text(), old_skill)
                     for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
-                                 "navigation-retrieval/references/structural-search.md"):
+                                 "navigation-retrieval/references/structural-search.md",
+                                 "navigation-retrieval/references/language-servers.md",
+                                 "navigation-retrieval/scripts/lsp.lua"):
                         self.assertEqual((profile / "skills" / path).read_bytes(),
                                          (SCRIPT_DIR / "skills" / path).read_bytes())
             for name in (".codex", ".codex-work"):

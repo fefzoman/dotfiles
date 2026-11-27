@@ -239,10 +239,11 @@ Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 
 The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
 for text matches. Use ast-grep when syntax matters, such as finding calls or
-nesting, and smart-read to find code by behavior or outline a file. Unresolved
-API contracts use the pinned version, installed source/help, then matching
-official documentation. No documentation MCP or separate documentation CLI is
-required.
+nesting, and smart-read to find code by behavior or outline a file. For symbol
+definitions and references, the skill uses [local language servers](llm/skills/navigation-retrieval/references/language-servers.md)
+for Bash, Python, C/C++, and SQL. Unresolved API contracts use the pinned version,
+installed source/help, then matching official documentation. No documentation MCP
+or separate documentation CLI is required.
 
 To refresh retrieval policies and skills without upgrading unrelated tools, close
 Codex/Claude clients and run from this repository:
