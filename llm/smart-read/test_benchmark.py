@@ -1,7 +1,18 @@
 import math
+import tempfile
 import unittest
+from pathlib import Path
+
 
 class BenchmarkTest(unittest.TestCase):
+    def test_semantic_benchmark_rejects_unpinned_snapshot_before_loading_model(self):
+        from benchmark_semantic import local_model
+
+        with tempfile.TemporaryDirectory() as folder:
+            for mode in ("jina", "static"):
+                with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "expected the local"):
+                    local_model(mode, Path(folder))
+
     def test_ranked_overlap_and_truncated_evidence(self):
         from benchmark import duplicates, judgments, quality, snippet_spans
 

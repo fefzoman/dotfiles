@@ -138,7 +138,7 @@ def summary(rows):
     return result
 
 
-def baseline(work, cases):
+def prepare_corpus(work, cases):
     root = work / "corpus"
     subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", "--", HERE.parents[1], root], check=True)
     subprocess.run(["git", "-C", root, "-c", "core.hooksPath=/dev/null", "checkout", "-q", "--detach", REVISION],
@@ -148,7 +148,11 @@ def baseline(work, cases):
     for case in cases:
         for path, start, end in case["targets"]:
             assert 1 <= start <= end <= len((root / path).read_text().splitlines()), (path, start, end)
+    return root
 
+
+def baseline(work, cases):
+    root = prepare_corpus(work, cases)
     initial, cold, warm, in_process, rows = [], [], [], [], []
     for i in range(5):
         files, ms = timed(run, root, work / f"initial{i}")
@@ -195,12 +199,17 @@ def package(name):
         return None
 
 
-def main():
+def load_cases():
     with (DATA / "queries.tsv").open() as table:
         cases = []
         for row in csv.DictReader(table, delimiter="\t", quoting=csv.QUOTE_NONE, restval=""):
             row["targets"] = judgments(row.pop("judgments"))
             cases.append(row)
+    return cases
+
+
+def main():
+    cases = load_cases()
     with tempfile.TemporaryDirectory(prefix="smart-read-baseline-") as folder:
         report = baseline(Path(folder).resolve(), cases)
     report.update(mode="lexical", k=10, repeat_warm=REPEATS, platform=platform.platform(),

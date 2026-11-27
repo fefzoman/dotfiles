@@ -87,6 +87,7 @@ The [W1/W2 results](benchmark/w1-w2.md) compare the versioned cache and ranking 
 The [W3 results](benchmark/w3.md) measure overlap removal and printed context.
 The [W4 SQL pilot](benchmark/w4.md) documents the optional grammar, fallback, and boundary checks.
 The [W5 lifecycle notes](benchmark/w5.md) document vector identity, coverage states, and cache migration.
+The [W6 encoder comparison](benchmark/w6.md) explains why the faster static model stayed benchmark-only.
 
 Run `python eval.py` against your own repositories to reproduce it. It uses the CodeSearchNet protocol on this
 machine's repositories: Python docstrings are stripped from the indexed copy, each docstring's first sentence is the

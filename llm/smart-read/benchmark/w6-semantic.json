@@ -1,0 +1,211 @@
+{
+  "revision": "18c7b9dad06f23a013cda2790dfc6ab5af702da4",
+  "queries_sha256": "c9bd6947f258a26997d5b63ff810aa0230b13e1526420f3ba9e0d21431346444",
+  "k": 10,
+  "repeat_warm": 2,
+  "sql_parser": "sql-regex-v1",
+  "files": 109,
+  "chunks": 403,
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "python": "3.13.18",
+  "cpu_count": 10,
+  "packages": {
+    "fastembed": "0.9.1",
+    "model2vec": "0.10.0",
+    "model2vec-rs": null,
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0"
+  },
+  "jina": {
+    "heldout": {
+      "all": {
+        "n": 32,
+        "dense": {
+          "recall5": 0.765625,
+          "recall10": 0.8125,
+          "mrr10": 0.6161458333333333,
+          "ndcg10": 0.6404604942940287
+        },
+        "hybrid": {
+          "recall5": 0.78125,
+          "recall10": 0.8125,
+          "mrr10": 0.7223958333333333,
+          "ndcg10": 0.7279696504403413
+        },
+        "displayed": {
+          "recall5": 0.78125,
+          "recall10": 0.78125,
+          "mrr10": 0.7171875,
+          "ndcg10": 0.7168381758432156
+        }
+      },
+      "conceptual": {
+        "n": 6,
+        "dense": {
+          "recall5": 0.6666666666666666,
+          "recall10": 0.6666666666666666,
+          "mrr10": 0.4722222222222222,
+          "ndcg10": 0.5218216255952429
+        },
+        "hybrid": {
+          "recall5": 0.3333333333333333,
+          "recall10": 0.5,
+          "mrr10": 0.3611111111111111,
+          "ndcg10": 0.39270119785133706
+        },
+        "displayed": {
+          "recall5": 0.3333333333333333,
+          "recall10": 0.3333333333333333,
+          "mrr10": 0.3333333333333333,
+          "ndcg10": 0.3333333333333333
+        }
+      }
+    },
+    "dense_query": {
+      "n": 96,
+      "p50_ms": 16.90508343745023,
+      "p95_ms": 28.046875027939677
+    },
+    "hybrid_search": {
+      "n": 96,
+      "p50_ms": 61.1342919874005,
+      "p95_ms": 79.09041608218104
+    },
+    "index_bytes": 7491584,
+    "model": "jinaai/jina-embeddings-v2-base-code",
+    "model_revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+    "dimension": 768,
+    "weight_sha256": "63363fc178428b74620c6f3780cbc7191883fa5c7f84c0945c45eb5c4256733b",
+    "model_bytes": 644080771,
+    "local_loader_ms": 260.5832089902833,
+    "initial_embedding_ms": 99658.16900099162,
+    "incremental": {
+      "files": 1,
+      "chunks": 1,
+      "refresh_ms": 44.301665970124304,
+      "embedding_ms": 66.33370800409466
+    },
+    "peak_rss_bytes": 7110377472
+  },
+  "static": {
+    "heldout": {
+      "all": {
+        "n": 32,
+        "dense": {
+          "recall5": 0.578125,
+          "recall10": 0.6875,
+          "mrr10": 0.48640873015873015,
+          "ndcg10": 0.5153143526283752
+        },
+        "hybrid": {
+          "recall5": 0.75,
+          "recall10": 0.75,
+          "mrr10": 0.6979166666666666,
+          "ndcg10": 0.6953819379764508
+        },
+        "displayed": {
+          "recall5": 0.75,
+          "recall10": 0.75,
+          "mrr10": 0.6979166666666666,
+          "ndcg10": 0.6953819379764508
+        }
+      },
+      "conceptual": {
+        "n": 6,
+        "dense": {
+          "recall5": 0.5,
+          "recall10": 0.5,
+          "mrr10": 0.2,
+          "ndcg10": 0.2747853857295761
+        },
+        "hybrid": {
+          "recall5": 0.3333333333333333,
+          "recall10": 0.3333333333333333,
+          "mrr10": 0.25,
+          "ndcg10": 0.2718216255952429
+        },
+        "displayed": {
+          "recall5": 0.3333333333333333,
+          "recall10": 0.3333333333333333,
+          "mrr10": 0.25,
+          "ndcg10": 0.2718216255952429
+        }
+      }
+    },
+    "dense_query": {
+      "n": 96,
+      "p50_ms": 1.3802500325255096,
+      "p95_ms": 2.2739999694749713
+    },
+    "hybrid_search": {
+      "n": 96,
+      "p50_ms": 26.207854505628347,
+      "p95_ms": 32.12195890955627
+    },
+    "index_bytes": 6586368,
+    "model": "minishlab/potion-code-16M-v2",
+    "model_revision": "e9d2a44ca6a05ac6685f3b23709ea57eb7352d5b",
+    "dimension": 256,
+    "weight_sha256": "75cf7a6c2171b230ad19b1e7d8e0b1aee86da5a02af8e7cacedd9921d227623c",
+    "model_bytes": 33514471,
+    "local_loader_ms": 551.9352919654921,
+    "initial_embedding_ms": 613.7067090021446,
+    "incremental": {
+      "files": 1,
+      "chunks": 1,
+      "refresh_ms": 23.226332967169583,
+      "embedding_ms": 5.919666029512882
+    },
+    "peak_rss_bytes": 201981952
+  },
+  "rows": [
+    {"split":"tune","category":"exact","query":"cache_key","targets":[["llm/smart-read/smart_read.py",176,176]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.14285714285714285,"ndcg10":0.3333333333333333},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"exact","query":"refresh","targets":[["llm/smart-read/smart_read.py",200,200]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"exact","query":"ast_grep_outline","targets":[["llm/smart-read/smart_read.py",396,396]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"exact","query":"embed_pending","targets":[["llm/smart-read/smart_read.py",262,262]],"jina":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.1,"ndcg10":0.2890648263178879},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"exact","query":"split_identifiers","targets":[["llm/smart-read/smart_read.py",66,66]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"exact","query":"python_segments definition","targets":[["llm/smart-read/smart_read.py",89,89]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"partial","query":"_grep_outl","targets":[["llm/smart-read/smart_read.py",396,396]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"partial","query":"dentifier","targets":[["llm/smart-read/smart_read.py",66,66]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"partial","query":"bed_pend","targets":[["llm/smart-read/smart_read.py",262,262]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"partial","query":"ary_segme","targets":[["llm/smart-read/smart_read.py",115,115]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"partial","query":"archive_after","targets":[["bench-fixtures/storage.tf",1,1]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"partial","query":"ead_hint.py","targets":[["llm/read_hint.py",59,59]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"tune","category":"path","query":"llm/read_hint.py","targets":[["llm/read_hint.py",59,59]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}},"static":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.16666666666666666,"ndcg10":0.3562071871080222},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5}}},
+    {"split":"heldout","category":"path","query":"llm/smart-read/pyproject.toml","targets":[["llm/smart-read/pyproject.toml",8,9]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"path","query":"llm/codex/codex-hooks.json","targets":[["llm/codex/codex-hooks.json",15,15]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.1111111111111111,"ndcg10":0.3010299956639812},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"path","query":"bench-fixtures/daily_totals.sql","targets":[["bench-fixtures/daily_totals.sql",6,8]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"error_config","query":"\"index in use by another smart-read command\"","targets":[["llm/smart-read/smart_read.py",455,455]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"error_config","query":"not inside a Git repository","targets":[["llm/smart-read/smart_read.py",163,163]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}},"static":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.14285714285714285,"ndcg10":0.3333333333333333},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}}},
+    {"split":"heldout","category":"error_config","query":"SMART_READ_EMBED","targets":[["llm/smart-read/smart_read.py",22,22]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.0,"recall10":1.0,"mrr10":0.1111111111111111,"ndcg10":0.3010299956639812},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"error_config","query":"output capped; narrow with --path or -k","targets":[["llm/smart-read/smart_read.py",331,331]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"conceptual","query":"what happens when the cache directory cannot be written","targets":[["llm/smart-read/smart_read.py",468,474]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"conceptual","query":"how are changed and removed files reconciled with stored search entries","targets":[["llm/smart-read/smart_read.py",211,218]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":0.0,"recall10":1.0,"mrr10":0.16666666666666666,"ndcg10":0.3562071871080222},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"conceptual","query":"combine keyword and substring result positions into one ranking","targets":[["llm/smart-read/smart_read.py",297,302]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}}},
+    {"split":"heldout","category":"conceptual","query":"find code that splits unusually long definitions into overlapping slices","targets":[["llm/smart-read/smart_read.py",76,86]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"conceptual","query":"compare the direction of a query vector to every stored vector","targets":[["llm/smart-read/smart_read.py",290,294]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.2,"ndcg10":0.38685280723454163},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"conceptual","query":"prevent two commands from updating the same repository database at once","targets":[["llm/smart-read/smart_read.py",451,456]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"conceptual","query":"how does the tool exclude ignored and unsupported files","targets":[["llm/smart-read/smart_read.py",167,173]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"conceptual","query":"how does search keep working with only some vectors present","targets":[["llm/smart-read/smart_read.py",309,316]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"tune","category":"test","query":"test fallback when ast-grep is missing","targets":[["llm/smart-read/test_smart_read.py",138,145]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.5,"ndcg10":0.6309297535714575}}},
+    {"split":"heldout","category":"test","query":"test interrupted index releases lock and can resume","targets":[["llm/smart-read/test_smart_read.py",259,259]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"test","query":"whole read huge file denied once per session test","targets":[["llm/test_read_hint.py",51,51]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.25,"ndcg10":0.43067655807339306}},"static":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":0.3333333333333333,"ndcg10":0.5}}},
+    {"split":"heldout","category":"test","query":"search never embeds pending chunks or starts workers test","targets":[["llm/smart-read/test_smart_read.py",148,148]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"multi_file","query":"read_hint.py who wires whole-file warnings for Claude and Codex","targets":[["llm/agent_config.py",246,253],["llm/codex/codex-hooks.json",15,15]],"jina":{"dense":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.0,"recall10":0.5,"mrr10":0.1111111111111111,"ndcg10":0.18457569677956817},"hybrid":{"recall5":0.5,"recall10":0.5,"mrr10":0.25,"ndcg10":0.2640681225725909},"displayed":{"recall5":0.5,"recall10":0.5,"mrr10":0.25,"ndcg10":0.2640681225725909}}},
+    {"split":"heldout","category":"multi_file","query":"how is smart-read installed and what is its command entry point","targets":[["llm/ai-install.sh",118,119],["llm/smart-read/pyproject.toml",8,9]],"jina":{"dense":{"recall5":0.0,"recall10":0.5,"mrr10":0.16666666666666666,"ndcg10":0.21840743681816419},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}},"static":{"dense":{"recall5":0.5,"recall10":0.5,"mrr10":0.25,"ndcg10":0.2640681225725909},"hybrid":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0},"displayed":{"recall5":0.0,"recall10":0.0,"mrr10":0.0,"ndcg10":0.0}}},
+    {"split":"heldout","category":"multi_file","query":"SMART_READ_CACHE definition and unwritable cache regression test","targets":[["llm/smart-read/smart_read.py",23,23],["llm/smart-read/test_smart_read.py",41,41]],"jina":{"dense":{"recall5":0.5,"recall10":0.5,"mrr10":1.0,"ndcg10":0.6131471927654584},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.8772153153380493},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.8772153153380493}},"static":{"dense":{"recall5":0.5,"recall10":0.5,"mrr10":0.5,"ndcg10":0.38685280723454163},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.8772153153380493},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.8772153153380493}}},
+    {"split":"heldout","category":"multi_file","query":"READ_HINT_MIN_LINES behavior and hint for reading large files test","targets":[["llm/read_hint.py",15,15],["llm/test_read_hint.py",29,29]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.9197207891481876},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":0.5,"recall10":1.0,"mrr10":0.5,"ndcg10":0.5802792108518124},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"sql","query":"orders excluding cancelled_at","targets":[["bench-fixtures/daily_totals.sql",4,4]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"sql","query":"units multiplied by unit price","targets":[["bench-fixtures/daily_totals.sql",2,2]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"sql","query":"total order value grouped by day","targets":[["bench-fixtures/daily_totals.sql",6,8]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"sql","query":"priced_orders CTE and daily_revenue","targets":[["bench-fixtures/daily_totals.sql",1,2],["bench-fixtures/daily_totals.sql",6,8]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":0.6131471927654584}}},
+    {"split":"tune","category":"config","query":"archive_after_days default","targets":[["bench-fixtures/storage.tf",1,3]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"config","query":"GLACIER storage_class transition","targets":[["bench-fixtures/storage.tf",12,15]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"config","query":"aws_s3_bucket_lifecycle_configuration archive settings","targets":[["bench-fixtures/storage.tf",6,10]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"heldout","category":"config","query":"openai.yaml allow_implicit_invocation","targets":[["llm/skills/md-to-html/agents/openai.yaml",2,2],["llm/skills/ui-engineering/agents/openai.yaml",2,2]],"jina":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}},"static":{"dense":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"hybrid":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0},"displayed":{"recall5":1.0,"recall10":1.0,"mrr10":1.0,"ndcg10":1.0}}},
+    {"split":"tune","category":"negative","query":"qzxnonexistentkp","targets":[],"jina":{"dense":{},"hybrid":{},"displayed":{}},"static":{"dense":{},"hybrid":{},"displayed":{}}},
+    {"split":"heldout","category":"negative","query":"???","targets":[],"jina":{"dense":{},"hybrid":{},"displayed":{}},"static":{"dense":{},"hybrid":{},"displayed":{}}},
+    {"split":"heldout","category":"negative","query":"Oceanographic plankton census","targets":[],"jina":{"dense":{},"hybrid":{},"displayed":{}},"static":{"dense":{},"hybrid":{},"displayed":{}}},
+    {"split":"heldout","category":"negative","query":"mars rover wheel calibration","targets":[],"jina":{"dense":{},"hybrid":{},"displayed":{}},"static":{"dense":{},"hybrid":{},"displayed":{}}}
+  ]
+}
