@@ -90,7 +90,7 @@ defaults across the installed interactive tools.
 | btop | Interactive CPU, memory, process, disk, and network monitor | `btop`; press `q` to quit and `?` for help |
 | LazyGit | Interactive Git interface | `lazygit`; in Neovim use `Space lg` |
 | ripgrep (`rg`) | Fast recursive text search that respects `.gitignore` | `rg PATTERN`, `rg PATTERN PATH`, `rg -g '*.py' PATTERN`, `rg --files` |
-| ast-grep | Optional verified structural file discovery; Linux uses the npm CLI | `ast-grep scan --rule RULE.yml --files-with-matches PATH` |
+| ast-grep | Structural search for code patterns; Linux uses the npm CLI | `ast-grep scan --rule RULE.yml --files-with-matches PATH` |
 | fd | Fast file and directory finder | `fd NAME`, `fd -e py`, `fd -t d NAME`; Linux maps `fd` to `fdfind` |
 | tree | Display directory contents as a tree | `tree`, `tree -L 2`, `tree -a` |
 | pstree | Display running processes as a tree; Linux installs it via psmisc | `pstree` |
@@ -237,11 +237,12 @@ Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 
 ## Retrieval and retired-tool cleanup
 
-The `code-retrieval` skill chooses one narrow route: direct file reads, bounded
-`rg` searches, smart-read for behavior discovery/outlines, or an optional verified
-structural filename query. Unresolved API contracts use the pinned version,
-installed source/help, then matching official documentation. No documentation MCP
-or separate documentation CLI is required.
+The `code-retrieval` skill uses direct reads for known files and bounded `rg`
+for text matches. Use ast-grep when syntax matters, such as finding calls or
+nesting, and smart-read to find code by behavior or outline a file. Unresolved
+API contracts use the pinned version, installed source/help, then matching
+official documentation. No documentation MCP or separate documentation CLI is
+required.
 
 To refresh retrieval policies and skills without upgrading unrelated tools, close
 Codex/Claude clients and run from this repository:

@@ -1,6 +1,6 @@
 ---
 name: code-retrieval
-description: Apply for behavior discovery, unclear structure, or unknown source locations. Skip for named sources, known identifiers/ranges, issue keys and connected tools.
+description: Apply for syntax-shape searches, behavior discovery, unclear structure, or unknown source locations. Skip for direct reads, exact text lookups, issue keys and connected tools.
 ---
 
 # Choose one route
@@ -11,7 +11,7 @@ Start with supplied paths/identifiers. Reuse evidence; batch independent searche
 |---|---|
 | Named file or source | Read directly, using known ranges. |
 | Exact text or filename | Bounded `rg -n -F -m 20 -- 'TEXT' PATH`; filenames: `rg --files -g 'GLOB' PATH`. |
-| Repeated structural file discovery with a verified query | Optional [structural search](references/structural-search.md); otherwise use `rg` and the installed parser. |
+| Code shape or syntactic relationship | Use [`ast-grep`](references/structural-search.md) for calls, declarations, or nested constructs. |
 | Behavior without an identifier | `smart-read search "behavior" --lexical --path PATH`. |
 | Ambiguous definition boundaries | `smart-read outline FILE`, then `sed` ranges. |
 | Unresolved API contract | Pinned version → installed source/help → matching official docs. See [library lookup](references/library-docs.md) only if unresolved. |

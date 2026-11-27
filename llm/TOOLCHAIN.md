@@ -94,10 +94,12 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 
 ## 4. Local code retrieval
 
-Use bounded `rg`/`sed` reads for known identifiers without loading the retrieval
-skill. Load it for behavior discovery, unclear structure or unknown sources. Trace imports, aliases,
-overrides, callers, and tests before changing shared behavior. Text matches do
-not prove symbol identity; use focused tests or report unresolved dynamic edges.
+Use bounded `rg`/`sed` reads for known identifiers when text matches suffice.
+Load the retrieval skill for syntax-shape queries, behavior discovery, unclear
+structure, or unknown sources. Use [ast-grep](skills/code-retrieval/references/structural-search.md)
+for syntax matches. Neither text nor syntax matches prove symbol identity;
+trace imports, aliases, overrides, callers, and tests before changing shared
+behavior. Use focused tests or report unresolved dynamic edges.
 No semantic MCP backend or language-server initialization is required.
 
 ### smart-read

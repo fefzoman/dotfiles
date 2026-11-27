@@ -50,8 +50,10 @@ class AgentInstallationTests(unittest.TestCase):
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")),
                                     str(profile / "RTK.md"), reference))
                     self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
-                    self.assertEqual((profile / "skills/ui-engineering/SKILL.md").read_bytes(),
-                                     (SCRIPT_DIR / "skills/ui-engineering/SKILL.md").read_bytes())
+                    for path in ("ui-engineering/SKILL.md", "code-retrieval/SKILL.md",
+                                 "code-retrieval/references/structural-search.md"):
+                        self.assertEqual((profile / "skills" / path).read_bytes(),
+                                         (SCRIPT_DIR / "skills" / path).read_bytes())
             for name in (".codex", ".codex-work"):
                 self.assertEqual((home / name / "config.toml").read_text(), original)
                 entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "hooks.json"))))
