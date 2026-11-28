@@ -413,6 +413,10 @@ shows that the selective arm stayed direct; differences in tokens and timing
 cannot establish an engine or replay advantage. It does not justify changing
 the renderer, caches, or language-server startup.
 
+Across all attempts, B2 and S respectively had median total input of 468,798
+and 579,434 tokens, 16 and 19 model cycles, and 15 and 18 completed tool calls
+per task. Lower uncached input alone does not show lower context use.
+
 ### O6 first optimization
 
 The recovery task exposed duplicate verification, not an engine bottleneck.
@@ -435,6 +439,61 @@ time across both stages, and reject the change if final required-check
 coverage or independent acceptance worsens. This pilot predates the new
 guidance; it does not measure the change's savings. Do not change renderers,
 caches, or LSP startup without separate evidence.
+
+### C0–C2 closeout
+
+The [shared navigation skill](../llm/skills/navigation-retrieval/SKILL.md#verify-and-stop)
+already implements the handoff rule. Against
+`ae220ed`, commit `1ad3010` adds one paragraph on reusing valid baseline
+checks for an unchanged discovery-only handoff and separates it from the
+existing final-check paragraph. “Valid” requires a known command, scope,
+passing outcome, and matching relevant source, policy, dependencies, runtime
+and configuration. A clean preflight cannot prove a seeded tree passes. If
+provenance is uncertain, a defect needs reproduction, or the stage explicitly
+requires a check, run the applicable checks rather than assuming freshness.
+
+The global instructions still start with direct reads, and the installer
+shares the skill across Codex and Claude without requiring engine use.
+The existing verification path still requires a reviewed policy hash and
+rejects stale worktree or policy results; the required suites are unchanged.
+A local preflight resolved Python 3.13.18 with `tomllib` both in the parent
+and via a bare child `python3` on the shim-first PATH. This did not exercise
+live profiles or repeat the O5 agent-command smoke.
+
+**O5 phase correction (annotation v1).** The historical operator collector's
+`summarize.latest_checks` used the largest completed file-change item number
+as a boundary, defaulting to zero when there was none. That mislabeled
+checks in the absence of edit events as `after-edit`; the runner's separate
+start/end fingerprint comparison was not part of the classifier. For these
+attempts, the annotation below supersedes `check_attempts.*.phase` and
+removes post-edit credit from the corresponding stage's `checks` entries:
+
+| Run | Stage | Corrected phase | Passing suite attempts | Sum of suite seconds |
+|---|---:|---|---:|---:|
+| T5-1-S | 1 | `baseline/no-edit` | 4 | 67.761 |
+| T5-3-B2 | 1 | `baseline/no-edit` | 4 | 58.668 |
+| T5-3-S | 1 | `baseline/no-edit` | 4 | 62.383 |
+
+All three recorded the engine, compact-warning, idle and Codex idle suites
+on the seeded discovery tree, not the clean preflight tree or the final
+implementation. The annotation rests on the recorded commands and file-change
+events as well as the matching endpoint fingerprints. Matching endpoints
+alone cannot rule out edit/revert. A check completed before the first edit is
+`before-edit`; a check started after a completed edit is `after-edit` only
+when no edit overlaps it. Use `unknown` when the ordering or edit evidence is
+insufficient. Even a genuine post-edit pass earns final-state credit only
+when it covers the required suite after the last relevant edit, with no
+subsequent change invalidating it.
+
+The read-only audit confirmed that all 18 implementation stages had their
+required full-suite passes after the last recorded relevant edit, including
+the separate second stages of the six T5 runs. The annotation does not
+promote any discovery-stage check or change any exit, acceptance outcome,
+or raw record. The legacy collector and JSONL are historical artifacts;
+unannotated phase labels from that collector are not a final-state gate.
+No new model run was performed. The reuse guidance's effect on verification
+frequency, tokens and task wall time remains unmeasured; the timing failures
+remain separate.
 
 ## Historical Phase 0–5 report
 
