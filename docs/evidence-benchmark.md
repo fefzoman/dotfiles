@@ -1,7 +1,7 @@
 # Evidence engine: benchmark and acceptance results
 
 This report preserves historical experiments, procedures and corrections.
-See [final adoption](../README.md#final-adoption) for the current
+See [final adoption](../llm/evidence-engine/README.md#final-adoption) for the current
 workflow and closure decision; the follow-up recipes below are not active plans.
 
 ## Frozen adaptive-workflow pilot
@@ -322,7 +322,7 @@ change the fixture's policy to get an engine `verified` label.
    per-run writable state directory and reuse it for T5's second stage only.
 2. Before counted runs, do a separately authorized smoke session using the same
    launch options and path setup. In a command tool **inside** each intended agent
-   environment, run the [runtime preflight](../README.md#preflight-once-per-environment)
+   environment, run the [runtime preflight](../llm/evidence-engine/README.md#preflight-once-per-environment)
    (B2 runs the interpreter/child and command checks without engine discovery),
    then the frozen compact-warning and both idle-compaction commands. In S also
    run installed `doctor` and a small investigation on a scratch fixture.
