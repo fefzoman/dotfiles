@@ -9,6 +9,39 @@ identity is ambiguous. Use the engine when combined evidence, impact analysis,
 or session recovery saves work. Shared contracts still require worktree-wide
 caller discovery, including relevant untracked files, whichever route you use.
 
+### Final adoption
+
+Implementation and planned optimization are closed. Direct investigation is
+the default; AST and LSP are selective, and smart-read retains its existing
+lookup and indexing capabilities. The engine remains optional, with evidence
+persistence, provenance and replay, impact analysis, freshness checks and
+policy-driven verification intact. The
+[shared navigation skill](../llm/skills/navigation-retrieval/SKILL.md)
+is the operational guide for both clients. No new orchestration, persistent
+language servers, caches, or renderer work is planned.
+
+In [isolated command comparisons](evidence-benchmark.md#discovery-comparison),
+one engine invocation replaced three or four manual discovery commands on
+the tested fixtures, but returned more initial output. The earlier
+[model-backed experiments](evidence-benchmark.md#model-backed-pilot-results)
+did not establish engine-specific token savings. Runtime stabilization and
+revised instructions preceded better scope discipline and final-check
+coverage in the [18-task selective pilot](evidence-benchmark.md#o5-matched-results);
+that comparison does not establish cause. Neither pilot arm invoked the
+engine, so those runs do not validate an engine or replay advantage.
+Stage-aware reuse is implemented as guidance, but its efficiency is
+unmeasured. The [O5 closeout](evidence-benchmark.md#c0c2-closeout) records
+the phase correction separately from the raw records. Timing failures remain
+separate; correct the historical collector before relying on it again.
+
+The implementation, adaptive-delivery and selective-optimization plans are
+historical; deferred items are not an active backlog. Reopen only if everyday
+use reveals a recurring problem (excessive context, repeated discovery or
+checks, missed callers, failed recovery, slow execution, or scope and
+completion violations). Establish a baseline for that problem and select the
+smallest change that preserves correctness. No further benchmark campaign is
+scheduled.
+
 ### Preflight once per environment
 
 EEE requires Python 3.11+, Git and ripgrep. Dotfiles base setup provides the
@@ -18,6 +51,15 @@ both clients. Retrieval-only and docs-only intentionally leave saved profile
 settings alone. If a client starts with a different PATH, set it in the same
 command environment as verification; an absolute interpreter by itself does
 not fix bare `python3` calls in approved checks or their children.
+
+For an existing installation, use the
+[retrieval-only refresh](../README.md#retrieval-and-retired-tool-cleanup)
+after closing running clients. It installs the shared skill and engine
+without upgrading tools or rewriting saved profile settings. If a saved
+Codex command PATH resolves a different Python, put the shim directory
+first in that PATH, preserving the other entries. Restart the client after
+refreshing. A disposable-home installation or operator-shell check does not
+verify live profile loading.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
@@ -194,6 +236,11 @@ python3 -m unittest discover -s llm/codex -p test_idle_compact.py
 ```
 
 Check the current policy and repository instructions before selecting checks.
+Separate environment preflight from verification on a known source state.
+Reuse valid baseline results only at an unchanged discovery handoff; use a
+targeted check when reproducing a defect or resolving a gap. The
+[shared skill](../llm/skills/navigation-retrieval/SKILL.md#verify-and-stop)
+defines the reuse conditions.
 Review the task-relative diff including relevant untracked files, preserve
 user changes, and rerun affected checks after further edits. An engine
 `verified` result covers the selected checks, not task semantics. Call the
@@ -201,7 +248,7 @@ task complete only when the requested behavior, scope and required checks
 are verified on the final state; distinguish failed, blocked and unexercised
 behavior in the report.
 
-## Implementation checkpoints
+## Historical implementation checkpoints
 
 **Phase 0:** See the [tool inventory and baseline](tool-inventory.md).
 

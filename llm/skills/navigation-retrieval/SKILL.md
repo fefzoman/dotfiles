@@ -69,9 +69,13 @@ Never install tools, download models, or run embedding `smart-read index` withou
 Narrow paths first: `rg -m` caps matches per file, not globally. Use `-l` for filenames. Missing hits require checking scope, file types and ignore rules. Trace callers/tests before editing shared code; search rankings, graph neighbors, and clipped snippets are discovery evidence, not proof of complete references or behavior.
 
 Stop discovery when the behavior, affected callers, tests and material gaps are
-understood. At an unchanged, discovery-only handoff, reuse valid baseline
-checks. Rerun only when required at that stage or needed to resolve a concrete
-question; baseline results never replace final-state verification.
+understood. At an unchanged, discovery-only handoff, reuse passing baseline
+checks only when their command, scope, and relevant source, dependencies,
+policy, runtime and configuration are known to match. Preflight checks the
+environment; a pass on a clean revision does not reproduce a seeded defect.
+Run checks required at that stage or needed to resolve a concrete gap,
+including targeted defect reproduction. Baseline results never replace
+required final-state checks.
 
 Review the task-relative diff, including relevant untracked files,
 and run all applicable required checks, directly or via a reviewed engine

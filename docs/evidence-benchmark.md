@@ -1,5 +1,9 @@
 # Evidence engine: benchmark and acceptance results
 
+This report preserves historical experiments, procedures and corrections.
+See [final adoption](evidence-engine.md#final-adoption) for the current
+workflow and closure decision; the follow-up recipes below are not active plans.
+
 ## Frozen adaptive-workflow pilot
 
 The Phase 0–5 control is `0066d442763fea4e2afc3fd60889dd1c4705a0e3`.
