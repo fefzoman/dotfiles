@@ -113,7 +113,8 @@ check "Sourcing AI configuration loads functions without running the installer" 
 
 rtk_dir="$(dirname "$(command -v rtk)")"
 check "RTK produces valid Codex rewrites and respects bypasses" "RTK Codex hook contract is invalid" \
-  python -m unittest discover -s "$SCRIPT_DIR/codex" -p test_codex_rtk_hook.py
+  env PYTHONPATH="$SCRIPT_DIR/..${PYTHONPATH:+:$PYTHONPATH}" \
+  python -m unittest llm.codex.test_codex.CodexRtkHookTest
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   check "Codex RTK and compact-warning hooks are configured in $profile" \
     "Codex RTK or compact-warning hooks are invalid in $profile" \

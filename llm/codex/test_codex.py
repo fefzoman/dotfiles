@@ -6,12 +6,136 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
 from llm import agent_config, idle_compact as ic
+from llm.agent_config import CODEX_STATUSLINE, codex_statusline
+from llm.codex import codex_compact_warning as compact_warning
+
+
+class CodexStatuslineTest(unittest.TestCase):
+    def test_upgrades_default_with_used_tokens(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.toml"
+            path.write_text('[tui]\nstatus_line = ["context-used", "used-tokens", "context-window-size", "five-hour-limit", "weekly-limit"]\n')
+            codex_statusline(str(path))
+            self.assertEqual(tomllib.loads(path.read_text())["tui"]["status_line"][0], "model-with-reasoning")
+
+    def test_upgrades_previous_default(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.toml"
+            path.write_text('[tui]\nstatus_line = ["context-used", "context-window-size", "five-hour-limit", "weekly-limit"] # footer\n')
+            codex_statusline(str(path))
+            installed = path.read_text()
+            self.assertEqual(tomllib.loads(installed)["tui"]["status_line"], CODEX_STATUSLINE)
+            self.assertIn("# footer", installed)
+            codex_statusline(str(path))
+            self.assertEqual(path.read_text(), installed)
+
+    def test_install_preserves_settings_and_is_idempotent(self):
+        for original in ('model = "gpt-6.1-sol"\n', '[tui] # existing\nscreen_reader_detection_done = true\n',
+                         'model = "gpt-6.1-sol"\n\n[tui.model_availability_nux]\ngpt-6-astra = 1\n'):
+            with self.subTest(original=original), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "config.toml"
+                path.write_text(original)
+                codex_statusline(str(path))
+                installed = path.read_text()
+                data = tomllib.loads(installed)
+                self.assertEqual(data["tui"]["status_line"], CODEX_STATUSLINE)
+                self.assertEqual(data["tui"]["status_line"][0], "model-with-reasoning")
+                for key, value in tomllib.loads(original).items():
+                    if key == "tui":
+                        self.assertTrue(value.items() <= data[key].items())
+                    else:
+                        self.assertEqual(data[key], value)
+                codex_statusline(str(path))
+                self.assertEqual(path.read_text(), installed)
+
+    def test_preserves_custom_or_disabled_statusline(self):
+        for value in ('["model-name"]', '[]'):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "config.toml"
+                original = f"[tui]\nstatus_line = {value}\n"
+                path.write_text(original)
+                codex_statusline(str(path))
+                self.assertEqual(path.read_text(), original)
+
+
+class CompactWarningTest(unittest.TestCase):
+    def test_reads_latest_codex_snapshot_and_warns(self) -> None:
+        events = [
+            {"type": "event_msg", "payload": {"type": "token_count", "rate_limits": {"limit_id": "premium"}}},
+            {
+                "type": "event_msg",
+                "payload": {
+                    "type": "token_count",
+                    "info": {"last_token_usage": {"input_tokens": 130_000}},
+                    "rate_limits": {
+                        "limit_id": "codex",
+                        "primary": {"used_percent": 90, "resets_at": 2_000},
+                    },
+                },
+            },
+            {"type": "event_msg", "payload": {"type": "token_count", "rate_limits": {"limit_id": "premium"}}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rollout.jsonl"
+            path.write_text("\n".join(json.dumps(event) for event in events) + "\n")
+            snapshot = compact_warning.latest_snapshot(path)
+
+        self.assertEqual(snapshot, (130_000, [(10.0, 2_000)], 0.0))
+        self.assertIn("run /compact now", compact_warning.warning(snapshot, now=1_000))
+
+    def test_does_not_warn_for_small_context_or_expired_window(self) -> None:
+        self.assertIsNone(compact_warning.warning((119_999, [(1.0, None)], 0.0), now=1_000))
+        self.assertIsNone(compact_warning.warning((130_000, [(1.0, 999)], 0.0), now=1_000))
+
+    def test_leaves_long_gaps_to_the_idle_hint(self) -> None:
+        def run(hours_ago: float, session: str) -> str:
+            stamp = datetime.fromtimestamp(time.time() - hours_ago * 3600, timezone.utc).isoformat()
+            event = {"type": "event_msg", "timestamp": stamp, "payload": {
+                "type": "token_count", "info": {"last_token_usage": {"input_tokens": 130_000}},
+                "rate_limits": {"limit_id": "codex", "primary": {"used_percent": 90, "resets_at": None}}}}
+            path = Path(directory) / f"{session}.jsonl"
+            path.write_text(json.dumps(event) + "\n")
+            hook = io.StringIO(json.dumps({"transcript_path": str(path), "session_id": session}))
+            out = io.StringIO()
+            with mock.patch("sys.stdin", hook), contextlib.redirect_stdout(out):
+                compact_warning.main()
+            return out.getvalue()
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.dict(os.environ, {"XDG_STATE_HOME": directory}):
+            self.assertIn("run /compact now", run(0.1, "fresh"))
+            self.assertEqual(run(0.75, "cache_boundary"), "")
+            self.assertEqual(run(4, "idle"), "")
+
+
+class CodexRtkHookTest(unittest.TestCase):
+    def test_installed_rtk_rewrites_only_supported_commands(self):
+        for command, rewritten in (
+            ("git status", "rtk git status"),
+            ("rtk git status", None),
+            ("RTK_DISABLED=1 git status", None),
+            ("printf hello", None),
+        ):
+            with self.subTest(command=command):
+                result = subprocess.run(
+                    ["python3", str(Path(__file__).with_name("codex_rtk_hook.py"))],
+                    input=json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                                      "tool_input": {"command": command}}),
+                    text=True, capture_output=True, check=True,
+                )
+                if rewritten is None:
+                    self.assertEqual(result.stdout, "")
+                else:
+                    hook = json.loads(result.stdout)["hookSpecificOutput"]
+                    self.assertEqual(hook["hookEventName"], "PreToolUse")
+                    self.assertEqual(hook["permissionDecision"], "allow")
+                    self.assertEqual(hook["updatedInput"]["command"], rewritten)
 
 
 class CodexIdleCompactTest(unittest.TestCase):
