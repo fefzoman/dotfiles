@@ -22,7 +22,7 @@ Start with supplied paths/identifiers. Reuse evidence; batch independent searche
 
 Use explicit `--lexical` by default. Start with at most five results; use `--ranges-only` for locations or `--max-tokens 1024` for a bounded snippet response when useful. Read complete relevant bodies, validation, and error handling from current source.
 
-If lexical results cannot resolve a conceptual query, deliberately escalate to `--profile balanced` when its local index is available. Use `--profile quality` only for difficult conceptual queries when the expected benefit justifies higher latency and memory. Standard `--hybrid` remains an alternative when its local vectors are available. Do not run all profiles in sequence. See [local code](references/local-code.md) for selection, fallbacks, scope, and caller verification.
+If lexical results cannot resolve a conceptual query, deliberately escalate to `--profile balanced` when its local index is available. Use `--profile quality` only for difficult conceptual queries when the expected benefit justifies higher latency and memory. Standard `--hybrid` remains an alternative when its local vectors are available. Do not run all profiles in sequence. See [content-search](references/content-search.md) for selection, fallbacks, scope, and caller verification.
 
 Never install tools, download models, or run embedding `smart-read index` without explicit user authorization. Indexing must remain foreground and stop on cancellation. No automatic model routing. If a model, index, or graph is unavailable, continue with available lexical/structural navigation; do not repair or rebuild it mid-task without authorization.
 

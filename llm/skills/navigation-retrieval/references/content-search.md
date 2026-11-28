@@ -1,4 +1,4 @@
-# Local code discovery and verification
+# Lexical and semantic search across file contents
 
 ## Smart-read selection
 
