@@ -162,7 +162,7 @@ install_ponytail() {
 }
 
 install_global_agents() {
-  local profile skill legacy backup
+  local profile skill
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
 
@@ -189,16 +189,6 @@ install_global_agents() {
       mkdir -p "$profile/skills/$skill"
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
     done
-    legacy="$profile/skills/navigation-retrieval/references/evidence-workflow.md"
-    if [[ -f "$legacy" ]] && grep -Fxq '# Evidence-gated checkpoints' "$legacy"; then
-      backup="$(mktemp -d "$profile/.navigation-retrieval-backup.XXXXXX")"
-      mv "$legacy" "$backup/"
-    fi
-    legacy="$profile/skills/code-retrieval"
-    if [[ -f "$legacy/SKILL.md" ]] && grep -Fxq 'name: code-retrieval' "$legacy/SKILL.md"; then
-      backup="$(mktemp -d "$profile/.code-retrieval-backup.XXXXXX")"
-      mv "$legacy" "$backup/"
-    fi
   done
 }
 

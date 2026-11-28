@@ -129,12 +129,6 @@ reporting to avoid collecting irrelevant output. Keep exact evidence and
 material diagnostics; if you can't know which parts of a large result you'll
 need, capture it privately on the first run instead of rerunning the command.
 
-We retired RTK for simpler execution, safer approval semantics and less
-maintenance. Automatic rewriting could change bytes and approval decisions.
-The [audit and model-backed pilot](RTK.md) did not establish incremental
-RTK-specific model-token savings: no final pilot session invoked RTK. We have
-not measured incremental model-token savings from the native-output policy.
-
 ## 7. Context safeguards
 
 
@@ -248,7 +242,7 @@ The global policy tells both agents never to suggest `/model`, `/effort` or `/fa
 
 ### Default effort
 
-The installer sets `effortLevel = "medium"` in both Claude profiles and a top-level `model_reasoning_effort = "medium"` in both Codex homes; profile tables keep their own. Claude keeps thinking in context for the whole session and Codex until the next user message, so every thinking token is re-read on each later call. In the matched coding benchmarks Medium was the cheapest setting passing every trial for both clients: Opus 5.5 / Medium cost 7–21% less than High ([Claude](../benchmarks/claude_matrix/README.md)), and GPT-6.1 Sol / Medium 26% less than High ([Codex](../benchmarks/codex_matrix/README.md)). Start a session with `claude --effort high` (or `codex -c model_reasoning_effort=high`) when Medium stalls on hard design or debugging; switching mid-session rewrites the cache.
+The installer sets `effortLevel = "medium"` in both Claude profiles and a top-level `model_reasoning_effort = "medium"` in both Codex homes; profile tables keep their own. Claude keeps thinking in context for the whole session and Codex until the next user message, so every thinking token is re-read on each later call. Start a session with `claude --effort high` (or `codex -c model_reasoning_effort=high`) when Medium stalls on hard design or debugging; switching mid-session rewrites the cache.
 
 ### Investigation, output and waiting
 
@@ -304,17 +298,14 @@ Each piece has exactly one owner:
 | smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |
 | agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into all four profiles; additional worktrees use `agent-feedback-install-hooks` explicitly |
 
-Apply the retrieval-only migration with running agents closed, then start new sessions. Cached tools in an existing session do not disappear when persisted registrations are removed.
-
 Plugin scope is applied at installation for future sessions, not switched inside a live conversation. Platform plugin installation remains externally managed: the installer does not install missing plugins or enable disabled work selections. Use `codex-work` or `claude-work` for platform tasks once the plugin is installed there. Orca-managed account homes are not modified. Smoke checks verify personal scope, unique hook entries, policies and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
 
 ## 10. Hook coexistence
 
 Codex lifecycle hooks have distinct jobs: read hints inspect Bash requests; idle hooks preserve
-checkpoints; Ponytail carries its optional plugin procedures. Migration removes
-the managed RTK rewrites while preserving other
-commands, even in shared groups. Merge hooks rather than replacing user files,
-and review new or changed Codex hooks in `/hooks`.
+checkpoints; Ponytail carries its optional plugin procedures. The installer
+merges managed hooks without replacing unrelated commands in the same group.
+Review new or changed Codex hooks in `/hooks`.
 
 ## 11. `AGENTS.md`
 
@@ -332,7 +323,7 @@ The installer turns off the shell sandbox in both Codex profiles. It sets `sandb
 
 Both Claude profiles use `dontAsk` and turn off the Bash sandbox (`sandbox.enabled = false`). Because `dontAsk` denies any tool that is not explicitly allowed, the installer allows `Bash`, `Read`, `WebSearch`, `AskUserQuestion` and the file-editing tools, so every shell command runs unsandboxed without a prompt. `Read` must be allowed explicitly: otherwise reads outside the working directories are denied, and `Edit` and `Write` then refuse to change those files. File tools can also write outside the working directories (`blockWritesOutsideWorkingDirectories = false`). This broad write access carries the same risk as the Codex default. Other `sandbox` keys are left as they are. The installer also adds bare-name `deny` rules for built-in tools that local transcripts show are unused or rare (`CLAUDE_DENIED_TOOLS` in `agent_config.py`). A bare-name rule removes the tool's schema from the prompt, so `/loop`, Workflow scripts and the other listed tools stop working until the rule is removed. `Agent` stays enabled because web pages are fetched through the web-fetch subagent.
 
-`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. Ponytail is enabled in both clients. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. DLM remains scoped to work profiles. See [the Codex ablation](../benchmarks/codex_toolchain/ABLATION.md); Claude catalog removal was not measured. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
+`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. Ponytail is enabled in both clients. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. DLM remains scoped to work profiles. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
 
 ## 13. When to bypass a layer
 
@@ -352,42 +343,6 @@ the retrieval dispatcher limits unnecessary reads, official sources resolve miss
 API contracts, and native selection limits noisy shell output. Don't assume
 their effects are additive. Measure complete correct tasks with actual model
 usage, not retrieved-text estimates.
-
-### Measured overhead and the resulting defaults
-
-The work first made nested tool attribution explicit (`1ef9146`), then bounded investigation and repetitive context (`4b7a284`), and removed automatic startup work (`0af5b96`). The [initial replay results](../benchmarks/codex_toolchain/results.json) recorded:
-
-| Configuration | Uncached input + output tokens |
-|---|---:|
-| Original session | 96,083 |
-| Plain Codex replay | 28,985 |
-| Updated toolchain replay | 56,407 |
-
-The updated replay used 41.3% fewer uncached-input-plus-output tokens than the original. This was preliminary evidence: the original was interrupted, replay conditions differed, and cache reuse varied. Recorded validation included 37 passing unit tests, shell syntax and whitespace checks, all three replay prompts, virtual-environment creation, dependency imports and `uv pip check`.
-
-Controlled ablations (`b9bba60`) then used GPT-6.1 Sol at medium effort on Codex CLI 0.165.0. Twenty-eight verified single-response startup probes checked the emitted prompts to confirm each intended removal. Sequential removals measured the following additional startup input savings:
-
-| Component removed, in order | Additional startup input tokens removed |
-|---|---:|
-| Native web-search declaration | 2,456 |
-| Automatic skills catalog | 2,087 |
-| Global agent policy | 1,016 |
-| Ponytail startup instructions | 711 |
-| DLM startup instructions | 310 |
-| App-install recommendations and their tool | 448 |
-
-These are cumulative removals in that order, measuring input usually cached after startup. Independent removals can overlap with catalog savings and must not be added to them. The earlier plain baseline had web search disabled while the toolchain retained it.
-
-Full replays used disposable `flink-training` checkouts at `d46a23d`, the same Docker Compose patch, separate uv caches and three sequential prompts: “Create uv for this project”, the same prompt again, then “.venv was not created”. The matched successful comparison was:
-
-| Configuration | Model requests | Uncached input + output | Total tokens, including cached |
-|---|---:|---:|---:|
-| Plain Codex, web enabled, successful repeat | 13 | 19,701 | 322,549 |
-| Lean toolchain, web enabled | 13 | 20,774 | 277,542 |
-
-The lean run used 5.45% more uncached input plus output while processing fewer total tokens; both passed dependency checks. Across all 14 replays, 13 passed. The failed plain-Codex attempt moved PyFlink into an optional group and failed the default-environment import check; it remains recorded. Removing one component did not reliably lower whole-task consumption: agents could compensate with more retrieval, and cache variation could dominate uncached totals. The transcripts do not establish the cause of unexplained cache misses.
-
-The [ablation report](../benchmarks/codex_toolchain/ABLATION.md) and [machine-readable evidence](../benchmarks/codex_toolchain/ablation-results.json) preserve the variants and limitations. These local measurements support deferring tools and making general startup policies opt-in, rather than promising a universal saving. The diagnostic lean profile also omitted global policy and disabled app integrations; it was not a production replacement. The resulting managed defaults (`1ee11e6`) instead retain shortened Codex/Claude policies and apply the startup settings above. Claude model replays, Docker pipelines and a full machine installer run were not validated by these experiments.
 
 ## 15. What to measure
 

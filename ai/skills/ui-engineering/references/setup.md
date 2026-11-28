@@ -10,7 +10,7 @@ After closing Claude and Codex sessions, run this from the dotfiles repository:
 bash ai/install.sh --docs-only
 ```
 
-This refreshes managed global policies and shared skills in `~/.codex`, `~/.codex-work`, `~/.claude` and `~/.claude-work`, without changing model configuration or hooks. Review local policy edits before running: these files are replaced, not merged. Start a new session afterward. If a separate legacy `skills/markdown-to-html` directory remains, move it out of the skill search path to prevent automatic activation.
+This refreshes managed global policies and shared skills in `~/.codex`, `~/.codex-work`, `~/.claude` and `~/.claude-work`, without changing model configuration or hooks. Review local policy edits before running: these files are replaced, not merged. Start a new session afterward.
 
 In a frontend repository, use the existing `DESIGN.md`. If the project needs a new contract, copy and customize [the template](../templates/DESIGN.md) only when that file does not exist. Record the actual component paths, tokens and representative screens rather than leaving “inspect repo” placeholders. An existing product's design takes precedence over template defaults.
 

@@ -4,7 +4,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="${HOME}/.local/bin"
 TARGET="${TARGET_DIR}/token-profiler"
-LEGACY_TARGET="${TARGET_DIR}/codex-usage"
 PYTHON_BIN="${PYTHON_BIN:-$(command -v python || command -v python3 || true)}"
 
 if [[ -z "$PYTHON_BIN" ]]; then
@@ -24,7 +23,6 @@ mkdir -p "${TARGET_DIR}"
 cp "${HERE}/token-profiler" "${TARGET}"
 chmod +x "${TARGET}"
 install -m 0755 "${HERE}/token-count" "${TARGET_DIR}/token-count"
-rm -f "${LEGACY_TARGET}"
 
 echo "Installed: ${TARGET}"
 

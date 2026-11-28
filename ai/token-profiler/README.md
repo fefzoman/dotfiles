@@ -17,12 +17,11 @@ Use `--home PATH` after the selector to inspect a nonstandard profile.
 
 ## Install
 
-The installer requires Python and pip, installs the mandatory `tiktoken`
-dependency, installs `~/.local/bin/token-profiler`, and removes the obsolete
-`~/.local/bin/codex-usage` command.
+The installer requires Python and pip. It installs `tiktoken` and puts
+`token-profiler` and `token-count` in `~/.local/bin`.
 
-It also installs `token-count FILE`, which prints the file's token count using
-`o200k_base` by default. Use `token-count FILE -m gpt-4o` (or `--model`) to select
+`token-count FILE` prints the file's token count using `o200k_base` by default.
+Use `token-count FILE -m gpt-4o` (or `--model`) to select
 an OpenAI model's tokenizer. Input must be UTF-8 text; counts are approximate for
 other tokenizers.
 

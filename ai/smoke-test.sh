@@ -116,8 +116,6 @@ check "Sourcing AI configuration loads functions without running the installer" 
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   check "Codex hooks are configured in $profile" "Codex hooks are invalid in $profile" \
     agent_config codex-hooks-valid "$SCRIPT_DIR/codex/codex-hooks.json" "$profile/hooks.json"
-  check "Legacy RTK rewrite hook is absent in $profile" "Legacy RTK rewrite hook remains in $profile" \
-    agent_config rtk-hooks-absent "$profile/hooks.json"
   check "Codex policy is valid in $profile" "Codex policy is invalid in $profile" \
     agent_config policy-matches "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
   check "Codex compact base instructions are installed in $profile" "Codex compact base instructions are stale in $profile" \
@@ -144,8 +142,6 @@ for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     agent_config attribution-disabled "$profile/settings.json"
   check "Claude startup context is trimmed in $profile" "Claude startup context trim is missing in $profile" \
     agent_config context-trimmed "$profile/settings.json"
-  check "Legacy RTK rewrite hook is absent in $profile" "Legacy RTK rewrite hook remains in $profile" \
-    agent_config rtk-hooks-absent "$profile/settings.json"
   for sub in arm guard end instructions; do
     check "Idle compaction $sub hook is enabled in $profile" "Idle compaction $sub hook is missing in $profile" \
       agent_config claude-hook-enabled "$profile/settings.json" \

@@ -1,5 +1,4 @@
 import contextlib
-import hashlib
 import io
 import json
 import os
@@ -33,58 +32,37 @@ class AgentInstallationTests(unittest.TestCase):
             pgrep = binaries / "pgrep"
             pgrep.write_text("#!/bin/sh\nexit 1\n")
             pgrep.chmod(0o755)
-            installed.mkdir(parents=True)
-            adapter = installed / "codex_rtk_hook.py"
-            adapter.write_text("# Custom adapter; do not remove\n")
             saved_path = ["/opt/custom", str(binaries), *os.environ["PATH"].split(os.pathsep)]
             original = ('model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
                         f'[shell_environment_policy.set]\nPATH={json.dumps(os.pathsep.join(saved_path))}\nKEEP="yes"\n')
-            old_skill = "---\nname: code-retrieval\n---\nLocal edits\n"
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    legacy = profile / "skills/code-retrieval"
-                    legacy.mkdir(parents=True)
-                    (legacy / "SKILL.md").write_text(old_skill)
-                    retired = profile / "skills/navigation-retrieval/references/evidence-workflow.md"
-                    retired.parent.mkdir(parents=True)
-                    retired.write_text("# Evidence-gated checkpoints\nLocal edits\n")
-                    (profile / "RTK.md").write_text("custom RTK guidance\n")
-                    (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).write_text("@RTK.md\n")
+                    custom = profile / "skills/navigation-retrieval/references/local.md"
+                    custom.parent.mkdir(parents=True)
+                    custom.write_text("Local reference\n")
                     if agent == "codex":
                         (profile / "config.toml").write_text(original)
-                    obsolete = {"type": "command", "command": (
-                        'python3 "$HOME/.config/dotfiles/codex_rtk_hook.py"'
-                        if agent == "codex" else "rtk hook claude")}
                     target = str(profile / ("hooks.json" if agent == "codex" else "settings.json"))
                     settings = {"hooks": {"PreToolUse": [
-                        {"matcher": "Bash", "hooks": [obsolete, {"type": "command", "command": "custom-check"}]},
-                        {"matcher": "Bash", "hooks": [obsolete]},
+                        {"matcher": "Bash", "hooks": [{"type": "command", "command": "custom-check"}]},
                     ]}}
                     if agent == "claude":
                         settings["permissions"] = {"deny": ["Bash(git status)"]}
                     agent_config.save(target, settings)
-                    self.assertFalse(agent_config.rtk_hooks_absent(target))
             args = ["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"]
             env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
             result = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
-            self.assertEqual(adapter.read_text(), "# Custom adapter; do not remove\n")
             self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "install.sh").read_text())
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
                     self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
-                    self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
-                    self.assertFalse((profile / "skills/code-retrieval").exists())
-                    backup, = profile.glob(".code-retrieval-backup.*/code-retrieval/SKILL.md")
-                    self.assertEqual(backup.read_text(), old_skill)
-                    retired = profile / "skills/navigation-retrieval/references/evidence-workflow.md"
-                    self.assertFalse(retired.exists())
-                    backup, = profile.glob(".navigation-retrieval-backup.*/evidence-workflow.md")
-                    self.assertEqual(backup.read_text(), "# Evidence-gated checkpoints\nLocal edits\n")
+                    self.assertEqual((profile / "skills/navigation-retrieval/references/local.md").read_text(),
+                                     "Local reference\n")
                     for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
                                  "navigation-retrieval/references/structural-search.md",
                                  "navigation-retrieval/references/language-servers.md",
@@ -103,12 +81,10 @@ class AgentInstallationTests(unittest.TestCase):
                 entries = list(agent_config.hook_entries(settings))
                 self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
                 self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
-            for target in (*home.glob(".codex*/hooks.json"), *home.glob(".claude*/settings.json")):
-                self.assertTrue(agent_config.rtk_hooks_absent(str(target)))
-            migrated = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
+            refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(again.returncode, 0, again.stderr)
-            self.assertEqual({path: path.read_bytes() for path in home.rglob("*") if path.is_file()}, migrated)
+            self.assertEqual({path: path.read_bytes() for path in home.rglob("*") if path.is_file()}, refreshed)
 
             for payload in (b'{"items":[1,2]}\n', b'\x00\xff\x01\n'):
                 smoke = subprocess.run(
@@ -125,28 +101,6 @@ class AgentInstallationTests(unittest.TestCase):
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn(".codex-work: git is missing from PATH", failed.stderr)
-
-    def test_archives_only_the_unreferenced_managed_adapter(self):
-        with tempfile.TemporaryDirectory() as directory:
-            adapter = Path(directory) / "codex_rtk_hook.py"
-            config = adapter.with_name("hooks.json")
-            original = b"fixture for the shipped adapter"
-            adapter.write_bytes(original)
-            with mock.patch.object(agent_config, "RTK_ADAPTER_SHA256", hashlib.sha256(original).hexdigest()):
-                agent_config.save(config, {"hooks": {"PostToolUse": [{"hooks": [
-                    {"type": "command", "command": f"python3 {adapter}"}]}]}})
-                with contextlib.redirect_stderr(io.StringIO()) as warning:
-                    agent_config.archive_rtk_adapter(adapter, config)
-                self.assertIn("preserving", warning.getvalue())
-                self.assertEqual(adapter.read_bytes(), original)
-                config.unlink()
-                with contextlib.redirect_stdout(io.StringIO()):
-                    agent_config.archive_rtk_adapter(adapter, config)
-                    agent_config.archive_rtk_adapter(adapter, config)
-                self.assertFalse(adapter.exists())
-                backup, = adapter.parent.glob(".rtk-adapter-backup.*/codex_rtk_hook.py")
-                self.assertEqual(backup.read_bytes(), original)
-                self.assertEqual(backup.parent.stat().st_mode & 0o777, 0o700)
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -370,7 +324,6 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     (home / name).mkdir()
-                    (home / name / "RTK.md").write_text("custom RTK guidance\n")
                     (home / name / "config.toml").write_text('model="custom"\n')
             result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--docs-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
@@ -381,7 +334,6 @@ class AgentInstallationTests(unittest.TestCase):
                     profile = home / name
                     self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
-                    self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
                     for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
                         self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                          (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
@@ -410,14 +362,12 @@ class AgentInstallationTests(unittest.TestCase):
             checkpoint = next(h for h in hooks if "idle_compact.py" in h["command"])
             checkpoint["timeout"] = 30
             custom = {"type": "command", "command": "custom-cleanup", "timeout": 2}
-            hooks.append(custom)
-            data["hooks"]["SessionStart"] = [{"matcher": "clear", "hooks": [
-                {"type": "command", "command": f"{agent_config.IDLE_COMPACT} clear", "timeout": 10}]}]
+            hooks += [checkpoint.copy(), custom]
+            data["hooks"]["SessionEnd"].append({})
             agent_config.save(str(target), data)
             self.assertFalse(agent_config.codex_hooks_valid(str(required), str(target)))
             for _ in range(2):
                 agent_config.codex_hooks(str(target), str(required))
-            self.assertNotIn("SessionStart", agent_config.load(str(target))["hooks"])
             self.assertTrue(agent_config.codex_hooks_valid(str(required), str(target)))
             hooks = agent_config.load(str(target))["hooks"]["SessionEnd"][0]["hooks"]
             self.assertIn(custom, hooks)

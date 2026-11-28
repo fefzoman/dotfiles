@@ -215,7 +215,7 @@ Claude user and enabled plugin hooks run by default; project hooks require trust
 Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 `/ponytail` commands.
 
-## Retrieval and retired-tool cleanup
+## Retrieval and policy refresh
 
 The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
 for text matches. Use ast-grep when syntax matters, such as finding calls or
@@ -232,26 +232,23 @@ Codex/Claude clients and run from this repository:
 bash ai/install.sh --retrieval-only
 ```
 
-This refreshes policies and retrieval skills across both clients' personal
-and work profiles. It puts `~/.local/bin` first in both saved Codex command
-PATHs without removing other entries. It retires the managed RTK rewrite hooks
-and stops importing the old RTK guidance (the file is kept). It archives the
-unmodified, unreferenced managed adapter rather than deleting it. It preserves
-model, reasoning, permissions, and unrelated hooks. The old `code-retrieval`
-skill is moved to a `.code-retrieval-backup.*` directory. The retired checkpoint
-guide is backed up separately. The installer checks the saved command PATHs,
-nested Python, and the installed retrieval skill.
-For backup, rollback and updating installed reporting tools, see the
-[retirement procedure](ai/TOOLCHAIN.md#6-native-command-output).
+This refreshes the global policies, `navigation-retrieval` and `ui-engineering`
+skills, and the sourced AI shell configuration. It puts `~/.local/bin` first
+in both saved Codex command PATHs without removing other entries, and leaves
+model, reasoning, permissions, and hooks unchanged. The installer checks the
+saved command PATHs, nested Python, and the installed retrieval skill.
 Restart clients and shells afterward to load the new configuration.
 
-To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
-`natural-article`/`navigation-retrieval` skills in all four profiles without
-changing hooks or runtime settings:
+To refresh the global policies and all four shared skills in both clients'
+personal and work profiles without changing hooks or runtime settings:
 
 ```bash
 bash ai/install.sh --docs-only
 ```
+
+If an older setup still loads retired hooks, plugins, or skills, review your
+profiles and disable or move those entries manually. The installer no longer
+cleans up retired tools.
 
 ## Token Profiler
 
@@ -320,7 +317,6 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |
 | `~/.tmux.conf` | Top status bar, mouse support, pane/window/session bindings |
-| `RTK.md` in existing Codex and Claude homes | Legacy instructions; preserved on disk but not imported after migration |
 | `~/.codex/config.toml`, `~/.codex-work/config.toml` | Codex profile settings, MCP servers, and Ponytail registration |
 | `~/.claude/settings.json`, `~/.claude-work/settings.json` | Claude hooks and profile settings |
 | `~/.claude/.claude.json`, `~/.claude-work/.claude.json` | Claude user-level MCP and plugin registration |

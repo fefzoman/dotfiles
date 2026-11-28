@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """Edit and verify Codex and Claude profile config for install.sh and smoke-test.sh."""
 
-import hashlib
 import json
 import os
 import re
 import sys
-import tempfile
 import tomllib
 from pathlib import Path
 
 STATUSLINE = 'python3 "$HOME/.config/dotfiles/claude_compact_statusline.py"'
 CODEX_STATUSLINE = ["model-with-reasoning", "context-used", "used-tokens", "context-window-size", "five-hour-limit", "weekly-limit"]
 IDLE_COMPACT = 'python3 "$HOME/.config/dotfiles/idle_compact.py"'
-OBSOLETE_CODEX_HOOK = r"idle_compact\.py\"?\s+clear$"
 READ_HINT = 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 CONTEXT_TRIM_ENV = {"CLAUDE_CODE_DISABLE_ARTIFACT": "1", "ENABLE_TOOL_SEARCH": "true"}
 CONTEXT_TRIM_SKILLS = {
@@ -21,7 +18,6 @@ CONTEXT_TRIM_SKILLS = {
     **dict.fromkeys(("dataviz", "claude-api", "claude-in-chrome", "schedule", "run", "plugin-authoring", "keybindings-help",
                      "fewer-permission-prompts"), "user-invocable-only"),
 }
-# Cheapest setting passing every trial in benchmarks/claude_matrix and benchmarks/codex_matrix.
 EFFORT = "medium"
 # Bare-name deny rules drop these schemas from the prompt; all unused or rare in local transcripts (2026-11).
 CLAUDE_DENIED_TOOLS = ("ScheduleWakeup", "Workflow", "SendFeedback", "ReportFindings", "ShareOnboardingGuide",
@@ -88,25 +84,7 @@ def codex_shell_path(config: str, path: str, prepend: str = "") -> None:
     config.write_text(text, encoding="utf-8")
 
 
-def remove_legacy_hooks(target: str) -> None:
-    data = load(target)
-    events = data.get("hooks", {})
-    for event, groups in list(events.items()):
-        for group in groups:
-            group["hooks"] = [
-                hook
-                for hook in group.get("hooks", [])
-                if not re.search(OBSOLETE_CODEX_HOOK, hook.get("command") or "")
-            ]
-        events[event] = [group for group in groups if group.get("hooks")]
-        if not events[event]:
-            del events[event]
-
-    save(target, data)
-
-
 def codex_hooks(target: str, required: str) -> None:
-    remove_legacy_hooks(target)
     data = load(target)
     events = data.setdefault("hooks", {})
     for event, groups in load(required)["hooks"].items():
@@ -120,7 +98,7 @@ def codex_hooks(target: str, required: str) -> None:
             commands = {h["command"] for h in required_group["hooks"]}
             for group in installed_groups:
                 if group.get("matcher") == matcher:
-                    group["hooks"] = [h for h in group["hooks"] if h.get("command") not in commands]
+                    group["hooks"] = [h for h in group.get("hooks", []) if h.get("command") not in commands]
             installed["hooks"] += required_group["hooks"]
         events[event] = [group for group in installed_groups if group.get("hooks")]
     save(target, data)
@@ -374,8 +352,6 @@ def context_efficiency(agent: str, profile: str) -> None:
         data.setdefault("env", {})["SLASH_COMMAND_TOOL_CHAR_BUDGET"] = "8000"
         data.setdefault("enabledPlugins", {})[PONYTAIL] = True
         save(str(path), data)
-    path = profile / ("hooks.json" if agent == "codex" else "settings.json")
-    remove_legacy_hooks(str(path))
 
 
 def context_efficient(agent: str, profile: str) -> bool:
@@ -422,9 +398,7 @@ def context_trimmed(settings: str) -> bool:
 def codex_hooks_valid(required: str, installed: str) -> bool:
     entries = list(hook_entries(load(installed)))
     installed = set(entries)
-    obsolete = any((command and re.search(OBSOLETE_CODEX_HOOK, command))
-                   for _, matcher, _, command in installed)
-    return len(entries) == len(installed) and set(hook_entries(load(required))) <= installed and not obsolete
+    return len(entries) == len(installed) and set(hook_entries(load(required))) <= installed
 
 
 def hooks_unique(settings: str) -> bool:
@@ -446,7 +420,7 @@ def plugins_scoped(agent: str, profile: str) -> bool:
 COMMANDS = {
     command.__name__.replace("_", "-"): command
     for command in (
-        codex_shell_path, codex_hooks, remove_legacy_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution, scope_plugins,
+        codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution, scope_plugins,
         connectors, context_trim, context_efficiency, context_efficient, policy_matches,
         claude_hook_enabled, statusline_enabled, attribution_disabled,
         context_trimmed, codex_hooks_valid, hooks_unique, plugins_scoped,
