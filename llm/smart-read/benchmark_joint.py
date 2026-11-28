@@ -29,7 +29,8 @@ CELLS = {"".join(str(i) for i in cell): ("lex", "tri", *(k for k, i in zip(FACTO
 
 
 def file_hash(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def round_robin(channels):
@@ -198,16 +199,56 @@ def followups(sr, db, root, case, q, chunks, source, lists, boost, dense, dense_
     return packing
 
 
-def run_repo(sr, root, cases, model, np, *, followup, shell_scope):
+def shell_scope_paths(sr, root):
+    fixtures = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.bats"], text=True).split("\0")
+    return sorted((set(shell_paths(sr, root)) | set(fixtures)) - {""} - set(sr.repo_files(root)))
+
+
+def shell_blocks(sr, path, text, parent, *, recover=True):
+    """Augment a guarded extensionless shell source with complete local blocks."""
+    def find(kind):
+        result = subprocess.run(["ast-grep", "run", "--lang", "bash", "--kind", kind, "--stdin", "--json=compact"],
+                                input=text, text=True, capture_output=True, timeout=5)
+        if result.returncode == 1 and result.stdout.strip() == "[]":
+            return []
+        result.check_returncode()
+        return json.loads(result.stdout)
+
+    errors = [r["range"] for r in find("ERROR")]
+    if errors and (not recover or subprocess.run(["/bin/bash", "--noprofile", "--norc", "-n"], input=text, text=True,
+                                                  env={}, capture_output=True, timeout=5).returncode):
+        return parent
+    lines = text.splitlines()
+    if len(lines) != len(text.split("\n")) - text.endswith("\n"):
+        return parent
+    seen = {(c.start, c.end) for c in parent}
+    extra = []
+    for item in find("while_statement,if_statement,for_statement"):
+        start, end = item["range"]["start"]["line"] + 1, item["range"]["end"]
+        end = end["line"] + bool(end["column"])
+        if (1 <= start <= end <= len(lines) and 3 <= end - start + 1 <= sr.HIT_LINES and (start, end) not in seen
+                and not any(start <= r["end"]["line"] + 1 and r["start"]["line"] + 1 <= end for r in errors)):
+            label = lines[start - 1].strip()[:80]
+            extra.extend(sr.windows(path, lines, start, end, [sr.Segment(start, end, label, "block")]))
+            seen.add((start, end))
+    return parent + extra
+
+
+def run_repo(sr, root, cases, model, np, *, followup, shell_scope, blocks=None):
     with closing(sr.connect(root)) as db:
-        added = list(shell_paths(sr, root)) if shell_scope else []
-        if shell_scope:
-            added += subprocess.check_output(
-                ["git", "-C", str(root), "ls-files", "-z", "--", "*.bats"], text=True).strip("\0").split("\0")
-            added = sorted(set(added) - {""} - set(sr.repo_files(root)))
+        added = shell_scope_paths(sr, root) if shell_scope else []
         if added:
             scoped = sorted(set(sr.repo_files(root)) | set(added))
-            with patch.object(sr, "repo_files", return_value=scoped):
+            parents = sr.chunk_file
+            scripts = {p for p in added if not Path(p).suffix}
+
+            def chunk(path, text):
+                parent = parents(path, text)
+                return shell_blocks(sr, path, text, parent, recover=blocks == "recovered") \
+                    if blocks and path in scripts else parent
+
+            with patch.object(sr, "repo_files", return_value=scoped), patch.object(sr, "chunk_file", chunk):
                 files, refresh_ms = timed(sr.refresh, db, root)
         else:
             files, refresh_ms = timed(sr.refresh, db, root)
@@ -249,7 +290,8 @@ def run_repo(sr, root, cases, model, np, *, followup, shell_scope):
             rows = [run_case(sr, db, root, c, chunks, spans, source, dense, model, np, graph, followup=followup)
                     for c in cases]
             edges = graph.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
-        return rows, dict(files=files, chunks=len(chunks), edges=edges, refresh_ms=refresh_ms,
+        index_bytes = db.execute("PRAGMA page_size").fetchone()[0] * db.execute("PRAGMA page_count").fetchone()[0]
+        return rows, dict(files=files, chunks=len(chunks), edges=edges, refresh_ms=refresh_ms, index_bytes=index_bytes,
                           graph_ms=graph_ms, views_ms=views_ms, dense_ms=dense_ms, behavior_ms=behavior_ms,
                           added_paths=added,
                           dense_bytes=sum(m.nbytes for m in dense.values()),
@@ -263,11 +305,16 @@ def main():
     parser.add_argument("--blink", type=Path, required=True)
     parser.add_argument("--followup", action="store_true")
     parser.add_argument("--shell-scope", action="store_true")
+    parser.add_argument("--shell-blocks", nargs="?", const="recovered", choices=("strict", "recovered"))
     args = parser.parse_args()
     if args.blink.resolve().name != BLINK or not (args.blink / "model.safetensors").is_file():
         parser.error("requires the pinned local Blink snapshot")
     if args.shell_scope and not args.followup:
         parser.error("--shell-scope requires --followup")
+    if args.shell_blocks and not args.shell_scope:
+        parser.error("--shell-blocks requires --shell-scope")
+    bash_parser = {cmd[0]: subprocess.check_output(cmd, text=True).splitlines()[0]
+                   for cmd in (["ast-grep", "--version"], ["/bin/bash", "--version"])} if args.shell_blocks else None
     os.environ.update(HF_HUB_OFFLINE="1", SMART_READ_SQL_PARSER="regex", TOKENIZERS_PARALLELISM="false")
     import numpy as np
     from model2vec import StaticModel
@@ -278,11 +325,11 @@ def main():
         sr, engine_sha = engine(Path(tmp), W9)
         for repo, (root, cases) in corpora_at(args.corpus, "dev", continuation=True):
             result, indexing[repo] = run_repo(sr, root, cases, model, np,
-                                              followup=args.followup, shell_scope=args.shell_scope)
+                                              followup=args.followup, shell_scope=args.shell_scope, blocks=args.shell_blocks)
             rows.extend(result)
     summary = {arm: summarize(rows, arm) for arm in rows[0]["arms"]}
     print(json.dumps(dict(engine=W9, engine_sha256=engine_sha, weights=WEIGHTS, cells=CELLS, rrf_k=sr.RRF_K,
-                          host=platform.platform(), python=sys.version, sqlite=sqlite3.sqlite_version,
+                          host=platform.platform(), python=sys.version, sqlite=sqlite3.sqlite_version, bash_parser=bash_parser,
                           packages={p: package(p) for p in ("model2vec", "numpy", "tokenizers")},
                           peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss *
                           (1 if sys.platform == "darwin" else 1024), load_ms=load_ms,
