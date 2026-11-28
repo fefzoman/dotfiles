@@ -315,7 +315,6 @@ install_shell_config() {
 
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
-  retire_rtk
   install_global_agents --retrieval-only
   mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
@@ -348,7 +347,7 @@ echo "==> Installing Ponytail for Codex and Claude profiles..."
 install_ponytail
 echo "==> Keeping platform plugins in work profiles; preserving work plugin selections..."
 scope_platform_plugins
-echo "==> Limiting startup context and making Superpowers opt-in..."
+echo "==> Limiting startup context..."
 configure_context_efficiency || exit 1
 echo "==> Installing repository-scoped feedback hooks in personal and work profiles..."
 install_feedback_hooks

@@ -203,11 +203,7 @@ installed under `~/.local`, so no Linuxbrew is required.
 ## Command output
 
 Run native commands directly and select only the output you need, without
-changing exact evidence or hiding diagnostics. RTK was retired to simplify the
-toolchain, avoid command and approval rewrites, and reduce maintenance.
-The [RTK audit and benchmark](ai/RTK.md) did not establish incremental
-RTK-specific model-token savings. The native-output policy has not been shown
-to deliver incremental model-token savings either.
+changing exact evidence or hiding diagnostics.
 
 ## Ponytail
 

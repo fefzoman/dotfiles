@@ -15,7 +15,6 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 |---|---|---|---|
 | **Ponytail** | Solution policy | How much should we build? | Smaller implementations; fewer abstractions/dependencies/files |
 | **Native output selection** | Command and tool options | What output is needed now? | Selects evidence at its source without rewriting commands |
-| **Superpowers** | Implementation discipline | How do we implement and verify the change? | Conditional TDD, debugging, verification, and review skills |
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
@@ -33,7 +32,7 @@ Two local safeguards complement them, neither runs `/compact` automatically:
 flowchart TB
     user["You"] --> agent["Codex / Claude Code"]
     agent <-->|"requests / responses"| models["Model providers"]
-    policy["AGENTS.md / CLAUDE.md<br/>Ponytail: scope · Superpowers: discipline"] -.-> agent
+    policy["AGENTS.md / CLAUDE.md<br/>Ponytail: scope"] -.-> agent
 
     agent <-->|"repo navigation"| code["Retrieval skill + smart-read"]
     agent <-->|"dependency docs"| docs["Version-matched official documentation"]
@@ -135,38 +134,6 @@ maintenance. Automatic rewriting could change bytes and approval decisions.
 The [audit and model-backed pilot](RTK.md) did not establish incremental
 RTK-specific model-token savings: no final pilot session invoked RTK. We have
 not measured incremental model-token savings from the native-output policy.
-
-**Retirement procedure (operator authorization required).** Close the clients
-and IDE sessions. Review local edits and any custom references to the legacy
-adapter, then use step 1 of the [historical
-runbook](RTK.md#adoption-runbook-operator-authorization-required) to take a
-private snapshot of the four profiles and the sourced shell config. Only
-after the snapshot succeeds, run:
-
-```bash
-bash ai/install.sh --retrieval-only
-```
-
-The narrow install refreshes policies and skills, removes only the known
-rewrite hooks, and moves the original adapter to a private
-`.rtk-adapter-backup.*` directory next to its former path. Customized or
-symlinked adapters, or copies referenced by another hook in the four profile
-files, are left in place with a warning.
-For rollback, use the rollback snippet in the historical runbook and move
-the reported adapter backup back if it was archived and its original path
-is still vacant. Rollback can re-enable unsafe rewrites. Neither install
-mode uninstalls the RTK binary or alters its configuration, recovery data
-or history.
-
-For existing installations, the narrow mode doesn't upgrade command-line
-packages or other hook scripts. To refresh the older profiler, run
-`bash ai/token-profiler/install.sh`. To refresh the feedback package's advice,
-use `UV_TOOL_BIN_DIR="$HOME/.local/bin" uv tool install --python 3.13 --reinstall ai/agent-feedback`.
-A separately authorized full install refreshes those tools and the
-read-hint script as well, but also applies the repository's profile defaults.
-After migration succeeds, run `bash ai/smoke-test.sh` in a new shell. It
-checks saved settings, not live tool execution. Start new client sessions and
-inspect effective hooks for any user- or plugin-managed rewrites.
 
 ## 7. Context safeguards
 
@@ -332,11 +299,10 @@ Each piece has exactly one owner:
 | Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
 | Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
 | Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
-| Startup context defaults | `ai/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and managed Superpowers plugins and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
+| Startup context defaults | `ai/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
 | Platform plugin scope | `ai/agent_config.py` `scope_plugins`, called by the installer | `WORK_PLUGINS` (currently `dlm@dlm-user`) is disabled in personal profiles; work selections and unrelated plugins are preserved |
 | smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |
 | agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into all four profiles; additional worktrees use `agent-feedback-install-hooks` explicitly |
-| Superpowers | `ai/install.sh` `install_superpowers`, then `agent_config.py context-efficiency` | Installs the plugin but disables automatic activation in all four profiles; enable before a new session when requested |
 
 Apply the retrieval-only migration with running agents closed, then start new sessions. Cached tools in an existing session do not disappear when persisted registrations are removed.
 
@@ -354,7 +320,7 @@ and review new or changed Codex hooks in `/hooks`.
 
 Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and direct native output selection. Keep general plugin procedures opt-in. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context.
 
-Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Resolve conflicts in this order: explicit user requirements, applicable agent policy, then Superpowers defaults.
+Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Explicit user requirements take precedence over agent policy.
 
 To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash ai/install.sh --docs-only` from the repo root before starting a new session.
 
@@ -366,15 +332,7 @@ The installer turns off the shell sandbox in both Codex profiles. It sets `sandb
 
 Both Claude profiles use `dontAsk` and turn off the Bash sandbox (`sandbox.enabled = false`). Because `dontAsk` denies any tool that is not explicitly allowed, the installer allows `Bash`, `Read`, `WebSearch`, `AskUserQuestion` and the file-editing tools, so every shell command runs unsandboxed without a prompt. `Read` must be allowed explicitly: otherwise reads outside the working directories are denied, and `Edit` and `Write` then refuse to change those files. File tools can also write outside the working directories (`blockWritesOutsideWorkingDirectories = false`). This broad write access carries the same risk as the Codex default. Other `sandbox` keys are left as they are. The installer also adds bare-name `deny` rules for built-in tools that local transcripts show are unused or rare (`CLAUDE_DENIED_TOOLS` in `agent_config.py`). A bare-name rule removes the tool's schema from the prompt, so `/loop`, Workflow scripts and the other listed tools stop working until the rule is removed. `Agent` stays enabled because web pages are fetched through the web-fetch subagent.
 
-`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. The managed Superpowers variants are disabled and Ponytail is enabled in both clients; enable Superpowers before a new session when requested. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. DLM remains scoped to work profiles. See [the Codex ablation](../benchmarks/codex_toolchain/ABLATION.md); Claude catalog removal was not measured. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
-
-### Superpowers in Codex and Claude
-
-`ai/install.sh` installs Superpowers. Superpowers uses the upstream `obra/superpowers` Codex marketplace, whose current name is `superpowers-dev`. An already enabled `superpowers@openai-curated` or `superpowers@superpowers-dev` is reused, avoiding a second installation. The curated marketplace could not be registered in the work profile on this host, so the upstream plugin path was verified in both profiles. Claude installs `superpowers@claude-plugins-official` from the official marketplace and reuses an enabled `superpowers@superpowers-dev`. Do not also expose a manual Superpowers skill symlink.
-
-Superpowers is installed but disabled by default in all four profiles, so its startup hook and catalog do not impose a workflow on a small task. Enable the installed plugin before a new session when its procedures are requested; do not toggle it in a running conversation. Keep `@ponytail-review` before commits changing more than about 30 lines of code. Superpowers brainstorming, writing-plans, worktrees, and subagent orchestration run only on request and produce a short inline outline rather than a document. Existing idle checkpoints and pitstop supply session context. The `code` shell function selects the personal Codex home; other IDE launchers need their profile checked separately.
-
-Superpowers 7.0.0 (Codex, October 12, 2026) and 6.4.1 (Claude, October 13, 2026) were installed and enabled in both profiles; a second installer run reused them. Those installation checks predate the opt-in defaults above. See [Superpowers upstream](https://github.com/obra/superpowers).
+`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. Ponytail is enabled in both clients. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. DLM remains scoped to work profiles. See [the Codex ablation](../benchmarks/codex_toolchain/ABLATION.md); Claude catalog removal was not measured. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
 
 ## 13. When to bypass a layer
 

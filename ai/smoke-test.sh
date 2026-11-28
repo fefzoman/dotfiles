@@ -122,7 +122,7 @@ for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     agent_config policy-matches "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
   check "Codex compact base instructions are installed in $profile" "Codex compact base instructions are stale in $profile" \
     agent_config codex-model-instructions-valid "$profile/config.toml" "$SCRIPT_DIR/codex-model-instructions.md"
-  check "Codex keeps the skills catalog and Superpowers opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
+  check "Codex keeps the skills catalog opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
     agent_config context-efficient codex "$profile"
 done
 
@@ -157,7 +157,7 @@ for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     cmp -s "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/checkpoint.md"
   check "smart-read hint is enabled in $profile" "smart-read hint is missing in $profile" \
     agent_config claude-hook-enabled "$profile/settings.json" 'python3 "$HOME/.config/dotfiles/read_hint.py"'
-  check "Claude limits skills, keeps Superpowers opt-in and Ponytail on in $profile" "Claude context defaults are stale in $profile" \
+  check "Claude limits the skill budget and keeps Ponytail on in $profile" "Claude context defaults are stale in $profile" \
     agent_config context-efficient claude "$profile"
 done
 

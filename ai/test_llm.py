@@ -14,7 +14,6 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
-from unittest.mock import patch
 
 from ai import agent_config, idle_compact as ic
 
@@ -154,7 +153,7 @@ class AgentInstallationTests(unittest.TestCase):
             profile = Path(directory)
             config = profile / "config.toml"
             config.write_text('model = "custom"\n[skills]\ninclude_instructions = true\n'
-                              'max_context_tokens = 9000\n[plugins."superpowers@superpowers-dev"]\nenabled = true\n'
+                              'max_context_tokens = 9000\n'
                               '[plugins."ponytail@ponytail"]\nenabled = false\n'
                               '[plugins."custom@local"]\nenabled = true\n'
                               '[mcp_servers.custom]\ncommand = "custom"\n')
@@ -171,14 +170,11 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(data["model"], "custom")
             self.assertEqual(data["mcp_servers"], {"custom": {"command": "custom"}})
             self.assertEqual(data["skills"], {"include_instructions": False, "max_context_tokens": 2000})
-            self.assertFalse(data["plugins"]["superpowers@superpowers-dev"]["enabled"])
-            self.assertTrue(data["plugins"]["custom@local"]["enabled"])
-            self.assertTrue(data["plugins"]["ponytail@ponytail"]["enabled"])
+            self.assertEqual(data["plugins"], {"custom@local": {"enabled": True},
+                                               "ponytail@ponytail": {"enabled": True}})
             data = agent_config.load(str(settings))
             self.assertEqual(data["env"], {"CUSTOM": "yes", "SLASH_COMMAND_TOOL_CHAR_BUDGET": "8000"})
-            self.assertFalse(data["enabledPlugins"]["superpowers@claude-plugins-official"])
-            self.assertTrue(data["enabledPlugins"]["custom@local"])
-            self.assertTrue(data["enabledPlugins"]["ponytail@ponytail"])
+            self.assertEqual(data["enabledPlugins"], {"custom@local": True, "ponytail@ponytail": True})
 
     def test_context_efficiency_rejects_unsupported_toml_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -406,46 +402,6 @@ class AgentInstallationTests(unittest.TestCase):
                     self.assertFalse((profile / "model-instructions.md").exists())
                     self.assertFalse((profile / "system-prompt.md").exists())
 
-    def test_superpowers_installation_and_reuse(self):
-        for mode in ("installed", "upstream", "failure"):
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
-                home = Path(directory)
-                mock = home / "codex"
-                mock.write_text('''#!/usr/bin/env bash
-echo "$CODEX_HOME $*" >> "$HOME/calls"
-if [[ "$2" == list ]]; then
-  [[ "$mode" == installed ]] && echo '{"installed":[{"pluginId":"superpowers@superpowers-dev","installed":true,"enabled":true}]}' || echo '{"installed":[]}'
-else
-  [[ "$mode" != failure ]]
-fi
-''')
-                mock.chmod(0o755)
-                claude = home / "claude"
-                claude.write_text('''#!/usr/bin/env bash
-echo "${CLAUDE_CONFIG_DIR:-default} $*" >> "$HOME/calls"
-if [[ "$2" == list ]]; then
-  [[ "$mode" == installed ]] && echo '[{"id":"superpowers@claude-plugins-official","enabled":true}]' || echo '[]'
-fi
-''')
-                claude.chmod(0o755)
-                result = self.run_installer_function(
-                    "install_superpowers", home,
-                    f'export PATH="$HOME:$PATH" mode={mode}',
-                )
-                calls = (home / "calls").read_text()
-                self.assertEqual(result.returncode == 0, mode != "failure", result.stderr)
-                self.assertIn(str(home / ".codex"), calls)
-                if mode != "failure":
-                    self.assertIn(str(home / ".codex-work"), calls)
-                    self.assertIn("default plugin list", calls)
-                    self.assertIn(f"{home / '.claude-work'} plugin list", calls)
-                self.assertNotIn("plugin add superpowers@openai-curated", calls)
-                self.assertEqual("plugin add superpowers@superpowers-dev" in calls, mode == "upstream")
-                self.assertEqual(
-                    calls.count("plugin install --scope user --yes superpowers@claude-plugins-official"),
-                    2 if mode == "upstream" else 0,
-                )
-
     def test_codex_hooks_updates_timeout_without_duplicates(self):
         with tempfile.TemporaryDirectory() as directory:
             target, required = Path(directory) / "hooks.json", SCRIPT_DIR / "codex/codex-hooks.json"
@@ -467,52 +423,16 @@ fi
             self.assertIn(custom, hooks)
             self.assertEqual([h["timeout"] for h in hooks if "idle_compact.py" in h["command"]], [3])
 
-
-    def test_plugin_identity_and_state(self):
-        for plugin_id, installed, enabled in (
-            ("superpowers@openai-curated", True, True),
-            ("superpowers@superpowers-dev", True, True),
-            ("superpowers@untrusted", True, True),
-            ("superpowers@openai-curated", False, True),
-            ("superpowers@openai-curated", True, False),
-            ("ponytail@ponytail", True, True),
-        ):
-            data = {"installed": [{"pluginId": plugin_id, "installed": installed, "enabled": enabled}]}
-            with self.subTest(data=data), patch("sys.stdin", io.StringIO(json.dumps(data))):
-                self.assertEqual(
-                    bool(agent_config.codex_plugin_enabled("superpowers@openai-curated", "superpowers@superpowers-dev")),
-                    plugin_id in ("superpowers@openai-curated", "superpowers@superpowers-dev") and installed and enabled,
-                )
-            with patch("sys.stdin", io.StringIO(json.dumps(data))):
-                self.assertEqual(bool(agent_config.codex_plugin_enabled()), plugin_id == "ponytail@ponytail")
-
-    def test_claude_plugin_identity_and_state(self):
-        claude_ids = ("superpowers@claude-plugins-official", "superpowers@superpowers-dev")
-        for plugin_id, enabled in (
-            ("superpowers@claude-plugins-official", True),
-            ("superpowers@superpowers-dev", True),
-            ("superpowers@untrusted", True),
-            ("superpowers@claude-plugins-official", False),
-            ("ponytail@ponytail", True),
-        ):
-            data = [{"id": plugin_id, "enabled": enabled}]
-            with self.subTest(data=data), patch("sys.stdin", io.StringIO(json.dumps(data))):
-                self.assertEqual(
-                    bool(agent_config.claude_plugin_enabled(*claude_ids)), plugin_id in claude_ids and enabled,
-                )
-            with patch("sys.stdin", io.StringIO(json.dumps(data))):
-                self.assertEqual(bool(agent_config.claude_plugin_enabled()), plugin_id == "ponytail@ponytail")
-
     def test_codex_shell_path_keeps_tables_codex_added_inside_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp) / "config.toml"
             agent_config.codex_shell_path(str(config), "/old")
             text = (agent_config.SHELL_BEGIN + config.read_text()
-                    + '\n[marketplaces.superpowers-dev]\nsource = "x"\n' + agent_config.SHELL_END + "\n")
+                    + '\n[marketplaces.custom]\nsource = "x"\n' + agent_config.SHELL_END + "\n")
             config.write_text(text)
             agent_config.codex_shell_path(str(config), "/new")
             text = config.read_text()
-            self.assertIn('[marketplaces.superpowers-dev]\nsource = "x"', text)
+            self.assertIn('[marketplaces.custom]\nsource = "x"', text)
             self.assertEqual(text.count("[shell_environment_policy]"), 1)
             self.assertIn('"/new"', text)
             self.assertNotIn('"/old"', text)

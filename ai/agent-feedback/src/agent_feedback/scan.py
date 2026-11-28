@@ -19,7 +19,7 @@ EXIT_HEADER = re.compile(r"^(?:Process exited with code|Exit code:) (-?\d+)$", r
 TEXT_LIMIT = 64 * 1024
 CLAUDE_USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 IDLE_SECONDS = 300
-WRAPPERS = {"rtk", "sudo", "env", "time", "command", "exec"}
+WRAPPERS = {"sudo", "env", "time", "command", "exec"}
 FAMILIES = {
     "read": {"cat", "sed", "head", "tail", "rg", "grep", "find", "fd", "ls", "nl", "wc", "awk", "tree", "less", "jq"},
     "remote": {"aws", "gcloud", "gsutil", "bq", "az", "kubectl", "docker", "terraform", "curl", "ssh", "psql",
