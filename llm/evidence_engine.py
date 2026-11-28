@@ -11,9 +11,10 @@ import signal
 import stat
 import subprocess
 import tempfile
-import time
 from dataclasses import dataclass
 from pathlib import Path
+
+import evidence_state
 
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +26,8 @@ SERVERS = {".py": "basedpyright-langserver", ".pyi": "basedpyright-langserver",
 SOURCE_LIMIT = 1024 * 1024
 SYMBOLS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 CONFIG_SUFFIXES = (".toml", ".json", ".yaml", ".yml", ".ini")
+RANK = {kind: index for index, kind in enumerate(("definition", "caller", "test", "config", "dependency", "reference"))}
+TRANSPORT_LIMIT = 256 * 1024
 
 
 class EngineError(Exception):
@@ -109,7 +112,8 @@ def envelope(status="ok", **fields):
     return {"schema_version": 1, "status": status, **fields}
 
 
-def report(budget, result, machine):
+def fit(budget, result):
+    budget = min(budget, TRANSPORT_LIMIT)
     evidence = result.get("evidence", [])
     if evidence:
         result["evidence"] = []
@@ -126,7 +130,16 @@ def report(budget, result, machine):
             result["omitted_evidence_count"] -= 1
         if omitted:
             result.setdefault("coverage", {})["truncated"] = True
-            result["omitted_evidence"] = omitted
+            result["omitted_evidence"] = omitted[:30]
+    if len(encode(result)) + 1 > TRANSPORT_LIMIT:
+        keep = {key: result[key] for key in ("session_id", "scope", "target", "coverage") if key in result}
+        keep.setdefault("coverage", {})["truncated"] = True
+        result = envelope(result["status"], **keep, omitted_evidence_count=len(evidence),
+                          gaps=["Transport limit exceeded. Narrow the query or page stored evidence."])
+    return result
+
+
+def report(result, machine):
     if machine:
         print(encode(result))
     else:
@@ -155,7 +168,8 @@ class Discovery:
 
     def tool(self, argv, name, normal=(0,), **kwargs):
         result = run(argv, self.root, **kwargs)
-        record = {"id": f"run-{len(self.runs) + 1}", "tool": name, "exit_code": result.code}
+        record = {"id": f"run-{len(self.runs) + 1}", "tool": name, "exit_code": result.code,
+                  "stdout_bytes": len(result.stdout), "stderr_bytes": len(result.stderr)}
         if result.clipped:
             self.truncated = True
             self.gaps.append(f"{name}: output limit reached.")
@@ -365,8 +379,7 @@ class Discovery:
                     continue
                 if names.intersection(alias.asname or alias.name.split(".")[0] for alias in node.names):
                     self.add(rows, "dependency", name, node.lineno, node.end_lineno, "python-ast", None)
-        rank = {"definition": 0, "caller": 1, "test": 2, "config": 3, "dependency": 4, "reference": 5}
-        return sorted(rows, key=lambda row: (rank[row["kind"]], row["path"], row["start_line"]))
+        return sorted(rows, key=order)
 
     def add(self, rows, kind, path, first, last, method, ref, **extra):
         lines, _ = self.source(path)
@@ -404,7 +417,36 @@ def candidate(path, first, last, symbol, method, ref=None, declaration=None):
             "method": method, "raw_ref": ref, "declaration_line": declaration}
 
 
-def discover(root, target, path, investigate):
+def order(row):
+    return RANK[row["kind"]], row["path"], row["start_line"], row["end_line"], row["id"]
+
+
+def merge_ranges(rows, discovery):
+    merged, aliases = [], {}
+    groups = []
+    for row in sorted(rows, key=lambda r: (r["path"], r["start_line"], r["end_line"], r["id"])):
+        if groups and row["path"] == groups[-1][0]["path"] and row["start_line"] <= end:
+            groups[-1].append(row)
+            end = max(end, row["end_line"])
+        else:
+            groups.append([row])
+            end = row["end_line"]
+    for group in groups:
+        preferred = min(group, key=order)
+        start_line, end_line = group[0]["start_line"], max(row["end_line"] for row in group)
+        if len(group) == 1:
+            merged.append(preferred)
+        else:
+            provenance = [{key: value for key, value in row.items() if key not in ("id", "path", "snippet", "content_hash")}
+                          for row in group]
+            discovery.add(merged, preferred["kind"], preferred["path"], start_line, end_line,
+                          preferred["method"], preferred["raw_ref"], provenance=provenance)
+        for row in group:
+            aliases[row["id"]] = merged[-1]["id"]
+    return sorted(merged, key=order), aliases
+
+
+def discover(root, target, path, investigate, depth=1):
     if not target.strip() or len(target) > 1024 or any(ord(c) < 32 for c in target):
         raise EngineError("Target must be non-empty single-line text (up to 1024 characters).")
     scope = scoped(root, path or ".")
@@ -422,8 +464,34 @@ def discover(root, target, path, investigate):
         status, chosen = "located", exact[0]
     else:
         status, chosen = ("needs_disambiguation" if candidates else "not_found"), None
+    relationships = []
     if investigate and chosen:
-        rows = discoverer.collect(chosen, scope)
+        queue, seen = [(chosen, 1)], set()
+        while queue and len(seen) < 8:
+            current, level = queue.pop(0)
+            key = current["path"], current["declaration_line"]
+            if key in seen:
+                continue
+            seen.add(key)
+            batch = discoverer.collect(current, scope)
+            rows.extend(batch)
+            relationships.extend(
+                {"source": row["id"], "target": batch[0]["id"], "kind": row["kind"], "method": row["method"]}
+                for row in batch[1:] if row["kind"] in ("caller", "test") or "lsp" in row["method"]
+            )
+            if level < depth:
+                for row in batch[1:]:
+                    if row["kind"] == "caller" and row.get("enclosing"):
+                        file, line = row["enclosing"].rsplit(":", 1)
+                        queue.extend((item, level + 1) for item in discoverer.locate(file, ".", int(line))
+                                     if item["symbol"])
+        if queue:
+            discoverer.truncated = True
+            discoverer.gaps.append("Caller traversal stopped after 8 definitions; expand specific callers.")
+        rows, aliases = merge_ranges(rows, discoverer)
+        relationships = list({encode(edge): edge for row in relationships
+                              if aliases[row["source"]] != aliases[row["target"]]
+                              for edge in [{**row, "source": aliases[row["source"]], "target": aliases[row["target"]]}]}.values())
         status = "partial"
         discoverer.gaps.append("Dynamic dispatch and indirect tests are not established; review scoped results.")
     if not candidates:
@@ -434,9 +502,8 @@ def discover(root, target, path, investigate):
         discoverer.truncated = True
         discoverer.gaps.append(f"Showing 30 of {len(candidates)} candidates; narrow the path or use file:line.")
     coverage = {"static_references": "partial" if rows else "not_checked", "dynamic_references": "unknown",
-                "tests": "partial" if rows else "not_checked", "truncated": discoverer.truncated}
-    relationships = [{"source": row["id"], "target": rows[0]["id"], "kind": row["kind"], "method": row["method"]}
-                     for row in rows[1:] if row["kind"] in ("caller", "test") or "lsp" in row["method"]]
+                "tests": "partial" if rows else "not_checked", "truncated": discoverer.truncated,
+                "caller_depth": depth if investigate else 0}
     return envelope(status, target=chosen, scope=scope, candidates=candidates[:30] if not chosen else [],
                     evidence=rows, relationships=relationships, coverage=coverage,
                     gaps=list(dict.fromkeys(discoverer.gaps)), runs=discoverer.runs)
@@ -458,6 +525,77 @@ def doctor():
     return envelope("blocked" if blocked else "partial" if gaps else "ok", tools=tools, gaps=gaps), 3 if blocked else 0
 
 
+def session_command(args, root, budget):
+    def capture():
+        return evidence_state.snapshot(root, run)
+
+    def stable(before):
+        if before["fingerprint"] != capture()["fingerprint"]:
+            raise EngineError("Worktree changed while gathering evidence; retry.", 3)
+
+    def save_collection(state, result, snapshot, spec):
+        evidence_state.store(state, result, snapshot, spec)
+        result["session_id"] = state["id"]
+        rows = result["evidence"]
+        if getattr(args, "include", None):
+            kinds = args.include.split(",")
+            if set(kinds) - RANK.keys():
+                raise EngineError("--include takes comma-separated evidence kinds.")
+            rows = [row for row in rows if row["kind"] in kinds]
+        if not getattr(args, "replay", False):
+            rows = [row for row in rows if row["id"] not in state["emitted"]]
+        result["evidence"] = rows
+        visible = {row["id"] for row in rows}
+        result["relationships"] = [edge for edge in result["relationships"] if edge["source"] in visible]
+        output = fit(budget, result)
+        state["emitted"] = sorted(set(state["emitted"]) | {row["id"] for row in output.get("evidence", [])})
+        return output, 3 if result["status"] == "blocked" else 0
+
+    if args.command == "investigate":
+        before = capture()
+        result = discover(root, args.target, args.path, True, args.caller_depth)
+        stable(before)
+        with evidence_state.session(root, initial=before) as state:
+            return save_collection(state, result, before, [args.target, args.path, args.caller_depth])
+    with evidence_state.session(root, session_id=args.session, write=args.command == "expand") as state:
+        before = capture()
+        fresh = state["snapshot"] == before["fingerprint"]
+        if args.command == "status":
+            last = state["last"]
+            summary = {key: last[key] for key in ("target", "scope", "gaps", "coverage")}
+            if not fresh:
+                summary["gaps"] = ["Worktree changed; rerun expand before using stored evidence.", *summary["gaps"]]
+            return envelope(last["status"] if fresh else "stale", session_id=state["id"], fresh=fresh,
+                            query=state["query"], evidence_count=len(state["evidence"]), **summary), 0
+        if args.command == "evidence":
+            if not fresh:
+                raise EngineError("Stored evidence is stale; refresh with expand.", 3)
+            rows = state["evidence"]
+            if args.id is None:
+                refs = [{k: row[k] for k in ("id", "kind", "path", "start_line", "end_line")} for row in rows.values()]
+                refs.sort(key=order)
+                return fit(budget, envelope(session_id=state["id"], references=refs[args.offset:args.offset + 30],
+                                            count=len(refs), offset=args.offset)), 0
+            if args.id not in rows:
+                raise EngineError("Evidence ID not found in the current session.")
+            row = rows[args.id]
+            source = Discovery(root)
+            lines, _ = source.source(row["path"])
+            snippet = "\n".join(lines[row["start_line"] - 1:row["end_line"]])
+            if not lines or "sha256:" + digest(snippet) != row["content_hash"]:
+                raise EngineError("Evidence source no longer matches the recorded range.", 3)
+            related = [edge for edge in state["relationships"].values() if args.id in (edge["source"], edge["target"])]
+            return fit(budget, envelope(session_id=state["id"], evidence=[{**row, "snippet": snippet}],
+                                        relationships=related,
+                                        runs=[state["runs"][ref] for ref in sorted(evidence_state.run_refs(row))])), 0
+        old_target, old_path, old_depth = state["query"]
+        spec = [args.target or old_target, args.path if args.path is not None else old_path,
+                args.caller_depth if args.caller_depth is not None else old_depth]
+        result = discover(root, spec[0], spec[1], True, spec[2])
+        stable(before)
+        return save_collection(state, result, before, spec)
+
+
 def cli():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo", default=argparse.SUPPRESS)
@@ -470,22 +608,41 @@ def cli():
         sub = commands.add_parser(command, parents=[common])
         sub.add_argument(flag, dest="target", required=True)
         sub.add_argument("--path")
+        if command == "investigate":
+            sub.add_argument("--caller-depth", type=int, choices=(1, 2, 3), default=1)
+    expand = commands.add_parser("expand", parents=[common])
+    expand.add_argument("session")
+    expand.add_argument("--target")
+    expand.add_argument("--path")
+    expand.add_argument("--include")
+    expand.add_argument("--caller-depth", type=int, choices=(1, 2, 3))
+    expand.add_argument("--replay", "--full", action="store_true")
+    commands.add_parser("status", parents=[common]).add_argument("session")
+    evidence = commands.add_parser("evidence", parents=[common])
+    evidence.add_argument("session")
+    evidence.add_argument("id", nargs="?")
+    evidence.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
     budget = getattr(args, "max_output_bytes", 12000)
     try:
         if budget < 1:
             raise EngineError("--max-output-bytes must be positive.")
+        if getattr(args, "offset", 0) < 0:
+            raise EngineError("--offset must be nonnegative.")
         if args.command == "doctor":
             result, code = doctor()
         else:
             root = worktree(getattr(args, "repo", "."))
-            result = discover(root, args.target, args.path, args.command == "investigate")
-            code = 3 if result["status"] == "blocked" else 0
-    except EngineError as exc:
+            if args.command == "locate":
+                result = fit(budget, discover(root, args.target, args.path, False))
+                code = 3 if result["status"] == "blocked" else 0
+            else:
+                result, code = session_command(args, root, budget)
+    except (EngineError, evidence_state.StateError) as exc:
         result, code = envelope("invalid" if exc.code == 2 else "blocked", gaps=[str(exc)]), exc.code
     except KeyboardInterrupt:
         result, code = envelope("interrupted", gaps=["Interrupted."]), 130
-    report(budget, result, getattr(args, "json", False))
+    report(result, getattr(args, "json", False))
     return code
 
 

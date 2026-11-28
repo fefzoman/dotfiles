@@ -26,6 +26,39 @@ of execution. Review any gaps and trace runtime relationships directly
 when they matter. The command may succeed with `partial` evidence:
 that means the collection ran, not that coverage or verification is complete.
 
+### Continue or recover a session
+
+```bash
+python3 llm/evidence_engine.py expand SESSION --target relative/file.py:LINE --include caller,test --json
+python3 llm/evidence_engine.py status SESSION --json
+python3 llm/evidence_engine.py expand SESSION --replay --json
+python3 llm/evidence_engine.py evidence SESSION --offset 0 --json
+python3 llm/evidence_engine.py evidence SESSION EVIDENCE_ID --json
+```
+
+An investigation creates a session. With no target, `expand` reruns the
+original investigation and emits only new or changed evidence. Use
+`--replay` to see previously emitted evidence; use `evidence` with no ID to
+page source ranges (30 per page). `--caller-depth` accepts 1–3 and follows
+syntactic caller candidates, at most eight definitions per operation. For
+larger traversals, expand individual `file:line` targets. A path identifies
+the selected worktree; a session cannot be used in another one.
+
+`--max-output-bytes` is a soft source-evidence budget. Essential metadata
+and omitted references can exceed it; oversized responses are limited to
+a compact envelope. No definition body is silently cut in half. Use a
+larger budget or retrieve a specific range. The engine does not estimate tokens.
+
+State stays outside the worktree in
+`${XDG_STATE_HOME:-~/.local/state}/engineering-evidence`. Session directories
+are private and inactive sessions expire after 14 days, pruned on creation
+of a new session. Discovery persists hashes, ranges and run metadata, not
+source excerpts or raw tool streams. Replay reads the live source only
+after checking the snapshot. Normal worktree edits and new files invalidate
+old evidence; ignored files, nested submodule worktrees and external LSP
+configuration are not covered by the fingerprint. Re-run discovery when
+those inputs matter.
+
 ## Implementation checkpoints
 
 **Phase 0:** See the [tool inventory and baseline](tool-inventory.md).
@@ -47,3 +80,13 @@ evidence. The engine found the localized production caller and direct tests,
 and all three shared call sites; large caller bodies and indirect tests
 still require targeted follow-up. This justified adding replay and delta
 responses, not a new search or graph cache.
+
+**Phase 2:** Added atomic, private JSON sessions rather than SQLite. Overlaps
+merge with provenance; expansion reruns discovery instead of reusing cached
+search results. Git's visible file set, working content, index and status
+form the snapshot; discovery checks it before and after collection.
+`python3 -m unittest discover -s llm -p test_evidence_engine.py` passed
+(12 tests), including a same-size edit with unchanged mtime, a new external
+caller, stale replay refusal, bounded traversal, tiny-budget recovery, and
+state expiry. Content hashing reads the visible worktree and may be costly
+in large repositories.
