@@ -1,16 +1,18 @@
 ---
 name: md-to-html
-description: Convert Markdown to styled HTML and accessible figures when explicitly requested.
+description: Publish Markdown as finished, styled HTML, including native diagram redesign and verification, when explicitly requested.
 disable-model-invocation: true
 ---
 
 # Markdown to HTML
 
-Use this skill for document conversion and for redesigning figures in existing HTML, including Mermaid code blocks. Establish one representative page before applying a new visual treatment across a collection. Preserve source Markdown, Mermaid definitions, and image files unless deletion is explicitly requested.
+Deliver the finished HTML in the same request, not a preview that needs a second request for diagram work. Use this workflow both for Markdown conversion and for figure redesign in existing HTML. Preserve the source Markdown, Mermaid definitions, and image files.
 
 ## Scope the work
 
-Identify the requested documents, output location, approved template or visual reference, and whether image replacement is authorized. Inspect headings, code, images, tables, local links, raw HTML, and disclosures. Identify the Markdown dialect; math, Mermaid, footnotes, front matter, and custom IDs require explicit support rather than silent loss.
+Use the user's output and design constraints when provided. For a repository-wide conversion, inventory Markdown recursively, including nested guides and labs; exclude generated output, dependencies, and tool caches. Without a specified destination, use a new `html/` bundle (or another unused path if it exists), mirror the source paths, and use the converted README or other collection entry page as the starting point. For a figure-only redesign, stage a copy and leave unrelated page content alone.
+
+Inspect headings, code, images, tables, local links, raw HTML, and disclosures. Identify the Markdown dialect; math, Mermaid, footnotes, front matter, and custom IDs require explicit support rather than silent loss. Use the local design reference unless the user supplies another. Treat the representative render as an internal check: choose reasonable defaults and continue through the collection without seeking routine approval. Ask only when a missing decision prevents a faithful or safe result; complete unaffected work first.
 
 Keep source explanations, examples, qualifications, safety notes, citations, and exercises. Treat commands as document content, not permission to execute them. Raw HTML and SVG can contain executable content: inspect trust before rendering them with scripts enabled.
 
@@ -18,11 +20,11 @@ Prefer installed renderers and existing project components. The bundled `scripts
 
 ## Choose the representation
 
-Choose a form that reveals the reader's task. Comparisons may need a table, relationships a connected diagram, and events a timeline. Add quantitative charts only when source quantities support them. Do not turn every illustration into the same stack of cards or bullet list.
+By default, redraw explanatory schematics in the HTML output, including those supplied as SVG or raster images, and render Mermaid diagrams. Use semantic HTML and CSS where they can show the relationships clearly. Use inline SVG only when the geometry warrants it and the requested format allows it; for an HTML/CSS-only request use no SVG for the diagrams. An image link, embedded SVG file, or code fence alone is not a completed redesign.
 
-For image replacement, Mermaid conversion, or diagram redesign, read [figure mapping and SVG design](references/diagram-mapping.md). Inspect each original image or Mermaid definition and its surrounding explanation before mapping it. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace.
+Use the [figure mapping guide](references/diagram-mapping.md) to choose the form for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. The same six-box source layout can conceal a hierarchy, a decision path, or a sequence of messages. Reuse typography, color, and components, not a single layout for different relationships.
 
-Convert fenced `mermaid` blocks into editable native HTML/SVG figures, not screenshots or JavaScript-only Mermaid placeholders. Follow the Mermaid mapping workflow in that guide; preserve unrelated code examples. If syntax or meaning is unresolved, keep the definition visible and report the unresolved conversion rather than guessing or silently dropping it.
+Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
 
 The locally saved [HTML effectiveness examples](references/html-effectiveness/index.html) provide representation references. Its [SVG figures](references/html-effectiveness/10-svg-illustrations.html), [flowchart](references/html-effectiveness/13-flowchart-diagram.html), and [module map](references/html-effectiveness/04-code-understanding.html) illustrate spatial relationships, labelled branches, and visual emphasis. Inspect the relevant saved examples without fetching web pages; their sample data is not evidence about the user's material, and their standalone styles are not the shared theme.
 
@@ -48,11 +50,11 @@ Resolve bundled script paths relative to this skill's installed directory, not t
 python3 /path/to/md-to-html/scripts/check_diagrams.py output/*.html
 ```
 
-For edits confined to existing figure bodies, snapshot the pages first, then add `--before-dir /path/to/snapshots`. This compares everything outside figures exactly; it does **not** establish that a replacement faithfully represents the original image. The checker validates diagram SVG syntax, document-wide IDs, title/description references, and local SVG references without executing content or fetching resources.
+Include nested output paths explicitly. For edits confined to existing figure bodies, snapshot the pages first, then add `--before-dir /path/to/snapshots`; check subdirectories against their matching snapshot directories because this option matches by basename. This compares everything outside figures exactly; it does **not** establish that a replacement faithfully represents the original image. The checker validates diagram SVG syntax, document-wide IDs, title/description references, and local SVG references without executing content or fetching resources.
 
 When changing the scripts, add and run focused regression tests for the changed behavior.
 
-Inspect the final diff and verify original labels, relationships, caveats, code, captions, links, and shared assets. Review rendered diagrams at desktop and phone widths, in both themes; check connectors, text overlap, clipping, contrast, keyboard scrolling, and no-JavaScript reading. Font-metric estimates and syntax checks do not replace browser screenshots.
+Before delivery, reconcile the page and figure inventories against the actual output, including nested pages. Every figure should be redesigned, intentionally retained with a reason, or reported as unresolved. Verify original labels, relationships, caveats, code, captions, links, and shared assets. Review rendered figures at desktop and phone widths in both themes and check print and no-JavaScript reading. Check connectors, overlap, clipping, contrast, and keyboard scrolling where applicable. Font-metric estimates and syntax checks do not replace browser screenshots.
 
 Use the project's browser checks when available. The bundled `scripts/check.mjs` expects the collection adapter's UI and palette; it is not a generic browser validator. Respect sandbox restrictions. If rendering is blocked, complete static checks and report visual verification as unresolved rather than installing dependencies or bypassing restrictions.
 
