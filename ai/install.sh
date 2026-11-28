@@ -216,15 +216,8 @@ install_superpowers() {
 
 install_global_agents() {
   local profile skill legacy backup
-  local config_dir="$HOME/.config/dotfiles"
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
-  if [[ "${1:-}" != --docs-only ]]; then
-    mkdir -p "$config_dir" "$HOME/.local/bin"
-    install -m 0644 "$SCRIPT_DIR/evidence-engine"/evidence_{engine,state,verify,workflow}.py "$config_dir/"
-    install -m 0644 "$SCRIPT_DIR/skills/navigation-retrieval/scripts/lsp.lua" "$config_dir/evidence_lsp.lua"
-    install -m 0755 "$SCRIPT_DIR/evidence-engine/evidence-engine" "$HOME/.local/bin/evidence-engine"
-  fi
 
   # Partial modes skip configure_rtk, so they restore its RTK import themselves.
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
@@ -255,6 +248,11 @@ install_global_agents() {
       mkdir -p "$profile/skills/$skill"
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
     done
+    legacy="$profile/skills/navigation-retrieval/references/evidence-workflow.md"
+    if [[ -f "$legacy" ]] && grep -Fxq '# Evidence-gated checkpoints' "$legacy"; then
+      backup="$(mktemp -d "$profile/.navigation-retrieval-backup.XXXXXX")"
+      mv "$legacy" "$backup/"
+    fi
     legacy="$profile/skills/code-retrieval"
     if [[ -f "$legacy/SKILL.md" ]] && grep -Fxq 'name: code-retrieval' "$legacy/SKILL.md"; then
       backup="$(mktemp -d "$profile/.code-retrieval-backup.XXXXXX")"
@@ -290,7 +288,6 @@ print("Retrieval Python:", sys.version.split()[0], sys.executable)
   for profile in "$HOME/.codex" "$HOME/.codex-work" "$HOME/.claude" "$HOME/.claude-work"; do
     rg -qxF 'name: navigation-retrieval' "$profile/skills/navigation-retrieval/SKILL.md"
   done
-  "$HOME/.local/bin/evidence-engine" doctor
   echo "Retrieval checks passed locally. Restart clients and shells to load the updated settings."
 }
 
@@ -379,6 +376,7 @@ install_shell_config() {
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
   install_global_agents --retrieval-only
+  mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
   check_retrieval_install
   exit 0

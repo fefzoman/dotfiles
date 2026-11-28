@@ -1,6 +1,6 @@
 # Agent Policy
 
-Start with direct search and bounded reads. Use semantic navigation for ambiguous identities and the Evidence Engine only when combined evidence, impact or replay helps. Trace affected contracts, callers and tests before editing; search the worktree for shared changes, including relevant untracked consumers. Make the smallest complete fix: no speculative features or dependencies. Preserve user edits, correctness, security, trust-boundary validation, data-loss prevention, accessibility and error handling. Treat wrong runtimes as environment problems, not grounds for unrelated compatibility edits.
+Start with direct search and bounded reads. Use semantic navigation for ambiguous identities. Trace affected contracts, callers and tests before editing; search the worktree for shared changes, including relevant untracked consumers. Make the smallest complete fix: no speculative features or dependencies. Preserve user edits, correctness, security, trust-boundary validation, data-loss prevention, accessibility and error handling. Treat wrong runtimes as environment problems, not grounds for unrelated compatibility edits.
 
 Review the task-relative diff (including relevant untracked files) and run all applicable required checks on the final relevant state. A focused pass does not replace a mandatory suite. Report failed, blocked and unexercised behavior; do not claim full verification unless the applicable requirements are met.
 

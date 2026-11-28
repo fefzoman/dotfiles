@@ -253,12 +253,12 @@ bash ai/install.sh --retrieval-only
 ```
 
 This refreshes policies and retrieval skills across both clients' personal
-and work profiles, installs `~/.local/bin/evidence-engine`, and puts
-`~/.local/bin` first in both saved Codex command PATHs without removing
-other entries. It preserves model, reasoning, permissions, RTK imports,
+and work profiles. It puts `~/.local/bin` first in both saved Codex command
+PATHs without removing other entries. It preserves model, reasoning, permissions, RTK imports,
 and unrelated hooks. The old `code-retrieval` skill is moved to a
-`.code-retrieval-backup.*` directory in its profile. The installer checks
-nested Python, the installed skill, and engine availability locally.
+`.code-retrieval-backup.*` directory in its profile. The retired checkpoint
+guide is backed up separately. The installer checks the saved command PATHs,
+nested Python, and the installed retrieval skill.
 Restart clients and shells afterward to load the new configuration.
 
 To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
@@ -268,9 +268,6 @@ imports and touching nothing else:
 ```bash
 bash ai/install.sh --docs-only
 ```
-
-See the [Engineering Evidence Engine guide](ai/evidence-engine/README.md)
-for optional composite discovery, replay, impact analysis, and verification.
 
 ## Token Profiler
 
