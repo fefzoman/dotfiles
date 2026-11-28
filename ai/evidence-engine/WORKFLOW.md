@@ -58,6 +58,108 @@ noisy. Output bytes exclude agent-authored input and are not model tokens.
 These measurements do not establish net token, runtime, or end-to-end
 quality gains. Leave the gates opt-in where direct tools suffice.
 
+## Live-agent evaluation
+
+The engine can reject a checkpoint or its own verification command; it
+cannot decide that a diagnosis is good enough or prevent another read.
+The agent supplies the judgment. The gate checks references, evidence
+freshness, scope, and verification provenance, then says `implement`,
+`verify`, `stop`, or which requirements are missing. The shared skill
+now tells the agent to take that action without reconfirming readiness.
+It recommends enrollment only when material uncertainty or risk warrants
+a resumable checkpoint and policy can cover the work. Bounded fixes and
+lookups still use direct tools.
+
+Gate queries do not rerun tests. They recheck worktree fingerprints,
+policy, and available runtime inputs; impact is reused at the current
+snapshot. Evidence snippets are fetched on demand. Checkpoint records
+cost model context, and replay still recollects source. The evaluation
+removed unused duplicate relationship serialization and repeated
+diagnosis and scope text from newly recorded pre-verify responses.
+The contract-review blocker now says when stale evidence must be refreshed
+before renewing pre-edit. These changes leave the freshness checks intact.
+
+### Method
+
+Run each task as a fresh Codex CLI 0.172.0 session with `gpt-6.2-sol`,
+medium effort, workspace-write, approval `never`, and separate Git and
+engine state directories. Rotate arm order by task. Keep each task's
+source, required check, hidden assertions, and user prompt identical.
+Change only the fixture instructions that assign tools to arms: A uses
+deterministic tools directly; B uses the engine and navigation skill from
+`ddc52bf`; C uses the gated workflow from `0d079fa`. Require one engine
+investigation in B and C and all three gates in C, even for the private
+task, to measure exposure to the workflow. This is not a trial of the
+new selective activation guidance.
+
+The six tasks cover a lower-bound fix, shared tag normalization, a
+keyword-only change with an untracked caller, a refund defect surfaced
+by receipt formatting, a JSON-registered report, and a localized status
+defect amid 290 unrelated functions. Use visible fixture checks and run
+the unchanged checks plus hidden assertions independently after each run.
+Review changed files, including the untracked contract consumer.
+
+For reproduction, the disposable fixture driver in this evaluation's
+workspace is `tmp/eval_evidence_workflow.py`. Run it from the checkout
+root, then run it with `--summarize RUN_DIRECTORY` on the directory it
+prints. The script does not modify installed profiles. It uses this live
+invocation (with a fixed prompt per task supplied on stdin):
+
+```bash
+codex --no-daemon -a never exec --ignore-user-config --ignore-rules --ephemeral \
+  --json --color never -s workspace-write -m gpt-6.2-sol \
+  -c 'model_reasoning_effort="medium"' -C "$FIXTURE" --add-dir "$STATE" -
+```
+
+Read the final `turn.completed` usage once per run, including cached input
+and output. The total includes instructions read by the agent, gate
+responses and agent-authored checkpoint inputs; command bytes are a
+separate descriptive measure, not tokens. Count completed tool item IDs
+once. Treat exact repeated read commands in the same edit interval as a
+lower bound on redundant retrieval, and count checks separately before and
+after edits. Do not classify a failed baseline reproduction followed by a
+passing final check as a redundant verification run.
+
+### Results
+
+All six unmodified fixtures failed acceptance as intended. All 18 agent
+runs passed the independent checks after editing. Each arm completed the
+required check on the final state in all six runs.
+
+| Metric | A: direct | B: engine | C: gated |
+| --- | ---: | ---: | ---: |
+| Accepted | 6/6 | 6/6 | 6/6 |
+| Median model input tokens | 108,155 | 139,777 | 265,948 |
+| Median uncached input tokens | 9,564 | 11,973 | 18,678 |
+| Median model output tokens | 602 | 731 | 1,782 |
+| Median agent-facing tool calls | 13 | 15 | 19.5 |
+| Median elapsed seconds | 18.34 | 23.63 | 46.20 |
+| Read commands / engine retrievals (total) | 45 / 0 | 53 / 6 | 51 / 8 |
+| Successful final required checks / observed redundant checks | 6 / 0 | 6 / 0 | 6 / 0 |
+| Changed files (total) | 9 | 9 | 10 |
+
+C made 24 gate calls, sending 16,898 bytes of checkpoint records and
+receiving 22,047 bytes of gate output. The shared and contract trials
+each recorded a stale pre-edit retry after a contract-review blocker;
+the correct recovery was targeted refresh first. All C runs stopped
+calling tools after ready completion. That confirms the signal was
+followed, not that the gates caused a better stopping decision than A
+or B. Shared C added a regression assertion in one extra file.
+
+There were no exact repeated source reads at the same edit interval,
+but the large-module B and C trials both retrieved the target with the
+engine after already reading its body directly. Mandatory benchmark
+exposure caused some of that duplication; it is not a reason to add
+a deduplication layer. B and C each ran an extra failing baseline
+reproduction on the misleading-symptom task, not a redundant final check.
+
+This is one run per task and arm, on synthetic repositories, with up to
+three concurrent runs. It does not establish production effect sizes,
+selective activation benefits, or Claude Code results. Do not default to
+gates: use them selectively when a recorded decision aids a risky or
+interruptible task. The corrective changes above were regression-tested,
+not measured with a second live matrix.
+
 ## Verification commands
 
 ```bash

@@ -155,7 +155,10 @@ def gate(args, state, before, *, plan, impact, stable, budget, encode):
             assessed_snapshot = discovery["basis"][0]
             if (assessed_snapshot == fingerprint and discovery["basis"] != evidence_context(state)
                     or assessed_snapshot != fingerprint and "shared_contract" in info["escalations"]):
-                block("DIAGNOSIS_REVIEW_REQUIRED", "Review the current contract/caller evidence and renew pre-edit.")
+                action = ("Refresh affected contract/caller evidence with expand, then renew pre-edit."
+                          if state["snapshot"] != fingerprint else
+                          "Review the current contract/caller evidence and renew pre-edit.")
+                block("DIAGNOSIS_REVIEW_REQUIRED", action)
             if not actual:
                 block("NO_CHANGES", "Implement the planned change before verification.")
             if stage == "pre-verify" and raw is not None:
@@ -166,8 +169,11 @@ def gate(args, state, before, *, plan, impact, stable, budget, encode):
                 summary["unresolved"] = reviewed["unresolved"]
             for ident in sorted(findings(info) - reviewed["findings"].keys()):
                 block("FINDING_UNREVIEWED", "Review and justify this impact finding or change the diff.", ident)
-            summary.update(change_count=len(info["changes"]), claim=start["claim"], evidence=start["evidence"])
-            summary["scope"] = reviewed["scope"]
+            summary["change_count"] = len(info["changes"])
+            if stage == "complete":
+                summary.update(claim=start["claim"], evidence=start["evidence"], scope=reviewed["scope"])
+            elif raw is None:
+                summary["scope"] = reviewed["scope"]
             selection = None
             if not blockers:
                 try:

@@ -481,6 +481,7 @@ shared_contract = ["broad"]
         items = {row["summary"]: row["value"] for row in planned["items"]}
         self.assertEqual(items["policy_hash"], dry["policy_hash"])
         self.assertEqual(items["checks"]["argv"], dry["checks"][0]["argv"])
+        self.assertTrue(items.keys().isdisjoint({"claim", "evidence", "scope"}))
         self.checkpoint(session, "complete", codes=("VERIFICATION_MISSING_OR_STALE",))
         verified = self.command("verify", "--session", session, "--approve-policy", items["policy_hash"])
         self.assertEqual(verified["checks"][0]["tests_run"], 1)
@@ -568,6 +569,7 @@ shared_contract = ["broad"]
         page = self.checkpoint(session, "pre-verify", options=("--offset", "1", "--max-output-bytes", "1"),
                                codes=("DIAGNOSIS_REVIEW_REQUIRED",))
         self.assertEqual(page["next_offset"], 2)
+        self.assertIn("with expand", page["items"][0]["blocker"]["action"])
         replay = self.command("expand", session, "--replay")
         self.checkpoint(session, "pre-edit", self.assessment(replay, kind="feature", targets=["lib.py", "helper.py"]))
         review["findings"] = {"path:helper.py": "New independent responsibility not available in lib.",

@@ -219,7 +219,7 @@ def store(state, result, snapshot, spec):
     state["runs"] = {ref: state["runs"][ref] for ref in sorted(current_runs)}
     state.setdefault("query", spec)
     state["snapshot"] = snapshot["fingerprint"]
-    state["last"] = {k: result[k] for k in ("status", "target", "scope", "coverage", "gaps", "relationships")}
+    state["last"] = {k: result[k] for k in ("status", "target", "scope", "coverage", "gaps")}
     if "settings" in result:
         state["last"]["settings"] = result["settings"]
 
