@@ -11,9 +11,16 @@ import shutil
 import signal
 import stat
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+if sys.version_info < (3, 11):
+    raise SystemExit(
+        f"Evidence Engine requires Python 3.11+; got {sys.version.split()[0]} at {sys.executable}. "
+        "Use a compatible interpreter (dotfiles: $HOME/.local/bin/python3)."
+    )
 
 import evidence_state
 import evidence_verify

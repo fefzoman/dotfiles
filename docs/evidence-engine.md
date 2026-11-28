@@ -2,19 +2,39 @@
 
 The engine runs the mechanical parts of a Git worktree investigation in one
 invocation. It does not edit source or decide whether a change is correct.
-Run it in a trusted worktree with Python 3.11+, Git and ripgrep:
+Start with exact search and bounded reads when you know the target. For example,
+trace a hook path from its JSON registration through the installer rather than
+investigating every symbol with the same name. Use targeted LSP or syntax when
+identity is ambiguous. Use the engine when combined evidence, impact analysis,
+or session recovery saves work. Shared contracts still require worktree-wide
+caller discovery, including relevant untracked files, whichever route you use.
+
+### Preflight once per environment
+
+EEE requires Python 3.11+, Git and ripgrep. Dotfiles base setup provides the
+`$HOME/.local/bin/python3` shim (currently Python 3.13). Full AI setup puts
+that directory first in Codex's command PATH and in the sourced shell for
+both clients. Retrieval-only and docs-only intentionally leave saved profile
+settings alone. If a client starts with a different PATH, set it in the same
+command environment as verification; an absolute interpreter by itself does
+not fix bare `python3` calls in approved checks or their children.
 
 ```bash
+export PATH="$HOME/.local/bin:$PATH"
+python3 -c 'import shutil, subprocess, sys, tomllib; print(sys.executable, sys.version.split()[0], flush=True); print(*(shutil.which(tool) for tool in ("git", "rg")), sep="\n", flush=True); subprocess.run(["python3", "-c", "import sys, tomllib; print(sys.executable, sys.version.split()[0]); assert sys.version_info >= (3, 11)"], check=True)'
 python3 llm/evidence_engine.py doctor --json
-python3 llm/evidence_engine.py locate --query warning --path llm/codex
 python3 llm/evidence_engine.py investigate --target warning --definition-scope llm/codex --profile local --view compact
 ```
 
 After the normal dotfiles setup or `bash llm/ai-install.sh --retrieval-only`,
-run `python3 "$HOME/.config/dotfiles/evidence_engine.py"` from any trusted
-Git worktree. The shared navigation skill uses the same workflow for
-Codex and Claude. No added hook forces the engine to run; direct tools
-are still appropriate for known ranges and unresolved gaps.
+use `"$HOME/.local/bin/python3" "$HOME/.config/dotfiles/evidence_engine.py"`
+instead of the checkout script. Without dotfiles, put your provisioned
+compatible interpreter on PATH instead. If the preflight fails, check the
+resolved interpreter and repair the environment rather than retrying or
+changing the application. A missing required tool blocks the check; a
+missing optional provider is a coverage gap when relevant. For an agent
+experiment, run the preflight in the actual agent command environment, not
+just in the operator shell.
 
 Use `--repo` when invoking it from another checkout. `--definition-scope`
 narrows lookup without narrowing callers, tests or config leads. References
@@ -71,6 +91,12 @@ retrieval until refreshed. `--caller-depth` accepts 1–3 and follows
 syntactic caller candidates, at most eight definitions per operation. For
 larger traversals, expand individual `file:line` targets. A path identifies
 the selected worktree; a session cannot be used in another one.
+
+Use returned source while it is fresh. Read a known missing body directly,
+retrieve an omitted ID with `evidence`, or use targeted `expand` for a missing
+relationship. After interruption, check `status` before replaying; refresh
+stale evidence before relying on it. Start another investigation only for a
+different question.
 
 `--view compact` emits JSON with verbatim source, stable evidence IDs,
 locations, relationships, coverage and gaps. It spends the source budget on
@@ -151,6 +177,29 @@ Dry-run exit 0 means a usable plan, not verification. Exit 1 means a
 required check failed, 2 means invalid input or policy, and 3 means
 blocked or incomplete. A required failure takes precedence over other
 verification gaps. Read the statuses and the original check exit codes.
+
+You do not need an engine session to run the same checks directly. For
+example, a localized quota-predicate fix requires the `compact-warning`
+command below. A hook registration fix also calls for parsing its JSON,
+tracing the installed target, and checking installer syntax; report if the
+live Codex hook was not exercised. A shared signature change requires these
+four suites under the current policy, not just the nearest passing test:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+python3 -m unittest discover -s llm/codex -p test_codex_compact_warning.py
+python3 -m unittest discover -s llm -p test_evidence_engine.py
+python3 -m unittest discover -s llm -p test_idle_compact.py
+python3 -m unittest discover -s llm/codex -p test_idle_compact.py
+```
+
+Check the current policy and repository instructions before selecting checks.
+Review the task-relative diff including relevant untracked files, preserve
+user changes, and rerun affected checks after further edits. An engine
+`verified` result covers the selected checks, not task semantics. Call the
+task complete only when the requested behavior, scope and required checks
+are verified on the final state; distinguish failed, blocked and unexercised
+behavior in the report.
 
 ## Implementation checkpoints
 
@@ -243,3 +292,50 @@ syntax, documentation links and whitespace passed. A disposable checkout
 passed investigation with the installed CLI, a localized edit, impact, a
 reviewed `compact-warning` check, status and replay. This establishes tested
 behavior, not complete runtime caller coverage or model efficiency.
+
+### Selective optimization checklist
+
+- [x] **O0 — baseline.** Started from `a6c42a48419d33bf658f5fc7f352adf5b5eacd0c`
+  with only an unrelated untracked `.DS_Store`. Compared the existing engine,
+  shared skill, installer and profile settings, `engine.toml`, deterministic
+  benchmark runner and [historical 27-run report](evidence-benchmark.md).
+  The historical JSONL and policy are unchanged.
+- [x] **O1 — runtime implementation.** Here bare Python resolved to Apple
+  3.9.6 and reproduced the `tomllib` error. Existing `base-common.sh` shims
+  resolve to Homebrew Python 3.13.18. The AI installer now keeps the shim
+  directory first when sourced for either client and when recording both
+  Codex command PATHs; partial modes preserve saved profile settings. The
+  engine rejects old Python before importing verification code. Verification
+  still inherits allowlisted PATH and executes the exact reviewed argv.
+- [ ] **O1 — actual agent-command gate.** Disposable Codex 0.172.0
+  `workspace-write` OS sandbox smoke passed installed doctor, investigation,
+  nested Python and the frozen compact-warning and idle suites. This was
+  `codex sandbox`, not a model's command invocation. Agent-command delivery
+  and live hooks remain unexercised; use the [authorized preflight procedure](evidence-benchmark.md#authorization-and-run-controls).
+- [x] **O2–O4 — workflow and safeguards.** Both clients receive the same
+  direct-first routing, evidence reuse and completion guidance. Regression
+  coverage includes omitted source, unchanged deltas, replay of refreshed
+  source, dirty-worktree impact, and a shared contract with an untracked
+  consumer and required broader checks. The historic localized quota seed
+  failed before the one-file fix and passed after it, including the exact
+  reset boundary. No application logic, CLI schema, or policy rules changed.
+- [x] **O5 — preparation only.** [B2/S fixtures and run controls](evidence-benchmark.md#selective-follow-up-o5-prepared-but-not-authorized)
+  reuse the pilot infrastructure. No model runs, so model-level efficiency
+  and routing adherence remain unvalidated.
+- [ ] **O6 — deferred** until matched benchmark evidence identifies a
+  concrete bottleneck.
+
+**Deterministic checks.** Baseline: 125 `llm` tests (two optional Bash/SQL
+language-server cases skipped) and 29 Codex tests, exit 0. After edits,
+the engine (27), isolated idle (53), Codex (29), installer/config (26)
+and profiler (27) suites each exited 0. Installer syntax, compilation,
+links and whitespace passed. The aggregate `llm` rerun exited 1: 127 tests,
+one existing idle focused-handoff assertion failure and the two optional
+skips. The isolated suite and a single-test rerun passed, but a fixed clock
+reproduced the same failure (exit 1) on unchanged baseline and current
+code: the transcript rounds the fixture timestamp up to a microsecond,
+making the original checkpoint appear stale. No idle logic or assertions
+were changed. The OS sandbox smoke used temporary profiles and kept all
+required suites executable; Bash/SQL providers and ranked range discovery
+were unavailable there and not required. No full networked installation
+or live profile update was performed.

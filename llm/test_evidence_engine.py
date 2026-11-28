@@ -240,7 +240,10 @@ class DiscoveryTests(unittest.TestCase):
         module.write_text(module.read_text().replace("math.ceil", "math.sqrt"))
         os.utime(module, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
         self.assertEqual(self.command("status", session)["status"], "stale")
-        self.assertIn("math.sqrt", self.command("expand", session)["evidence"][0]["snippet"])
+        self.assertEqual(self.command("evidence", session, original, expected=3)["status"], "blocked")
+        replay = self.command("expand", session, "--replay", "--include", "definition")
+        self.assertIn("math.sqrt", replay["evidence"][0]["snippet"])
+        self.assertNotIn("math.ceil", replay["evidence"][0]["snippet"])
 
     def test_overlapping_ranges_and_transitive_caller_are_preserved(self):
         self.write("service.py", "from worker import worker\n\ndef service():\n    return worker()\n")
@@ -359,6 +362,28 @@ shared_contract = ["broad"]
         self.assertEqual([row["exit_code"] for row in result["checks"]], [1, 1])
         self.assertEqual(result["status"], "verification_failed")
 
+    def test_keyword_only_change_updates_untracked_consumer_and_verifies_broadly(self):
+        self.policy(extra='unknown_impact = ["broad"]')
+        self.commit()
+        consumer = self.write("consumer/probe.py", "from lib import target as alias\nassert alias(2) == 2\n")
+        session = self.command("investigate", "--target", "target", "--profile", "shared")["session_id"]
+        self.write("lib.py", (self.root / "lib.py").read_text().replace("def target(value)", "def target(*, value)"))
+        for path, before, after in (
+            (self.root / "worker.py", "target(1.1)", "target(value=1.1)"),
+            (self.root / "test_lib.py", "target(1.1)", "target(value=1.1)"),
+            (consumer, "alias(2)", "alias(value=2)"),
+        ):
+            path.write_text(path.read_text().replace(before, after))
+        subprocess.run([sys.executable, "-B", "-m", "consumer.probe"], cwd=self.root, check=True)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all", "--", str(consumer)).stdout,
+                         b"?? consumer/probe.py\n")
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.assertEqual([row["id"] for row in dry["checks"]], ["focus", "broad"])
+        self.assertIn("shared_contract", dry["escalations"])
+        self.assertTrue(any("overlap" in reason for reason in dry["escalations"]["unknown_impact"]))
+        self.assertEqual(self.command("verify", "--session", session, "--approve-policy",
+                                      dry["policy_hash"])["status"], "verified")
+
     def test_mandatory_checks_do_not_depend_on_a_path_rule(self):
         policy = self.policy()
         policy.write_text(policy.read_text().replace("schema_version = 1", 'schema_version = 1\nmandatory = ["broad"]'))
@@ -413,12 +438,23 @@ shared_contract = ["broad"]
 
 
 class RunTests(unittest.TestCase):
+    def test_unsupported_python_fails_before_loading_engine_dependencies(self):
+        result = subprocess.run(
+            [sys.executable, "-c", "import runpy, sys; sys.version_info = (3, 9); runpy.run_path(sys.argv[1])",
+             engine.__file__], capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("requires Python 3.11+", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_delta_tracks_changed_provenance_not_transient_run_ids(self):
         evidence = {"id": "e1", "method": "rg", "raw_ref": "a1-run-1"}
         latest = {**evidence, "raw_ref": "a2-run-1"}
         self.assertEqual(engine.evidence_version(evidence, []), engine.evidence_version(latest, []))
         self.assertNotEqual(engine.evidence_version(evidence, []),
                             engine.evidence_version({**latest, "method": "lsp"}, []))
+        self.assertNotEqual(engine.evidence_version(evidence, []),
+                            engine.evidence_version(latest, [{"source": "e1", "target": "e2", "kind": "calls"}]))
 
     def test_original_status_and_capture_limit(self):
         result = engine.run([sys.executable, "-c", "print('abcdefgh'); raise SystemExit(7)"], Path.cwd(), limit=4)

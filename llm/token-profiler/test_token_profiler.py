@@ -107,11 +107,12 @@ class InnerSessionTest(unittest.TestCase):
             },
         ]
 
-        report = self.analyze(records)
+        report = self.analyze(records + [{**records[-2], "timestamp": records[-1]["timestamp"]}])
 
         self.assertEqual(report.total.input_tokens, 600)
         self.assertEqual(report.total.cached_input_tokens, 480)
         self.assertEqual(report.total.output_tokens, 60)
+        self.assertEqual(report.total.reasoning_output_tokens, 9)
         self.assertEqual(report.model_calls, 3)
         self.assertEqual(report.inner_started_at, "2026-09-20T11:00:00Z")
         self.assertEqual(report.inner_ended_at, "2026-09-20T11:15:00Z")

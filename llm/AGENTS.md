@@ -2,7 +2,8 @@
 
 Implement every feature in `llm/` for both Codex and Claude.
 
-Keep known-range reads and resolved lookups direct. For changes that need
-definitions, callers and tests together, use the [evidence engine](../docs/evidence-engine.md)
-in compact view with repository-wide references. Resolve material gaps with
-direct tools; review the diff and run the required checks.
+Start with exact search and bounded reads. Use semantic navigation for ambiguous
+identities and the [Evidence Engine](../docs/evidence-engine.md) selectively for
+combined evidence, impact or replay. Trace shared contracts across the worktree,
+including relevant untracked consumers. Reuse fresh evidence and close material
+gaps. Review the task-relative diff and run all applicable required checks.

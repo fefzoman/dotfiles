@@ -47,12 +47,12 @@ claude() {
 alias claude-work='CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 alias codex-work='CODEX_HOME="$HOME/.codex-work" codex'
 
+export PATH="$HOME/.local/bin:${PATH#"$HOME/.local/bin:"}"
+
 # Sourcing configures the shell; executing continues with installation.
 [[ "${BASH_SOURCE[0]}" != "$0" ]] && return 0
 
 set -euo pipefail
-
-export PATH="$HOME/.local/bin:$PATH"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 OS="$(uname -s)"
@@ -130,15 +130,14 @@ install_feedback_hooks() {
 }
 
 configure_rtk() {
-  local profile rtk_bin shell_path
+  local profile rtk_bin
 
   rtk_bin="$(command -v rtk)"
-  shell_path="$(dirname "$rtk_bin"):$PATH"
   RTK_TELEMETRY_DISABLED=1 "$rtk_bin" telemetry disable
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     RTK_TELEMETRY_DISABLED=1 CODEX_HOME="$profile" \
       "$rtk_bin" init -g --codex --no-trust-filters
-    agent_config codex-shell-path "$profile/config.toml" "$shell_path"
+    agent_config codex-shell-path "$profile/config.toml" "$PATH"
   done
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     RTK_TELEMETRY_DISABLED=1 with_claude_profile "$profile" \

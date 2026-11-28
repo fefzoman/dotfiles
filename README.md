@@ -245,10 +245,10 @@ for Bash, Python, C/C++, and SQL. Unresolved API contracts use the pinned versio
 installed source/help, then matching official documentation. No documentation MCP
 or separate documentation CLI is required.
 
-For changes that need definitions, callers, tests and verification together,
-the [Engineering Evidence Engine](docs/evidence-engine.md) composes the
-existing local tools and records a replayable session. It does not edit
-source, approve policies, or replace direct investigation.
+Use the [Engineering Evidence Engine](docs/evidence-engine.md) when combined
+discovery, impact or a replayable session saves work. Direct investigation
+and verification remain the default. The engine does not edit source or
+approve policies.
 
 To refresh retrieval policies and skills without upgrading unrelated tools, close
 Codex/Claude clients and run from this repository:

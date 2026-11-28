@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -69,6 +70,25 @@ class AgentInstallationTests(unittest.TestCase):
             for name in (".claude", ".claude-work"):
                 entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "settings.json"))))
                 self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+
+            (binaries / "python3").symlink_to(sys.executable)
+            repo = home / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            (repo / "module.py").write_text("def item():\n    return 1\n")
+            for args in (("doctor",), ("investigate", "--target", "item", "--profile", "local")):
+                smoke = subprocess.run(
+                    ["bash", "-ec", 'source "$1"; test "$(command -v python3)" = "$HOME/.local/bin/python3"; '
+                     'shift; exec python3 "$@"', "bash",
+                     installed / "ai-install.sh", installed / "evidence_engine.py", "--json", *args],
+                    cwd=repo, env={**os.environ, "HOME": str(home), "XDG_STATE_HOME": str(home / "state")},
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(smoke.returncode, 0, smoke.stderr + smoke.stdout)
+                payload = json.loads(smoke.stdout)
+                self.assertIn(payload["status"], ("ok", "partial"))
+                if args[0] == "investigate":
+                    self.assertEqual(payload["target"]["path"], "module.py")
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
