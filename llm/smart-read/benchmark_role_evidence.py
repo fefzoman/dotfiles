@@ -1,7 +1,6 @@
 """Label-free structural evidence traces; reviewed compatibility is evaluation-only."""
 
 import argparse
-import ast
 import json
 import os
 import re
@@ -17,50 +16,7 @@ from benchmark_relevance import source_tree, tokens
 from benchmark_oracle import W9
 from benchmark_v3 import corpora_at, engine
 
-CUES = {
-    "implementation": r"\b(implement\w*|defin\w*)\b",
-    "caller": r"\b(call(?:s|ed|ing|ers?)?|invok\w*)\b",
-    "consumer": r"\b(consum\w*|reads?|uses?)\b",
-    "execution": r"\b(run\w*|execut\w*|behav\w*|precedence|fallback|handles?)\b",
-    "contract": r"\b(config\w*|contract\w*|defaults?|options?)\b",
-    "upstream": r"\b(upstream|lineage|inputs?|trace)\b",
-    "downstream": r"\b(downstream|outputs?|trace)\b",
-    "verification": r"\b(tests?|regressions?|assert\w*|verif\w*)\b",
-    "error_origin": r"\b(errors?|raises?|fails?|diagnostics?)\b",
-}
-DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-
-
-def python_facts(tree):
-    """Record syntax, not runtime dispatch or proof of relevance."""
-    def walk(node, owner, declaration, prefix_end):
-        if isinstance(node, DEFS):
-            owner = ".".join(filter(None, (owner, node.name)))
-            declaration = min([node.lineno, *(d.lineno for d in node.decorator_list)])
-            prefix_end = node.end_lineno
-            yield "implementation", "definition", owner, declaration, node.end_lineno, declaration, prefix_end
-            for arg in ast.walk(node.args) if not isinstance(node, ast.ClassDef) else ():
-                if isinstance(arg, ast.arg):
-                    yield "contract", "parameter", arg.arg, arg.lineno, arg.end_lineno, declaration, prefix_end
-        if isinstance(node, ast.Call):
-            yield "caller", "call-syntax", ast.unparse(node.func), node.lineno, node.end_lineno, declaration, prefix_end
-        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
-            yield "consumer", "attribute-read", node.attr, node.lineno, node.end_lineno, declaration, prefix_end
-        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            for target in targets:
-                yield "execution", "assignment", ast.unparse(target), node.lineno, node.end_lineno, declaration, prefix_end
-        syntax = {ast.If: ("execution", "guard"), ast.Match: ("execution", "match"),
-                  ast.Return: ("execution", "return"), ast.Raise: ("error_origin", "raise"),
-                  ast.Assert: ("verification", "assert")}
-        if type(node) in syntax:
-            role, kind = syntax[type(node)]
-            yield role, kind, owner, node.lineno, node.end_lineno, declaration, prefix_end
-        for child in ast.iter_child_nodes(node):
-            end = child.end_lineno if isinstance(node, DEFS) and child in node.body else prefix_end
-            yield from walk(child, owner, declaration, end)
-
-    return list(walk(tree, "", None, None))
+from smart_read_structure import CUES, python_facts
 
 
 def candidate_facts(lines, path):

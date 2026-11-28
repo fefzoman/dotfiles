@@ -27,6 +27,67 @@ validated vector matches; when none are available it prints a coverage message a
 substituting lexical results. `--diagnostics` reports the requested mode, effective mode, and any semantic
 coverage on stderr. There is no automatic routing mode.
 
+## Opt-in v3 preview
+
+Keep using `--lexical` when you want model-free search, or omit the profile to keep the existing hybrid behavior.
+Choose `--profile balanced` for lightweight conceptual search: it matches Blink vectors against the source body and
+signature metadata separately, then combines the stronger match with the lexical results. Identifier-like queries
+keep the W9 head. On unscoped prose queries, the bounded relationship channel can discover neighbors through local
+Python imports or literal dbt model references. An import is not a call, and a graph neighbor is not proof of relevance.
+
+Choose `--profile quality` to rerank up to 30 of those candidates with Jina contextual code-token MaxSim. It reads
+FP16 passage vectors and scores them in FP32. It is slower and needs more disk and RAM; it is not a semantic-only mode
+or a purpose-trained reranker. Neither preview changes the default or replaces the original source excerpts.
+
+Use the `preview` package extra with the usual dependencies. Point it at **existing local assets**; the preview
+checks their digests and never fetches files:
+
+```sh
+export SMART_READ_BLINK_DIR=/path/to/0b033346145bfcc95b81658349da73c50abfc7a3
+export SMART_READ_JINA_DIR=/path/to/516f4baf13dec4ddddda8631e019b5737c8bc250
+smart-read index --profile balanced         # only when explicitly requested
+smart-read search 'how are files reconciled' --profile balanced --diagnostics
+smart-read index --profile quality          # builds or reuses balanced data first
+smart-read status --profile quality
+smart-read search 'where does cancellation stop work' --profile quality --max-tokens 1024
+```
+
+`--profile` is incompatible with `--lexical` and `--semantic`. If Blink coverage in the requested scope is missing,
+stale or corrupt, search reports the reason on stderr and uses W9 lexical ranking over the same scope. Missing Jina
+vectors in the rerank head fall back to balanced; an unbuilt or stale graph is omitted. Search checks models and
+refreshes changed text, but never fills passages or rebuilds the graph. Re-run explicit `index` to restore coverage.
+`status` verifies stored vectors and reports coverage and model identities; it can be slower than a query.
+
+Add `--shell-scope` to `index`, `status` and `search` consistently (with a profile or `--lexical`) to also consider
+tracked `.bats` files and extensionless scripts with a shell shebang in their first 256 bytes. This scope never runs
+scripts and keeps ordinary W9 boundaries, not the experimental shell block parser. `--evidence` is a separate opt-in
+search probe: it can add one import-linked Python candidate containing matching call, attribute-read or assertion
+syntax. It does not establish runtime dispatch, test adequacy, or source sufficiency. It has no effect on scoped queries.
+
+### Preview cache and rollback
+
+Fixed scope and shell scope use separate `*-v2-preview1.db` and `*-v2-preview1-shell.db` files under `SMART_READ_CACHE`.
+Balanced and quality share their source rows, graph and Blink vectors within a scope. A preview namespace binds to one
+absolute Git worktree and validates source bytes, parser versions, model/tokenizer digests and vector payloads before
+reuse. Changes to a source file invalidate its vectors and the relationship snapshot. Content-identical files can be
+reused across branch switches. Preview search rechecks the Git scope and source excerpts before printing; if it detects
+a concurrent edit, retry. This is not a filesystem-wide atomic snapshot.
+
+Explicit indexing commits batches of eight passages and resumes previously committed work after interruption. Blink
+indexing is limited to 25,000 chunks; Jina is limited to 4,096 (at most 384 MiB of raw FP16 passages per repository
+scope, before SQLite overhead). Quality search only reads the 30 shortlisted matrices. Matching still scans local
+Blink vectors exactly, and model verification and startup cost recur in fresh processes. Each preview scope holds its
+own nonblocking OS lock; a racing command gets a retry message rather than waiting or reading partial state.
+
+For an incompatible or damaged cache, stop all commands using it and move aside the affected preview `.db` and any
+matching `-wal` and `-shm` sidecars together, then explicitly rebuild. You can also choose an empty `SMART_READ_CACHE`
+directory and keep pointing at the same local model assets. Roll back by dropping the preview flags or using the old
+wheel: the legacy `*-v2.db` and its model assets were not migrated. Do not delete a live SQLite file or a lock file
+while a command may still hold it.
+
+See the [W50–W59 implementation report](benchmark/v3/w50-w59.md) for the measured trade-offs, component decisions,
+reproduction commands and release gates. These profiles are runnable previews, not certified replacements.
+
 ## Usage stats
 
 Every `search` and `outline` call appends one line to `~/.cache/smart-read/usage.jsonl`. Each line records the

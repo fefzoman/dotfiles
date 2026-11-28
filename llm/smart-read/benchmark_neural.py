@@ -24,36 +24,7 @@ SPLADE = "600ce23fd7611e71694fcf724f46778f1ad24c1c"
 BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
 
-def ort_model(path, threads, length):
-    import numpy as np
-    import onnxruntime as ort
-    from tokenizers import Tokenizer
-
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = threads
-    options.inter_op_num_threads = 1
-    session = ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
-    tokenizer = Tokenizer.from_file(str(path.parents[1] / "tokenizer.json"))
-    tokenizer.enable_truncation(length)
-    tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
-    keys = {tensor.name for tensor in session.get_inputs()}
-
-    def infer(items):
-        encoded = tokenizer.encode_batch(items)
-        all_inputs = {"input_ids": [x.ids for x in encoded], "attention_mask": [x.attention_mask for x in encoded],
-                      "token_type_ids": [x.type_ids for x in encoded]}
-        output, = session.run(None, {k: np.asarray(all_inputs[k], dtype=np.int64) for k in keys})
-        return output, encoded
-
-    return infer
-
-
-def unit(x):
-    import numpy as np
-
-    x = np.asarray(x, dtype=np.float32)
-    norm = np.linalg.norm(x, axis=-1, keepdims=True)
-    return np.divide(x, norm, out=np.zeros_like(x), where=norm != 0)
+from smart_read_models import ort_model, unit
 
 
 def run(args, sr, root, cases, db):

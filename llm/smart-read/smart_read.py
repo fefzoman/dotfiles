@@ -283,11 +283,16 @@ def repo_root(start: Path) -> Path:
     return Path(found.stdout.strip()).resolve()
 
 
-def repo_files(root: Path) -> list[str]:
-    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True)
+def git_files(root: Path, *flags: str) -> list[str] | None:
+    listed = subprocess.run(["git", "-C", str(root), "ls-files", *flags, "-z"], capture_output=True)
     if listed.returncode == 0:
-        names = [n for n in listed.stdout.decode("utf-8", "replace").split("\0") if n]
-    else:
+        return [n for n in listed.stdout.decode("utf-8", "replace").split("\0") if n]
+    return None
+
+
+def repo_files(root: Path) -> list[str]:
+    names = git_files(root, "-co", "--exclude-standard")
+    if names is None:
         names = [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and ".git" not in p.parts]
     return [n for n in names if Path(n).suffix.lower() in TEXT_SUFFIXES or Path(n).name in TEXT_NAMES]
 
@@ -304,10 +309,17 @@ def segment_metadata(segments: list[Segment] | tuple[Segment, ...], first: int, 
             yield from segment_metadata(segment.members, first, last)
 
 
-def connect(root: Path, memory: bool = False) -> sqlite3.Connection:
+def connect(root: Path, memory: bool = False, *, namespace: str = "") -> sqlite3.Connection:
     if not memory:
         CACHE.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(":memory:" if memory else CACHE / f"{cache_key(root)}-v{INDEX_VERSION}.db")
+    path = CACHE / f"{cache_key(root)}-v{INDEX_VERSION}{namespace}.db"
+    if namespace and not memory:
+        try:
+            os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        except FileExistsError:
+            if not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode):
+                raise sqlite3.DatabaseError("preview cache is not a regular file") from None
+    db = sqlite3.connect(":memory:" if memory else path)
     try:
         version, = db.execute("PRAGMA user_version").fetchone()
         if version not in (0, INDEX_VERSION) or (not version and db.execute("SELECT 1 FROM sqlite_schema LIMIT 1").fetchone()):
@@ -337,7 +349,7 @@ def file_signature(info: os.stat_result) -> str:
     return f"{info.st_dev}:{info.st_ino}:{info.st_mtime_ns}:{info.st_ctime_ns}:{info.st_size}"
 
 
-def read_current(file: Path, root: Path, signature: str) -> bytes | None:
+def read_current(file: Path, root: Path, signature: str, *, header: int | None = None) -> bytes | None:
     try:
         if not file.resolve().is_relative_to(root.resolve()):
             return None
@@ -345,34 +357,43 @@ def read_current(file: Path, root: Path, signature: str) -> bytes | None:
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode) or file_signature(info) != signature:
                 return None
-            raw = stream.read(MAX_FILE_BYTES + 1)
+            raw = stream.read(MAX_FILE_BYTES + 1 if header is None else header)
             if (file_signature(os.fstat(stream.fileno())) == signature
                     and file_signature(file.stat(follow_symlinks=False)) == signature
-                    and len(raw) == info.st_size):
+                    and len(raw) == (info.st_size if header is None else min(header, info.st_size))):
                 return raw
     except OSError:
         return None
     return None
 
 
-def refresh(db: sqlite3.Connection, root: Path) -> int:
+def refresh(db: sqlite3.Connection, root: Path, *, snapshot=None) -> int:
     """Re-chunk changed files; publish lexical rows and vector invalidation together."""
     known = {p: (signature, size, parser) for p, signature, size, parser in db.execute(
         "SELECT path, signature, size, parser FROM files")}
     current = {}
     sql_parser = None
-    for name in repo_files(root):
+    for name in repo_files(root) if snapshot is None else snapshot:
         try:
             info = (root / name).stat(follow_symlinks=False)
         except OSError:
+            if snapshot is not None:
+                raise EmbeddingError("source changed during preview refresh; retry") from None
             continue
+        if snapshot is not None and snapshot[name][0] != file_signature(info):
+            raise EmbeddingError("source changed during preview refresh; retry")
         if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_FILE_BYTES:
             parser = ""
             if name.lower().endswith(".sql"):
                 if sql_parser is None:
                     sql_parser = sql_parser_identity()
                 parser = sql_parser
-            current[name] = (file_signature(info), info.st_size, parser)
+            elif snapshot is not None and name.lower().endswith((".py", ".pyi")):
+                parser = "python-ast/" + sys.version.split()[0]
+            signature = file_signature(info)
+            if snapshot is not None:
+                signature = snapshot[name][1]
+            current[name] = (signature, info.st_size, parser)
     changed = [n for n, sig in current.items() if known.get(n) != sig]
     with db:
         for name in [*changed, *(set(known) - set(current))]:
@@ -382,7 +403,9 @@ def refresh(db: sqlite3.Connection, root: Path) -> int:
             db.execute("DELETE FROM chunks WHERE path=?", (name,))
             db.execute("DELETE FROM files WHERE path=?", (name,))
         for name in changed:
-            raw = read_current(root / name, root, current[name][0])
+            raw = read_current(root / name, root, current[name][0] if snapshot is None else snapshot[name][0])
+            if snapshot is not None and (raw is None or hashlib.sha256(raw).hexdigest() != current[name][0]):
+                raise EmbeddingError("source changed during preview refresh; retry")
             if raw is None:
                 continue
             if b"\0" not in raw[:4096]:
@@ -848,6 +871,11 @@ def main() -> int:
     status = commands.add_parser("status", help="refresh lexical rows and report semantic coverage without downloads")
     status.add_argument("--root")
     status.add_argument("--lexical", action="store_true", help="report disabled without loading a model")
+    build.add_argument("--lexical", action="store_true", help="refresh chunks without loading a model")
+    for command in (find, build, status):
+        command.add_argument("--profile", choices=("balanced", "quality"), help="opt in to a local hybrid preview")
+        command.add_argument("--shell-scope", action="store_true", help="also include tracked shell shebangs and Bats files")
+    find.add_argument("--evidence", action="store_true", help="experimental related evidence expansion (preview only)")
     commands.add_parser("gain", help="usage and estimated token savings of search and outline calls")
     args = parser.parse_args()
     if args.command == "search" and args.max_tokens is not None and args.max_tokens < 1:
@@ -860,23 +888,39 @@ def main() -> int:
         record("outline", 1, 1, Path(args.file).stat().st_size, text)
         print(text)
         return 0
+    command = dict(search=find, index=build, status=status)[args.command]
+    model_free = getattr(args, "mode", None) == "lexical" or getattr(args, "lexical", False)
+    if args.profile and (model_free or getattr(args, "mode", None) == "semantic"):
+        command.error("--profile requires hybrid retrieval; omit it for --lexical or --semantic")
+    if args.shell_scope and not (args.profile or model_free):
+        command.error("--shell-scope requires --lexical or --profile")
+    if getattr(args, "evidence", False) and not args.profile:
+        command.error("--evidence requires --profile")
+    namespace = ""
+    if args.profile or args.shell_scope:
+        import smart_read_preview as preview
+
+        namespace = preview.SCHEMA + ("-shell" if args.shell_scope else "")
     try:
         root = repo_root(Path(getattr(args, "root", None) or os.getcwd()))
     except ValueError as exc:
         parser.error(str(exc))
     try:
         CACHE.mkdir(parents=True, exist_ok=True)
-        with (CACHE / f"{cache_key(root)}.indexing").open("a") as lock:
+        with (CACHE / f"{cache_key(root)}{namespace}.indexing").open("a") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 print(f"{root}: index in use by another smart-read command; retry after it finishes", file=sys.stderr)
                 return 1
-            with closing(connect(root)) as db:
+            with closing(connect(root, namespace=namespace) if namespace else connect(root)) as db:
+                if namespace:
+                    return preview.run(db, root, args)
                 if args.command == "index":
                     files = refresh(db, root)
                     print(f"{root}: {files} files re-chunked", file=sys.stderr, flush=True)
-                    print(f"{root}: {embed_pending(db)} chunks embedded")
+                    if not args.lexical:
+                        print(f"{root}: {embed_pending(db)} chunks embedded")
                 elif args.command == "status":
                     refresh(db, root)
                     _, state, ready, total = semantic(db, None, None, enabled=not args.lexical)
@@ -889,6 +933,9 @@ def main() -> int:
                                         semantic_only=args.mode == "semantic", diagnostics=args.diagnostics)
                     print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
     except PermissionError:
+        if namespace:
+            print(f"{root}: cannot access smart-read preview source or cache", file=sys.stderr)
+            return 1
         if args.command != "search" or args.mode != "lexical":
             raise
         with closing(connect(root, memory=True)) as db:
@@ -908,4 +955,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("smart_read", sys.modules[__name__])
     sys.exit(main())

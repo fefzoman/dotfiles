@@ -36,14 +36,14 @@ def words(sr, text):
     return {w.lower() for w in sr.WORD.findall(sr.split_identifiers(text)) if len(w) > 1 and w.lower() not in STOP}
 
 
+from smart_read_structure import metadata
+
+
 def representations(chunks):
     for cid, (path, start, end, symbol, body, parts) in chunks.items():
-        names = " ".join(p["qualified"] or p["name"] or "" for p in parts)
-        lines = body.split("\n")
-        signatures = [lines[p["start"] - start].strip() for p in parts if start <= p["start"] <= end]
         docs = " ".join(line.strip().lstrip("#/- ") for line in body.splitlines()
                         if line.lstrip().startswith(("# ", "//", "--", "* ", '"""', "'''")))
-        yield cid, f"{path}\n{symbol}\n{names}\n" + "\n".join(signatures), docs
+        yield cid, metadata(path, start, end, symbol, body, parts), docs
 
 
 def metadata_index(db, sr, views):
