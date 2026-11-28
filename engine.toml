@@ -1,0 +1,50 @@
+schema_version = 1
+
+[[checks]]
+id = "engine"
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm", "-p", "test_evidence_engine.py"]
+required = true
+timeout_seconds = 150
+
+[[checks]]
+id = "compact-warning"
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm/codex", "-p", "test_codex_compact_warning.py"]
+required = true
+
+[[checks]]
+id = "idle"
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm", "-p", "test_idle_compact.py"]
+required = true
+
+[[checks]]
+id = "codex-idle"
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm/codex", "-p", "test_idle_compact.py"]
+required = true
+
+[[checks]]
+id = "navigation-lsp"
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm", "-p", "test_navigation_lsp.py"]
+required = true
+
+[[rules]]
+id = "engine"
+paths = ["engine.toml", "llm/evidence_*.py", "llm/test_evidence_engine.py", "docs/evidence-engine.md", "docs/tool-inventory.md"]
+checks = ["engine"]
+
+[[rules]]
+id = "compact-warning"
+paths = ["llm/codex/codex_compact_warning.py", "llm/codex/test_codex_compact_warning.py"]
+checks = ["compact-warning"]
+
+[[rules]]
+id = "idle-compaction"
+paths = ["llm/idle_compact.py", "llm/test_idle_compact.py", "llm/codex/test_idle_compact.py"]
+checks = ["idle", "codex-idle"]
+
+[[rules]]
+id = "retrieval"
+paths = ["llm/skills/navigation-retrieval/*", "llm/test_navigation_lsp.py"]
+checks = ["engine", "navigation-lsp"]
+
+[escalation]
+shared_contract = ["engine", "compact-warning", "idle", "codex-idle"]

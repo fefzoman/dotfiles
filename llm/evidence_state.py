@@ -66,8 +66,11 @@ def snapshot(root, runner):
     index = git(root, runner, "ls-files", "--stage", "-z")
     status = git(root, runner, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--renames",
                  "--ignore-submodules=all")
+    head = runner(["git", "rev-parse", "--verify", "--quiet", "HEAD"], root, limit=1024)
+    if head.code not in (0, 1) or head.problem or head.clipped:
+        raise StateError("Cannot read the current Git HEAD.")
     files = {name: file_hash(root, name) for name in sorted(set(names) - {""})}
-    state = {"files": files, "index": index, "status": status}
+    state = {"files": files, "index": index, "status": status, "head": os.fsdecode(head.stdout).strip()}
     return {**state, "fingerprint": hashlib.sha256(json.dumps(state, ensure_ascii=True).encode()).hexdigest()}
 
 
@@ -124,9 +127,13 @@ def prune(home):
             continue
 
 
+def state_home():
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "engineering-evidence"
+
+
 @contextmanager
 def session(root, session_id=None, *, initial=None, write=True):
-    home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "engineering-evidence"
+    home = state_home()
     if home.resolve().is_relative_to(root):
         raise StateError("Engine state must be outside the worktree.")
     creating = initial is not None

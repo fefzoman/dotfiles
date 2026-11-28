@@ -59,6 +59,56 @@ old evidence; ignored files, nested submodule worktrees and external LSP
 configuration are not covered by the fingerprint. Re-run discovery when
 those inputs matter.
 
+### Review impact and run checks
+
+```bash
+python3 llm/evidence_engine.py impact --session SESSION --json
+python3 llm/evidence_engine.py verify --session SESSION --dry-run --json
+python3 llm/evidence_engine.py verify --session SESSION --approve-policy REVIEWED_SHA256 --json
+```
+
+Impact compares the initial index, status and content fingerprints with the
+current worktree. It reports staged and unstaged changes and identifies
+pre-existing overlap without assuming who made each edit. Git detects staged
+renames; an unstaged rename is inferred only for unique, identical content.
+Modified unstaged renames may appear as a deletion and an addition. Python
+hunks are mapped against the current AST where the committed baseline is
+usable. Signature, decorator and other structural changes, dependency and
+configuration paths, and recognized concurrency markers can escalate checks.
+The reported references are scoped text evidence, not a complete impact graph.
+Use `--escalate shared_contract` or `--escalate unknown_impact` for risks the
+engine cannot infer.
+
+The [dotfiles policy](../engine.toml) covers the engine, selected Codex
+hook and idle-compaction tests, and retrieval. Other areas still need
+repository or agent judgment; an uncovered escalation blocks successful
+verification. A policy is TOML with `schema_version = 1`, `[[checks]]`
+(ID, argv, required flag, optional cwd and timeout), and `[[rules]]` (ID,
+path patterns and check IDs). Patterns are matched against whole
+worktree-relative paths with Python's `fnmatch` (a star can cross directories).
+Top-level `mandatory` checks always apply. The `[escalation]` table can
+require broader checks. Exact argv entries `{changed_paths}`,
+`{changed_python_files}`, and `{related_test_paths}` expand to separate
+checkout-root-relative arguments. Empty required selections block
+verification instead of running an unbounded command.
+
+`--dry-run` never executes checks. Review the policy and the selected
+commands in the trusted worktree, then pass its reported SHA-256 to execute
+that exact policy. Don't approve a hash from an untrusted source. Commands
+run without shell interpolation, with a minimal inherited environment, a
+timeout, bounded output, and private logs in the session folder. Logs
+contain what the approved command printed; don't configure checks that
+print secrets. Results carry the policy hash and worktree fingerprint.
+`status` marks results stale after edits. It does not conflate old
+discovery evidence with current verification.
+
+Exit 0 means a command ran, or for an executing `verify` that at least one
+applicable required check passed and none failed or remained incomplete.
+Dry-run exit 0 means a usable plan, not verification. Exit 1 means a
+required check failed, 2 means invalid input or policy, and 3 means
+blocked or incomplete. A required failure takes precedence over other
+verification gaps. Read the statuses and the original check exit codes.
+
 ## Implementation checkpoints
 
 **Phase 0:** See the [tool inventory and baseline](tool-inventory.md).
@@ -90,3 +140,14 @@ form the snapshot; discovery checks it before and after collection.
 caller, stale replay refusal, bounded traversal, tiny-budget recovery, and
 state expiry. Content hashing reads the visible worktree and may be costly
 in large repositories.
+
+**Phase 3:** Reused Git's porcelain/index/diff contracts and the standard
+library to map task-relative impact and select explicit TOML checks. Policy
+execution requires review and a matching hash; it never follows commands
+from source comments or discovery output. Impact is advisory, and a
+signature or unsupported mapping can select broader checks or block.
+`python3 -m unittest discover -s llm -p test_evidence_engine.py` passed
+(19 tests), including real Git staged and unstaged renames, deletion and
+untracked paths, dirty-tree overlap, a successful focused unittest run,
+a broader failing run, stale verification, unavailable and timed-out
+checks, empty test selection, and approval invalidation.

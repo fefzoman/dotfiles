@@ -24,11 +24,18 @@ class DiscoveryTests(unittest.TestCase):
         self.git("init", "-q")
         self.write("lib.py", "import math\n\ndef deco(fn):\n    return fn\n\n@deco\ndef target(value):\n    return math.ceil(value)\n")
         self.write("worker.py", "from lib import target\n\ndef worker():\n    return target(1.1)\n")
-        self.write("test_lib.py", "from lib import target\n\ndef test_target():\n    assert target(1.1) == 2\n")
+        self.write("test_lib.py", "import unittest\nfrom lib import target\n\nclass TestLib(unittest.TestCase):\n"
+                   "    def test_target(self):\n        self.assertEqual(target(1.1), 2)\n")
         self.write("config.toml", 'handler = "target"\n')
 
     def git(self, *args):
-        return subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+        return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args],
+                              cwd=self.root, check=True, capture_output=True)
+
+    def commit(self):
+        self.git("add", ".")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture")
 
     def write(self, name, contents):
         path = self.root / name
@@ -155,6 +162,137 @@ class DiscoveryTests(unittest.TestCase):
         self.command("investigate", "--target", "target")
         self.assertFalse(session.exists())
         self.assertTrue(note.exists())
+
+    def test_impact_distinguishes_rename_delete_untracked_and_existing_edits(self):
+        self.write("delete.txt", "delete\n")
+        self.write("rename.txt", "rename\n")
+        self.write("rename-dirty.txt", "working rename\n")
+        self.commit()
+        self.write("config.toml", 'handler = "target"\nmode = "existing"\n')
+        self.write("preexisting.txt", "existing\n")
+        session = self.command("investigate", "--target", "target")["session_id"]
+        self.git("mv", "rename.txt", "renamed.txt")
+        (self.root / "rename-dirty.txt").rename(self.root / "renamed-dirty.txt")
+        (self.root / "delete.txt").unlink()
+        self.write("new.txt", "new\n")
+        self.write("config.toml", 'handler = "target"\nmode = "overlap"\n')
+        result = self.command("impact", "--session", session)
+        rows = {row["path"]: row for row in result["changes"]}
+        self.assertEqual(rows["renamed.txt"]["from_path"], "rename.txt")
+        self.assertTrue(rows["renamed.txt"]["staged"])
+        self.assertEqual(rows["renamed-dirty.txt"]["from_path"], "rename-dirty.txt")
+        self.assertTrue(rows["renamed-dirty.txt"]["unstaged"])
+        self.assertEqual(rows["delete.txt"]["kind"], "deleted")
+        self.assertEqual(rows["new.txt"]["kind"], "untracked")
+        self.assertEqual(rows["config.toml"]["attribution"], "overlap")
+        self.assertEqual(result["preexisting_unchanged"], ["preexisting.txt"])
+        self.assertEqual((self.root / "preexisting.txt").read_text(), "existing\n")
+
+    def policy(self, *, focus=None, broad=None, extra="", rule_checks=None):
+        focus = focus or [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_lib.py"]
+        broad = broad or [sys.executable, "-m", "unittest", "discover", "-s", "."]
+        return self.write("engine.toml", f"""schema_version = 1
+[[checks]]
+id = "focus"
+argv = {json.dumps(focus)}
+required = true
+[[checks]]
+id = "broad"
+argv = {json.dumps(broad)}
+required = true
+[[rules]]
+id = "lib"
+paths = ["lib.py"]
+checks = {json.dumps(rule_checks or ["focus"])}
+[escalation]
+shared_contract = ["broad"]
+{extra}
+""")
+
+    def edited_session(self, suffix=" + 0", *, signature=False):
+        self.commit()
+        session = self.command("investigate", "--target", "target")["session_id"]
+        file = self.root / "lib.py"
+        text = file.read_text().replace("math.ceil(value)", "math.ceil(value)" + suffix)
+        if signature:
+            text = text.replace("target(value)", "target(value, optional=None)")
+        self.write("lib.py", text)
+        return session
+
+    def test_local_impact_and_verification_snapshot(self):
+        self.policy()
+        session = self.edited_session()
+        impact = self.command("impact", "--session", session)
+        self.assertEqual(impact["changes"][0]["symbols"], ["target"])
+        self.assertTrue(any(row["path"] == "test_lib.py" for row in impact["references"]))
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.assertEqual(dry["status"], "planned")
+        self.assertEqual([row["id"] for row in dry["checks"]], ["focus"])
+        blocked = self.command("verify", "--session", session, expected=3)
+        self.assertEqual(blocked["checks"][0]["status"], "planned")
+        self.assertFalse(list((self.home / "engineering-evidence" / session).glob("verify-*.log")))
+        verified = self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"])
+        self.assertEqual(verified["status"], "verified")
+        log = Path(verified["checks"][0]["raw_log"])
+        self.assertIn("Ran 1 test", log.read_text())
+        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(self.command("status", session)["verification"]["stale"])
+        self.write("worker.py", "from lib import target\nprint(target(1))\n")
+        self.assertTrue(self.command("status", session)["verification"]["stale"])
+
+    def test_shared_signature_expands_selection_and_preserves_failure(self):
+        self.policy()
+        session = self.edited_session(" + 1", signature=True)
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.assertEqual([row["id"] for row in dry["checks"]], ["focus", "broad"])
+        self.assertIn("shared_contract", dry["escalations"])
+        result = self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=1)
+        self.assertEqual([row["exit_code"] for row in result["checks"]], [1, 1])
+        self.assertEqual(result["status"], "verification_failed")
+
+    def test_missing_checks_and_empty_required_test_selection_block(self):
+        file = self.policy(focus=[sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "nothing*.py"])
+        session = self.edited_session()
+        dry = self.command("verify", "--session", session, "--dry-run")
+        result = self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=3)
+        self.assertEqual(result["checks"][0]["status"], "skipped")
+        self.assertEqual(result["checks"][0]["gap"], "No tests collected.")
+        old_hash = dry["policy_hash"]
+        file.write_text(file.read_text().replace(sys.executable, "missing-engine-test-binary"))
+        dry = self.command("verify", "--session", session, "--dry-run", expected=3)
+        self.assertEqual(dry["checks"][0]["status"], "unavailable")
+        self.assertNotEqual(dry["policy_hash"], old_hash)
+
+    def test_policy_rejects_dangling_ids_and_blocks_unknown_impact(self):
+        self.policy(rule_checks=["unlisted"])
+        session = self.edited_session()
+        self.assertEqual(self.command("verify", "--session", session, "--dry-run", expected=2)["status"], "invalid")
+        self.policy()
+        self.write("uncovered.txt", "no policy rule\n")
+        plan = self.command("verify", "--session", session, "--dry-run", expected=3)
+        self.assertTrue(any("unknown_impact" in gap for gap in plan["gaps"]))
+
+    def test_changed_policy_cannot_run_with_previous_approval(self):
+        self.policy()
+        session = self.edited_session()
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.policy(focus=[sys.executable, "-c", "from pathlib import Path; Path('unexpected').touch()"])
+        result = self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=3)
+        self.assertEqual(result["checks"][0]["status"], "planned")
+        self.assertFalse((self.root / "unexpected").exists())
+
+    def test_required_timeout_and_empty_argv_selection_are_not_success(self):
+        policy = self.policy(focus=[sys.executable, "-c", "import time; time.sleep(20)"])
+        policy.write_text(policy.read_text().replace('id = "focus"', 'id = "focus"\ntimeout_seconds = 1'))
+        session = self.edited_session()
+        dry = self.command("verify", "--session", session, "--dry-run")
+        result = self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=3)
+        self.assertEqual(result["checks"][0]["status"], "timeout")
+        self.policy(focus=[sys.executable, "-c", "raise SystemExit(90)", "{related_test_paths}"])
+        (self.root / "test_lib.py").unlink()
+        result = self.command("verify", "--session", session, "--dry-run", expected=3)
+        self.assertEqual(result["checks"][0]["status"], "skipped")
+        self.assertIn("Empty selection", result["checks"][0]["gap"])
 
 
 class RunTests(unittest.TestCase):

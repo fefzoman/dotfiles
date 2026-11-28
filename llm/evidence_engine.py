@@ -6,15 +6,17 @@ import hashlib
 import json
 import os
 import re
+import selectors
 import shutil
 import signal
 import stat
 import subprocess
-import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
 import evidence_state
+import evidence_verify
 
 
 HERE = Path(__file__).resolve().parent
@@ -45,29 +47,43 @@ class Run:
     clipped: bool = False
 
 
-def run(argv, cwd, *, timeout=25, limit=2 * SOURCE_LIMIT):
-    with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+def run(argv, cwd, *, timeout=25, limit=2 * SOURCE_LIMIT, env=None):
+    try:
+        process = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    except OSError as exc:
+        return Run(None, problem=f"unavailable: {exc.strerror}")
+    buffers = [bytearray(), bytearray()]
+    deadline = time.monotonic() + timeout
+    problem = ""
+    clipped = False
+    with process, selectors.DefaultSelector() as selector:
         try:
-            with subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-                                  start_new_session=True) as process:
-                try:
-                    process.wait(timeout)
-                    problem = ""
-                except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    process.wait()
-                    if isinstance(exc, KeyboardInterrupt):
-                        raise
-                    problem = f"timed out after {timeout}s"
-        except OSError as exc:
-            return Run(None, problem=f"unavailable: {exc.strerror}")
-        stdout.seek(0)
-        stderr.seek(0)
-        out, err = stdout.read(limit + 1), stderr.read(limit + 1)
-        return Run(process.returncode, out[:limit], err[:limit], problem, max(len(out), len(err)) > limit)
+            for stream, buffer in zip((process.stdout, process.stderr), buffers):
+                selector.register(stream, selectors.EVENT_READ, buffer)
+            while selector.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(argv, timeout)
+                for event, _ in selector.select(remaining):
+                    data = os.read(event.fd, 65536)
+                    if not data:
+                        selector.unregister(event.fileobj)
+                    else:
+                        space = limit - len(event.data)
+                        event.data.extend(data[:space])
+                        clipped |= len(data) > space
+            process.wait(max(0, deadline - time.monotonic()))
+        except (subprocess.TimeoutExpired, KeyboardInterrupt, OSError) as exc:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            if isinstance(exc, KeyboardInterrupt):
+                raise
+            problem = f"timed out after {timeout}s" if isinstance(exc, subprocess.TimeoutExpired) else "could not capture output"
+    return Run(process.returncode, bytes(buffers[0]), bytes(buffers[1]), problem, clipped)
 
 
 def worktree(path):
@@ -135,7 +151,8 @@ def fit(budget, result):
         keep = {key: result[key] for key in ("session_id", "scope", "target", "coverage") if key in result}
         keep.setdefault("coverage", {})["truncated"] = True
         result = envelope(result["status"], **keep, omitted_evidence_count=len(evidence),
-                          gaps=["Transport limit exceeded. Narrow the query or page stored evidence."])
+                          gaps=["Transport limit exceeded. Narrow the query or page stored evidence.",
+                                *(gap[:300] for gap in result.get("gaps", [])[:10])])
     return result
 
 
@@ -557,7 +574,8 @@ def session_command(args, root, budget):
         stable(before)
         with evidence_state.session(root, initial=before) as state:
             return save_collection(state, result, before, [args.target, args.path, args.caller_depth])
-    with evidence_state.session(root, session_id=args.session, write=args.command == "expand") as state:
+    write = args.command in ("expand", "impact") or args.command == "verify" and not args.dry_run
+    with evidence_state.session(root, session_id=args.session, write=write) as state:
         before = capture()
         fresh = state["snapshot"] == before["fingerprint"]
         if args.command == "status":
@@ -565,8 +583,26 @@ def session_command(args, root, budget):
             summary = {key: last[key] for key in ("target", "scope", "gaps", "coverage")}
             if not fresh:
                 summary["gaps"] = ["Worktree changed; rerun expand before using stored evidence.", *summary["gaps"]]
-            return envelope(last["status"] if fresh else "stale", session_id=state["id"], fresh=fresh,
-                            query=state["query"], evidence_count=len(state["evidence"]), **summary), 0
+            status = last["status"] if fresh else "stale"
+            if state.get("impact"):
+                previous = state["impact"]
+                summary["impact"] = {**previous, "stale": previous["fingerprint"] != before["fingerprint"]}
+                if not summary["impact"]["stale"]:
+                    status = "impacted"
+            if state.get("verification"):
+                previous = state["verification"]
+                try:
+                    policy_text = read_source(scoped(root, previous["policy"]))
+                except EngineError:
+                    policy_text = None
+                stale = previous["fingerprint"] != before["fingerprint"] or (
+                    policy_text is None or digest(policy_text) != previous["policy_hash"])
+                summary["verification"] = {**previous, "stale": stale}
+                status = "stale" if stale else previous["status"]
+            return fit(budget, envelope(status, session_id=state["id"], fresh=fresh,
+                                        query=state["query"], evidence_count=len(state["evidence"]), **summary)), 0
+        if args.command in ("impact", "verify"):
+            return verification_command(args, root, state, before, capture, stable, budget)
         if args.command == "evidence":
             if not fresh:
                 raise EngineError("Stored evidence is stale; refresh with expand.", 3)
@@ -596,6 +632,49 @@ def session_command(args, root, budget):
         return save_collection(state, result, before, spec)
 
 
+def verification_command(args, root, state, before, capture, stable, budget):
+    info = evidence_verify.impact(root, state["baseline"], before, Discovery(root), run, args.escalate)
+    stable(before)
+    session_id = state["id"]
+    fingerprint = before["fingerprint"]
+    changed = {"fingerprint": fingerprint, "change_count": len(info["changes"]), "escalations": info["escalations"]}
+    if args.command == "impact":
+        state["impact"] = changed
+        return fit(budget, envelope("impacted", session_id=session_id, **info)), 0
+    policy = scoped(root, args.policy)
+    scope = lambda name: scoped(root, name)
+    config, definitions, policy_hash = evidence_verify.load_policy(policy, read_source, scope)
+    checks, gaps = evidence_verify.select(root, info, config, definitions, is_test, scope)
+    policy_ref = policy.relative_to(root).as_posix()
+    required = [row for row in checks if row["required"]]
+    details = {"session_id": session_id, "checks": checks, "policy": policy_ref, "policy_hash": policy_hash,
+               "fingerprint": fingerprint, "escalations": info["escalations"],
+               "gaps": [*info["gaps"], *gaps]}
+    if args.dry_run:
+        blocked = bool(gaps or any(row["status"] != "planned" for row in required))
+        return fit(budget, envelope("blocked" if blocked else "planned", **details)), 3 if blocked else 0
+    if args.approve_policy != policy_hash:
+        details["gaps"].append("No checks ran. Review the dry-run plan and pass --approve-policy with this policy hash.")
+        return fit(budget, envelope("blocked", **details)), 3
+    stable(before)
+    policy_text = read_source(policy)
+    if policy_text is None or digest(policy_text) != policy_hash:
+        raise EngineError("Verification policy changed after selection; rerun dry-run.", 3)
+    evidence_verify.execute(checks, root, session_id, run)
+    policy_text = read_source(policy)
+    stale = capture()["fingerprint"] != fingerprint or policy_text is None or digest(policy_text) != policy_hash
+    if stale:
+        details["gaps"].append("Worktree or policy changed during verification; results cannot verify current content.")
+    failed = any(row["status"] == "failed" for row in required)
+    blocked = stale or bool(gaps or any(row["status"] != "passed" for row in required))
+    code, status = (1, "verification_failed") if failed else (3, "blocked") if blocked else (0, "verified")
+    state["impact"] = changed
+    state["verification"] = {"status": status, "fingerprint": fingerprint, "policy": policy_ref, "policy_hash": policy_hash,
+                             "checks": [{k: row[k] for k in ("id", "status", "required", "exit_code", "raw_log", "gap") if k in row}
+                                        for row in checks]}
+    return fit(budget, envelope(status, **details)), code
+
+
 def cli():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo", default=argparse.SUPPRESS)
@@ -622,6 +701,14 @@ def cli():
     evidence.add_argument("session")
     evidence.add_argument("id", nargs="?")
     evidence.add_argument("--offset", type=int, default=0)
+    for command in ("impact", "verify"):
+        sub = commands.add_parser(command, parents=[common])
+        sub.add_argument("--session", required=True)
+        sub.add_argument("--escalate", action="append", default=[], choices=sorted(evidence_verify.RISKS))
+        if command == "verify":
+            sub.add_argument("--dry-run", action="store_true")
+            sub.add_argument("--policy", default="engine.toml")
+            sub.add_argument("--approve-policy")
     args = parser.parse_args()
     budget = getattr(args, "max_output_bytes", 12000)
     try:
