@@ -88,7 +88,7 @@ if [[ ${1:-} == auto-approve ]]; then
 fi
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-AI_INSTALL="${SCRIPT_DIR}/llm/ai-install.sh"
+AI_INSTALL="${SCRIPT_DIR}/ai/install.sh"
 
 OS="$(uname -s)"
 case "$OS" in

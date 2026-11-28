@@ -12,9 +12,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from llm import agent_config, idle_compact as ic
-from llm.agent_config import CODEX_STATUSLINE, codex_statusline
-from llm.codex import codex_compact_warning as compact_warning
+from ai import agent_config, idle_compact as ic
+from ai.agent_config import CODEX_STATUSLINE, codex_statusline
+from ai.codex import codex_compact_warning as compact_warning
 
 
 class CodexStatuslineTest(unittest.TestCase):
@@ -419,7 +419,7 @@ class CodexIdleCompactTest(unittest.TestCase):
 
     def test_installer_sets_up_both_clients_and_codex_hooks_are_idempotent(self):
         root = Path(__file__).resolve().parents[1]
-        script = (root / "ai-install.sh").read_text()
+        script = (root / "install.sh").read_text()
         start = script.index("install_idle_compact() {")
         function = script[start:script.index("\n}", start) + 2]
         subprocess.run(["bash", "-c", 'agent_config() { python3 "$SCRIPT_DIR/agent_config.py" "$@"; }\n'

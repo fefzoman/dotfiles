@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Edit and verify Codex and Claude profile config for ai-install.sh and smoke-test.sh."""
+"""Edit and verify Codex and Claude profile config for install.sh and smoke-test.sh."""
 
 import json
 import os

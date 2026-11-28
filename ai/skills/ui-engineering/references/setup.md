@@ -7,7 +7,7 @@ The shared skill turns UI work into a repeatable sequence: inspect the product, 
 After closing Claude and Codex sessions, run this from the dotfiles repository:
 
 ```bash
-bash llm/ai-install.sh --docs-only
+bash ai/install.sh --docs-only
 ```
 
 This refreshes managed global policies and shared skills in `~/.codex`, `~/.codex-work`, `~/.claude` and `~/.claude-work`, preserving model configuration and RTK imports. Review local policy edits before running: these files are replaced, not merged. Start a new session afterward. If a separate legacy `skills/markdown-to-html` directory remains, move it out of the skill search path to prevent automatic activation.

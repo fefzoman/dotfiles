@@ -83,7 +83,9 @@ for profile in codex codex-work claude claude-work; do
     token-profiler "$profile" --help
 done
 
-for file in ai-install.sh codex/codex_compact_warning.py idle_compact.py read_hint.py \
+check "Installed AI shell config matches the repository" "Installed AI shell config is missing or stale" \
+  cmp -s "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
+for file in codex/codex_compact_warning.py idle_compact.py read_hint.py \
   claude/claude_compact_statusline.py; do
   check "Installed $file matches the repository" "Installed $file is missing or stale" \
     cmp -s "$SCRIPT_DIR/$file" "$HOME/.config/dotfiles/${file##*/}"
@@ -114,7 +116,7 @@ check "Sourcing AI configuration loads functions without running the installer" 
 rtk_dir="$(dirname "$(command -v rtk)")"
 check "RTK produces valid Codex rewrites and respects bypasses" "RTK Codex hook contract is invalid" \
   env PYTHONPATH="$SCRIPT_DIR/..${PYTHONPATH:+:$PYTHONPATH}" \
-  python -m unittest llm.codex.test_codex.CodexRtkHookTest
+  python -m unittest ai.codex.test_codex.CodexRtkHookTest
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   check "Codex RTK and compact-warning hooks are configured in $profile" \
     "Codex RTK or compact-warning hooks are invalid in $profile" \

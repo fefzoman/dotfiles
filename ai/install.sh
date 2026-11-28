@@ -369,7 +369,8 @@ install_shell_config() {
   local config_dir="$HOME/.config/dotfiles"
 
   mkdir -p "$config_dir"
-  install -m 0644 "$SCRIPT_DIR/ai-install.sh" "$config_dir/ai-install.sh"
+  # Keep the filename sourced by existing .bashrc entries.
+  install -m 0644 "$SCRIPT_DIR/install.sh" "$config_dir/ai-install.sh"
   if ! grep -q '^# BEGIN AI TOOLING$' "$HOME/.bashrc" 2>/dev/null; then
     cat "$SCRIPT_DIR/bashrc-snippet.sh" >> "$HOME/.bashrc"
   fi
@@ -378,7 +379,7 @@ install_shell_config() {
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
   install_global_agents --retrieval-only
-  install -m 0644 "$SCRIPT_DIR/ai-install.sh" "$HOME/.config/dotfiles/ai-install.sh"
+  install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
   check_retrieval_install
   exit 0
 fi

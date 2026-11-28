@@ -27,7 +27,7 @@ an OpenAI model's tokenizer. Input must be UTF-8 text; counts are approximate fo
 other tokenizers.
 
 ```bash
-cd llm/token-profiler
+cd ai/token-profiler
 ./install.sh
 ```
 

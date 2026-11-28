@@ -27,7 +27,7 @@ Requirements: Python 3.11+, Git, and ripgrep. Optional providers include ast-gre
 Close running clients, execute the retrieval installer from the repository root, and reopen them:
 
 ```bash
-bash llm/ai-install.sh --retrieval-only
+bash ai/install.sh --retrieval-only
 ```
 
 The installer places `evidence-engine` in `~/.local/bin`, installs the shared navigation skill, and keeps the supported Python shim first in both saved Codex PATHs. See [retrieval installation and cleanup](../../README.md#retrieval-and-retired-tool-cleanup).
@@ -45,7 +45,7 @@ Ensure the supported Python is on `PATH` so test runners and child processes inh
 Without the installed launcher, invoke the script from the repository root:
 
 ```bash
-python3 llm/evidence-engine/evidence_engine.py doctor --json
+python3 ai/evidence-engine/evidence_engine.py doctor --json
 ```
 
 Use `--repo PATH` to target another Git worktree.
@@ -57,7 +57,7 @@ Collect a definition, direct references, and relevant tests:
 ```bash
 evidence-engine investigate \
   --target warning \
-  --definition-scope llm/codex \
+  --definition-scope ai/codex \
   --profile local \
   --view compact
 ```
@@ -177,7 +177,7 @@ Review the final diff for unrelated modifications and report any failed, blocked
 Run the engine's focused test suite from the repository root using the supported Python runtime:
 
 ```bash
-python3 -m unittest discover -s llm/evidence-engine -p test_evidence_engine.py
+python3 -m unittest discover -s ai/evidence-engine -p test_evidence_engine.py
 ```
 
 Follow the repository's applicable verification policy for broader changes. Keep improvements small and evidence-driven; preserve existing provider interfaces, session freshness checks, and policy approval requirements.

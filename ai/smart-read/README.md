@@ -7,9 +7,9 @@ Local, context-efficient code search for Claude Code and Codex. Finds relevant s
 From the toolchain repository:
 
 ```bash
-uv tool install --reinstall ./llm/smart-read
-uv tool install --reinstall './llm/smart-read[sql]'      # optional Tree-sitter SQL
-uv tool install --reinstall './llm/smart-read[preview]'  # optional v3 profiles
+uv tool install --reinstall ./ai/smart-read
+uv tool install --reinstall './ai/smart-read[sql]'      # optional Tree-sitter SQL
+uv tool install --reinstall './ai/smart-read[preview]'  # optional v3 profiles
 ```
 
 ## Usage

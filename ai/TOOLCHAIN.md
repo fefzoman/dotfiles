@@ -43,30 +43,30 @@ flowchart TB
     agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
 ```
 
-Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `ai-install.sh` wires the stack into personal and work profiles; `smoke-test.sh` checks the setup.
+Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `install.sh` wires the stack into personal and work profiles; `smoke-test.sh` checks the setup.
 
 ### Library-first UI work
 
 The [UI engineering skill](skills/ui-engineering/SKILL.md) and [Markdown-to-HTML skill](skills/md-to-html/SKILL.md) are explicit opt-ins, not defaults for UI or formatting requests. Use `$ui-engineering` or `$md-to-html` in Codex, and `/ui-engineering` or `/md-to-html` in Claude. Invoking either skill does not enable any MCP servers; use existing project tools unless the session was explicitly started with the optional integrations.
 
-New applications default to React + Tailwind + shadcn/ui, with Sonner, Vaul, cmdk and NumberFlow where useful; existing stacks and explicit user preferences take precedence. The skill bundles a pinned `pick-ui-library` reference, a project design-contract template, optional shadcn/Playwright MCP configuration examples, and a Playwright/axe QA starter. None installs a framework, adds dependencies, or changes an application's files automatically. Follow the [setup guide](skills/ui-engineering/references/setup.md) to refresh all four profiles with `bash llm/ai-install.sh --docs-only` after closing running agents. Optional tools are configured before a new session; existing project tooling takes precedence.
+New applications default to React + Tailwind + shadcn/ui, with Sonner, Vaul, cmdk and NumberFlow where useful; existing stacks and explicit user preferences take precedence. The skill bundles a pinned `pick-ui-library` reference, a project design-contract template, optional shadcn/Playwright MCP configuration examples, and a Playwright/axe QA starter. None installs a framework, adds dependencies, or changes an application's files automatically. Follow the [setup guide](skills/ui-engineering/references/setup.md) to refresh all four profiles with `bash ai/install.sh --docs-only` after closing running agents. Optional tools are configured before a new session; existing project tooling takes precedence.
 
 This workflow supplies defaults, not a hard guarantee of visual quality. Actual browser inspection and project-specific CI provide evidence; unavailable checks must be reported rather than claimed. The dotfiles regression tests verify policy and bundled-file installation, not the appearance of a frontend application.
 
 ### Compact Codex base instructions
 
-Codex's base prompt consumes context before the task starts. `llm/codex-model-instructions.md` reduces the inspected Codex CLI 0.167.0 session's base prompt from 3,320 to 244 words (92.7% fewer words, not a measured token or cost saving). It keeps task completion, authorization, safe changes, verification and honest reporting. Detailed writing rules and repeated workflow explanations were removed.
+Codex's base prompt consumes context before the task starts. `ai/codex-model-instructions.md` reduces the inspected Codex CLI 0.167.0 session's base prompt from 3,320 to 244 words (92.7% fewer words, not a measured token or cost saving). It keeps task completion, authorization, safe changes, verification and honest reporting. Detailed writing rules and repeated workflow explanations were removed.
 
-`install_global_agents` copies this file to `model-instructions.md` in both `~/.codex` and `~/.codex-work`, then sets the absolute `model_instructions_file` path at the top level of each `config.toml`. Reinstalling restores the override. Claude has no persistent setting for this. `install_global_agents` copies `llm/claude-system-prompt.md` to `system-prompt.md` in both Claude homes, and the sourced `claude` shell function passes it with `--system-prompt-file` (skipped when a `--system-prompt*` flag is given). This covers `claude` and `claude-work` in the terminal; the VS Code extension keeps the default prompt. The replacement drops the default memory-system instructions, and its quality has not been benchmarked. `AGENTS.md`, plugin instructions, permission context and tool definitions remain separate.
+`install_global_agents` copies this file to `model-instructions.md` in both `~/.codex` and `~/.codex-work`, then sets the absolute `model_instructions_file` path at the top level of each `config.toml`. Reinstalling restores the override. Claude has no persistent setting for this. `install_global_agents` copies `ai/claude-system-prompt.md` to `system-prompt.md` in both Claude homes, and the sourced `claude` shell function passes it with `--system-prompt-file` (skipped when a `--system-prompt*` flag is given). This covers `claude` and `claude-work` in the terminal; the VS Code extension keeps the default prompt. The replacement drops the default memory-system instructions, and its quality has not been benchmarked. `AGENTS.md`, plugin instructions, permission context and tool definitions remain separate.
 
 To apply only this change, run from the repository root before starting a new session:
 
 ```bash
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   mkdir -p "$profile"
-  install -m 0644 llm/codex-model-instructions.md "$profile/model-instructions.md"
-  python3 llm/agent_config.py codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
-  python3 llm/agent_config.py codex-permissions "$profile/config.toml"
+  install -m 0644 ai/codex-model-instructions.md "$profile/model-instructions.md"
+  python3 ai/agent_config.py codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
+  python3 ai/agent_config.py codex-permissions "$profile/config.toml"
 done
 ```
 
@@ -105,7 +105,7 @@ starts a local server through headless Neovim. No MCP server or editor session i
 
 ### smart-read
 
-`smart-read` (`llm/smart-read/`, installed with `uv tool`) supports finding code by behavior ("where are spend retries configured") and reading part of a large SQL, Terraform, YAML or Markdown file. File reads were 30–55% of re-read input in the largest Claude sessions, mostly whole files printed with `cat`. It is a CLI, so both clients use it through the shell with no extra tool schemas.
+`smart-read` (`ai/smart-read/`, installed with `uv tool`) supports finding code by behavior ("where are spend retries configured") and reading part of a large SQL, Terraform, YAML or Markdown file. File reads were 30–55% of re-read input in the largest Claude sessions, mostly whole files printed with `cat`. It is a CLI, so both clients use it through the shell with no extra tool schemas.
 
 - `search "<question>" [--path P] [-k N]` inside the target Git repository:
   - Fuses BM25, trigram, and existing local code embeddings (`jina-embeddings-v2-base-code`); pending chunks use lexical retrieval. Search never creates embeddings or starts workers. Agents default to `--lexical` to avoid loading models.
@@ -145,13 +145,13 @@ Goal: cut the first fresh-token spike after a long quota-reset pause without swi
 | Codex | Rollout `token_count`: input context, active primary/secondary quota windows | `UserPromptSubmit` hook; warns once while the condition holds | Recommend `/compact`, resume same thread |
 | Claude Code | Status-line JSON: context tokens/%, 5-hour and 7-day usage, cache warmth, hit ratio, misses, prefix size | Token-free persistent status line | Recommend `/compact`, continue same conversation |
 
-Threshold: context ≥ 120,000 input tokens **and** either active quota window ≥ 85% used. Code: `llm/codex/codex_compact_warning.py`, `llm/codex/codex-hooks.json`, `llm/claude/claude_compact_statusline.py`.
+Threshold: context ≥ 120,000 input tokens **and** either active quota window ≥ 85% used. Code: `ai/codex/codex_compact_warning.py`, `ai/codex/codex-hooks.json`, `ai/claude/claude_compact_statusline.py`.
 
 Claude's native auto-compaction stays on; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is not set, since a lower fixed threshold isn't quota-aware and could rewrite a still-warm prefix early. No automatic external `/compact` for either agent: a visible recommendation beats injecting commands into an interactive session without a supported quota-aware trigger.
 
 ### Idle compaction
 
-`llm/idle_compact.py` cuts the cost of returning to a large Claude session after its prompt cache expired. On a subscription the cache lives 1 hour (5 minutes on an API key or in usage overage); the next call rewrites the whole context at 2× input price. Across nine measured sessions these rebuilds were 27% of Claude cost (largest: 6 days, median context 415K, 20 idle rebuilds of ~360K). RTK and bounded source reads shrink tool output and can't touch this. Claude now also has native idle compaction, which the installer turns off (`idleCompaction: false`); the measurements describe the earlier sessions, not a comparison with that native feature.
+`ai/idle_compact.py` cuts the cost of returning to a large Claude session after its prompt cache expired. On a subscription the cache lives 1 hour (5 minutes on an API key or in usage overage); the next call rewrites the whole context at 2× input price. Across nine measured sessions these rebuilds were 27% of Claude cost (largest: 6 days, median context 415K, 20 idle rebuilds of ~360K). RTK and bounded source reads shrink tool output and can't touch this. Claude now also has native idle compaction, which the installer turns off (`idleCompaction: false`); the measurements describe the earlier sessions, not a comparison with that native feature.
 
 Resume natively when the context is still warm. For a handoff or long idle gap, a checkpoint can carry the task into a fresh chat. Estimated idle-resume share: 27% → ~7% when the fresh chat is chosen.
 
@@ -175,13 +175,13 @@ Focus changes the next steps, not the original goal or authorization. The writer
 
 This is a lossy handoff, not a transcript replacement or a guarantee that the model found every requirement. The focus is saved separately from the model's reply, and resume retains extra sections and merges repeated constraint sections so formatting does not discard them. The supporting digest abbreviates requests to 160 characters and caps rendered output at 12K characters; transcript snapshots truncate tool arguments to 300 characters and results to 2K, and omit private reasoning and some bootstrap metadata. `turn` and `search` also cap their output. Check the original requirements before an irreversible action if a constraint is missing or ambiguous; transcript-excerpt fallbacks are not complete constraint summaries. Pattern redaction is a second safeguard, not comprehensive secret or PII detection.
 
-The regression fixture in `llm/test_llm.py` puts eight critical constraints in two Constraints sections, alongside focus, suggested skills and an extra risks section. The previous formatter kept four of eight constraints and none of those three additional sections; the updated formatter keeps all eight and all three, including through save/resume. These counts measure formatting loss on that fixture, not model summarization quality or a general information-loss percentage. Subprocess tests exercise both clients' guard → Stop save → resume flow and report actual Git drift in a temporary repository, without making model requests.
+The regression fixture in `ai/test_llm.py` puts eight critical constraints in two Constraints sections, alongside focus, suggested skills and an extra risks section. The previous formatter kept four of eight constraints and none of those three additional sections; the updated formatter keeps all eight and all three, including through save/resume. These counts measure formatting loss on that fixture, not model summarization quality or a general information-loss percentage. Subprocess tests exercise both clients' guard → Stop save → resume flow and report actual Git drift in a temporary repository, without making model requests.
 
 #### One idle period (Codex)
 
 The `Stop` hook runs `arm --client codex` in the background (`async: true`, `timeout: 11000`). After 27 minutes without new activity (0.9 of the [documented 30-minute minimum cache lifetime](https://developers.openai.com/api/docs/guides/prompt-caching#cache-lifetime) for GPT-5.6 and later) it runs `codex exec fork <session> --ephemeral -m <session model>` with the same checkpoint request. The fork shares the thread's cached prefix (measured: 12,672 of 12,887 prompt tokens read from cache), sees full context, persists nothing, and leaves the open thread untouched. If the fork fails or `codex` is missing, it falls back to transcript excerpts. The `SessionEnd` hook starts a detached local worker to store excerpts when the session closes before that. Only the handoff must finish within Codex's 3-second shutdown limit; the save continues after Codex exits. Worker errors are written to `$XDG_STATE_HOME/idle-compact/sessions/<session>.end.log` (default `~/.local/state/idle-compact/sessions/`).
 
-The guard acts after a 30-minute gap, but the cache often outlives that: across this machine's rollouts, gpt-5.4 and gpt-5.3-codex mostly hit after hours, while gpt-5.5 missed about half the gaps over 75 minutes. `arm` therefore logs each post-gap call's cache hit per model in `codex-cache.json`. Once a model has at least 5 samples with ≥ 80% hits, the guard shows a non-blocking hint instead of blocking. Otherwise it blocks once like Claude's. Codex messages direct the user to a new chat with `$pitstop <session>`; `/clear` is a CLI command, not a documented IDE command, and appeared as ordinary user text in the reviewed QPQ IDE session. Use the IDE's [New Chat command](https://learn.chatgpt.com/docs/ide/commands) or the corresponding client control. The installer adds `llm/codex/pitstop/SKILL.md` to `~/.agents/skills/pitstop/`.
+The guard acts after a 30-minute gap, but the cache often outlives that: across this machine's rollouts, gpt-5.4 and gpt-5.3-codex mostly hit after hours, while gpt-5.5 missed about half the gaps over 75 minutes. `arm` therefore logs each post-gap call's cache hit per model in `codex-cache.json`. Once a model has at least 5 samples with ≥ 80% hits, the guard shows a non-blocking hint instead of blocking. Otherwise it blocks once like Claude's. Codex messages direct the user to a new chat with `$pitstop <session>`; `/clear` is a CLI command, not a documented IDE command, and appeared as ordinary user text in the reviewed QPQ IDE session. Use the IDE's [New Chat command](https://learn.chatgpt.com/docs/ide/commands) or the corresponding client control. The installer adds `ai/codex/pitstop/SKILL.md` to `~/.agents/skills/pitstop/`.
 
 #### Checkpoint content
 
@@ -265,7 +265,7 @@ Nested-call attribution has regression coverage in [the profiler tests](token-pr
 ### agent-feedback
 
 When a session repeatedly fails on the same command, usage totals alone cannot
-explain what happened. `llm/agent-feedback/` supplies the dependency-free
+explain what happened. `ai/agent-feedback/` supplies the dependency-free
 `agent-feedback` CLI, which is deterministic and local and makes no network or
 model requests. `agent-feedback scan` reads every Claude and Codex transcript on
 the machine, ranks findings by token and time cost and suggests a concrete fix
@@ -275,7 +275,7 @@ nothing, names no commands or files unless given `--details`, and
 collect metadata-only events for registered worktrees, which `analyze`,
 `report` and the review-only `propose` patches work from.
 
-`llm/ai-install.sh` installs the package with `uv tool` and registers this
+`ai/install.sh` installs the package with `uv tool` and registers this
 dotfiles worktree in all four profiles. Other worktrees stay unobserved until
 registered with `agent-feedback-install-hooks`. [The agent-feedback
 guide](agent-feedback/README.md) covers the rules, suggestions, privacy
@@ -293,15 +293,15 @@ Each piece has exactly one owner:
 
 | Piece | Owner | Mechanism |
 |---|---|---|
-| Agent policies | `llm/ai-install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes; RTK imports added by `configure_rtk` |
-| Codex base prompt | `llm/ai-install.sh` `install_global_agents` | `llm/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
-| Claude base prompt | `llm/ai-install.sh` `install_global_agents`, `claude()` | `llm/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
-| Shared local skills | `llm/ai-install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
-| Startup context defaults | `llm/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and managed Superpowers plugins and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
-| Platform plugin scope | `llm/agent_config.py` `scope_plugins`, called by the installer | `WORK_PLUGINS` (currently `dlm@dlm-user`) is disabled in personal profiles; work selections and unrelated plugins are preserved |
-| smart-read | `llm/ai-install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall llm/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |
-| agent-feedback | `llm/ai-install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall llm/agent-feedback`; merges dotfiles-worktree metadata hooks into all four profiles; additional worktrees use `agent-feedback-install-hooks` explicitly |
-| Superpowers | `llm/ai-install.sh` `install_superpowers`, then `agent_config.py context-efficiency` | Installs the plugin but disables automatic activation in all four profiles; enable before a new session when requested |
+| Agent policies | `ai/install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes; RTK imports added by `configure_rtk` |
+| Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
+| Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
+| Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
+| Startup context defaults | `ai/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and managed Superpowers plugins and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
+| Platform plugin scope | `ai/agent_config.py` `scope_plugins`, called by the installer | `WORK_PLUGINS` (currently `dlm@dlm-user`) is disabled in personal profiles; work selections and unrelated plugins are preserved |
+| smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |
+| agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into all four profiles; additional worktrees use `agent-feedback-install-hooks` explicitly |
+| Superpowers | `ai/install.sh` `install_superpowers`, then `agent_config.py context-efficiency` | Installs the plugin but disables automatic activation in all four profiles; enable before a new session when requested |
 
 Apply the retrieval-only migration with running agents closed, then start new sessions. Cached tools in an existing session do not disappear when persisted registrations are removed.
 
@@ -318,11 +318,11 @@ and review new or changed Codex hooks in `/hooks`.
 
 ## 11. `AGENTS.md`
 
-Describe behavior, not install manuals: use bounded source retrieval; version-matched official sources for unresolved API contracts; use RTK for supported commands; keep general plugin procedures opt-in; minimize context at the source. `llm/codex/__AGENTS.md` and `llm/claude/__AGENTS.md` stay short because every always-on line costs context. If an installer adds a managed RTK block, preserve or reconcile it rather than deleting it.
+Describe behavior, not install manuals: use bounded source retrieval; version-matched official sources for unresolved API contracts; use RTK for supported commands; keep general plugin procedures opt-in; minimize context at the source. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context. If an installer adds a managed RTK block, preserve or reconcile it rather than deleting it.
 
 Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Resolve conflicts in this order: explicit user requirements, applicable agent policy, then Superpowers defaults.
 
-To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash llm/ai-install.sh --docs-only` from the repo root before starting a new session.
+To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash ai/install.sh --docs-only` from the repo root before starting a new session.
 
 ## 12. Session configuration
 
@@ -336,7 +336,7 @@ Both Claude profiles use `dontAsk` and turn off the Bash sandbox (`sandbox.enabl
 
 ### Superpowers in Codex and Claude
 
-`llm/ai-install.sh` installs Superpowers. Superpowers uses the upstream `obra/superpowers` Codex marketplace, whose current name is `superpowers-dev`. An already enabled `superpowers@openai-curated` or `superpowers@superpowers-dev` is reused, avoiding a second installation. The curated marketplace could not be registered in the work profile on this host, so the upstream plugin path was verified in both profiles. Claude installs `superpowers@claude-plugins-official` from the official marketplace and reuses an enabled `superpowers@superpowers-dev`. Do not also expose a manual Superpowers skill symlink.
+`ai/install.sh` installs Superpowers. Superpowers uses the upstream `obra/superpowers` Codex marketplace, whose current name is `superpowers-dev`. An already enabled `superpowers@openai-curated` or `superpowers@superpowers-dev` is reused, avoiding a second installation. The curated marketplace could not be registered in the work profile on this host, so the upstream plugin path was verified in both profiles. Claude installs `superpowers@claude-plugins-official` from the official marketplace and reuses an enabled `superpowers@superpowers-dev`. Do not also expose a manual Superpowers skill symlink.
 
 Superpowers is installed but disabled by default in all four profiles, so its startup hook and catalog do not impose a workflow on a small task. Enable the installed plugin before a new session when its procedures are requested; do not toggle it in a running conversation. Keep `@ponytail-review` before commits changing more than about 30 lines of code. Superpowers brainstorming, writing-plans, worktrees, and subagent orchestration run only on request and produce a short inline outline rather than a document. Existing idle checkpoints and pitstop supply session context. The `code` shell function selects the personal Codex home; other IDE launchers need their profile checked separately.
 

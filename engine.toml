@@ -2,48 +2,48 @@ schema_version = 1
 
 [[checks]]
 id = "engine"
-argv = ["python3", "-m", "unittest", "discover", "-s", "llm/evidence-engine", "-p", "test_evidence_engine.py"]
+argv = ["python3", "-m", "unittest", "discover", "-s", "ai/evidence-engine", "-p", "test_evidence_engine.py"]
 required = true
 timeout_seconds = 150
 
 [[checks]]
 id = "compact-warning"
-argv = ["python3", "-m", "unittest", "llm.codex.test_codex.CompactWarningTest"]
+argv = ["python3", "-m", "unittest", "ai.codex.test_codex.CompactWarningTest"]
 required = true
 
 [[checks]]
 id = "idle"
-argv = ["python3", "-m", "unittest", "llm.test_llm.IdleCompactTest"]
+argv = ["python3", "-m", "unittest", "ai.test_llm.IdleCompactTest"]
 required = true
 
 [[checks]]
 id = "codex-idle"
-argv = ["python3", "-m", "unittest", "llm.codex.test_codex.CodexIdleCompactTest"]
+argv = ["python3", "-m", "unittest", "ai.codex.test_codex.CodexIdleCompactTest"]
 required = true
 
 [[checks]]
 id = "navigation-lsp"
-argv = ["python3", "-m", "unittest", "llm.test_llm.NavigationLspTests"]
+argv = ["python3", "-m", "unittest", "ai.test_llm.NavigationLspTests"]
 required = true
 
 [[rules]]
 id = "engine"
-paths = ["engine.toml", "llm/evidence-engine/*"]
+paths = ["engine.toml", "ai/evidence-engine/*"]
 checks = ["engine"]
 
 [[rules]]
 id = "compact-warning"
-paths = ["llm/codex/codex_compact_warning.py", "llm/codex/test_codex.py"]
+paths = ["ai/codex/codex_compact_warning.py", "ai/codex/test_codex.py"]
 checks = ["compact-warning"]
 
 [[rules]]
 id = "idle-compaction"
-paths = ["llm/idle_compact.py", "llm/test_llm.py", "llm/codex/test_codex.py"]
+paths = ["ai/idle_compact.py", "ai/test_llm.py", "ai/codex/test_codex.py"]
 checks = ["idle", "codex-idle"]
 
 [[rules]]
 id = "retrieval"
-paths = ["llm/skills/navigation-retrieval/*", "llm/test_llm.py"]
+paths = ["ai/skills/navigation-retrieval/*", "ai/test_llm.py"]
 checks = ["engine", "navigation-lsp"]
 
 [escalation]

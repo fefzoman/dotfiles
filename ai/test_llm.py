@@ -15,7 +15,7 @@ from pathlib import Path
 from unittest import mock
 from unittest.mock import patch
 
-from llm import agent_config, idle_compact as ic
+from ai import agent_config, idle_compact as ic
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -50,12 +50,12 @@ class AgentInstallationTests(unittest.TestCase):
                     agent_config.save(str(profile / ("hooks.json" if agent == "codex" else "settings.json")),
                                       {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
                                           {"type": "command", "command": "custom-check"}]}]}})
-            result = subprocess.run(["bash", str(SCRIPT_DIR / "ai-install.sh"), "--retrieval-only"],
+            result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
                                     env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")},
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
-            self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "ai-install.sh").read_text())
+            self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "install.sh").read_text())
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
@@ -106,7 +106,7 @@ class AgentInstallationTests(unittest.TestCase):
                     self.assertEqual(payload["target"]["path"], "module.py")
 
             (home / ".codex-work/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
-            failed = subprocess.run(["bash", str(SCRIPT_DIR / "ai-install.sh"), "--retrieval-only"],
+            failed = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn(".codex-work: git is missing from PATH", failed.stderr)
@@ -250,7 +250,7 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(sum(e[3] == "custom-check" for e in agent_config.hook_entries(agent_config.load(path))), 1)
 
     def run_installer_function(self, name, home, extra=""):
-        source = (SCRIPT_DIR / "ai-install.sh").read_text()
+        source = (SCRIPT_DIR / "install.sh").read_text()
         functions = "\n".join(
             re.search(rf"^{function}\(\) \{{.*?^\}}", source, re.M | re.S)[0]
             for function in ("agent_config", "with_claude_profile", name)
@@ -339,7 +339,7 @@ class AgentInstallationTests(unittest.TestCase):
                     (home / name).mkdir()
                     (home / name / "RTK.md").write_text("custom RTK guidance\n")
                     (home / name / "config.toml").write_text('model="custom"\n')
-            result = subprocess.run(["bash", str(SCRIPT_DIR / "ai-install.sh"), "--docs-only"],
+            result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--docs-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((home / ".local/bin/evidence-engine").exists())

@@ -1,6 +1,6 @@
 # Feature parity
 
-Implement every feature in `llm/` for both Codex and Claude.
+Implement every feature in `ai/` for both Codex and Claude.
 
 Start with exact search and bounded reads. Use semantic navigation for ambiguous
 identities and the [Evidence Engine](evidence-engine/README.md) selectively for

@@ -26,7 +26,7 @@ Run the base installer or AI setup separately when debugging:
 
 ```bash
 bash ./base-macos.sh   # or ./base-linux.sh on Debian/Ubuntu
-bash ./llm/ai-install.sh
+bash ./ai/install.sh
 ```
 
 Only `activate.sh` switches your login shell and backs up existing shell configs.
@@ -34,18 +34,18 @@ Only `activate.sh` switches your login shell and backs up existing shell configs
 Run the read-only LLM toolchain smoke test separately:
 
 ```bash
-bash ./llm/smoke-test.sh          # all required profile integrations
-bash ./llm/smoke-test.sh --strict # warnings also fail the test
+bash ./ai/smoke-test.sh          # all required profile integrations
+bash ./ai/smoke-test.sh --strict # warnings also fail the test
 ```
 
-The smoke test makes no model or API requests. `llm/ai-install.sh` runs the
+The smoke test makes no model or API requests. `ai/install.sh` runs the
 non-strict test automatically after installation.
 
-`base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `llm/ai-install.sh` owns
+`base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `ai/install.sh` owns
 Codex, Claude Code, RTK, Ponytail, the token
 profiler, and AI profile shell commands. It configures every applicable tool
-for personal and work Codex/Claude profiles and installs `llm/codex/__AGENTS.md`
-in both Codex profiles and `llm/claude/__AGENTS.md` in both Claude profiles.
+for personal and work Codex/Claude profiles and installs `ai/codex/__AGENTS.md`
+in both Codex profiles and `ai/claude/__AGENTS.md` in both Claude profiles.
 When executed it installs the tools; when sourced it only loads the AI
 environment, functions, and aliases. `activate.sh` runs the base installer,
 resets the shell to Bash, then installs the AI tooling.
@@ -172,7 +172,7 @@ Python, Vim, Vimdoc, and YAML.
 | token-profiler | Local usage, inner-session, context, and optimization reports for all four agent profiles | `token-profiler codex`, `token-profiler codex-work short`, `token-profiler claude current`, `token-profiler codex top --by command` |
 | tiktoken | Tokenizer used by token-profiler for diagnostic attribution estimates | `python -c 'import tiktoken; print(tiktoken.get_encoding("o200k_base"))'` |
 | token-count | Counts tokens in a UTF-8 file; defaults to `o200k_base`, with optional OpenAI model selection | `token-count FILE`, `token-count FILE --model gpt-4o`, `token-count --help` |
-| LLM smoke test | Verifies commands, profile routing, policies, hooks, plugins, and MCPs without model calls | `bash ./llm/smoke-test.sh`, `bash ./llm/smoke-test.sh --strict` |
+| LLM smoke test | Verifies commands, profile routing, policies, hooks, plugins, and MCPs without model calls | `bash ./ai/smoke-test.sh`, `bash ./ai/smoke-test.sh --strict` |
 
 ### Linux Support Packages
 
@@ -240,7 +240,7 @@ Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
 for text matches. Use ast-grep when syntax matters, such as finding calls or
 nesting, and smart-read to find code by behavior or outline a file. For symbol
-definitions and references, the skill uses [local language servers](llm/skills/navigation-retrieval/references/language-servers.md)
+definitions and references, the skill uses [local language servers](ai/skills/navigation-retrieval/references/language-servers.md)
 for Bash, Python, C/C++, and SQL. Unresolved API contracts use the pinned version,
 installed source/help, then matching official documentation. No documentation MCP
 or separate documentation CLI is required.
@@ -249,7 +249,7 @@ To refresh retrieval policies and skills without upgrading unrelated tools, clos
 Codex/Claude clients and run from this repository:
 
 ```bash
-bash llm/ai-install.sh --retrieval-only
+bash ai/install.sh --retrieval-only
 ```
 
 This refreshes policies and retrieval skills across both clients' personal
@@ -266,15 +266,15 @@ To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
 imports and touching nothing else:
 
 ```bash
-bash llm/ai-install.sh --docs-only
+bash ai/install.sh --docs-only
 ```
 
-See the [Engineering Evidence Engine guide](llm/evidence-engine/README.md)
+See the [Engineering Evidence Engine guide](ai/evidence-engine/README.md)
 for optional composite discovery, replay, impact analysis, and verification.
 
 ## Token Profiler
 
-`token-profiler` is installed from `llm/token-profiler/` into `~/.local/bin`.
+`token-profiler` is installed from `ai/token-profiler/` into `~/.local/bin`.
 The first subcommand selects the agent and profile explicitly:
 
 ```bash
@@ -334,9 +334,9 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 |---|---|
 | `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
 | `~/.config/dotfiles/ai-install.sh` | Sourced Codex/Claude profiles, Codex `??` helper, and AI telemetry settings |
-| `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `llm/codex/__AGENTS.md` |
+| `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `ai/codex/__AGENTS.md` |
 | `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | RTK, read hints, idle checkpoints, and context-warning hooks |
-| `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `llm/claude/__AGENTS.md` |
+| `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `ai/claude/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |

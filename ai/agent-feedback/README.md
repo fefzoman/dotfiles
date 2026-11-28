@@ -17,13 +17,13 @@ hooks offer a separate seven-day history.
 
 ## Install
 
-The full `llm/ai-install.sh` installs the package with `uv tool` and Python
+The full `ai/install.sh` installs the package with `uv tool` and Python
 3.13 (the package itself requires Python 3.12 or later). It also merges
 collection hooks for this dotfiles worktree into all four profiles. To install
 only the CLI:
 
 ```sh
-uv tool install --python 3.13 --reinstall llm/agent-feedback
+uv tool install --python 3.13 --reinstall ai/agent-feedback
 ```
 
 This provides two commands: `agent-feedback` and `agent-feedback-install-hooks`.
@@ -148,7 +148,7 @@ turn that crosses the date is counted only from the date onward.
 ## Collecting with hooks
 
 Hook collection records metadata while sessions run, in Git worktrees you opt
-in. `ai-install.sh` registers this dotfiles worktree in all four profiles;
+in. `install.sh` registers this dotfiles worktree in all four profiles;
 other worktrees stay unobserved until you register them with agents closed:
 
 ```sh
@@ -228,7 +228,7 @@ correct.
 ## Development
 
 ```sh
-cd llm/agent-feedback
+cd ai/agent-feedback
 PYTHONPATH=src python3 -m unittest discover -s tests
 ```
 
