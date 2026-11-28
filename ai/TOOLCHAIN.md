@@ -289,7 +289,7 @@ Each piece has exactly one owner:
 
 | Piece | Owner | Mechanism |
 |---|---|---|
-| Agent policies | `ai/install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes |
+| Agent policies | `ai/install.sh` `install_global_agents` | `ai/__AGENTS.md` → `AGENTS.md` in both Codex homes and `CLAUDE.md` in both Claude homes |
 | Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
 | Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
 | Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
@@ -309,9 +309,9 @@ Review new or changed Codex hooks in `/hooks`.
 
 ## 11. `AGENTS.md`
 
-Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and direct native output selection. Keep general plugin procedures opt-in. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context.
+Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and direct native output selection. Keep general plugin procedures opt-in. `ai/__AGENTS.md` stays short because every always-on line costs context.
 
-Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Explicit user requirements take precedence over agent policy.
+The shared policy keeps retrieval and correctness requirements while making general plugin procedures opt-in. Explicit user requirements take precedence over agent policy.
 
 To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash ai/install.sh --docs-only` from the repo root before starting a new session.
 

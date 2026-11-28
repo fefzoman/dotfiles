@@ -117,7 +117,7 @@ for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   check "Codex hooks are configured in $profile" "Codex hooks are invalid in $profile" \
     agent_config codex-hooks-valid "$SCRIPT_DIR/codex/codex-hooks.json" "$profile/hooks.json"
   check "Codex policy is valid in $profile" "Codex policy is invalid in $profile" \
-    agent_config policy-matches "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
+    agent_config policy-matches "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
   check "Codex compact base instructions are installed in $profile" "Codex compact base instructions are stale in $profile" \
     agent_config codex-model-instructions-valid "$profile/config.toml" "$SCRIPT_DIR/codex-model-instructions.md"
   check "Codex keeps the skills catalog opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
@@ -136,7 +136,7 @@ for profile in "$HOME/.claude" "$HOME/.claude-work"; do
   fi
 
   check "Claude policy is valid in $profile" "Claude policy is invalid in $profile" \
-    agent_config policy-matches "$SCRIPT_DIR/claude/__AGENTS.md" "$profile/CLAUDE.md"
+    agent_config policy-matches "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
   check "Claude commit and PR attribution is disabled in $profile" \
     "Claude adds commit or PR attribution in $profile" \
     agent_config attribution-disabled "$profile/settings.json"

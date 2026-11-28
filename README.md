@@ -44,8 +44,8 @@ non-strict test automatically after installation.
 `base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `ai/install.sh` owns
 Codex, Claude Code, Ponytail, the token
 profiler, and AI profile shell commands. It configures every applicable tool
-for personal and work Codex/Claude profiles and installs `ai/codex/__AGENTS.md`
-in both Codex profiles and `ai/claude/__AGENTS.md` in both Claude profiles.
+for personal and work Codex/Claude profiles and installs the shared `ai/__AGENTS.md`
+as `AGENTS.md` for Codex and `CLAUDE.md` for Claude.
 When executed it installs the tools; when sourced it only loads the AI
 environment, functions, and aliases. `activate.sh` runs the base installer,
 resets the shell to Bash, then installs the AI tooling.
@@ -310,9 +310,9 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 |---|---|
 | `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
 | `~/.config/dotfiles/ai-install.sh` | Sourced Codex/Claude profiles, Codex `??` helper, and AI telemetry settings |
-| `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `ai/codex/__AGENTS.md` |
+| `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `ai/__AGENTS.md` |
 | `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | Read hints, idle checkpoints, and context-warning hooks |
-| `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `ai/claude/__AGENTS.md` |
+| `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `ai/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |

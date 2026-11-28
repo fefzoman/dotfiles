@@ -168,7 +168,7 @@ install_global_agents() {
 
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     mkdir -p "$profile"
-    install -m 0644 "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
+    install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
     if [[ -z "${1:-}" ]]; then
       install -m 0644 "$SCRIPT_DIR/codex-model-instructions.md" "$profile/model-instructions.md"
       agent_config codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
@@ -179,7 +179,7 @@ install_global_agents() {
   done
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     mkdir -p "$profile/commands"
-    install -m 0644 "$SCRIPT_DIR/claude/__AGENTS.md" "$profile/CLAUDE.md"
+    install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
     if [[ -z "${1:-}" ]]; then
       install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
     fi

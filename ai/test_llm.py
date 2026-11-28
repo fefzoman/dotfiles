@@ -59,7 +59,7 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
+                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
                     self.assertEqual((profile / "skills/navigation-retrieval/references/local.md").read_text(),
                                      "Local reference\n")
@@ -286,7 +286,7 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 7)
             self.assertEqual(result.stdout, "attempted\n")
 
-    def test_installs_separate_agent_policies(self):
+    def test_installs_shared_agent_policy(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             result = self.run_installer_function("install_global_agents", home)
@@ -297,7 +297,7 @@ class AgentInstallationTests(unittest.TestCase):
             ):
                 self.assertEqual(
                     (home / profile / filename).read_text(),
-                    (SCRIPT_DIR / agent / "__AGENTS.md").read_text(),
+                    (SCRIPT_DIR / "__AGENTS.md").read_text(),
                 )
                 self.assertIn("for known identifiers/ranges without loading retrieval instructions",
                               (home / profile / filename).read_text())
@@ -332,7 +332,7 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
+                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
                                     str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
                     for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
                         self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
