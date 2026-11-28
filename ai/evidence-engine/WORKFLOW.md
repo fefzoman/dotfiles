@@ -160,6 +160,111 @@ gates: use them selectively when a recorded decision aids a risky or
 interruptible task. The corrective changes above were regression-tested,
 not measured with a second live matrix.
 
+## Skill-first follow-up
+
+The mandatory-exposure benchmark found no acceptance advantage from adding
+the engine or gates to every task. The shared navigation skill now opens
+with a compact engineering loop that works without either. The existing
+tools and instructions already cover all six practices:
+
+| Practice | Direct path without workflow state |
+| --- | --- |
+| Evidence-based stopping | Stop when the behavior, scope and checks are understood; reopen only a material gap. |
+| Root cause and caller tracing | Use bounded search and reads, targeted LSP or syntax, and trace runtime wiring and relevant untracked callers. |
+| Avoid unnecessary abstractions | Follow the shared agent policy: fix the existing owner and inspect the task-relative diff. |
+| Programmatic filtering | Scope paths and ranges, select structured fields, or use RTK; keep failures and exit status visible. |
+| Focused, risk-based verification | Use focused regression and affected-contract checks plus all required checks on the final state. |
+| Compact executive summaries | Report the cause, scoped change, actual checks, and limitations; no intermediate record is needed. |
+
+**Direct** is the default. **Assisted** uses the existing engine when it saves
+work on discovery, impact, check selection, or evidence reuse; it does not
+require gate records. **Gated** uses the existing checkpoints when requested
+or when a consequential decision, uncertainty or handoff makes the record
+valuable and policy covers the work. This is a skill decision, not a
+classifier or new execution layer.
+
+### What must stay fresh
+
+In the original shared-parser run, the implementation body and regression
+assertions changed, but the reviewed UI/exporter callers did not. The agent
+requested broader checks with `--escalate shared_contract`; the gate treated
+the request as if impact had detected a contract change. In the keyword-only
+run, the signature and all three consumers actually changed. Both runs
+recorded a blocked pre-verify, a stale pre-edit attempt, then refreshed and
+renewed the assessment. Only the first refresh was unnecessary.
+
+The initial cause and acceptance criteria can remain historical after an
+intended body-only edit. New pre-edit records retain fingerprints for the
+reviewed caller files and known caller candidates, so a changed caller
+still requires current review. A detected contract change still requires
+renewal; explicit escalation by itself selects broader checks without
+reopening unchanged caller evidence. Older records without these fingerprints
+and overlapping work on broader-risk paths retain conservative handling.
+Raw evidence lookup still rejects a stale snapshot, and diff review,
+scope reconciliation, policy checks and final verification remain current
+snapshot decisions. Known caller files are not proof of complete dynamic coverage.
+
+### Five-arm live comparison
+
+The follow-up kept the frozen A–C arms and the original six prompts. D
+read only the compact engineering loop and used direct tools; E read the
+same loop and chose its own mode, with no required engine or gate calls.
+All five arms also received a keyword-only migration through dynamically
+loaded aliases with staged and untracked user work, and a two-session
+handoff. In the handoff, the first agent investigated and ran the old
+passing check without editing. The operator then changed a runtime cap
+before a fresh agent received the handoff and completed the fix. Usage
+and elapsed time include both sessions. A passing check on the old cap
+does not earn final verification credit.
+
+Run the same disposable driver with no task arguments for the matrix.
+`BENCH_ARMS=DE python3 tmp/eval_evidence_workflow.py private dirty_dynamic`
+repeats the two new arms on a bounded fix and a dirty multi-caller change.
+Use the `--summarize` step above for each output directory. Compare
+acceptance and scope before token counts; keep handoff and final checks
+separate. The harness adds no repository or agent runtime component.
+
+| Metric | A: direct | B: forced engine | C: forced gates | D: skill/direct | E: adaptive |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Independent acceptance | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Median model input tokens | 108,361 | 142,170 | 289,117 | 110,945 | 134,218 |
+| Median uncached input tokens | 9,417 | 12,184 | 17,199 | 10,337 | 10,610 |
+| Median output tokens | 693 | 843 | 1,770 | 764 | 739 |
+| Median tool calls | 14 | 15 | 21 | 13.5 | 15 |
+| Median seconds | 19.89 | 25.90 | 51.72 | 21.00 | 21.09 |
+| Read commands / engine retrievals (total) | 64 / 0 | 73 / 9 | 78 / 19 | 68 / 0 | 73 / 0 |
+| Tool-visible engine calls / gates (total) | 0 / 0 | 9 / 0 | 73 / 36 | 0 / 0 | 0 / 0 |
+| Successful final required checks / observed redundant checks | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 | 8 / 0 |
+| Task-changed files (total) | 16 | 16 | 16 | 16 | 16 |
+
+The independent checks reject all eight unfixed seeds. All arms preserved
+the staged notes, the untracked notes, and the local
+preview marker while updating its call site. All ran a new passing check
+after the handoff; no old result was counted as final. The initial hidden
+handoff assertion mistakenly demanded a change above the cap, outside the
+prompt's equality fix. It was corrected to assert the previous above-cap
+behavior, and the same five worktrees were regraded without rerunning agents.
+The dirty and handoff outcomes do not establish exhaustive dynamic coverage.
+
+No exact source read repeated within the same edit interval in the trace
+classifier; it cannot identify equivalent requests phrased differently.
+C emitted 32,546 bytes of gate output and supplied about 28,700 bytes of
+checkpoint arguments in addition to workflow instructions. These are
+descriptive byte counts, not token estimates. E chose the direct path in
+every run, so the matrix does not estimate the benefits of voluntarily
+selected assisted or gated execution. Nor does it show that loading the
+skill by itself reduces tokens versus A. On this sample, direct execution
+remains the default; the higher costs of the mandatory engine and gate
+arms did not buy higher acceptance. This is a small synthetic Codex sample
+with provider cache and concurrency noise, not a production or Claude
+Code comparison.
+
+Four separate D/E repeats also passed, and E again stayed direct. On the
+private fix E reported 98,104 input tokens versus D's 109,814; on dirty
+dynamic callers E reported 139,357 versus D's 137,965, reversing their
+ordering on the first run of that task. These repeats were not pooled
+into the table.
+
 ## Verification commands
 
 ```bash

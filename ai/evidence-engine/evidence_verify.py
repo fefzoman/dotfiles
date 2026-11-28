@@ -15,6 +15,7 @@ from evidence_state import StateError, index_records, state_home, status_records
 
 
 RISKS = {"shared_contract", "unknown_impact"}
+EXPLICIT_ESCALATION = "Explicit escalation requested."
 PLACEHOLDERS = {"{changed_paths}", "{changed_python_files}", "{related_test_paths}"}
 POLICY_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
 EXEC_ENV = ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ")
@@ -78,7 +79,7 @@ def signatures(tree):
 
 def impact(root, baseline, current, discovery, run, forced):
     changed, preexisting = changes(baseline, current)
-    reasons = {key: ["Explicit escalation requested."] for key in forced}
+    reasons = {key: [EXPLICIT_ESCALATION] for key in forced}
     gaps, related, symbols = [], set(), set()
 
     def flag(kind, reason):

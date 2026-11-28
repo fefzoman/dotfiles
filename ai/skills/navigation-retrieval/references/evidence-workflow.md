@@ -59,16 +59,19 @@ Record `gate SESSION pre-verify --record 'JSON'` with fields `scope` (actual
 changes and how they fit the plan), `verification` (checks justified by actual
 impact), `findings` (an object mapping each reported `path:…` or `risk:…`
 reference to a rationale addressing the impact), and `unresolved` (list).
-If impact reports `shared_contract`, refresh any stale affected evidence with
-`expand` and renew pre-edit against the edited snapshot before recording
-pre-verify. Include any planned regression-test paths in pre-edit targets.
+The original diagnosis can remain historical after an intended body-only edit.
+Requesting broader checks doesn't itself invalidate it. If impact detects a
+contract change or reviewed caller files changed, refresh the affected evidence
+and renew pre-edit against the edited snapshot. Include planned regression-test
+paths in pre-edit targets.
 Renew pre-edit for an unplanned target or material behavioral change, too.
 Record contradictions at pre-edit instead of letting an earlier diagnosis stand.
 
 The repository's `engine.toml` takes precedence. Use `--policy PATH` only if
 there is no repository policy, and only for a trusted, applicable policy.
 Record `--escalate shared_contract` or `--escalate unknown_impact` on
-pre-verify as needed; explicit escalations persist for the session. Missing
+pre-verify as needed and include its `risk:…` rationale in `findings`.
+Explicit escalations persist for the session. Missing
 policy/coverage, unavailable tools and skipped required checks block success.
 There is no force-pass or generic exception. Without suitable policy coverage,
 run justified checks if possible and report a blocked handoff, not completion.

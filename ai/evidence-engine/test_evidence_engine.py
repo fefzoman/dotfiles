@@ -519,6 +519,18 @@ shared_contract = ["broad"]
                         codes=("INVESTIGATION_OPEN",))
         self.checkpoint(session, "pre-verify", codes=("PRE_EDIT_REQUIRED",))
 
+    def test_broader_verification_does_not_reopen_unchanged_caller_evidence(self):
+        self.policy(extra='unknown_impact = ["broad"]')
+        self.commit()
+        session, _ = self.start_workflow(targets=["lib.py", "worker.py"])
+        self.edit_target("math.ceil(value) + 0")
+        review = {"scope": "Body-only fix", "verification": "Exercise the shared helper and caller",
+                  "findings": {"risk:shared_contract": "Run broader checks for shared behavior."}, "unresolved": []}
+        gated = self.checkpoint(session, "pre-verify", review, options=("--escalate", "shared_contract"))
+        self.assertEqual({row["value"]["id"] for row in gated["items"] if row.get("summary") == "checks"}, {"focus", "broad"})
+        self.write("worker.py", (self.root / "worker.py").read_text().replace("target(1.1)", "target(2.1)"))
+        self.checkpoint(session, "pre-verify", review, codes=("DIAGNOSIS_REVIEW_REQUIRED",))
+
     def test_workflow_requires_pre_edit_baseline_and_fingerprinted_source(self):
         self.write(".gitignore", "ignored.py\n")
         self.write("ignored.py", "def hidden():\n    return 1\n")

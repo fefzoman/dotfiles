@@ -5,6 +5,7 @@ import json
 from pathlib import PurePosixPath
 
 from evidence_state import StateError
+from evidence_verify import EXPLICIT_ESCALATION
 
 
 STAGES = ("pre-edit", "pre-verify", "complete")
@@ -139,6 +140,9 @@ def gate(args, state, before, *, plan, impact, stable, budget, encode):
         if stage == "pre-edit" and raw is not None:
             discovery["ready"] = not blockers
             if not blockers:
+                discovery["caller_files"] = {
+                    evidence[ident]["path"]: before["files"][evidence[ident]["path"]] for ident in callers | linked
+                }
                 workflow["started"] = True
 
     if stage in ("pre-verify", "complete") and kind != "read-only":
@@ -153,8 +157,15 @@ def gate(args, state, before, *, plan, impact, stable, budget, encode):
             for path in sorted(actual - set(start["targets"])):
                 block("SCOPE_UNPLANNED", "Justify this path in a renewed pre-edit assessment or remove the task change.", path)
             assessed_snapshot = discovery["basis"][0]
+            contract_reasons = info["escalations"].get("shared_contract", [])
+            caller_files = discovery.get("caller_files")
+            caller_changed = any(before["files"].get(path) != previous
+                                 for path, previous in (caller_files or {}).items())
+            contract_changed = any(reason != EXPLICIT_ESCALATION for reason in contract_reasons)
+            if contract_reasons and (caller_files is None or any(row["attribution"] == "overlap" for row in info["changes"])):
+                contract_changed = True
             if (assessed_snapshot == fingerprint and discovery["basis"] != evidence_context(state)
-                    or assessed_snapshot != fingerprint and "shared_contract" in info["escalations"]):
+                    or assessed_snapshot != fingerprint and (contract_changed or caller_changed)):
                 action = ("Refresh affected contract/caller evidence with expand, then renew pre-edit."
                           if state["snapshot"] != fingerprint else
                           "Review the current contract/caller evidence and renew pre-edit.")
