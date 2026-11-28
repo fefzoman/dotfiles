@@ -27,7 +27,9 @@ import evidence_verify
 
 
 HERE = Path(__file__).resolve().parent
-LSP = HERE / "skills/navigation-retrieval/scripts/lsp.lua"
+TOOLCHAIN = HERE.parent if HERE.name == "evidence-engine" else HERE
+LSP = TOOLCHAIN / "skills/navigation-retrieval/scripts/lsp.lua"
+SMART_READ = TOOLCHAIN / "smart-read/smart_read.py"
 INSTALLED_LSP = HERE / "evidence_lsp.lua"
 SERVERS = {".py": "basedpyright-langserver", ".pyi": "basedpyright-langserver",
            ".sh": "bash-language-server", ".bash": "bash-language-server",
@@ -332,8 +334,7 @@ class Discovery:
             return []
 
     def ranked(self, target, scope):
-        local = HERE / "smart-read/smart_read.py"
-        command = [os.sys.executable, str(local)] if local.is_file() else ["smart-read"]
+        command = [os.sys.executable, str(SMART_READ)] if SMART_READ.is_file() else ["smart-read"]
         help_result, _ = self.tool(command + ["search", "--help"], "smart-read help")
         if help_result.code != 0 or b"--ranges-only" not in help_result.stdout:
             self.gaps.append("Compatible smart-read ranges-only search unavailable.")
@@ -622,7 +623,7 @@ def discover(root, target, path, investigate, depth=None, *, route=None, snapsho
 def doctor():
     tools = {name: bool(shutil.which(name)) for name in
              ("git", "rg", "ast-grep", "smart-read", "nvim", *sorted(set(SERVERS.values())))}
-    tools["checkout_smart_read"] = (HERE / "smart-read/smart_read.py").is_file()
+    tools["checkout_smart_read"] = SMART_READ.is_file()
     tools["lsp_helper"] = LSP.is_file() or INSTALLED_LSP.is_file()
     gaps = [f"Missing required discovery tool: {name}" for name in ("git", "rg") if not tools[name]]
     blocked = bool(gaps)

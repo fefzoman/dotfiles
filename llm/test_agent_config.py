@@ -94,7 +94,10 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertEqual(smoke.returncode, 0, smoke.stderr + smoke.stdout)
                 payload = json.loads(smoke.stdout)
                 self.assertIn(payload["status"], ("ok", "partial"))
-                if args[0] == "investigate":
+                if args[0] == "doctor":
+                    self.assertTrue(payload["tools"]["lsp_helper"])
+                    self.assertFalse(payload["tools"]["checkout_smart_read"])
+                else:
                     self.assertEqual(payload["target"]["path"], "module.py")
 
             (home / ".codex-work/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')

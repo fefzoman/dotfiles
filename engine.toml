@@ -2,7 +2,7 @@ schema_version = 1
 
 [[checks]]
 id = "engine"
-argv = ["python3", "-m", "unittest", "discover", "-s", "llm", "-p", "test_evidence_engine.py"]
+argv = ["python3", "-m", "unittest", "discover", "-s", "llm/evidence-engine", "-p", "test_evidence_engine.py"]
 required = true
 timeout_seconds = 150
 
@@ -28,7 +28,7 @@ required = true
 
 [[rules]]
 id = "engine"
-paths = ["engine.toml", "llm/evidence_*.py", "llm/test_evidence_engine.py", "docs/evidence-engine.md", "docs/tool-inventory.md"]
+paths = ["engine.toml", "llm/evidence-engine/*", "README.md", "docs/tool-inventory.md"]
 checks = ["engine"]
 
 [[rules]]

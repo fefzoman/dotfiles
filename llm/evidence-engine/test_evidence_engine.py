@@ -50,6 +50,11 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return json.loads(result.stdout)
 
+    def test_checkout_doctor_finds_shared_retrieval_helpers(self):
+        tools = self.command("doctor")["tools"]
+        self.assertTrue(tools["lsp_helper"])
+        self.assertTrue(tools["checkout_smart_read"])
+
     def test_composite_cli_gathers_current_definition_references_and_test_read_only(self):
         self.write("dispatch.py", "import lib\nname = 'target'\n\ndef dispatch(value):\n    return getattr(lib, name)(value)\n")
         before = {p.name: p.read_bytes() for p in self.root.glob("*") if p.is_file()}

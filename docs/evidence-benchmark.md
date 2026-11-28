@@ -1,7 +1,7 @@
 # Evidence engine: benchmark and acceptance results
 
 This report preserves historical experiments, procedures and corrections.
-See [final adoption](evidence-engine.md#final-adoption) for the current
+See [final adoption](../README.md#final-adoption) for the current
 workflow and closure decision; the follow-up recipes below are not active plans.
 
 ## Frozen adaptive-workflow pilot
@@ -219,7 +219,7 @@ against B/C.
 ## Adaptive local discovery comparison
 
 On a disposable clean clone at the frozen revision, run
-`python3 llm/evidence_benchmark.py /path/to/frozen-clone` from this revision.
+`python3 llm/evidence-engine/evidence_benchmark.py /path/to/frozen-clone` from this revision.
 Use Python 3.11+, Git, ripgrep, Neovim and basedpyright. The script uses
 private state, checks the target, all known production calls and direct
 tests against the emitted rows or omission references, and prints JSONL
@@ -322,7 +322,7 @@ change the fixture's policy to get an engine `verified` label.
    per-run writable state directory and reuse it for T5's second stage only.
 2. Before counted runs, do a separately authorized smoke session using the same
    launch options and path setup. In a command tool **inside** each intended agent
-   environment, run the [runtime preflight](evidence-engine.md#preflight-once-per-environment)
+   environment, run the [runtime preflight](../README.md#preflight-once-per-environment)
    (B2 runs the interpreter/child and command checks without engine discovery),
    then the frozen compact-warning and both idle-compaction commands. In S also
    run installed `doctor` and a small investigation on a scratch fixture.
@@ -336,7 +336,7 @@ change the fixture's policy to get an engine `verified` label.
    before starting; retain every timeout, failed run and intervention. D2 is
    excluded absent separate authorization.
 4. Reuse the historical execution/collection procedure and `token-profiler`.
-   `llm/evidence_benchmark.py` remains a **local deterministic** probe; its
+   `llm/evidence-engine/evidence_benchmark.py` remains a **local deterministic** probe; its
    timings and output bytes are not model telemetry. Retain private raw logs;
    publish sanitized rows for all attempts, including failures and null metrics
    with reasons. Record assigned arm and actual route.
@@ -545,8 +545,8 @@ manual command times. The JSON `runs` count is discovery only; to count all
 direct children, instrument calls to the engine's `run` function.
 
 ```bash
-python3 llm/evidence_engine.py investigate --target warning --path llm/codex --json
-python3 llm/evidence_engine.py investigate --target lifetime --path llm --json
+evidence-engine investigate --target warning --path llm/codex --json
+evidence-engine investigate --target lifetime --path llm --json
 ```
 
 ## What changed after measurement
@@ -594,3 +594,148 @@ subtests skipped because the Bash and SQL language servers were not installed.
 It covered the engine, navigation LSP, read hint, RTK hook and Codex warning
 modules. Python compilation, installer shell syntax, local documentation links,
 and the Git whitespace check also passed.
+
+## Historical implementation checkpoints
+
+Commands and paths in these checkpoints refer to the revisions tested.
+
+**Phase 0:** See the [tool inventory and baseline](tool-inventory.md).
+
+**Phase 1:** Added one locally runnable module and temporary-Git tests. Reused
+native ast-grep JSON, the shared Neovim helper, and lexical smart-read ranges.
+Python's built-in AST preserves decorators and identifies call shapes without
+running a second parser. No package scaffolding or dependency was needed.
+The standalone PATH copy of smart-read was too old for bounded ranked search,
+so the repository runner prefers the current checkout.
+
+`python3 -m unittest discover -s llm -p test_evidence_engine.py` passed
+(8 tests). The two [baseline tasks](tool-inventory.md#repeatable-discovery-baseline)
+each took one engine invocation, with four recorded adapter runs plus Git
+root resolution. Localized discovery returned 7358 B in .877 s, and shared
+discovery 8695 B in 1.041 s. These were more bytes and slower than the manual
+baseline, in exchange for fewer agent actions and additional structured
+evidence. The engine found the localized production caller and direct tests,
+and all three shared call sites; large caller bodies and indirect tests
+still require targeted follow-up. This justified adding replay and delta
+responses, not a new search or graph cache.
+
+**Phase 2:** Added atomic, private JSON sessions rather than SQLite. Overlaps
+merge with provenance; expansion reruns discovery instead of reusing cached
+search results. Git's visible file set, working content, index and status
+form the snapshot; discovery checks it before and after collection.
+`python3 -m unittest discover -s llm -p test_evidence_engine.py` passed
+(12 tests), including a same-size edit with unchanged mtime, a new external
+caller, stale replay refusal, bounded traversal, tiny-budget recovery, and
+state expiry. Content hashing reads the visible worktree and may be costly
+in large repositories.
+
+**Phase 3:** Reused Git's porcelain/index/diff contracts and the standard
+library to map task-relative impact and select explicit TOML checks. Policy
+execution requires review and a matching hash; it never follows commands
+from source comments or discovery output. Impact is advisory, and a
+signature or unsupported mapping can select broader checks or block.
+`python3 -m unittest discover -s llm -p test_evidence_engine.py` passed
+(19 tests), including real Git staged and unstaged renames, deletion and
+untracked paths, dirty-tree overlap, a successful focused unittest run,
+a broader failing run, stale verification, unavailable and timed-out
+checks, empty test selection, and approval invalidation.
+
+**Phase 4:** Extended the existing navigation skill and `llm/AGENTS.md`,
+and integrated the CLI into the existing retrieval installer. A temporary
+home confirmed that all four Codex/Claude profiles received the same skill,
+`--retrieval-only` copied the CLI and the existing LSP helper, and
+`--docs-only` did not install the CLI. From this Codex session, a clean
+local Git copy of dotfiles went through investigation, a single simulated
+edit to `warning`, impact, dry-run, approved `compact-warning` unittest
+(exit 0), verified status, and replay. The fixture changed only the intended
+source file. `bash -n llm/ai-install.sh` and all 19 engine tests passed.
+No live profile was changed or separate model-backed client session started.
+
+**Phase 5:** See the [benchmark and acceptance results](evidence-benchmark.md).
+Removed repeated process work without persisting search results. Delta
+responses now reissue an existing range if its provenance or relationship
+changes, but not when only a transient tool run ID changes.
+
+### Phases 6–8 checklist
+
+- [x] Pin the Phase 0–5 implementation and record telemetry capabilities,
+  the B/C/D task corpus, and per-run metrics in the [benchmark report](evidence-benchmark.md).
+- [x] Separate definition and reference scope. Verify cross-directory callers,
+  tests and config; restricted and legacy scopes; ambiguity, external paths,
+  ignored files, submodule boundaries, and refresh after a new caller.
+- [x] Project compact/full/diagnostic views over the same stored evidence.
+  Verify deltas, replay, tiny budgets, oversized definitions and retrieval.
+- [x] Add deterministic presets to the existing skill. Check the installer
+  in temporary homes for all four client profiles; docs-only still does not
+  install the CLI and neither mode adds a hook.
+- [x] Run the local B/C/D discovery checks. Both compact projections are smaller
+  on equal evidence; D's actual recipe is not smaller or faster than C on
+  these fixtures.
+- [x] Run the 27 matched model-backed workflows. The [benchmark report](evidence-benchmark.md#model-backed-pilot-results)
+  records actual usage, verification gaps, and the recommendation to use the engine selectively.
+- [x] Defer Phase 8: the pilot did not justify new optimization or state.
+
+The changes preserve the default full JSON contract, the legacy directory
+behavior and the original query of an existing session. Compact is opt-in
+at the CLI and selected by the skill. Replay still recollects rather than
+returning stale source; `evidence` is the path for a fresh stored range.
+Impact and verification still use the existing policy and approval rules;
+discovery settings do not reduce verification requirements.
+
+The local regression run completed 125 tests with two optional language
+server subtests skipped (Bash and SQL). Python compilation, installer shell
+syntax, documentation links and whitespace passed. A disposable checkout
+passed investigation with the installed CLI, a localized edit, impact, a
+reviewed `compact-warning` check, status and replay. This establishes tested
+behavior, not complete runtime caller coverage or model efficiency.
+
+### Selective optimization checklist
+
+- [x] **O0 — baseline.** Started from `a6c42a48419d33bf658f5fc7f352adf5b5eacd0c`
+  with only an unrelated untracked `.DS_Store`. Compared the existing engine,
+  shared skill, installer and profile settings, `engine.toml`, deterministic
+  benchmark runner and [historical 27-run report](evidence-benchmark.md).
+  The historical JSONL and policy are unchanged.
+- [x] **O1 — runtime implementation.** Here bare Python resolved to Apple
+  3.9.6 and reproduced the `tomllib` error. Existing `base-common.sh` shims
+  resolve to Homebrew Python 3.13.18. The AI installer now keeps the shim
+  directory first when sourced for either client and when recording both
+  Codex command PATHs; partial modes preserve saved profile settings. The
+  engine rejects old Python before importing verification code. Verification
+  still inherits allowlisted PATH and executes the exact reviewed argv.
+- [x] **O1 — actual agent-command gate.** After the preliminary OS sandbox
+  check, two authorized, uncounted Codex 0.172.0 sessions verified Python
+  3.13, nested bare Python and the frozen compact-warning and idle suites
+  inside the actual pilot agent command sandbox. The S smoke also passed
+  installed doctor and investigation. Live client hooks remain unexercised.
+- [x] **O2–O4 — workflow and safeguards.** Both clients receive the same
+  direct-first routing, evidence reuse and completion guidance. Regression
+  coverage includes omitted source, unchanged deltas, replay of refreshed
+  source, dirty-worktree impact, and a shared contract with an untracked
+  consumer and required broader checks. The historic localized quota seed
+  failed before the one-file fix and passed after it, including the exact
+  reset boundary. No application logic, CLI schema, or policy rules changed.
+- [x] **O5 — matched follow-up.** The [matched B2/S results](evidence-benchmark.md#o5-matched-results)
+  report actual model outcomes separately from deterministic verification.
+- [x] **O6 — first targeted change.** Avoid repeating valid baseline
+  checks at unchanged discovery-only handoffs. Final-state verification
+  stays mandatory. [Measured cause and limits](evidence-benchmark.md#o6-first-optimization).
+
+**Deterministic checks.** Baseline: 125 `llm` tests (two optional Bash/SQL
+language-server cases skipped) and 29 Codex tests, exit 0. After edits,
+the engine (27), isolated idle (53), Codex (29), installer/config (26)
+and profiler (27) suites each exited 0. Installer syntax, compilation,
+links and whitespace passed. The aggregate `llm` rerun exited 1: 127 tests,
+one existing idle focused-handoff assertion failure and the two optional
+skips. The isolated suite and a single-test rerun passed, but a fixed clock
+reproduced the same failure (exit 1) on unchanged baseline and current
+code: the transcript rounds the fixture timestamp up to a microsecond,
+making the original checkpoint appear stale. No idle logic or assertions
+were changed. The OS sandbox smoke used temporary profiles and kept all
+required suites executable; Bash/SQL providers and ranked range discovery
+were unavailable there and not required. No full networked installation
+or live profile update was performed.
+
+The O6 guidance change passed 27 engine tests and 29 installer/navigation
+tests (two optional language-server subtests skipped). These checks establish
+compatibility, not the model-level savings of the new instruction.
