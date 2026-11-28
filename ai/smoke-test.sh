@@ -65,7 +65,7 @@ with_claude_profile() {
 echo "LLM toolchain smoke test"
 echo "========================"
 
-for command_name in python codex claude rtk token-profiler token-count smart-read agent-feedback agent-feedback-install-hooks node uv; do
+for command_name in python codex claude token-profiler token-count smart-read agent-feedback agent-feedback-install-hooks node uv; do
   check "$command_name is available" "$command_name is missing" \
     command -v "$command_name"
 done
@@ -113,8 +113,6 @@ check "Sourcing AI configuration loads functions without running the installer" 
   'codex() { return 1; }; source "$1"; ! declare -F codex >/dev/null || exit 1; declare -F __codex_answer >/dev/null; alias "??" >/dev/null; alias codex-work >/dev/null; declare -F claude >/dev/null; alias claude-work >/dev/null; ! declare -F install_ai_tools >/dev/null' \
   _ "$HOME/.config/dotfiles/ai-install.sh"
 
-rtk_dir="$(dirname "$(command -v rtk)")"
-check "RTK starts" "RTK failed to start" rtk --version
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
   check "Codex hooks are configured in $profile" "Codex hooks are invalid in $profile" \
     agent_config codex-hooks-valid "$SCRIPT_DIR/codex/codex-hooks.json" "$profile/hooks.json"
@@ -126,8 +124,6 @@ for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     agent_config codex-model-instructions-valid "$profile/config.toml" "$SCRIPT_DIR/codex-model-instructions.md"
   check "Codex keeps the skills catalog and Superpowers opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
     agent_config context-efficient codex "$profile"
-  check "Codex command PATH includes RTK in $profile" "Codex command PATH cannot resolve RTK in $profile" \
-    agent_config codex-rtk-path "$profile/config.toml" "$rtk_dir"
 done
 
 for profile in "$HOME/.claude" "$HOME/.claude-work"; do

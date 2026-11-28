@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-export RTK_TELEMETRY_DISABLED=1
 export TRANSFORMERS_VERBOSITY=error
 export MCP_TIMEOUT="${MCP_TIMEOUT:-60000}"
 
@@ -101,13 +100,10 @@ install_ai_tools() {
       brew install --cask codex || return
     fi
     brew list --formula node >/dev/null 2>&1 || brew install node
-    brew list --formula rtk >/dev/null 2>&1 || brew install rtk
     type -P uv >/dev/null 2>&1 || brew install uv
   elif [[ "$OS" == Linux ]]; then
     command -v npm >/dev/null 2>&1 || { echo "npm is required." >&2; exit 1; }
     npm install --global --prefix "$HOME/.local" @openai/codex@latest
-    curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh |
-      env RTK_INSTALL_DIR="$HOME/.local/bin" sh
   else
     echo "Unsupported operating system: $OS" >&2
     exit 1
@@ -129,12 +125,7 @@ install_feedback_hooks() {
   done
 }
 
-configure_rtk() {
-  rtk telemetry disable
-  remove_rtk_hooks
-}
-
-remove_rtk_hooks() {
+retire_rtk() {
   local profile
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     agent_config remove-rtk-hooks "$profile/hooks.json"
@@ -142,6 +133,8 @@ remove_rtk_hooks() {
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     agent_config remove-rtk-hooks "$profile/settings.json"
   done
+  agent_config archive-rtk-adapter "$HOME/.config/dotfiles/codex_rtk_hook.py" \
+    "$HOME"/.codex{,-work}/hooks.json "$HOME"/.claude{,-work}/settings.json
 }
 
 install_ponytail() {
@@ -367,7 +360,7 @@ install_shell_config() {
 
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
-  remove_rtk_hooks
+  retire_rtk
   install_global_agents --retrieval-only
   mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
@@ -388,8 +381,7 @@ echo "==> Installing global Codex and Claude instructions..."
 install_global_agents
 echo "==> Installing Codex command and compact-warning hooks..."
 install_codex_hooks
-echo "==> Configuring RTK for Codex and Claude profiles..."
-configure_rtk
+retire_rtk
 echo "==> Installing Claude compact-warning status line..."
 install_claude_hook claude/claude_compact_statusline.py statusline
 echo "==> Installing idle compaction hooks..."

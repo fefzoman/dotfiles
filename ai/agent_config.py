@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Edit and verify Codex and Claude profile config for install.sh and smoke-test.sh."""
 
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -13,6 +15,7 @@ CODEX_STATUSLINE = ["model-with-reasoning", "context-used", "used-tokens", "cont
 IDLE_COMPACT = 'python3 "$HOME/.config/dotfiles/idle_compact.py"'
 OBSOLETE_CODEX_HOOK = r"idle_compact\.py\"?\s+clear$"
 RTK_HOOKS = {'python3 "$HOME/.config/dotfiles/codex_rtk_hook.py"', "rtk hook claude"}
+RTK_ADAPTER_SHA256 = "349a2a15b8c74cb9f05aca51f0e1c2c3db8885ac3d9f6f6c5719000967924b80"
 READ_HINT = 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 CONTEXT_TRIM_ENV = {"CLAUDE_CODE_DISABLE_ARTIFACT": "1", "ENABLE_TOOL_SEARCH": "true"}
 CONTEXT_TRIM_SKILLS = {
@@ -122,6 +125,22 @@ def remove_rtk_hooks(target: str) -> None:
         else:
             del events["PreToolUse"]
         save(target, data)
+
+
+def archive_rtk_adapter(target: str, *configs: str) -> None:
+    path = Path(target)
+    if not path.exists() and not path.is_symlink():
+        return
+    # Archive only the adapter installed before the rewrite hooks were retired.
+    if (path.is_symlink() or not path.is_file()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != RTK_ADAPTER_SHA256
+            or any(path.name in (command or "") for config in configs
+                   for _, _, _, command in hook_entries(load(config)))):
+        print(f"Warning: preserving unrecognized or referenced adapter {path}.", file=sys.stderr)
+        return
+    backup = Path(tempfile.mkdtemp(prefix=".rtk-adapter-backup.", dir=path.parent))
+    path.rename(backup / path.name)
+    print(f"Archived legacy RTK adapter in {backup}")
 
 
 def codex_hooks(target: str, required: str) -> None:
@@ -463,11 +482,6 @@ def context_trimmed(settings: str) -> bool:
     return CONTEXT_TRIM_ENV.items() <= data.get("env", {}).items() and CONTEXT_TRIM_SKILLS.items() <= data.get("skillOverrides", {}).items()
 
 
-def codex_rtk_path(config: str, rtk_dir: str) -> bool:
-    path = load_toml(config).get("shell_environment_policy", {}).get("set", {}).get("PATH", "")
-    return rtk_dir in path.split(os.pathsep)
-
-
 def codex_hooks_valid(required: str, installed: str) -> bool:
     entries = list(hook_entries(load(installed)))
     installed = set(entries)
@@ -498,7 +512,7 @@ COMMANDS = {
         codex_shell_path, codex_hooks, remove_legacy_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution, scope_plugins,
         connectors, context_trim, context_efficiency, context_efficient, policy_matches, codex_plugin_enabled,
         claude_plugin_enabled, claude_hook_enabled, remove_rtk_hooks, rtk_hooks_absent, statusline_enabled, attribution_disabled,
-        context_trimmed, codex_rtk_path, codex_hooks_valid, hooks_unique, plugins_scoped,
+        context_trimmed, archive_rtk_adapter, codex_hooks_valid, hooks_unique, plugins_scoped,
     )
 }
 

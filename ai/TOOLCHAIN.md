@@ -14,12 +14,12 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 | Tool | Layer | Question | Effect |
 |---|---|---|---|
 | **Ponytail** | Solution policy | How much should we build? | Smaller implementations; fewer abstractions/dependencies/files |
-| **RTK** | Explicit shell utility | Would a human-facing summary suffice? | Compacts supported output when requested |
+| **Native output selection** | Command and tool options | What output is needed now? | Selects evidence at its source without rewriting commands |
 | **Superpowers** | Implementation discipline | How do we implement and verify the change? | Conditional TDD, debugging, verification, and review skills |
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
-This repo installs the stack for personal and work profiles of Codex and Claude Code: smart-read as a shell CLI, Ponytail as a native plugin, and RTK as an explicit shell CLI. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
+This repo installs the stack for personal and work profiles of Codex and Claude Code: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
 
 Two local safeguards complement them, neither runs `/compact` automatically:
 
@@ -37,7 +37,7 @@ flowchart TB
 
     agent <-->|"repo navigation"| code["Retrieval skill + smart-read"]
     agent <-->|"dependency docs"| docs["Version-matched official documentation"]
-    agent <-->|"edit, test, git"| shell["File tools + shell<br/>RTK is opt-in"]
+    agent <-->|"edit, test, git"| shell["File tools + native shell"]
 
     session["Hooks + checkpoints + pitstop<br/>guard context, save and resume"] -.-> agent
     agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
@@ -113,7 +113,7 @@ starts a local server through headless Neovim. No MCP server or editor session i
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. An OS lock prevents overlapping commands in that repository.
 - Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
-- `read_hint.py`, a PreToolUse hook for Claude Read/Bash and Codex Bash, adds a short note pointing at `smart-read` before a whole-file read of 80 or more lines, including `rtk cat`, `rtk proxy cat` and large skill files; at 300 or more it denies the first such read of that file in a session, and repeating the call goes through. Ranged and piped reads pass through.
+- `read_hint.py`, a PreToolUse hook for Claude Read/Bash and Codex Bash, adds a short note pointing at `smart-read` before a whole-file read of 80 or more lines, including large skill files; at 300 or more it denies the first such read of that file in a session, and repeating the call goes through. Ranged and piped reads pass through.
 
 ## 5. External dependency evidence
 
@@ -123,18 +123,50 @@ upstream documentation. Load `references/library-docs.md` only when needed.
 Verify the source version, retain qualifications, and never send secrets or
 confidential source to external queries.
 
-## 6. RTK
+## 6. Native command output
 
-RTK can shrink human-facing shell output, but changing a command before it runs
-can also change evidence and approval decisions. Both clients now leave shell
-commands alone. Use native bounds first (for example, omit `-v` from
-`python -m unittest` when successful test IDs aren't needed). Request RTK
-explicitly only when its summary is enough; keep sensitive or exact evidence raw.
+The managed stack runs native commands directly. Use selectors and concise
+reporting to avoid collecting irrelevant output. Keep exact evidence and
+material diagnostics; if you can't know which parts of a large result you'll
+need, capture it privately on the first run instead of rerunning the command.
 
-After an explicit filter, use the emitted `rtk recall HASH` hint. Add `--full`
-or use `--grep`/`--from`/`--lines` as needed; none reruns the command. Some
-filters store normalized, partial, or no evidence. If exact evidence is required,
-capture it on the first run. See the [capability audit and benchmark](RTK.md).
+We retired RTK for simpler execution, safer approval semantics and less
+maintenance. Automatic rewriting could change bytes and approval decisions.
+The [audit and model-backed pilot](RTK.md) did not establish incremental
+RTK-specific model-token savings: no final pilot session invoked RTK. We have
+not measured incremental model-token savings from the native-output policy.
+
+**Retirement procedure (operator authorization required).** Close the clients
+and IDE sessions. Review local edits and any custom references to the legacy
+adapter, then use step 1 of the [historical
+runbook](RTK.md#adoption-runbook-operator-authorization-required) to take a
+private snapshot of the four profiles and the sourced shell config. Only
+after the snapshot succeeds, run:
+
+```bash
+bash ai/install.sh --retrieval-only
+```
+
+The narrow install refreshes policies and skills, removes only the known
+rewrite hooks, and moves the original adapter to a private
+`.rtk-adapter-backup.*` directory next to its former path. Customized or
+symlinked adapters, or copies referenced by another hook in the four profile
+files, are left in place with a warning.
+For rollback, use the rollback snippet in the historical runbook and move
+the reported adapter backup back if it was archived and its original path
+is still vacant. Rollback can re-enable unsafe rewrites. Neither install
+mode uninstalls the RTK binary or alters its configuration, recovery data
+or history.
+
+For existing installations, the narrow mode doesn't upgrade command-line
+packages or other hook scripts. To refresh the older profiler, run
+`bash ai/token-profiler/install.sh`. To refresh the feedback package's advice,
+use `UV_TOOL_BIN_DIR="$HOME/.local/bin" uv tool install --python 3.13 --reinstall ai/agent-feedback`.
+A separately authorized full install refreshes those tools and the
+read-hint script as well, but also applies the repository's profile defaults.
+After migration succeeds, run `bash ai/smoke-test.sh` in a new shell. It
+checks saved settings, not live tool execution. Start new client sessions and
+inspect effective hooks for any user- or plugin-managed rewrites.
 
 ## 7. Context safeguards
 
@@ -154,7 +186,7 @@ Claude's native auto-compaction stays on; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is n
 
 ### Idle compaction
 
-`ai/idle_compact.py` cuts the cost of returning to a large Claude session after its prompt cache expired. On a subscription the cache lives 1 hour (5 minutes on an API key or in usage overage); the next call rewrites the whole context at 2× input price. Across nine measured sessions these rebuilds were 27% of Claude cost (largest: 6 days, median context 415K, 20 idle rebuilds of ~360K). RTK and bounded source reads shrink tool output and can't touch this. Claude now also has native idle compaction, which the installer turns off (`idleCompaction: false`); the measurements describe the earlier sessions, not a comparison with that native feature.
+`ai/idle_compact.py` cuts the cost of returning to a large Claude session after its prompt cache expired. On a subscription the cache lives 1 hour (5 minutes on an API key or in usage overage); the next call rewrites the whole context at 2× input price. Across nine measured sessions these rebuilds were 27% of Claude cost (largest: 6 days, median context 415K, 20 idle rebuilds of ~360K). Selecting tool output can't prevent these rebuilds. Claude now also has native idle compaction, which the installer turns off (`idleCompaction: false`); the measurements describe the earlier sessions, not a comparison with that native feature.
 
 Resume natively when the context is still warm. For a handoff or long idle gap, a checkpoint can carry the task into a fresh chat. Estimated idle-resume share: 27% → ~7% when the fresh chat is chosen.
 
@@ -253,7 +285,7 @@ The installer sets `effortLevel = "medium"` in both Claude profiles and a top-le
 
 ### Investigation, output and waiting
 
-The agent selects what to retrieve; tools keep unnecessary text out of context. Use bounded shell reads and smart-read for code and passages, and explicit field selection for shell envelopes and equivalent MCP representations. Keep required source, configuration, patch and machine evidence exact. Use RTK explicitly only for human-facing summaries. Preserve distinct content, errors, warnings and resource links. Large logs stay local with bounded diagnostics and a recovery path. There is no model-based summarizer or universal tool-result rewrite hook.
+The agent selects what to retrieve; tools keep unnecessary text out of context. Use bounded shell reads and smart-read for code and passages, and explicit field selection for shell envelopes and equivalent MCP representations. Keep required source, configuration, patch and machine evidence exact. Preserve distinct content, errors, warnings and resource links. Large logs stay local with bounded diagnostics and a recovery path. There is no model-based summarizer or universal tool-result rewrite hook.
 
 Running commands retain their native process/session IDs. Wait about 30 seconds with the client's native mechanism, increasing to 60 seconds when progress is unchanged while maintaining user updates; avoid separate sleeps and repeated log tails. Cancellation and final exit status remain part of verification. A new wait daemon is unnecessary.
 
@@ -320,7 +352,7 @@ and review new or changed Codex hooks in `/hooks`.
 
 ## 11. `AGENTS.md`
 
-Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and native output selection before optional RTK summaries. Keep general plugin procedures opt-in. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context.
+Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and direct native output selection. Keep general plugin procedures opt-in. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context.
 
 Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Resolve conflicts in this order: explicit user requirements, applicable agent policy, then Superpowers defaults.
 
@@ -351,7 +383,6 @@ Superpowers 7.0.0 (Codex, October 12, 2026) and 6.4.1 (Claude, October 13, 2026)
 | Source structure remains unclear | smart-read outline, complete bodies, and focused tests |
 | Dependency contract already settled | Reuse the evidence; skip another lookup |
 | Matching library/version evidence unavailable | Report the gap; do not silently substitute another version |
-| Exact raw output required | `RTK_DISABLED=1 <command>` |
 | User explicitly requests an abstraction/dependency/design | Ponytail follows the requirement |
 | Security, trust-boundary validation, accessibility, data-loss protection | Never simplified away |
 | Tool unavailable/broken | Continue with built-ins; correctness never depends on the stack |
@@ -360,9 +391,9 @@ Superpowers 7.0.0 (Codex, October 12, 2026) and 6.4.1 (Claude, October 13, 2026)
 
 The stack targets different sources of waste: Ponytail limits unnecessary code,
 the retrieval dispatcher limits unnecessary reads, official sources resolve missing
-API contracts, and RTK limits noisy shell output. Their savings overlap and are
-not additive. Neither a large repository nor an available tool proves a saving;
-measure complete correct tasks with actual model usage, not retrieved-text estimates.
+API contracts, and native selection limits noisy shell output. Don't assume
+their effects are additive. Measure complete correct tasks with actual model
+usage, not retrieved-text estimates.
 
 ### Measured overhead and the resulting defaults
 
@@ -402,8 +433,8 @@ The [ablation report](../benchmarks/codex_toolchain/ABLATION.md) and [machine-re
 
 ## 15. What to measure
 
-Per task: model input/output tokens; raw vs RTK shell bytes; full-file reads; smart-read searches/outlines; official-documentation lookups and whether they changed decisions; diff LOC; files changed; dependencies added; latency; test pass/fail; reruns caused by missing context.
+Per task: model input/output tokens; shell output bytes; full-file reads; smart-read searches/outlines; official-documentation lookups and whether they changed decisions; diff LOC; files changed; dependencies added; latency; test pass/fail; reruns caused by missing context.
 
-Same-thread quota-reset experiment, one row per pause: context just before and after `/compact`; pause duration; first resumed call's total, cached and fresh input; fresh input across the first ten resumed calls; provider-cache warmth. Compare against a similar uncompacted cycle; don't sum RTK and cache percentages (scopes overlap).
+Same-thread quota-reset experiment, one row per pause: context just before and after `/compact`; pause duration; first resumed call's total, cached and fresh input; fresh input across the first ten resumed calls; provider-cache warmth. Compare against a similar uncompacted cycle; keep cache reuse distinct from output size.
 
 The metric that matters is **correct work per token and per unit time**, not maximum compression.

@@ -31,10 +31,6 @@ def bash_targets(command: str) -> list[str]:
         if len(words) == 2 and words[0] == "cd" and words[1] != "-":
             base = os.path.join(base, os.path.expanduser(words[1]))
             continue
-        if words and words[0] == "rtk":
-            words = words[1:]
-            if words and words[0] == "proxy":
-                words = words[1:]
         if words and words[0] in WHOLE_READ:
             targets += [os.path.join(base, w) for w in words[1:] if not w.startswith("-")]
     return targets

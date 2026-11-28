@@ -17,7 +17,7 @@ ERROR_HINTS = {
 OUTPUT_FIXES = {
     "Read": "pass offset/limit and read only the needed range",
     "Grep": "narrow the path or glob and cap the results",
-    "Bash": "filter the output (rtk, `| head`, `--stat`, quiet flags) or save it to a file and read the relevant part",
+    "Bash": "select the needed output natively or capture it once and read the relevant part",
 }
 TURN_FIXES = {
     "failing": ("environment", "Turns dominated by failing calls: fix the failing prerequisite first (see the failure findings)."),

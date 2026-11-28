@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -33,6 +34,9 @@ class AgentInstallationTests(unittest.TestCase):
             pgrep = binaries / "pgrep"
             pgrep.write_text("#!/bin/sh\nexit 1\n")
             pgrep.chmod(0o755)
+            installed.mkdir(parents=True)
+            adapter = installed / "codex_rtk_hook.py"
+            adapter.write_text("# Custom adapter; do not remove\n")
             saved_path = ["/opt/custom", str(binaries), *os.environ["PATH"].split(os.pathsep)]
             original = ('model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
                         f'[shell_environment_policy.set]\nPATH={json.dumps(os.pathsep.join(saved_path))}\nKEEP="yes"\n')
@@ -47,6 +51,7 @@ class AgentInstallationTests(unittest.TestCase):
                     retired.parent.mkdir(parents=True)
                     retired.write_text("# Evidence-gated checkpoints\nLocal edits\n")
                     (profile / "RTK.md").write_text("custom RTK guidance\n")
+                    (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).write_text("@RTK.md\n")
                     if agent == "codex":
                         (profile / "config.toml").write_text(original)
                     obsolete = {"type": "command", "command": (
@@ -61,11 +66,12 @@ class AgentInstallationTests(unittest.TestCase):
                         settings["permissions"] = {"deny": ["Bash(git status)"]}
                     agent_config.save(target, settings)
                     self.assertFalse(agent_config.rtk_hooks_absent(target))
-            result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
-                                    env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")},
-                                    capture_output=True, text=True)
+            args = ["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"]
+            env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+            result = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
+            self.assertEqual(adapter.read_text(), "# Custom adapter; do not remove\n")
             self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "install.sh").read_text())
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
@@ -100,22 +106,48 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             for target in (*home.glob(".codex*/hooks.json"), *home.glob(".claude*/settings.json")):
                 self.assertTrue(agent_config.rtk_hooks_absent(str(target)))
-                migrated = target.read_bytes()
-                agent_config.remove_rtk_hooks(str(target))
-                self.assertEqual(target.read_bytes(), migrated)
+            migrated = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
+            again = subprocess.run(args, env=env, capture_output=True, text=True)
+            self.assertEqual(again.returncode, 0, again.stderr)
+            self.assertEqual({path: path.read_bytes() for path in home.rglob("*") if path.is_file()}, migrated)
 
-            smoke = subprocess.run(
-                ["bash", "-ec", 'source "$1"; test "$(command -v python3)" = "$HOME/.local/bin/python3"',
-                 "bash", installed / "ai-install.sh"],
-                env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, timeout=30,
-            )
-            self.assertEqual(smoke.returncode, 0, smoke.stderr)
+            for payload in (b'{"items":[1,2]}\n', b'\x00\xff\x01\n'):
+                smoke = subprocess.run(
+                    ["bash", "--noprofile", "--norc", "-ec",
+                     'source "$1"; test "$(command -v python3)" = "$HOME/.local/bin/python3"; python3 -c "$2"',
+                     "bash", installed / "ai-install.sh",
+                     "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read()); sys.exit(19)"],
+                    env=env, input=payload, capture_output=True, timeout=30,
+                )
+                self.assertEqual((smoke.returncode, smoke.stdout, smoke.stderr), (19, payload, b""))
 
             (home / ".codex-work/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
             failed = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn(".codex-work: git is missing from PATH", failed.stderr)
+
+    def test_archives_only_the_unreferenced_managed_adapter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = Path(directory) / "codex_rtk_hook.py"
+            config = adapter.with_name("hooks.json")
+            original = b"fixture for the shipped adapter"
+            adapter.write_bytes(original)
+            with mock.patch.object(agent_config, "RTK_ADAPTER_SHA256", hashlib.sha256(original).hexdigest()):
+                agent_config.save(config, {"hooks": {"PostToolUse": [{"hooks": [
+                    {"type": "command", "command": f"python3 {adapter}"}]}]}})
+                with contextlib.redirect_stderr(io.StringIO()) as warning:
+                    agent_config.archive_rtk_adapter(adapter, config)
+                self.assertIn("preserving", warning.getvalue())
+                self.assertEqual(adapter.read_bytes(), original)
+                config.unlink()
+                with contextlib.redirect_stdout(io.StringIO()):
+                    agent_config.archive_rtk_adapter(adapter, config)
+                    agent_config.archive_rtk_adapter(adapter, config)
+                self.assertFalse(adapter.exists())
+                backup, = adapter.parent.glob(".rtk-adapter-backup.*/codex_rtk_hook.py")
+                self.assertEqual(backup.read_bytes(), original)
+                self.assertEqual(backup.parent.stat().st_mode & 0o777, 0o700)
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1266,15 +1298,13 @@ class ReadHintTest(unittest.TestCase):
                       self.run_hook("Bash", {"command": f"cd {self.dir}/repo && git status; cat deep.py"}))
         self.assertEqual(self.run_hook("Bash", {"command": "cd repo && cat big.py"}), "")
 
-    def test_rtk_reads_of_large_skills_get_a_hint(self):
+    def test_native_reads_of_large_skills_with_quoted_paths_get_a_hint(self):
         skill = self.dir / "a skill/SKILL.md"
         skill.parent.mkdir()
         skill.write_text("instruction\n" * 80)
-        for prefix in ("rtk", "rtk proxy"):
-            hint = self.run_hook("Bash", {"command": f"{prefix} cat 'a skill/SKILL.md'"})
-            self.assertIn("has 80 lines", hint)
-            self.assertIn("smart-read outline 'a skill/SKILL.md'", hint)
-        self.assertEqual(self.run_hook("Bash", {"command": "rtk cat big.py | head -5"}), "")
+        hint = self.run_hook("Bash", {"command": "cat 'a skill/SKILL.md'"})
+        self.assertIn("has 80 lines", hint)
+        self.assertIn("smart-read outline 'a skill/SKILL.md'", hint)
 
     def test_first_whole_read_of_a_huge_file_is_denied_once_per_session(self):
         (self.dir / "huge.py").write_text("x = 1\n" * 300)

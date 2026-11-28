@@ -32,8 +32,6 @@ import math
 import os
 import re
 import shlex
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Iterable, Iterator
@@ -653,6 +651,7 @@ def extract_files_from_command(command: str | None, output: str = "") -> list[st
         else:
             segments[-1].append(word)
     for words in segments:
+        # Older transcripts may contain a wrapped read.
         while words and words[0] in {"rtk", "proxy"}:
             words = words[1:]
         if not words or words[0] not in {"cat", "head", "tail", "less", "more", "bat", "sed"}:
@@ -1807,45 +1806,6 @@ def render_bar(value: float, max_value: float, width: int = 16) -> str:
     return "█" * n + "░" * (width - n)
 
 
-def read_rtk_savings(project: str) -> dict[str, Any] | None:
-    rtk = shutil.which("rtk")
-    if not rtk:
-        return None
-
-    project_path = Path(project).expanduser() if project else None
-    project_scoped = bool(project_path and project_path.is_dir())
-    command = [rtk, "gain", "--format", "json"]
-    if project_scoped:
-        command.insert(2, "--project")
-
-    env = os.environ.copy()
-    env["RTK_TELEMETRY_DISABLED"] = "1"
-    try:
-        result = subprocess.run(
-            command,
-            cwd=str(project_path) if project_scoped else None,
-            env=env,
-            capture_output=True,
-            check=True,
-            text=True,
-            timeout=15,
-        )
-        payload = json.loads(result.stdout)
-        if not isinstance(payload, dict) or not isinstance(payload.get("summary"), dict):
-            return None
-        summary = payload["summary"]
-        return {
-            "scope": "project" if project_scoped else "all",
-            "commands": int(summary.get("total_commands") or 0),
-            "raw_output_tokens_estimate": int(summary.get("total_input") or 0),
-            "filtered_output_tokens_estimate": int(summary.get("total_output") or 0),
-            "saved_tokens_estimate": int(summary.get("total_saved") or 0),
-            "average_savings_percent": float(summary.get("avg_savings_pct") or 0),
-        }
-    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
-        return None
-
-
 def read_ponytail_status(agent: str, profile_home: Path) -> dict[str, Any]:
     policy_path = profile_home / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")
     policy_active = False
@@ -1900,7 +1860,6 @@ def collect_optimization(report: SessionReport) -> dict[str, Any]:
             "inner_session_cached_input_tokens": report.inner_usage.cached_input_tokens,
             "inner_session_cache_hit_ratio": report.inner_usage.cache_hit,
         },
-        "rtk_savings_estimate": read_rtk_savings(report.cwd),
         "unresolved_programmatic_call_sites": report.tool_calls["unresolved_tool"],
         "ponytail": read_ponytail_status(
             report.agent,
@@ -1925,13 +1884,6 @@ def render_optimization(report: SessionReport) -> None:
         "Cache reused (exact)",
         f"{human_int(report.total.cached_input_tokens)} ({report.total.cache_hit * 100:.1f}%)",
     )
-    rtk = optimization["rtk_savings_estimate"]
-    if rtk:
-        print_kv(
-            "RTK saved (estimated)",
-            f"{human_int(rtk['saved_tokens_estimate'])} "
-            f"({rtk['average_savings_percent']:.1f}%, {rtk['commands']} project commands)",
-        )
     print_kv("Ponytail", f"{ponytail_status(optimization['ponytail'])}; savings not measurable from rollout data")
     if optimization["unresolved_programmatic_call_sites"]:
         print_kv("Tool coverage", f"{optimization['unresolved_programmatic_call_sites']} unresolved call sites")
@@ -2266,13 +2218,6 @@ def render_short_report(report: SessionReport) -> None:
         summary = ", ".join(f"{name}: {human_int(value)}" for name, value in activities)
         print_kv("Top activity (est.)", summary)
     optimization = collect_optimization(report)
-    rtk_savings = optimization["rtk_savings_estimate"]
-    if rtk_savings:
-        print_kv(
-            "RTK saved (est.)",
-            f"{human_int(rtk_savings['saved_tokens_estimate'])} "
-            f"({rtk_savings['average_savings_percent']:.1f}%, {rtk_savings['commands']} commands)",
-        )
     print_kv("Ponytail", f"{ponytail_status(optimization['ponytail'])}; savings not measurable")
     if optimization["unresolved_programmatic_call_sites"]:
         print_kv("Tool coverage", f"{optimization['unresolved_programmatic_call_sites']} unresolved call sites")

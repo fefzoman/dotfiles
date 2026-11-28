@@ -1,4 +1,4 @@
-"""Regression for the explicit unittest output choice in navigation-retrieval."""
+"""Regression for preserving diagnostics with native unittest output."""
 
 import subprocess
 import sys
@@ -21,7 +21,7 @@ FAILURES = """    def test_fail(self):
 """
 
 
-class RtkOutputTest(unittest.TestCase):
+class NativeCommandOutputTest(unittest.TestCase):
     def test_native_unittest_reporting_preserves_diagnostics_in_one_run(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "cases.py"

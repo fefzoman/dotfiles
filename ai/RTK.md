@@ -1,5 +1,9 @@
 # RTK safety audit and adoption
 
+> Historical record. The recommendations and rollout checks below describe
+> the earlier pilot. For the current decision and retirement steps, see
+> [Native command output](TOOLCHAIN.md#6-native-command-output).
+
 The old hook could turn a final binary diff into something that was no longer a
 patch. It could also make Codex return an `allow` decision that the RTK processor
 hadn't made. The safer default is to leave the command alone. Use native output

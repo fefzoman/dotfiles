@@ -471,12 +471,12 @@ class ScanTests(unittest.TestCase):
                 outputs.append(stdout.getvalue())
         default, detailed = outputs
         self.assertIn("## Suggested fixes", default)
-        self.assertIn("Bash calls: filter the output", default)
+        self.assertIn("Bash calls: select the needed output natively", default)
         self.assertIn("Saved tool outputs were re-read", default)
         self.assertIn("Background task output was re-read while it ran", default)
         self.assertNotIn("git diff", default)
         self.assertNotIn("models/x.sql", default)
-        self.assertIn("`git diff`: filter the output", detailed)
+        self.assertIn("`git diff`: select the needed output natively", detailed)
         self.assertIn("`models/x.sql` was re-read (1x)", detailed)
         self.assertNotIn(SECRET, default + detailed)
 

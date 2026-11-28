@@ -42,7 +42,7 @@ The smoke test makes no model or API requests. `ai/install.sh` runs the
 non-strict test automatically after installation.
 
 `base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `ai/install.sh` owns
-Codex, Claude Code, RTK, Ponytail, the token
+Codex, Claude Code, Ponytail, the token
 profiler, and AI profile shell commands. It configures every applicable tool
 for personal and work Codex/Claude profiles and installs `ai/codex/__AGENTS.md`
 in both Codex profiles and `ai/claude/__AGENTS.md` in both Claude profiles.
@@ -167,7 +167,6 @@ Python, Vim, Vimdoc, and YAML.
 |---|---|---|
 | Codex | Coding agent with shell, repository, MCP, plugin, and current-environment access | `codex`, `codex-work`, `codex exec 'PROMPT'`, `codex resume`; `?? 'QUESTION'` uses `gpt-6-sol` with medium reasoning |
 | Claude Code | Coding agent configured with the same optimization stack | `claude`, `claude-work`, `claude -p 'PROMPT'`, `claude --version` |
-| RTK | Compacts supported shell output before it enters an agent's context | `rtk gain`, `rtk gain --history`, `rtk discover --all --since 7`, `RTK_DISABLED=1 COMMAND` |
 | Ponytail | Guides agents toward the smallest correct implementation | Codex: `@ponytail`, `@ponytail-review`; Claude: `/ponytail`, `/ponytail-review` |
 | token-profiler | Local usage, inner-session, context, and optimization reports for all four agent profiles | `token-profiler codex`, `token-profiler codex-work short`, `token-profiler claude current`, `token-profiler codex top --by command` |
 | tiktoken | Tokenizer used by token-profiler for diagnostic attribution estimates | `python -c 'import tiktoken; print(tiktoken.get_encoding("o200k_base"))'` |
@@ -201,24 +200,14 @@ Neovim, Node 22 LTS, kubectl, yq, Terraform, LazyGit, Codex, Claude Code,
 Treesitter CLI, Python 3.13, and the JetBrainsMono Nerd Font are
 installed under `~/.local`, so no Linuxbrew is required.
 
-## RTK
+## Command output
 
-[RTK](https://github.com/rtk-ai/rtk) is an explicit option for human-facing
-summaries in Codex and Claude Code. The installer no longer registers automatic
-RTK rewrites: those could change exact output or the command presented for
-approval. Keep source, final diffs, pipelines, and machine output raw. If RTK
-prints a recovery hint, use it instead of rerunning the command.
-
-```bash
-rtk gain                         # savings dashboard
-rtk gain --history               # recent tracked commands
-rtk gain --recalls               # local recovery counters
-rtk discover --all --since 7     # missed filtering opportunities
-rtk gain --all --format json     # machine-readable savings
-```
-
-See the [RTK audit and adoption runbook](ai/RTK.md) for backup, rollout,
-rollback, and tested recovery limits.
+Run native commands directly and select only the output you need, without
+changing exact evidence or hiding diagnostics. RTK was retired to simplify the
+toolchain, avoid command and approval rewrites, and reduce maintenance.
+The [RTK audit and benchmark](ai/RTK.md) did not establish incremental
+RTK-specific model-token savings. The native-output policy has not been shown
+to deliver incremental model-token savings either.
 
 ## Ponytail
 
@@ -250,11 +239,14 @@ bash ai/install.sh --retrieval-only
 This refreshes policies and retrieval skills across both clients' personal
 and work profiles. It puts `~/.local/bin` first in both saved Codex command
 PATHs without removing other entries. It retires the managed RTK rewrite hooks
-and stops importing the old RTK guidance (the file is kept). It preserves model,
-reasoning, permissions, and unrelated hooks. The old `code-retrieval` skill is moved to a
-`.code-retrieval-backup.*` directory in its profile. The retired checkpoint
+and stops importing the old RTK guidance (the file is kept). It archives the
+unmodified, unreferenced managed adapter rather than deleting it. It preserves
+model, reasoning, permissions, and unrelated hooks. The old `code-retrieval`
+skill is moved to a `.code-retrieval-backup.*` directory. The retired checkpoint
 guide is backed up separately. The installer checks the saved command PATHs,
 nested Python, and the installed retrieval skill.
+For backup, rollback and updating installed reporting tools, see the
+[retirement procedure](ai/TOOLCHAIN.md#6-native-command-output).
 Restart clients and shells afterward to load the new configuration.
 
 To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
@@ -288,11 +280,9 @@ output, reasoning when available, model calls, and compactions. Reports also
 show exact usage for the latest inner session, where a gap greater than 30
 minutes starts a new work period.
 
-Optimization reporting keeps scopes separate: exact cache reuse, estimated RTK
-project savings, historical retrieval-MCP
-activity, and Ponytail activation status. The profiler does not add overlapping
-savings or invent a Ponytail savings number. Exact token totals remain
-authoritative.
+Optimization reporting keeps scopes separate: exact cache reuse, historical
+retrieval-MCP activity, and Ponytail activation status. The profiler does not
+invent a Ponytail savings number. Exact token totals remain authoritative.
 
 It is local and read-only: it does not modify sessions, call OpenAI or
 Anthropic APIs, upload session contents, or execute recorded commands. JSON

@@ -201,6 +201,7 @@ def command_words(command):
         words = command.split()
     while words:
         if re.fullmatch(r"[A-Za-z_]\w*=.*", words[0]) or words[0] in WRAPPERS:
+            # Classify legacy transcript commands without executing them.
             words = words[2:] if words[:2] == ["rtk", "proxy"] else words[1:]
         elif words[0] == "cd" and "&&" in words:
             words = words[words.index("&&") + 1:]
