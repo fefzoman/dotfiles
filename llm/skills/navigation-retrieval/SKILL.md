@@ -7,12 +7,27 @@ description: Apply for symbol resolution, syntax-shape searches, behavior discov
 
 Start with supplied paths/identifiers. Reuse evidence; batch independent searches and reads. Do not repeat a query across engines without a specific unresolved question.
 
-For an edit that needs definitions, callers and tests together, use
-`python3 "$HOME/.config/dotfiles/evidence_engine.py" investigate --target SYMBOL --path PATH --json`
-when installed. Use `expand` or the direct tools below for evidence gaps.
-After editing, use `impact --session ID` and `verify --session ID --dry-run`;
-execute only a reviewed, authorized policy. After context reset, use
-`status ID` and `expand ID --replay`. Fall back to direct checks if unavailable.
+Use direct tools for known ranges or resolved references. For a change that
+needs definitions, callers and tests together, start with one investigation:
+
+```bash
+python3 "$HOME/.config/dotfiles/evidence_engine.py" investigate --target SYMBOL \
+  --definition-scope PATH --profile local --view compact
+```
+
+Omit the definition scope if unknown; references default to the whole
+worktree. Use `locate` for lookup, `shared` for shared contracts, `integration`
+for config/runtime wiring, or `unknown` if the kind of change is unclear.
+Disambiguate with a narrower definition scope or `file:line`. Bounded searches,
+syntactic calls and lexical leads do not establish runtime coverage. Review
+gaps and retrieve stored ranges with `evidence ID EVIDENCE_ID`; use `expand`
+or direct tools for specific missing evidence, including dynamic callers.
+
+After edits, review the diff, use `impact --session ID` and
+`verify --session ID --dry-run` when applicable, and broaden checks for
+shared contracts or unknown impact. Execute only a reviewed, authorized
+policy and keep mandatory checks. After context reset, use `status ID` and
+`expand ID --replay --view compact`. If unavailable, use direct checks.
 
 | Unknown | Next action |
 |---|---|

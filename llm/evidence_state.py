@@ -220,6 +220,8 @@ def store(state, result, snapshot, spec):
     state.setdefault("query", spec)
     state["snapshot"] = snapshot["fingerprint"]
     state["last"] = {k: result[k] for k in ("status", "target", "scope", "coverage", "gaps", "relationships")}
+    if "settings" in result:
+        state["last"]["settings"] = result["settings"]
 
 
 def run_refs(row):

@@ -70,12 +70,55 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_same_name_requires_disambiguation_and_file_line_resolves(self):
         self.write("other.py", "def target(value):\n    return value\n")
-        result = self.command("locate", "--query", "target")
+        result = self.command("locate", "--query", "target", "--view", "compact")
         self.assertEqual(result["status"], "needs_disambiguation")
         self.assertEqual([row["path"] for row in result["candidates"]], ["lib.py", "other.py"])
         resolved = self.command("locate", "--query", "lib.py:7")
         self.assertEqual(resolved["target"]["symbol"], "target")
         self.assertEqual(self.command("locate", "--query", "lib.py:0", expected=2)["status"], "invalid")
+
+    def test_independent_scopes_keep_cross_directory_callers_and_expose_bounds(self):
+        (self.root / "lib.py").unlink()
+        self.write("definition/library.py", "def target(value):\n    return value\n")
+        self.write("other/library.py", "def target(value):\n    return None\n")
+        self.write("consumer/work.py", "from definition.library import target\nvalue = target(2)\n")
+        self.write("tests/test_cross.py", "from definition.library import target\nassert target(2) == 2\n")
+        self.write("runtime/hook.json", '{"entry": "library.py"}\n')
+        self.write("runtime/dispatch.py", "from definition import library\nmethod = 'target'\ngetattr(library, method)(2)\n")
+        self.write(".gitignore", "ignored/\n")
+        self.write("ignored/hidden.py", "from definition.library import target\nvalue = target(5)\n")
+        self.commit()
+        self.git("update-index", "--add", "--cacheinfo", "160000," + self.git("rev-parse", "HEAD").stdout.decode().strip()
+                 + ",nested")
+        self.write("nested/inside.py", "from definition.library import target\nvalue = target(6)\n")
+        args = ("investigate", "--target", "target", "--max-output-bytes", "30000")
+        self.assertEqual(self.command(*args, "--profile", "unknown")["status"], "needs_disambiguation")
+        result = self.command(*args, "--definition-scope", "definition")
+        rows = {(row["path"], row["kind"]) for row in result["evidence"]}
+        self.assertTrue({("consumer/work.py", "caller"), ("tests/test_cross.py", "test"),
+                         ("runtime/hook.json", "config"), ("runtime/dispatch.py", "reference")} <= rows)
+        self.assertFalse(any(path.startswith(("nested/", "ignored/")) for path, _ in rows))
+        self.assertTrue(any("submodule" in gap for gap in result["gaps"]))
+        self.assertEqual(result["settings"]["reference_scope"], ".")
+        self.assertEqual(result["coverage"]["dynamic_references"], "unknown")
+        legacy = self.command(*args, "--path", "definition")
+        self.assertEqual(legacy["scope"], "definition")
+        self.assertNotIn("settings", legacy)
+        self.assertEqual(self.command("status", legacy["session_id"])["query"], ["target", "definition", 1])
+        self.assertFalse(any(row["path"] == "consumer/work.py" for row in legacy["evidence"]))
+        bounded = self.command(*args, "--definition-scope", "definition", "--reference-scope", "tests")
+        self.assertEqual(bounded["settings"]["reference_scope"], "tests")
+        self.assertTrue(any("bounded to tests" in gap for gap in bounded["gaps"]))
+        self.assertFalse(any(row["path"] == "consumer/work.py" for row in bounded["evidence"]))
+        self.assertEqual(self.command("expand", bounded["session_id"])["settings"], bounded["settings"])
+        self.assertEqual(self.command("status", bounded["session_id"])["settings"], bounded["settings"])
+        self.write("consumer/new.py", "from definition.library import target\nvalue = target(4)\n")
+        self.assertEqual(self.command("evidence", result["session_id"], expected=3)["status"], "blocked")
+        refreshed = self.command("expand", result["session_id"])
+        self.assertTrue(any(row["path"] == "consumer/new.py" for row in refreshed["evidence"]))
+        self.command(*args, "--path", "definition", "--reference-scope", "repository", expected=2)
+        self.command(*args, "--reference-scope", "../", expected=2)
+        self.command(*args, "--reference-scope", "worker.py", expected=2)
 
     def test_missing_semantic_tool_does_not_hide_text_fallback(self):
         with patch.object(engine.shutil, "which", return_value=None):
@@ -90,7 +133,9 @@ class DiscoveryTests(unittest.TestCase):
             report = engine.discover(self.root, "definitely_missing_12345", empty, False)
         self.assertEqual(report["status"], "blocked")
         self.assertIn("unavailable", report["runs"][0]["diagnostic"])
-        self.assertTrue(report["gaps"])
+        compact = engine.project(report, "compact")
+        self.assertTrue(any("unavailable" in gap for gap in compact["gaps"]))
+        self.assertNotIn("runs", compact)
 
     def test_untrusted_source_path_is_rejected(self):
         outside = self.root.parent / "outside.py"
@@ -126,6 +171,60 @@ class DiscoveryTests(unittest.TestCase):
         state_file = state_folder / "state.json"
         self.assertEqual(state_file.stat().st_mode & 0o777, 0o600)
         self.assertNotIn('"snippet"', state_file.read_text())
+
+    def test_views_keep_evidence_and_only_deliver_emitted_sources(self):
+        args = ("investigate", "--target", "target", "--definition-scope", ".", "--max-output-bytes", "30000")
+        full = self.command(*args)
+        compact = self.command(*args, "--view", "compact")
+        source = lambda result: {row["id"]: row["snippet"] for row in result["evidence"]}
+        self.assertEqual(source(compact), source(full))
+        self.assertEqual(compact["relationships"], full["relationships"])
+        self.assertEqual(compact["gaps"], full["gaps"])
+        self.assertLess(len(engine.encode(compact)), len(engine.encode(full)))
+        self.assertNotIn("runs", compact)
+        self.assertNotIn("elapsed_ms", full["runs"][0])
+        self.assertNotIn("content_hash", compact["evidence"][0])
+        session = compact["session_id"]
+        self.assertEqual(self.command("expand", session, "--view", "full")["evidence"], [])
+        replay = self.command("expand", session, "--view", "diagnostic", "--replay")
+        self.assertEqual(source(replay), source(full))
+        self.assertIn("elapsed_ms", replay["runs"][0])
+        self.assertTrue(self.command("status", session, "--view", "diagnostic")["runs"])
+        stored = self.command("evidence", session, compact["evidence"][0]["id"])
+        self.assertIn("content_hash", stored["evidence"][0])
+        omitted = self.command(*args, "--view", "compact", "--max-output-bytes", "1")
+        self.assertEqual(omitted["evidence"], [])
+        self.assertEqual(omitted["omitted_evidence_count"], len(full["evidence"]))
+        self.assertEqual(omitted["relationships"], full["relationships"])
+        self.assertFalse(self.command("status", omitted["session_id"])["coverage"]["truncated"])
+        self.assertEqual(source(self.command("expand", omitted["session_id"])), source(full))
+
+    def test_compact_oversized_definition_is_retrievable_by_range(self):
+        self.write("large.py", "def big():\n    return '" + "z" * engine.TRANSPORT_LIMIT + "'\n")
+        result = self.command("investigate", "--target", "large.py:1", "--view", "compact",
+                              "--max-output-bytes", str(2 * engine.TRANSPORT_LIMIT))
+        self.assertEqual(result["evidence"], [])
+        self.assertEqual(result["omitted_evidence_count"], 1)
+        session, ident = result["session_id"], result["omitted_evidence"][0]["id"]
+        self.assertEqual(self.command("evidence", session)["references"][0]["id"], ident)
+        self.assertEqual(self.command("evidence", session, ident, "--lines", "1:1")["evidence"][0]["snippet"], "def big():")
+
+    def test_profiles_preserve_direct_evidence_and_allow_depth_override(self):
+        self.write("service.py", "from worker import worker\n\ndef service():\n    return worker()\n")
+        self.write("hook.json", '{"script": "lib.py"}\n')
+        args = ("investigate", "--target", "target", "--definition-scope", ".", "--view", "compact")
+        local = self.command(*args, "--profile", "local")
+        self.assertEqual(local["settings"]["caller_depth"], 1)
+        paths = {row["path"] for row in local["evidence"]}
+        self.assertTrue({"worker.py", "test_lib.py", "config.toml"} <= paths)
+        self.assertTrue({"service.py", "hook.json"}.isdisjoint(paths))
+        self.assertTrue(any("Filename-only" in gap for gap in local["gaps"]))
+        integration = self.command("expand", local["session_id"], "--profile", "integration")
+        self.assertEqual(integration["settings"]["caller_depth"], 2)
+        self.assertTrue({"service.py", "hook.json"} <= {row["path"] for row in integration["evidence"]})
+        bounded = self.command(*args, "--profile", "shared", "--caller-depth", "1")
+        self.assertEqual(bounded["settings"]["caller_depth"], 1)
+        self.assertFalse(any(row["path"] == "service.py" for row in bounded["evidence"]))
 
     def test_new_reference_and_uncommitted_change_invalidate_previous_evidence(self):
         result = self.command("investigate", "--target", "target")

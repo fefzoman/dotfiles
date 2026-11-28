@@ -7,7 +7,7 @@ Run it in a trusted worktree with Python 3.11+, Git and ripgrep:
 ```bash
 python3 llm/evidence_engine.py doctor --json
 python3 llm/evidence_engine.py locate --query warning --path llm/codex
-python3 llm/evidence_engine.py investigate --target warning --path llm/codex --json
+python3 llm/evidence_engine.py investigate --target warning --definition-scope llm/codex --profile local --view compact
 ```
 
 After the normal dotfiles setup or `bash llm/ai-install.sh --retrieval-only`,
@@ -16,10 +16,14 @@ Git worktree. The shared navigation skill uses the same workflow for
 Codex and Claude. No added hook forces the engine to run; direct tools
 are still appropriate for known ranges and unresolved gaps.
 
-Use `--repo` when invoking it from another checkout. A directory passed to
-`--path` scopes both lookup and reference collection; with a single-file
-scope, references are searched across the worktree. Resolve competing
-definitions with a narrower path or `--target relative/file.py:LINE`.
+Use `--repo` when invoking it from another checkout. `--definition-scope`
+narrows lookup without narrowing callers, tests or config leads. References
+default to the repository; use `--reference-scope DIR` only for an intentionally
+bounded search (or `repository` to request the root explicitly). The legacy
+`--path` still scopes both to one directory, or searches for references
+repository-wide if passed a file. It cannot be combined with the scope flags
+on the same command. Resolve competing definitions with a narrower scope or
+`--target relative/file.py:LINE`.
 Ranked and lexical mentions are candidates, not automatically resolved
 symbols. The JSON envelope is versioned; evidence includes source ranges,
 method, content hash, and (where applicable) a tool run reference.
@@ -32,23 +36,51 @@ of execution. Review any gaps and trace runtime relationships directly
 when they matter. The command may succeed with `partial` evidence:
 that means the collection ran, not that coverage or verification is complete.
 
+### Pick a preset for the work
+
+Use `locate` for lookup, without investigating callers. `local` collects
+direct references and tests; `shared` also follows a second level of
+syntactic caller candidates. Both retain explicit symbol mentions in
+supported config files. `integration` adds filename-only config leads to
+shared discovery. `unknown` (the default with independent scopes) starts
+with direct evidence plus filename config leads. These are deterministic
+bounds, not a judgment that verification is sufficient. An explicit
+`--caller-depth` overrides the preset. New routing options report requested
+and effective scopes, depth and config coverage. The legacy invocation
+keeps its original collection defaults.
+
 ### Continue or recover a session
 
 ```bash
 python3 llm/evidence_engine.py expand SESSION --target relative/file.py:LINE --include caller,test --json
 python3 llm/evidence_engine.py status SESSION --json
-python3 llm/evidence_engine.py expand SESSION --replay --json
+python3 llm/evidence_engine.py expand SESSION --replay --view compact
+python3 llm/evidence_engine.py status SESSION --view diagnostic
 python3 llm/evidence_engine.py evidence SESSION --offset 0 --json
 python3 llm/evidence_engine.py evidence SESSION EVIDENCE_ID --json
 ```
 
-An investigation creates a session. With no target, `expand` reruns the
-original investigation and emits only new or changed evidence. Use
-`--replay` to see previously emitted evidence; use `evidence` with no ID to
-page source ranges (30 per page). `--caller-depth` accepts 1–3 and follows
+An investigation creates a session. `expand` inherits the original scopes
+and preset unless overridden for that invocation. Changing the preset
+selects its depth unless you also supply a depth. With no overrides,
+`expand` recollects the original investigation and emits only new or
+changed evidence. `--replay` recollects and also emits previously delivered
+ranges; it does not serve stale snippets from disk. Use `evidence` with no ID
+to page stored ranges (30 per page); stale sessions refuse stored-source
+retrieval until refreshed. `--caller-depth` accepts 1–3 and follows
 syntactic caller candidates, at most eight definitions per operation. For
 larger traversals, expand individual `file:line` targets. A path identifies
 the selected worktree; a session cannot be used in another one.
+
+`--view compact` emits JSON with verbatim source, stable evidence IDs,
+locations, relationships, coverage and gaps. It spends the source budget on
+the target, direct caller and test ranges first, then other ranges. It leaves
+hashes, tool traces and run IDs in the session. `--view full --json` retains the
+usual schema and detail; existing commands keep their default output.
+`--view diagnostic` emits JSON with details such as discovery adapter times
+and, on `status`, the stored/current fingerprints and latest discovery runs.
+Changing views does not make an already delivered source new; use replay or
+retrieve a specific ID to inspect additional provenance.
 
 `--max-output-bytes` is a soft source-evidence budget. Essential metadata
 and omitted references can exceed it; oversized responses are limited to
@@ -65,8 +97,10 @@ of a new session. Discovery persists hashes, ranges and run metadata, not
 source excerpts or raw tool streams. Replay reads the live source only
 after checking the snapshot. Normal worktree edits and new files invalidate
 old evidence; ignored files, nested submodule worktrees and external LSP
-configuration are not covered by the fingerprint. Re-run discovery when
-those inputs matter.
+configuration are not covered by the fingerprint. Independent-scope or
+profile investigations use only fingerprinted regular files as source.
+Lexical tools may respect narrower ignore rules or output limits. Inspect
+excluded inputs directly when relevant.
 
 ### Review impact and run checks
 
@@ -176,3 +210,36 @@ No live profile was changed or separate model-backed client session started.
 Removed repeated process work without persisting search results. Delta
 responses now reissue an existing range if its provenance or relationship
 changes, but not when only a transient tool run ID changes.
+
+### Phases 6–8 checklist
+
+- [x] Pin the Phase 0–5 implementation and record telemetry capabilities,
+  the B/C/D task corpus, and per-run metrics in the [benchmark report](evidence-benchmark.md).
+- [x] Separate definition and reference scope. Verify cross-directory callers,
+  tests and config; restricted and legacy scopes; ambiguity, external paths,
+  ignored files, submodule boundaries, and refresh after a new caller.
+- [x] Project compact/full/diagnostic views over the same stored evidence.
+  Verify deltas, replay, tiny budgets, oversized definitions and retrieval.
+- [x] Add deterministic presets to the existing skill. Check the installer
+  in temporary homes for all four client profiles; docs-only still does not
+  install the CLI and neither mode adds a hook.
+- [x] Run the local B/C/D discovery checks. Both compact projections are smaller
+  on equal evidence; D's actual recipe is not smaller or faster than C on
+  these fixtures.
+- [ ] Run matched model-backed workflows. Authorization was unavailable; the
+  exact procedure and metrics are in the benchmark report.
+- [x] Defer Phase 8: no end-to-end evidence justifies new optimization or state.
+
+The changes preserve the default full JSON contract, the legacy directory
+behavior and the original query of an existing session. Compact is opt-in
+at the CLI and selected by the skill. Replay still recollects rather than
+returning stale source; `evidence` is the path for a fresh stored range.
+Impact and verification still use the existing policy and approval rules;
+discovery settings do not reduce verification requirements.
+
+The local regression run completed 125 tests with two optional language
+server subtests skipped (Bash and SQL). Python compilation, installer shell
+syntax, documentation links and whitespace passed. A disposable checkout
+passed investigation with the installed CLI, a localized edit, impact, a
+reviewed `compact-warning` check, status and replay. This establishes tested
+behavior, not complete runtime caller coverage or model efficiency.
