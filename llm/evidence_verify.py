@@ -11,7 +11,7 @@ import shutil
 import tomllib
 import uuid
 
-from evidence_state import StateError, state_home
+from evidence_state import StateError, index_records, state_home, status_records
 
 
 RISKS = {"shared_contract", "unknown_impact"}
@@ -23,21 +23,14 @@ DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 def index_map(text):
     entries = defaultdict(list)
-    for record in text.split("\0"):
-        if record:
-            metadata, path = record.split("\t", 1)
-            entries[path].append(metadata)
+    for path, metadata in index_records(text):
+        entries[path].append(metadata)
     return entries
 
 
 def status_map(text):
-    records = iter(text.split("\0"))
     entries = defaultdict(list)
-    for record in records:
-        if not record:
-            break
-        code, path = record[:2], record[3:]
-        old = next(records) if "R" in code or "C" in code else None
+    for path, code, old in status_records(text):
         entries[path].append((code, old))
     return entries
 
@@ -287,6 +280,8 @@ def execute(checks, root, session_id, run):
             summary and (summary[1] == b"0" or skipped and skipped[1] == summary[1])
         ):
             check.update(status="skipped", gap="No tests collected.")
+        elif result.code == 0 and result.clipped and "unittest" in check["argv"] and not summary:
+            check.update(status="skipped", gap="Test collection summary was outside the retained output.")
         else:
             check["status"] = "passed" if result.code == 0 else "failed"
         log = directory / f"verify-{attempt}-{check['id']}.log"

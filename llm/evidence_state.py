@@ -61,15 +61,33 @@ def file_hash(root, name):
         raise StateError(f"Cannot fingerprint {name}.") from None
 
 
+def index_records(text):
+    for record in text.split("\0"):
+        if record:
+            metadata, path = record.split("\t", 1)
+            yield path, metadata
+
+
+def status_records(text):
+    records = iter(text.split("\0"))
+    for record in records:
+        if not record:
+            break
+        code, path = record[:2], record[3:]
+        yield path, code, next(records) if "R" in code or "C" in code else None
+
+
 def snapshot(root, runner):
-    names = git(root, runner, "ls-files", "-c", "-o", "--exclude-standard", "-z").split("\0")
     index = git(root, runner, "ls-files", "--stage", "-z")
     status = git(root, runner, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--renames",
                  "--ignore-submodules=all")
     head = runner(["git", "rev-parse", "--verify", "--quiet", "HEAD"], root, limit=1024)
     if head.code not in (0, 1) or head.problem or head.clipped:
         raise StateError("Cannot read the current Git HEAD.")
-    files = {name: file_hash(root, name) for name in sorted(set(names) - {""})}
+    names = {path for path, _ in index_records(index)} | {
+        path for path, code, _ in status_records(status) if code == "??"
+    }
+    files = {name: file_hash(root, name) for name in sorted(names)}
     state = {"files": files, "index": index, "status": status, "head": os.fsdecode(head.stdout).strip()}
     return {**state, "fingerprint": hashlib.sha256(json.dumps(state, ensure_ascii=True).encode()).hexdigest()}
 
@@ -156,7 +174,7 @@ def session(root, session_id=None, *, initial=None, write=True):
         with lock(directory):
             if creating:
                 state = {"version": 1, "id": session_id, "root": str(root), "baseline": initial,
-                         "snapshot": initial["fingerprint"], "evidence": {}, "emitted": [], "runs": {},
+                         "snapshot": initial["fingerprint"], "evidence": {}, "emitted": {}, "runs": {},
                          "relationships": {}, "sequence": 0}
             else:
                 private(path, False)

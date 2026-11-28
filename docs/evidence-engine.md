@@ -54,6 +54,9 @@ the selected worktree; a session cannot be used in another one.
 and omitted references can exceed it; oversized responses are limited to
 a compact envelope. No definition body is silently cut in half. Use a
 larger budget or retrieve a specific range. The engine does not estimate tokens.
+If a recorded range is too large for the transport limit, request a smaller
+source range with `evidence SESSION EVIDENCE_ID --lines START:END`; use a
+direct file read for individual lines that are too large to emit.
 
 State stays outside the worktree in
 `${XDG_STATE_HOME:-~/.local/state}/engineering-evidence`. Session directories
@@ -168,3 +171,8 @@ edit to `warning`, impact, dry-run, approved `compact-warning` unittest
 (exit 0), verified status, and replay. The fixture changed only the intended
 source file. `bash -n llm/ai-install.sh` and all 19 engine tests passed.
 No live profile was changed or separate model-backed client session started.
+
+**Phase 5:** See the [benchmark and acceptance results](evidence-benchmark.md).
+Removed repeated process work without persisting search results. Delta
+responses now reissue an existing range if its provenance or relationship
+changes, but not when only a transient tool run ID changes.

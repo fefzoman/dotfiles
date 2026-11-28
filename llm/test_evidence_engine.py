@@ -51,6 +51,7 @@ class DiscoveryTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_composite_cli_gathers_current_definition_references_and_test_read_only(self):
+        self.write("dispatch.py", "import lib\nname = 'target'\n\ndef dispatch(value):\n    return getattr(lib, name)(value)\n")
         before = {p.name: p.read_bytes() for p in self.root.glob("*") if p.is_file()}
         result = self.command("investigate", "--target", "target")
         self.assertEqual(result["schema_version"], 1)
@@ -62,6 +63,8 @@ class DiscoveryTests(unittest.TestCase):
         self.assertTrue(any(row["kind"] == "test" and row["path"] == "test_lib.py" for row in rows))
         self.assertTrue(any(row["kind"] == "dependency" and row["snippet"] == "import math" for row in rows))
         self.assertTrue(any(row["kind"] == "config" and row["path"] == "config.toml" for row in rows))
+        self.assertTrue(any(row["kind"] == "reference" and row["path"] == "dispatch.py" for row in rows))
+        self.assertFalse(any(row["kind"] == "caller" and row["path"] == "dispatch.py" for row in rows))
         self.assertTrue(result["relationships"])
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.glob("*") if p.is_file()})
 
@@ -109,6 +112,8 @@ class DiscoveryTests(unittest.TestCase):
         listing = self.command("evidence", session)
         stored = self.command("evidence", session, listing["references"][0]["id"])
         self.assertIn("@deco", stored["evidence"][0]["snippet"])
+        single = self.command("evidence", session, listing["references"][0]["id"], "--lines", "7:7")
+        self.assertEqual(single["evidence"][0]["snippet"], "def target(value):")
         first = self.command("expand", session)
         self.assertTrue(first["evidence"])
         repeated = self.command("expand", session)
@@ -255,6 +260,14 @@ shared_contract = ["broad"]
         self.assertEqual([row["exit_code"] for row in result["checks"]], [1, 1])
         self.assertEqual(result["status"], "verification_failed")
 
+    def test_mandatory_checks_do_not_depend_on_a_path_rule(self):
+        policy = self.policy()
+        policy.write_text(policy.read_text().replace("schema_version = 1", 'schema_version = 1\nmandatory = ["broad"]'))
+        session = self.edited_session()
+        dry = self.command("verify", "--session", session, "--dry-run")
+        broad = next(row for row in dry["checks"] if row["id"] == "broad")
+        self.assertEqual(broad["reasons"], ["mandatory"])
+
     def test_missing_checks_and_empty_required_test_selection_block(self):
         file = self.policy(focus=[sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "nothing*.py"])
         session = self.edited_session()
@@ -301,6 +314,13 @@ shared_contract = ["broad"]
 
 
 class RunTests(unittest.TestCase):
+    def test_delta_tracks_changed_provenance_not_transient_run_ids(self):
+        evidence = {"id": "e1", "method": "rg", "raw_ref": "a1-run-1"}
+        latest = {**evidence, "raw_ref": "a2-run-1"}
+        self.assertEqual(engine.evidence_version(evidence, []), engine.evidence_version(latest, []))
+        self.assertNotEqual(engine.evidence_version(evidence, []),
+                            engine.evidence_version({**latest, "method": "lsp"}, []))
+
     def test_original_status_and_capture_limit(self):
         result = engine.run([sys.executable, "-c", "print('abcdefgh'); raise SystemExit(7)"], Path.cwd(), limit=4)
         self.assertEqual((result.code, result.stdout, result.clipped), (7, b"abcd", True))

@@ -27,6 +27,7 @@ SERVERS = {".py": "basedpyright-langserver", ".pyi": "basedpyright-langserver",
            ".c": "clangd", ".h": "clangd", ".cpp": "clangd", ".cc": "clangd",
            ".hpp": "clangd", ".sql": "sqllens-language-server"}
 SOURCE_LIMIT = 1024 * 1024
+SOURCE_FILES_LIMIT = 128
 SYMBOLS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 CONFIG_SUFFIXES = (".toml", ".json", ".yaml", ".yml", ".ini")
 RANK = {kind: index for index, kind in enumerate(("definition", "caller", "test", "config", "dependency", "reference"))}
@@ -182,6 +183,7 @@ class Discovery:
         self.runs = []
         self.gaps = []
         self.files = {}
+        self.searches = {}
         self.truncated = False
 
     def tool(self, argv, name, normal=(0,), **kwargs):
@@ -200,6 +202,12 @@ class Discovery:
 
     def source(self, name):
         if name not in self.files:
+            if len(self.files) >= SOURCE_FILES_LIMIT:
+                self.truncated = True
+                message = f"Source analysis reached {SOURCE_FILES_LIMIT} files; narrow the scope."
+                if message not in self.gaps:
+                    self.gaps.append(message)
+                return [], None
             try:
                 text = read_source(scoped(self.root, name))
             except EngineError:
@@ -219,6 +227,9 @@ class Discovery:
         return self.files[name]
 
     def matches(self, symbol, scope, globs=()):
+        key = (symbol, scope, tuple(globs))
+        if key in self.searches:
+            return self.searches[key]
         result, ref = self.tool(["rg", "--no-config", "--json", "--hidden", "-g", "!.git",
                                  *(arg for glob in globs for arg in ("-g", glob)),
                                  "-w", "-F", "-e", symbol, "--", scope], "rg", (0, 1))
@@ -234,7 +245,8 @@ class Discovery:
             except (ValueError, KeyError):
                 self.gaps.append("rg: match omitted (incomplete JSON or non-UTF-8 path).")
                 self.truncated = True
-        return sorted(hits), ref
+        self.searches[key] = sorted(hits), ref
+        return self.searches[key]
 
     def definitions(self, name, symbol):
         lines, tree = self.source(name)
@@ -373,7 +385,7 @@ class Discovery:
                         for row in range(node.func.lineno, node.func.end_lineno + 1)
                     }
             syntax = line in syntax_by_path.get(path, ())
-            if is_test(path):
+            if is_test(path) and (syntax or (path, line) in locations):
                 kind = "test"
             elif syntax:
                 kind = "caller"
@@ -476,7 +488,7 @@ def discover(root, target, path, investigate, depth=1):
     candidates = discoverer.locate(match[1] if match else target, scope, int(match[2]) if match else None)
     exact = [item for item in candidates if item["symbol"] or item["method"] == "file"]
     rows = []
-    if len(exact) > 1:
+    if len(exact) > 1 or exact and discoverer.truncated and match is None:
         status, chosen = "needs_disambiguation", None
     elif exact:
         status, chosen = "located", exact[0]
@@ -544,6 +556,16 @@ def doctor():
     return envelope("blocked" if blocked else "partial" if gaps else "ok", tools=tools, gaps=gaps), 3 if blocked else 0
 
 
+def evidence_version(row, edges):
+    def without_run_ids(value):
+        if isinstance(value, dict):
+            return {key: without_run_ids(item) for key, item in value.items() if key not in ("raw_ref", "snippet")}
+        if isinstance(value, list):
+            return [without_run_ids(item) for item in value]
+        return value
+    return digest(encode([without_run_ids(row), edges]))
+
+
 def session_command(args, root, budget):
     def capture():
         return evidence_state.snapshot(root, run)
@@ -561,13 +583,19 @@ def session_command(args, root, budget):
             if set(kinds) - RANK.keys():
                 raise EngineError("--include takes comma-separated evidence kinds.")
             rows = [row for row in rows if row["kind"] in kinds]
+        edges = {}
+        for edge in result["relationships"]:
+            edges.setdefault(edge["source"], []).append(edge)
+        versions = {row["id"]: evidence_version(row, edges.get(row["id"], [])) for row in rows}
+        if isinstance(state["emitted"], list):
+            state["emitted"] = dict.fromkeys(state["emitted"])
         if not getattr(args, "replay", False):
-            rows = [row for row in rows if row["id"] not in state["emitted"]]
+            rows = [row for row in rows if state["emitted"].get(row["id"]) != versions[row["id"]]]
         result["evidence"] = rows
         visible = {row["id"] for row in rows}
         result["relationships"] = [edge for edge in result["relationships"] if edge["source"] in visible]
         output = fit(budget, result)
-        state["emitted"] = sorted(set(state["emitted"]) | {row["id"] for row in output.get("evidence", [])})
+        state["emitted"].update({row["id"]: versions[row["id"]] for row in output.get("evidence", [])})
         return output, 3 if result["status"] == "blocked" else 0
 
     if args.command == "investigate":
@@ -610,6 +638,8 @@ def session_command(args, root, budget):
                 raise EngineError("Stored evidence is stale; refresh with expand.", 3)
             rows = state["evidence"]
             if args.id is None:
+                if args.lines is not None:
+                    raise EngineError("--lines requires an evidence ID.")
                 refs = [{k: row[k] for k in ("id", "kind", "path", "start_line", "end_line")} for row in rows.values()]
                 refs.sort(key=order)
                 return fit(budget, envelope(session_id=state["id"], references=refs[args.offset:args.offset + 30],
@@ -622,6 +652,16 @@ def session_command(args, root, budget):
             snippet = "\n".join(lines[row["start_line"] - 1:row["end_line"]])
             if not lines or "sha256:" + digest(snippet) != row["content_hash"]:
                 raise EngineError("Evidence source no longer matches the recorded range.", 3)
+            if args.lines is not None:
+                match = re.fullmatch(r"(\d{1,9}):(\d{1,9})", args.lines)
+                if not match:
+                    raise EngineError("--lines takes START:END, in source line numbers.")
+                first, last = map(int, match.groups())
+                if not row["start_line"] <= first <= last <= row["end_line"]:
+                    raise EngineError("--lines must be within the recorded evidence range.")
+                snippet = "\n".join(lines[first - 1:last])
+                row = {**row, "start_line": first, "end_line": last, "source_evidence_hash": row["content_hash"],
+                       "content_hash": "sha256:" + digest(snippet)}
             related = [edge for edge in state["relationships"].values() if args.id in (edge["source"], edge["target"])]
             return fit(budget, envelope(session_id=state["id"], evidence=[{**row, "snippet": snippet}],
                                         relationships=related,
@@ -672,7 +712,8 @@ def verification_command(args, root, state, before, capture, stable, budget):
     code, status = (1, "verification_failed") if failed else (3, "blocked") if blocked else (0, "verified")
     state["impact"] = changed
     state["verification"] = {"status": status, "fingerprint": fingerprint, "policy": policy_ref, "policy_hash": policy_hash,
-                             "checks": [{k: row[k] for k in ("id", "status", "required", "exit_code", "raw_log", "gap") if k in row}
+                             "checks": [{k: row[k] for k in ("id", "status", "required", "exit_code", "raw_log", "gap",
+                                                            "tests_skipped") if k in row}
                                         for row in checks]}
     return fit(budget, envelope(status, **details)), code
 
@@ -703,6 +744,7 @@ def cli():
     evidence.add_argument("session")
     evidence.add_argument("id", nargs="?")
     evidence.add_argument("--offset", type=int, default=0)
+    evidence.add_argument("--lines")
     for command in ("impact", "verify"):
         sub = commands.add_parser(command, parents=[common])
         sub.add_argument("--session", required=True)
