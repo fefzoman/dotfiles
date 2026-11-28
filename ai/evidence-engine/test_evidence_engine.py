@@ -441,8 +441,186 @@ shared_contract = ["broad"]
         self.assertEqual(result["checks"][0]["status"], "skipped")
         self.assertIn("Empty selection", result["checks"][0]["gap"])
 
+    def checkpoint(self, session, stage, record=None, *, codes=(), options=(), expected=None):
+        result = self.command("gate", session, stage, *options,
+                              *(("--record", json.dumps(record)) if record is not None else ()),
+                              expected=(3 if codes else 0) if expected is None else expected)
+        blockers = [row["blocker"]["code"] for row in result.get("items", []) if "blocker" in row]
+        self.assertEqual(blockers, list(codes), result)
+        return result
+
+    def assessment(self, collection, **updates):
+        return {"kind": "bugfix", "objective": "Preserve rounding", "acceptance": ["Caller still rounds up"],
+                "claim": "The rounding implementation is in target.", "coverage": "Reviewed worker, config and tests.",
+                "evidence": [row["id"] for row in collection["evidence"] if row["kind"] == "definition"],
+                "callers": [row["id"] for row in collection["evidence"] if row["kind"] in ("caller", "config")],
+                "targets": ["lib.py"], "rationale": "Change the existing function only.",
+                "preserves": "Call signature and callers", "verification": "Focused rounding check",
+                "unresolved": [], **updates}
+
+    def start_workflow(self, **updates):
+        evidence = self.command("investigate", "--target", "target")
+        session = evidence["session_id"]
+        start = self.assessment(evidence, **updates)
+        self.checkpoint(session, "pre-edit", start)
+        return session, start
+
+    def edit_target(self, expression):
+        self.write("lib.py", (self.root / "lib.py").read_text().replace("math.ceil(value)", expression))
+
+    def test_workflow_ready_resume_and_no_reexecution(self):
+        self.policy()
+        self.commit()
+        session, _ = self.start_workflow()
+        self.edit_target("math.ceil(value) + 0")
+        review = {"scope": "Only target body changed", "verification": "Rounding regression", "findings": {}, "unresolved": []}
+        self.checkpoint(session, "pre-verify", codes=("DIFF_REVIEW_REQUIRED",))
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=3)
+        planned = self.checkpoint(session, "pre-verify", review)
+        items = {row["summary"]: row["value"] for row in planned["items"]}
+        self.assertEqual(items["policy_hash"], dry["policy_hash"])
+        self.assertEqual(items["checks"]["argv"], dry["checks"][0]["argv"])
+        self.checkpoint(session, "complete", codes=("VERIFICATION_MISSING_OR_STALE",))
+        verified = self.command("verify", "--session", session, "--approve-policy", items["policy_hash"])
+        self.assertEqual(verified["checks"][0]["tests_run"], 1)
+        self.checkpoint(session, "complete", codes=("ACCEPTANCE_MISSING",))
+        final = {"acceptance": "Focused test exercises rounding", "limitations": ["External configuration not exercised"],
+                 "unresolved": []}
+        complete = self.checkpoint(session, "complete", final)
+        self.assertEqual(complete, self.checkpoint(session, "complete"))
+        self.checkpoint(session, "pre-verify", review)
+        self.assertEqual(complete, self.checkpoint(session, "complete"))
+        self.assertEqual(len(list((self.home / "engineering-evidence" / session).glob("verify-*.log"))), 1)
+        changed_runtime = self.command("gate", session, "complete", expected=3, extra_env={"TZ": "UTC+11"})
+        self.assertEqual(changed_runtime["items"][0]["blocker"]["code"], "PLAN_REVIEW_REQUIRED")
+        self.edit_target("math.floor(value)")
+        self.checkpoint(session, "complete", codes=("DIFF_REVIEW_REQUIRED",))
+        self.checkpoint(session, "pre-verify", review)
+        self.checkpoint(session, "complete", codes=("VERIFICATION_MISSING_OR_STALE",))
+        self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=1)
+        self.checkpoint(session, "complete", codes=("REQUIRED_CHECK_NOT_PASSED",))
+
+    def test_workflow_blocks_unreviewed_callers_stale_evidence_and_contradictions(self):
+        self.commit()
+        evidence = self.command("investigate", "--target", "target")
+        session = evidence["session_id"]
+        self.checkpoint(session, "pre-edit", self.assessment(evidence, callers=[]), codes=("CALLERS_UNREVIEWED",))
+        unknown = self.checkpoint(session, "pre-edit", self.assessment(evidence, evidence=["foreign" * 300]),
+                                  codes=("EVIDENCE_UNKNOWN", "SOURCE_MISSING"))
+        self.assertTrue(unknown["items"][0]["blocker"]["truncated"])
+        start = self.assessment(evidence)
+        self.checkpoint(session, "pre-edit", start)
+        self.write("dynamic.py", "from lib import target as alias\nalias(2)\n")
+        self.checkpoint(session, "pre-edit", codes=("EVIDENCE_STALE",))
+        replay = self.command("expand", session, "--replay")
+        self.checkpoint(session, "pre-edit", self.assessment(replay, unresolved=["Alias semantics contradict diagnosis"]),
+                        codes=("INVESTIGATION_OPEN",))
+        self.checkpoint(session, "pre-verify", codes=("PRE_EDIT_REQUIRED",))
+
+    def test_workflow_requires_pre_edit_baseline_and_fingerprinted_source(self):
+        self.write(".gitignore", "ignored.py\n")
+        self.write("ignored.py", "def hidden():\n    return 1\n")
+        self.commit()
+        ignored = self.command("investigate", "--target", "ignored.py:1")
+        self.checkpoint(ignored["session_id"], "pre-edit", self.assessment(ignored),
+                        codes=("EVIDENCE_UNTRACKED_INPUT", "SOURCE_MISSING"))
+        original = self.command("investigate", "--target", "target")
+        session = original["session_id"]
+        self.edit_target("math.ceil(value) + 0")
+        updated = self.command("expand", session, "--replay")
+        self.checkpoint(session, "pre-edit", self.assessment(updated), codes=("BASELINE_CHANGED",))
+
+    def test_workflow_read_only_and_unresolved_dynamic_coverage(self):
+        self.write("solo.py", "def solo():\n    return 1\n")
+        self.commit()
+        evidence = self.command("investigate", "--target", "solo")
+        session = evidence["session_id"]
+        start = self.assessment(evidence, kind="read-only", callers=[], unresolved=["Dynamic dispatch not resolved"])
+        for field in ("targets", "rationale", "preserves", "verification"):
+            del start[field]
+        self.checkpoint(session, "pre-edit", start, codes=("INVESTIGATION_OPEN",))
+        start.update(coverage="No static consumers found; runtime wiring is outside this read-only source question.", unresolved=[])
+        self.assertEqual(self.checkpoint(session, "pre-edit", start)["status"], "not_applicable")
+        self.assertEqual(self.checkpoint(session, "pre-verify")["status"], "not_applicable")
+        self.checkpoint(session, "complete", {"acceptance": "Source range answers the question.",
+                                               "limitations": ["No runtime claim"], "unresolved": []})
+
+    def test_workflow_scope_contract_and_dirty_baseline(self):
+        self.policy(extra='unknown_impact = ["broad"]')
+        self.commit()
+        self.write("existing.txt", "user change")
+        self.write("config.toml", 'handler = "target"\n# user change\n')
+        self.git("add", "config.toml")
+        session, _ = self.start_workflow(kind="feature")
+        self.write("lib.py", (self.root / "lib.py").read_text().replace("target(value)", "target(value, option=None)"))
+        self.write("helper.py", "def helper():\n    return 1\n")
+        impact = self.command("impact", "--session", session)
+        self.assertEqual(impact["preexisting_unchanged"], ["config.toml", "existing.txt"])
+        review = {"scope": "Add optional contract and a helper", "verification": "Shared regression checks",
+                  "findings": {}, "unresolved": []}
+        self.checkpoint(session, "pre-verify", review, codes=("SCOPE_UNPLANNED", "DIAGNOSIS_REVIEW_REQUIRED",
+                                                            "FINDING_UNREVIEWED", "FINDING_UNREVIEWED"))
+        page = self.checkpoint(session, "pre-verify", options=("--max-output-bytes", "1"),
+                               codes=("SCOPE_UNPLANNED",))
+        self.assertGreater(page["omitted"], 0)
+        self.assertEqual(page["next_offset"], 1)
+        page = self.checkpoint(session, "pre-verify", options=("--offset", "1", "--max-output-bytes", "1"),
+                               codes=("DIAGNOSIS_REVIEW_REQUIRED",))
+        self.assertEqual(page["next_offset"], 2)
+        replay = self.command("expand", session, "--replay")
+        self.checkpoint(session, "pre-edit", self.assessment(replay, kind="feature", targets=["lib.py", "helper.py"]))
+        review["findings"] = {"path:helper.py": "New independent responsibility not available in lib.",
+                              "risk:shared_contract": "Consumers accept the new optional argument."}
+        self.checkpoint(session, "pre-verify", review)
+        self.assertIn("M  config.toml", self.git("status", "--porcelain").stdout.decode())
+        self.assertEqual((self.root / "existing.txt").read_text(), "user change")
+
+    def test_workflow_rejects_missing_or_skipped_checks_and_alternative_policy(self):
+        self.policy(focus=[sys.executable, "-m", "unittest", "discover", "-p", "nothing*.py"])
+        self.write("other.toml", (self.root / "engine.toml").read_text())
+        self.commit()
+        session, _ = self.start_workflow()
+        self.edit_target("math.ceil(value) + 0")
+        review = {"scope": "Only target body changed", "verification": "Rounding regression", "findings": {}, "unresolved": []}
+        self.checkpoint(session, "pre-verify", review, options=("--policy", "other.toml"), expected=2)
+        self.checkpoint(session, "pre-verify", review)
+        dry = self.command("verify", "--session", session, "--dry-run")
+        self.command("verify", "--session", session, "--approve-policy", dry["policy_hash"], expected=3)
+        self.checkpoint(session, "complete", codes=("REQUIRED_CHECK_NOT_PASSED",))
+        self.checkpoint(session, "pre-verify", review, options=("--escalate", "unknown_impact"),
+                        codes=("FINDING_UNREVIEWED",))
+        review["findings"]["risk:unknown_impact"] = "Require escalation for an external caller."
+        self.checkpoint(session, "pre-verify", review, codes=("POLICY_COVERAGE_MISSING",))
+
+    def test_workflow_blocks_unavailable_runner_or_policy(self):
+        self.commit()
+        session, _ = self.start_workflow()
+        self.edit_target("math.ceil(value) + 0")
+        review = {"scope": "Only target body changed", "verification": "Rounding regression", "findings": {}, "unresolved": []}
+        self.checkpoint(session, "pre-verify", review, codes=("POLICY_UNAVAILABLE",))
+
+        self.policy(focus=["missing-workflow-check"])
+        self.commit()
+        session, _ = self.start_workflow()
+        self.edit_target("math.floor(value)")
+        self.checkpoint(session, "pre-verify", review, codes=("CHECK_NOT_RUNNABLE",))
+        self.checkpoint(session, "complete", codes=("CHECK_NOT_RUNNABLE",))
+
 
 class RunTests(unittest.TestCase):
+    def test_recognized_test_runners_do_not_pass_without_exercised_tests(self):
+        pytest = [sys.executable, "-m", "pytest"]
+        for argv, output, expected in (
+            (pytest, b"===== 1 passed, 2 skipped in 0.12s =====\n", (3, 2, True)),
+            (pytest, b"===== 2 skipped in 0.12s =====\n", (2, 2, False)),
+            (pytest, b"===== 2 tests collected in 0.12s =====\n", (None, None, False)),
+            ([sys.executable, "-m", "unittest"], b"", (None, None, False)),
+            ([sys.executable, "-m", "unittest"], b"Ran 3 tests in 0.1s\n\nOK (skipped=3)\n", (3, 3, False)),
+        ):
+            with self.subTest(output=output):
+                self.assertEqual(engine.evidence_verify.test_counts(argv, output), expected)
+
     def test_unsupported_python_fails_before_loading_engine_dependencies(self):
         result = subprocess.run(
             [sys.executable, "-c", "import runpy, sys; sys.version_info = (3, 9); runpy.run_path(sys.argv[1])",

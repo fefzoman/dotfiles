@@ -24,6 +24,7 @@ if sys.version_info < (3, 11):
 
 import evidence_state
 import evidence_verify
+import evidence_workflow
 
 
 HERE = Path(__file__).resolve().parent
@@ -694,13 +695,17 @@ def session_command(args, root, budget):
             return save_collection(state, result, before,
                                    [args.target, args.path, args.caller_depth if requested else args.caller_depth or 1],
                                    requested)
-    write = args.command in ("expand", "impact") or args.command == "verify" and not args.dry_run
+    write = (args.command in ("expand", "impact") or args.command == "verify" and not args.dry_run
+             or args.command == "gate" and args.record is not None)
     with evidence_state.session(root, session_id=args.session, write=write) as state:
         before = capture()
         fresh = state["snapshot"] == before["fingerprint"]
         if args.command == "status":
             last = state["last"]
             summary = {key: last[key] for key in ("target", "scope", "gaps", "coverage")}
+            if workflow := state.get("workflow"):
+                summary["workflow"] = {"kind": workflow["pre-edit"]["assessment"]["kind"],
+                                       "recorded": [stage for stage in evidence_workflow.STAGES if stage in workflow]}
             if "settings" in last:
                 summary["settings"] = last["settings"]
             if args.view == "diagnostic":
@@ -722,7 +727,7 @@ def session_command(args, root, budget):
                     policy_text = read_source(scoped(root, previous["policy"]))
                 except EngineError:
                     policy_text = None
-                stale = previous["fingerprint"] != before["fingerprint"] or (
+                stale = previous.get("stale", False) or previous["fingerprint"] != before["fingerprint"] or (
                     policy_text is None or digest(policy_text) != previous["policy_hash"])
                 summary["verification"] = {**previous, "stale": stale}
                 status = "stale" if stale else previous["status"]
@@ -731,6 +736,8 @@ def session_command(args, root, budget):
             return fit(budget, project(result, args.view)), 0
         if args.command in ("impact", "verify"):
             return verification_command(args, root, state, before, capture, stable, budget)
+        if args.command == "gate":
+            return workflow_command(args, root, state, before, stable, budget)
         if args.command == "evidence":
             if not fresh:
                 raise EngineError("Stored evidence is stale; refresh with expand.", 3)
@@ -780,46 +787,99 @@ def session_command(args, root, budget):
         return save_collection(state, result, before, spec)
 
 
+def impact_for(root, state, before, escalations, *, cache=False):
+    key = [before["fingerprint"], sorted(set(escalations)), sys.version, os.environ.get("PATH"),
+           shutil.which("rg")]
+    cached = state.get("impact_analysis", {})
+    if cached.get("key") == key:
+        return cached["info"]
+    info = evidence_verify.impact(root, state["baseline"], before, Discovery(root), run, key[1])
+    if cache:
+        state["impact_analysis"] = {"key": key, "info": info}
+    return info
+
+
+def verification_plan(root, state, before, info, policy_name, *, gated=False):
+    policy = scoped(root, policy_name)
+    scope = lambda name: scoped(root, name)
+    config, definitions, policy_hash = evidence_verify.load_policy(policy, read_source, scope)
+    checks, gaps = evidence_verify.select(root, info, config, definitions, is_test, scope)
+    details = {"session_id": state["id"], "checks": checks, "policy": policy.relative_to(root).as_posix(),
+               "policy_hash": policy_hash, "fingerprint": before["fingerprint"], "escalations": info["escalations"],
+               "gaps": [*info["gaps"], *gaps]}
+    runtime = evidence_verify.runtime(root, checks) if gated else None
+    if gated:
+        details["plan_id"] = digest(encode([details, runtime]))
+    return details, gaps, runtime
+
+
+def workflow_command(args, root, state, before, stable, budget):
+    workflow = state.get("workflow", {})
+    name = args.policy or workflow.get("policy", "engine.toml")
+    if args.record is not None and args.stage != "pre-verify" and (args.policy or args.escalate):
+        raise EngineError("--policy and --escalate are only valid when recording pre-verify.")
+    if args.record is None and (args.policy or args.escalate):
+        raise EngineError("Record pre-verify to change policy or escalation inputs.")
+    escalations = sorted(set(workflow.get("escalations", [])) | set(args.escalate))
+    if args.record is not None and args.stage == "pre-verify" and workflow.get("pre-edit"):
+        if name != "engine.toml" and ("engine.toml" in state["baseline"]["files"] or (root / "engine.toml").exists()):
+            raise EngineError("Gated sessions must use the repository's engine.toml when present.")
+        workflow.update(policy=name, escalations=escalations)
+    return evidence_workflow.gate(
+        args, state, before, stable=stable, budget=budget, encode=encode,
+        impact=lambda: impact_for(root, state, before, escalations, cache=args.record is not None),
+        plan=lambda info: verification_plan(root, state, before, info, name, gated=True)[:2],
+    )
+
+
 def verification_command(args, root, state, before, capture, stable, budget):
-    info = evidence_verify.impact(root, state["baseline"], before, Discovery(root), run, args.escalate)
-    stable(before)
     session_id = state["id"]
     fingerprint = before["fingerprint"]
+    workflow = state.get("workflow", {})
+    escalations = sorted(set(args.escalate) | set(workflow.get("escalations", [])))
+    info = (impact_for(root, state, before, escalations, cache=args.command == "impact") if workflow else
+            evidence_verify.impact(root, state["baseline"], before, Discovery(root), run, escalations))
+    stable(before)
     changed = {"fingerprint": fingerprint, "change_count": len(info["changes"]), "escalations": info["escalations"]}
     if args.command == "impact":
         state["impact"] = changed
         return fit(budget, envelope("impacted", session_id=session_id, **info)), 0
-    policy = scoped(root, args.policy)
-    scope = lambda name: scoped(root, name)
-    config, definitions, policy_hash = evidence_verify.load_policy(policy, read_source, scope)
-    checks, gaps = evidence_verify.select(root, info, config, definitions, is_test, scope)
-    policy_ref = policy.relative_to(root).as_posix()
+    name = args.policy or workflow.get("policy", "engine.toml")
+    details, gaps, runtime = verification_plan(root, state, before, info, name, gated=bool(workflow))
+    checks, policy_hash = details["checks"], details["policy_hash"]
     required = [row for row in checks if row["required"]]
-    details = {"session_id": session_id, "checks": checks, "policy": policy_ref, "policy_hash": policy_hash,
-               "fingerprint": fingerprint, "escalations": info["escalations"],
-               "gaps": [*info["gaps"], *gaps]}
     if args.dry_run:
         blocked = bool(gaps or any(row["status"] != "planned" for row in required))
         return fit(budget, envelope("blocked" if blocked else "planned", **details)), 3 if blocked else 0
     if args.approve_policy != policy_hash:
         details["gaps"].append("No checks ran. Review the dry-run plan and pass --approve-policy with this policy hash.")
         return fit(budget, envelope("blocked", **details)), 3
+    if workflow:
+        gate_args = argparse.Namespace(stage="pre-verify", record=None, offset=0)
+        gate, code = evidence_workflow.gate(gate_args, state, before, stable=stable, budget=budget, encode=encode,
+                                           impact=lambda: info, plan=lambda _: (details, gaps))
+        if code or gate["status"] != "ready" or name != workflow.get("policy", "engine.toml"):
+            details["gaps"].append("Run gate pre-verify for the actual diff, policy and checks before executing verification.")
+            return fit(budget, envelope("blocked", **details)), 3
     stable(before)
+    policy = scoped(root, name)
     policy_text = read_source(policy)
     if policy_text is None or digest(policy_text) != policy_hash:
         raise EngineError("Verification policy changed after selection; rerun dry-run.", 3)
     evidence_verify.execute(checks, root, session_id, run)
     policy_text = read_source(policy)
-    stale = capture()["fingerprint"] != fingerprint or policy_text is None or digest(policy_text) != policy_hash
+    stale = (capture()["fingerprint"] != fingerprint or policy_text is None or digest(policy_text) != policy_hash
+             or bool(workflow) and runtime != evidence_verify.runtime(root, checks))
     if stale:
-        details["gaps"].append("Worktree or policy changed during verification; results cannot verify current content.")
+        details["gaps"].append("Verification inputs changed during the run; results cannot verify current content.")
     failed = any(row["status"] == "failed" for row in required)
     blocked = stale or bool(gaps or any(row["status"] != "passed" for row in required))
     code, status = (1, "verification_failed") if failed else (3, "blocked") if blocked else (0, "verified")
     state["impact"] = changed
-    state["verification"] = {"status": status, "fingerprint": fingerprint, "policy": policy_ref, "policy_hash": policy_hash,
+    state["verification"] = {"status": status, "fingerprint": fingerprint, "policy": details["policy"], "policy_hash": policy_hash,
+                             **({"plan_id": details["plan_id"], "stale": stale} if workflow else {}),
                              "checks": [{k: row[k] for k in ("id", "status", "required", "exit_code", "raw_log", "gap",
-                                                            "tests_skipped") if k in row}
+                                                            "tests_run", "tests_skipped") if k in row}
                                         for row in checks]}
     return fit(budget, envelope(status, **details)), code
 
@@ -865,13 +925,20 @@ def cli():
     evidence.add_argument("id", nargs="?")
     evidence.add_argument("--offset", type=int, default=0)
     evidence.add_argument("--lines")
+    gate = commands.add_parser("gate", parents=[common])
+    gate.add_argument("session")
+    gate.add_argument("stage", choices=evidence_workflow.STAGES)
+    gate.add_argument("--record", metavar="JSON")
+    gate.add_argument("--offset", type=int, default=0)
+    gate.add_argument("--policy")
+    gate.add_argument("--escalate", action="append", default=[], choices=sorted(evidence_verify.RISKS))
     for command in ("impact", "verify"):
         sub = commands.add_parser(command, parents=[common])
         sub.add_argument("--session", required=True)
         sub.add_argument("--escalate", action="append", default=[], choices=sorted(evidence_verify.RISKS))
         if command == "verify":
             sub.add_argument("--dry-run", action="store_true")
-            sub.add_argument("--policy", default="engine.toml")
+            sub.add_argument("--policy")
             sub.add_argument("--approve-policy")
     args = parser.parse_args()
     budget = getattr(args, "max_output_bytes", 12000)

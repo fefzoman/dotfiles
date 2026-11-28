@@ -4,6 +4,8 @@ A local, deterministic CLI for collecting code evidence, tracing references, rev
 
 The engine complements the existing navigation toolchain used by Codex and Claude Code. It combines related discovery operations when doing so is useful, preserves evidence across sessions, and reports coverage gaps explicitly. It does not edit source code, determine semantic correctness, or approve verification policies.
 
+The opt-in [evidence-gated workflow](../skills/navigation-retrieval/references/evidence-workflow.md) adds three checkpoints to a session. See the [capability inventory and evaluation](WORKFLOW.md) for what those checkpoints reuse and what they can enforce.
+
 **Use the simplest sufficient tool.** Start with exact search and bounded reads; use the engine when composite discovery, impact analysis, or session recovery would save work.
 
 ## When to use it
@@ -91,6 +93,7 @@ evidence-engine verify --session SESSION --approve-policy REVIEWED_SHA256 --json
 | `expand SESSION --replay` | Recollect previously delivered evidence ranges. |
 | `evidence SESSION EVIDENCE_ID` | Retrieve an individual evidence item. |
 | `impact --session SESSION` | Compare current worktree changes against the session baseline. |
+| `gate SESSION STAGE` | [Opt into or resume evidence-gated checkpoints](../skills/navigation-retrieval/references/evidence-workflow.md). |
 | `verify --session SESSION --dry-run` | Select checks without executing them. |
 | `verify --session SESSION --approve-policy HASH` | Execute checks from a reviewed policy. |
 
@@ -162,7 +165,7 @@ A required failure or blocker cannot produce a `verified` result. Run additional
 - **Discovery-only handoff:** reuse valid passing checks when command, scope, relevant source, dependencies, runtime, policy, and configuration match. Run checks if provenance is uncertain, reproduction is needed, or the stage explicitly requires them.
 - **Final verification:** run all applicable required checks against the final relevant state. A clean baseline does not prove a seeded defect is reproduced, and baseline checks cannot substitute for required post-edit verification.
 
-Review the final diff for unrelated modifications and report any failed, blocked, or unexecuted checks. Completion remains an engineering decision made by the agent, not the CLI.
+Review the final diff for unrelated modifications and report any failed, blocked, or unexecuted checks. The optional workflow checks that these decisions and their evidence are present and current; semantic completion remains an engineering decision.
 
 ## Limitations
 
@@ -184,7 +187,7 @@ Follow the repository's applicable verification policy for broader changes. Keep
 
 ## Project status
 
-The implementation and planned optimization work are closed. The engine remains an optional capability; direct tools are the default.
+The earlier discovery optimization pass is closed. The engine and its gated workflow remain optional; direct tools are the default.
 
 Local experiments demonstrated fewer discovery invocations, but larger initial output. Model-backed experiments did not establish engine-specific token savings. The final selective pilot achieved scope-clean changes and in-agent final checks in 18 of 18 tasks, with 17 of 18 independently accepted; neither arm invoked the engine. The benefit of stage-aware verification reuse has not been measured.
 

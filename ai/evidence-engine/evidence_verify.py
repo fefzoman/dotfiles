@@ -17,6 +17,7 @@ from evidence_state import StateError, index_records, state_home, status_records
 RISKS = {"shared_contract", "unknown_impact"}
 PLACEHOLDERS = {"{changed_paths}", "{changed_python_files}", "{related_test_paths}"}
 POLICY_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
+EXEC_ENV = ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ")
 HUNK = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.M)
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
@@ -246,8 +247,7 @@ def select(root, info, config, by_id, test_path, scope):
         argv = [value for arg in check["argv"] for value in placeholders.get(arg, [arg])]
         if check["cwd"] != "." and any(arg in placeholders for arg in check["argv"]):
             configuration_error(f"{key}: path placeholders require worktree-root cwd.")
-        executable = argv[0] if os.sep not in argv[0] else str(scope(check["cwd"]) / argv[0])
-        available = shutil.which(executable) is not None
+        available = executable(scope(check["cwd"]), argv[0]) is not None
         disposition = "skipped" if empty else "planned" if available else "unavailable"
         checks.append({**check, "argv": argv, "reasons": sorted(set(applicable[key])), "status": disposition,
                        **({"gap": "Empty selection: " + ", ".join(empty)} if empty else
@@ -259,10 +259,49 @@ def select(root, info, config, by_id, test_path, scope):
     return checks, gaps
 
 
+def executable(cwd, command):
+    if os.sep in command:
+        return shutil.which(str(cwd / command))
+    path = os.pathsep.join(str(cwd / entry) for entry in os.get_exec_path())
+    return shutil.which(command, path=path)
+
+
+def execution_env():
+    return {**{key: os.environ[key] for key in EXEC_ENV if key in os.environ}, "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def runtime(root, checks):
+    commands = []
+    for check in checks:
+        command = executable(root / check["cwd"], check["argv"][0])
+        try:
+            info = os.stat(command) if command else None
+        except OSError:
+            info = None
+        commands.append([os.path.realpath(command), info.st_dev, info.st_ino, info.st_size,
+                         info.st_mtime_ns, info.st_ctime_ns] if info else None)
+    return execution_env(), commands
+
+
+def test_counts(argv, output):
+    pytest = Path(argv[0]).name in ("pytest", "py.test") or argv[1:3] == ["-m", "pytest"]
+    if pytest:
+        clean = re.sub(rb"\x1b\[[0-9;]*m", b"", output)
+        summaries = re.findall(rb"(?m)^\s*=* *(\d[^\n]*?) in [\d.]+s(?:[ =()]|$)", clean)
+        counts = dict((kind, int(count)) for count, kind in re.findall(
+            rb"(\d+) (passed|failed|skipped|xfailed|xpassed)\b", summaries[-1])) if summaries else {}
+        if counts:
+            run = sum(counts.values())
+            return run, counts.get(b"skipped", 0), counts.get(b"passed", 0) > 0
+        return None, None, False
+    summary = re.search(rb"(?m)^Ran (\d+) tests? in ", output)
+    skipped = re.search(rb"(?m)^OK \(skipped=(\d+)\)", output)
+    return (int(summary[1]) if summary else None, int(skipped[1]) if skipped else None,
+            int(summary[1]) > (int(skipped[1]) if skipped else 0) if summary else argv[1:3] != ["-m", "unittest"])
+
+
 def execute(checks, root, session_id, run):
-    allowed = ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ")
-    env = {key: os.environ[key] for key in allowed if key in os.environ}
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env = execution_env()
     directory = state_home() / session_id
     attempt = uuid.uuid4().hex[:12]
     for check in checks:
@@ -270,18 +309,16 @@ def execute(checks, root, session_id, run):
             continue
         result = run(check["argv"], root / check["cwd"], timeout=check["timeout_seconds"], limit=128 * 1024, env=env)
         check.update(exit_code=result.code, log_truncated=result.clipped)
-        summary = re.search(rb"(?m)^Ran (\d+) tests? in ", result.stderr + result.stdout)
-        skipped = re.search(rb"(?m)^OK \(skipped=(\d+)\)", result.stderr + result.stdout)
-        if skipped:
-            check["tests_skipped"] = int(skipped[1])
+        total, skipped, exercised = test_counts(check["argv"], result.stderr + b"\n" + result.stdout)
+        if total is not None:
+            check["tests_run"] = total
+        if skipped is not None:
+            check["tests_skipped"] = skipped
         if result.problem:
             check.update(status="timeout" if result.problem.startswith("timed out") else "unavailable", gap=result.problem)
-        elif (result.code == 5 and any(Path(arg).name == "pytest" for arg in check["argv"])) or (
-            summary and (summary[1] == b"0" or skipped and skipped[1] == summary[1])
-        ):
-            check.update(status="skipped", gap="No tests collected.")
-        elif result.code == 0 and result.clipped and "unittest" in check["argv"] and not summary:
-            check.update(status="skipped", gap="Test collection summary was outside the retained output.")
+        elif result.code in (0, 5) and not exercised:
+            check.update(status="skipped", gap="No tests collected." if total == 0 or result.code == 5 else
+                         "No passing tests established by the retained test summary.")
         else:
             check["status"] = "passed" if result.code == 0 else "failed"
         log = directory / f"verify-{attempt}-{check['id']}.log"

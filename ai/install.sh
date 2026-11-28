@@ -221,7 +221,7 @@ install_global_agents() {
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
   if [[ "${1:-}" != --docs-only ]]; then
     mkdir -p "$config_dir" "$HOME/.local/bin"
-    install -m 0644 "$SCRIPT_DIR/evidence-engine"/evidence_{engine,state,verify}.py "$config_dir/"
+    install -m 0644 "$SCRIPT_DIR/evidence-engine"/evidence_{engine,state,verify,workflow}.py "$config_dir/"
     install -m 0644 "$SCRIPT_DIR/skills/navigation-retrieval/scripts/lsp.lua" "$config_dir/evidence_lsp.lua"
     install -m 0755 "$SCRIPT_DIR/evidence-engine/evidence-engine" "$HOME/.local/bin/evidence-engine"
   fi
