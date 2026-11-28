@@ -22,12 +22,16 @@ class AgentInstallationTests(unittest.TestCase):
             home = Path(directory)
             binaries = home / ".local/bin"
             binaries.mkdir(parents=True)
+            for name in ("python", "python3"):
+                (binaries / name).symlink_to(sys.executable)
             installed = home / ".config/dotfiles"
             installed.mkdir(parents=True)
             pgrep = binaries / "pgrep"
             pgrep.write_text("#!/bin/sh\nexit 1\n")
             pgrep.chmod(0o755)
-            original = 'model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
+            saved_path = ["/opt/custom", str(binaries), *os.environ["PATH"].split(os.pathsep)]
+            original = ('model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
+                        f'[shell_environment_policy.set]\nPATH={json.dumps(os.pathsep.join(saved_path))}\nKEEP="yes"\n')
             old_skill = "---\nname: code-retrieval\n---\nLocal edits\n"
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
@@ -45,6 +49,7 @@ class AgentInstallationTests(unittest.TestCase):
                                     env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")},
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Retrieval checks passed locally.", result.stdout)
             self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "ai-install.sh").read_text())
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
@@ -64,14 +69,16 @@ class AgentInstallationTests(unittest.TestCase):
                         self.assertEqual((profile / "skills" / path).read_bytes(),
                                          (SCRIPT_DIR / "skills" / path).read_bytes())
             for name in (".codex", ".codex-work"):
-                self.assertEqual((home / name / "config.toml").read_text(), original)
+                expected = tomllib.loads(original)
+                expected["shell_environment_policy"]["set"]["PATH"] = os.pathsep.join(
+                    [str(binaries), *(entry for entry in saved_path if entry != str(binaries))])
+                self.assertEqual(agent_config.load_toml(str(home / name / "config.toml")), expected)
                 entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "hooks.json"))))
                 self.assertIn(("PreToolUse", "Bash", "command", "custom-check"), entries)
             for name in (".claude", ".claude-work"):
                 entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "settings.json"))))
                 self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
 
-            (binaries / "python3").symlink_to(sys.executable)
             repo = home / "repo"
             repo.mkdir()
             subprocess.run(["git", "init", "-q", repo], check=True)
@@ -79,8 +86,8 @@ class AgentInstallationTests(unittest.TestCase):
             for args in (("doctor",), ("investigate", "--target", "item", "--profile", "local")):
                 smoke = subprocess.run(
                     ["bash", "-ec", 'source "$1"; test "$(command -v python3)" = "$HOME/.local/bin/python3"; '
-                     'shift; exec python3 "$@"', "bash",
-                     installed / "ai-install.sh", installed / "evidence_engine.py", "--json", *args],
+                     'shift; exec evidence-engine "$@"', "bash",
+                     installed / "ai-install.sh", "--json", *args],
                     cwd=repo, env={**os.environ, "HOME": str(home), "XDG_STATE_HOME": str(home / "state")},
                     capture_output=True, text=True, timeout=30,
                 )
@@ -89,6 +96,12 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertIn(payload["status"], ("ok", "partial"))
                 if args[0] == "investigate":
                     self.assertEqual(payload["target"]["path"], "module.py")
+
+            (home / ".codex-work/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
+            failed = subprocess.run(["bash", str(SCRIPT_DIR / "ai-install.sh"), "--retrieval-only"],
+                                    env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn(".codex-work: git is missing from PATH", failed.stderr)
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -282,6 +295,7 @@ class AgentInstallationTests(unittest.TestCase):
             home = Path(directory)
             result = self.run_installer_function("install_global_agents", home)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(os.access(home / ".local/bin/evidence-engine", os.X_OK))
             for profile, agent, filename in (
                 (".codex", "codex", "AGENTS.md"), (".codex-work", "codex", "AGENTS.md"),
                 (".claude", "claude", "CLAUDE.md"), (".claude-work", "claude", "CLAUDE.md"),
@@ -320,6 +334,7 @@ class AgentInstallationTests(unittest.TestCase):
             result = subprocess.run(["bash", str(SCRIPT_DIR / "ai-install.sh"), "--docs-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((home / ".local/bin/evidence-engine").exists())
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name

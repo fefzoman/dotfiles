@@ -57,11 +57,14 @@ def hook_entries(data: dict):
 # Installer edits.
 
 
-def codex_shell_path(config: str, path: str) -> None:
+def codex_shell_path(config: str, path: str, prepend: str = "") -> None:
     config = Path(config)
     text = config.read_text(encoding="utf-8") if config.exists() else ""
     expected = tomllib.loads(text)
     env = expected.setdefault("shell_environment_policy", {}).setdefault("set", {})
+    if prepend:
+        entries = env.get("PATH", path).split(os.pathsep)
+        path = os.pathsep.join([prepend, *(entry for entry in entries if entry != prepend)])
     env["PATH"] = path
     # Codex can reorder tables and leave the old markers in reverse order.
     text = re.sub(rf"(?m)^(?:{re.escape(SHELL_BEGIN)}|{re.escape(SHELL_END)})\n?", "", text)

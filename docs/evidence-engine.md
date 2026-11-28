@@ -47,19 +47,21 @@ scheduled.
 EEE requires Python 3.11+, Git and ripgrep. Dotfiles base setup provides the
 `$HOME/.local/bin/python3` shim (currently Python 3.13). Full AI setup puts
 that directory first in Codex's command PATH and in the sourced shell for
-both clients. Retrieval-only and docs-only intentionally leave saved profile
-settings alone. If a client starts with a different PATH, set it in the same
+both clients. Retrieval-only prepends the same directory to each saved
+Codex command PATH and preserves other settings. Docs-only leaves the PATH
+and engine alone. If a client starts with a different PATH, set it in the same
 command environment as verification; an absolute interpreter by itself does
 not fix bare `python3` calls in approved checks or their children.
 
 For an existing installation, use the
 [retrieval-only refresh](../README.md#retrieval-and-retired-tool-cleanup)
-after closing running clients. It installs the shared skill and engine
-without upgrading tools or rewriting saved profile settings. If a saved
-Codex command PATH resolves a different Python, put the shim directory
-first in that PATH, preserving the other entries. Restart the client after
-refreshing. A disposable-home installation or operator-shell check does not
-verify live profile loading.
+after closing running clients. It installs the shared skill and
+`~/.local/bin/evidence-engine` without upgrading tools. The installer checks
+that a child `python3` inherits the supported interpreter and that Git and
+ripgrep are available on the installer and saved Codex PATHs. It also checks
+the shared skill in each profile and runs the installed engine's `doctor`.
+Restart clients and shells afterward. These local checks do not exercise
+live client loading or sandbox behavior.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
@@ -69,7 +71,7 @@ python3 llm/evidence_engine.py investigate --target warning --definition-scope l
 ```
 
 After the normal dotfiles setup or `bash llm/ai-install.sh --retrieval-only`,
-use `"$HOME/.local/bin/python3" "$HOME/.config/dotfiles/evidence_engine.py"`
+use `"$HOME/.local/bin/evidence-engine"`
 instead of the checkout script. Without dotfiles, put your provisioned
 compatible interpreter on PATH instead. If the preflight fails, check the
 resolved interpreter and repair the environment rather than retrying or

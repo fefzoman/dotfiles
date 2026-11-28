@@ -257,11 +257,14 @@ Codex/Claude clients and run from this repository:
 bash llm/ai-install.sh --retrieval-only
 ```
 
-This refreshes policies, retrieval skills and the evidence engine across both
-clients' personal/work profiles. It preserves model, reasoning, permissions,
-RTK imports and unrelated hooks. The old `code-retrieval` skill is moved to a `.code-retrieval-backup.*`
-directory in its profile. Restart clients and shells afterward; existing
-processes retain their loaded settings.
+This refreshes policies and retrieval skills across both clients' personal
+and work profiles, installs `~/.local/bin/evidence-engine`, and puts
+`~/.local/bin` first in both saved Codex command PATHs without removing
+other entries. It preserves model, reasoning, permissions, RTK imports,
+and unrelated hooks. The old `code-retrieval` skill is moved to a
+`.code-retrieval-backup.*` directory in its profile. The installer checks
+nested Python, the installed skill, and engine availability locally.
+Restart clients and shells afterward to load the new configuration.
 
 To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
 `natural-article`/`navigation-retrieval` skills in all four profiles, keeping RTK

@@ -29,7 +29,7 @@ engine's fingerprint. Don't run every discovery tool by default.
 If using the engine, start one compact investigation:
 
 ```bash
-"$HOME/.local/bin/python3" "$HOME/.config/dotfiles/evidence_engine.py" investigate --target SYMBOL \
+"$HOME/.local/bin/evidence-engine" investigate --target SYMBOL \
   --definition-scope PATH --profile local --view compact
 ```
 

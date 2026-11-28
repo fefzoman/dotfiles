@@ -220,9 +220,10 @@ install_global_agents() {
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
   if [[ "${1:-}" != --docs-only ]]; then
-    mkdir -p "$config_dir"
+    mkdir -p "$config_dir" "$HOME/.local/bin"
     install -m 0644 "$SCRIPT_DIR"/evidence_{engine,state,verify}.py "$config_dir/"
     install -m 0644 "$SCRIPT_DIR/skills/navigation-retrieval/scripts/lsp.lua" "$config_dir/evidence_lsp.lua"
+    install -m 0755 "$SCRIPT_DIR/evidence-engine" "$HOME/.local/bin/evidence-engine"
   fi
 
   # Partial modes skip configure_rtk, so they restore its RTK import themselves.
@@ -235,6 +236,8 @@ install_global_agents() {
     if [[ -z "${1:-}" ]]; then
       install -m 0644 "$SCRIPT_DIR/codex-model-instructions.md" "$profile/model-instructions.md"
       agent_config codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
+    elif [[ "$1" == --retrieval-only ]]; then
+      agent_config codex-shell-path "$profile/config.toml" "$PATH" "$HOME/.local/bin"
     fi
   done
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
@@ -258,6 +261,37 @@ install_global_agents() {
       mv "$legacy" "$backup/"
     fi
   done
+}
+
+check_retrieval_install() {
+  local profile
+  "$HOME/.local/bin/python3" -c '
+import os, shutil, subprocess, sys
+from pathlib import Path
+
+if sys.version_info < (3, 11):
+    raise SystemExit(f"Retrieval requires Python 3.11+: got {sys.version.split()[0]}")
+import tomllib
+
+paths = {"installer": os.environ["PATH"]}
+for profile in (".codex", ".codex-work"):
+    with (Path.home() / profile / "config.toml").open("rb") as config:
+        paths[profile] = tomllib.load(config)["shell_environment_policy"]["set"]["PATH"]
+for profile, path in paths.items():
+    for tool in ("git", "rg"):
+        if not shutil.which(tool, path=path):
+            raise SystemExit(f"{profile}: {tool} is missing from PATH")
+    child = subprocess.check_output(["python3", "-c", "import sys, tomllib; print(sys.executable)"],
+                                    env=dict(os.environ, PATH=path), text=True)
+    if child.strip() != sys.executable:
+        raise SystemExit(f"{profile}: child Python is {child.strip()}")
+print("Retrieval Python:", sys.version.split()[0], sys.executable)
+'
+  for profile in "$HOME/.codex" "$HOME/.codex-work" "$HOME/.claude" "$HOME/.claude-work"; do
+    rg -qxF 'name: navigation-retrieval' "$profile/skills/navigation-retrieval/SKILL.md"
+  done
+  "$HOME/.local/bin/evidence-engine" doctor
+  echo "Retrieval checks passed locally. Restart clients and shells to load the updated settings."
 }
 
 scope_platform_plugins() {
@@ -345,6 +379,7 @@ if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
   install_global_agents --retrieval-only
   install -m 0644 "$SCRIPT_DIR/ai-install.sh" "$HOME/.config/dotfiles/ai-install.sh"
+  check_retrieval_install
   exit 0
 fi
 
@@ -385,6 +420,7 @@ echo "==> Installing Codex and Claude token profiler..."
 bash "$SCRIPT_DIR/token-profiler/install.sh"
 echo "==> Installing AI shell configuration..."
 install_shell_config
+check_retrieval_install
 echo "==> Review new or changed Codex hooks in /hooks; Claude user and plugin hooks run by default."
 echo "==> Running LLM toolchain smoke test..."
 bash "$SCRIPT_DIR/smoke-test.sh"

@@ -1,0 +1,3 @@
+#!/bin/bash
+export PATH="$HOME/.local/bin:${PATH#"$HOME/.local/bin:"}"
+exec "$HOME/.local/bin/python3" "$HOME/.config/dotfiles/evidence_engine.py" "$@"
