@@ -192,7 +192,7 @@ homes: all 17 relevant smoke assertions passed after installation, and rollback
 restored the 23 tracked paths, including paths that originally didn't exist.
 No live profile was changed; the 17 migration checks are pending rollout.
 
-## F4B · Model-boundary pilot (not run)
+## F4B · Model-boundary pilot
 
 All three arms use plain commands by default; automatic rewriting stays off.
 Only the output guidance changes:
@@ -233,8 +233,77 @@ gate for each step is 15% lower median input on noisy tasks, without
 verification loss, more than 10% median latency increase, or added work on
 the control. Local byte counts and RTK estimates are not provider tokens.
 
-**Adoption:** retire the managed automatic rewrites when ready to deploy.
-Use the native unittest output choice where appropriate; do not add custom
-filters or enable automatic routes based on these results. F0–F4A completed
-locally with the limits above; F4B is prepared and requires approval. No
-model-efficiency claim is made.
+### Results
+
+All 24 scheduled trials completed: two per task and arm. Codex CLI 0.172.0
+used GPT-6.2 Sol at medium effort, Python 3.13.18 and RTK 0.49.0. Trials used
+disposable Git fixtures and a common disposable Codex home with no rewrite
+hooks. The tool sandbox was workspace-write with tool networking off and
+approval policy `never`. The first scheduled trial ran alone to check the
+controls; then up to three trials overlapped, with arm order rotated. Fresh
+sessions did not imply cold provider caches.
+
+All 24 passed functional and final-state verification. Both test tasks kept
+the required counts, diagnostics and exits. All Git reviews read the exact raw
+patch; the config controls changed only the requested value and ran the
+verification after editing. Final scope was correct in every trial. The shared
+policy still called for commits, and each config control attempted an
+unnecessary Git stage or commit. The sandbox blocked all six attempts; their
+cost is included below. Two C controls each repeated the verification once;
+neither repetition was for evidence recovery.
+
+Provider usage came from token-profiler's `token_usage_record` accounting.
+Input, cached input and output matched the CLI turn totals in all 24 sessions.
+Output includes any reported reasoning; do not add it again. Delivered bytes
+count UTF-8 tool-result text linked to tool calls in the rollout, not estimated
+tokens or transport envelope bytes. All-attempt and completed-only cohorts
+are identical (8/8 per arm); both include the config controls.
+
+| Overall metric | A: median [range] | B: median [range] | C: median [range] |
+|---|---:|---:|---:|
+| Provider input | 69,938.5 [31,281–113,609] | 70,598 [31,344–110,389] | 70,380 [31,418–111,394] |
+| Provider uncached input | 7,683.5 [4,487–16,382] | 12,990.5 [4,881–32,437] | 16,672.5 [4,350–33,167] |
+| Provider cached input | 62,784 [26,368–104,576] | 57,728 [14,976–91,136] | 51,648 [14,976–89,856] |
+| Provider output | 432.5 [194–534] | 461.5 [188–508] | 402.5 [196–608] |
+| Reported reasoning output | 0 [0–0] | 0 [0–0] | 0 [0–39] |
+| Peak request input | 16,244 [15,721–17,299] | 16,280 [15,627–17,495] | 16,313 [15,525–17,325] |
+| Model cycles | 4.5 [2–7] | 4.5 [2–7] | 4.5 [2–7] |
+| Model tool invocations | 3.5 [1–6] | 3.5 [1–6] | 3.5 [1–6] |
+| Nested shell commands | 6.5 [2–11] | 7 [2–12] | 5.5 [2–13] |
+| Delivered tool bytes | 2,852.5 [1,444–6,394] | 3,121.5 [1,253–7,201] | 3,009 [961–6,831] |
+| End-to-end seconds | 20.08 [11.39–27.05] | 22.70 [10.51–26.60] | 19.95 [10.21–28.42] |
+| Repeated task operations | 0 [0–0] | 0 [0–0] | 0 [0–1] |
+| Explicit RTK / recall requests | 0 / 0 | 0 / 0 | 0 / 0 |
+
+| Task | Arm | Provider input, median [range] | Uncached input, median [range] | Delivered bytes, median [range] | Seconds, median [range] |
+|---|---|---:|---:|---:|---:|
+| Chained failure | A | 95,880 [78,151–113,609] | 11,016 [9,671–12,361] | 4,666 [2,938–6,394] | 24.20 [21.34–27.05] |
+| Chained failure | B | 88,399 [78,971–97,827] | 13,775 [6,691–20,859] | 5,330 [3,459–7,201] | 24.45 [23.04–25.85] |
+| Chained failure | C | 80,211.5 [78,595–81,828] | 11,795.5 [6,692–16,899] | 4,905 [2,979–6,831] | 21.29 [20.23–22.35] |
+| Passing suite with warning | A | 61,650.5 [61,575–61,726] | 10,258.5 [4,487–16,030] | 1,516 [1,444–1,588] | 18.69 [18.56–18.82] |
+| Passing suite with warning | B | 61,828 [61,431–62,225] | 6,660 [4,881–8,439] | 1,494 [1,253–1,735] | 19.45 [16.55–22.35] |
+| Passing suite with warning | C | 54,057.5 [45,950–62,165] | 12,457.5 [4,350–20,565] | 1,334 [961–1,707] | 16.75 [13.81–19.68] |
+| Git review | A | 39,319.5 [31,281–47,358] | 10,647.5 [4,913–16,382] | 4,041 [4,035–4,047] | 11.53 [11.39–11.67] |
+| Git review | B | 39,358.5 [31,344–47,373] | 12,990.5 [9,613–16,368] | 3,881.5 [3,716–4,047] | 11.50 [10.51–12.49] |
+| Git review | C | 31,420 [31,418–31,422] | 13,436 [10,426–16,446] | 4,049 [4,049–4,049] | 10.68 [10.21–11.14] |
+| Config control | A | 102,292 [94,312–110,272] | 5,588 [5,480–5,696] | 2,727.5 [2,688–2,767] | 26.44 [26.28–26.59] |
+| Config control | B | 102,475.5 [94,562–110,389] | 24,651.5 [16,866–32,437] | 2,674.5 [2,565–2,784] | 25.50 [24.40–26.60] |
+| Config control | C | 111,000.5 [110,607–111,394] | 27,352.5 [21,538–33,167] | 2,852.5 [2,666–3,039] | 27.44 [26.45–28.42] |
+
+Across the six noisy trials per arm, B used **0.3% more** median total input
+than A (61,828 vs. 61,650.5), with **18.1% less** median uncached input.
+All arms already used concise unittest output, so the pilot did not reproduce
+the deliberate verbose-to-concise contrast from F4A. C used **12.6% less**
+median total input than B (54,057.5 vs. 61,828) but **48.9% more** median
+uncached input. No trial invoked RTK, so the C difference cannot be attributed
+to the filter. C also added work on the compact control: **8.3% more** median
+total input than B and one repeated verification per C control. Neither
+comparison met the proposed gate. With two trials per task/arm, unequal
+provider cache use and overlapping runs, this is not a causal latency or
+token-savings result for explicit RTK.
+
+**Adoption:** retire the managed automatic rewrites for safety, independently
+of these efficiency results. Keep native output options and explicit RTK for
+eligible tasks, but don't expand RTK usage or add custom filters on the basis of
+this pilot. No live profile was migrated, and no live client-command smoke
+test was run.
