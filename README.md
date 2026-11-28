@@ -245,6 +245,11 @@ for Bash, Python, C/C++, and SQL. Unresolved API contracts use the pinned versio
 installed source/help, then matching official documentation. No documentation MCP
 or separate documentation CLI is required.
 
+For changes that need definitions, callers, tests and verification together,
+the [Engineering Evidence Engine](docs/evidence-engine.md) composes the
+existing local tools and records a replayable session. It does not edit
+source, approve policies, or replace direct investigation.
+
 To refresh retrieval policies and skills without upgrading unrelated tools, close
 Codex/Claude clients and run from this repository:
 
@@ -252,9 +257,9 @@ Codex/Claude clients and run from this repository:
 bash llm/ai-install.sh --retrieval-only
 ```
 
-This refreshes policies and retrieval skills across both clients' personal/work
-profiles. It preserves model, reasoning, permissions, RTK imports and unrelated
-hooks. The old `code-retrieval` skill is moved to a `.code-retrieval-backup.*`
+This refreshes policies, retrieval skills and the evidence engine across both
+clients' personal/work profiles. It preserves model, reasoning, permissions,
+RTK imports and unrelated hooks. The old `code-retrieval` skill is moved to a `.code-retrieval-backup.*`
 directory in its profile. Restart clients and shells afterward; existing
 processes retain their loaded settings.
 

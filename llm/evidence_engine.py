@@ -21,6 +21,7 @@ import evidence_verify
 
 HERE = Path(__file__).resolve().parent
 LSP = HERE / "skills/navigation-retrieval/scripts/lsp.lua"
+INSTALLED_LSP = HERE / "evidence_lsp.lua"
 SERVERS = {".py": "basedpyright-langserver", ".pyi": "basedpyright-langserver",
            ".sh": "bash-language-server", ".bash": "bash-language-server",
            ".c": "clangd", ".h": "clangd", ".cpp": "clangd", ".cc": "clangd",
@@ -309,7 +310,7 @@ class Discovery:
     def lsp(self, target):
         name, line, symbol = target["path"], target["declaration_line"], target["symbol"]
         server = SERVERS.get(Path(name).suffix)
-        helper = LSP if LSP.is_file() else Path.home() / ".codex/skills/navigation-retrieval/scripts/lsp.lua"
+        helper = LSP if LSP.is_file() else INSTALLED_LSP
         if not server or not shutil.which(server) or not shutil.which("nvim") or not helper.is_file():
             self.gaps.append(f"Semantic references unavailable for {Path(name).suffix or 'this file type'}.")
             return {}, None
@@ -530,6 +531,7 @@ def doctor():
     tools = {name: bool(shutil.which(name)) for name in
              ("git", "rg", "ast-grep", "smart-read", "nvim", *sorted(set(SERVERS.values())))}
     tools["checkout_smart_read"] = (HERE / "smart-read/smart_read.py").is_file()
+    tools["lsp_helper"] = LSP.is_file() or INSTALLED_LSP.is_file()
     gaps = [f"Missing required discovery tool: {name}" for name in ("git", "rg") if not tools[name]]
     blocked = bool(gaps)
     if not tools["checkout_smart_read"] and tools["smart-read"]:

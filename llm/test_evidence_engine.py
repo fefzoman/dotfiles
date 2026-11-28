@@ -236,7 +236,12 @@ shared_contract = ["broad"]
         log = Path(verified["checks"][0]["raw_log"])
         self.assertIn("Ran 1 test", log.read_text())
         self.assertEqual(log.stat().st_mode & 0o777, 0o600)
-        self.assertFalse(self.command("status", session)["verification"]["stale"])
+        status = self.command("status", session)
+        self.assertEqual(status["status"], "verified")
+        self.assertFalse(status["fresh"])
+        self.assertFalse(status["verification"]["stale"])
+        self.assertTrue(self.command("expand", session, "--replay")["evidence"])
+        self.assertTrue(self.command("status", session)["fresh"])
         self.write("worker.py", "from lib import target\nprint(target(1))\n")
         self.assertTrue(self.command("status", session)["verification"]["stale"])
 

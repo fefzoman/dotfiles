@@ -217,8 +217,14 @@ install_superpowers() {
 
 install_global_agents() {
   local profile skill legacy backup
+  local config_dir="$HOME/.config/dotfiles"
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
+  if [[ "${1:-}" != --docs-only ]]; then
+    mkdir -p "$config_dir"
+    install -m 0644 "$SCRIPT_DIR"/evidence_{engine,state,verify}.py "$config_dir/"
+    install -m 0644 "$SCRIPT_DIR/skills/navigation-retrieval/scripts/lsp.lua" "$config_dir/evidence_lsp.lua"
+  fi
 
   # Partial modes skip configure_rtk, so they restore its RTK import themselves.
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
@@ -339,7 +345,6 @@ install_shell_config() {
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
   install_global_agents --retrieval-only
-  mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/ai-install.sh" "$HOME/.config/dotfiles/ai-install.sh"
   exit 0
 fi

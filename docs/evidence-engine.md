@@ -10,6 +10,12 @@ python3 llm/evidence_engine.py locate --query warning --path llm/codex
 python3 llm/evidence_engine.py investigate --target warning --path llm/codex --json
 ```
 
+After the normal dotfiles setup or `bash llm/ai-install.sh --retrieval-only`,
+run `python3 "$HOME/.config/dotfiles/evidence_engine.py"` from any trusted
+Git worktree. The shared navigation skill uses the same workflow for
+Codex and Claude. No added hook forces the engine to run; direct tools
+are still appropriate for known ranges and unresolved gaps.
+
 Use `--repo` when invoking it from another checkout. A directory passed to
 `--path` scopes both lookup and reference collection; with a single-file
 scope, references are searched across the worktree. Resolve competing
@@ -151,3 +157,14 @@ signature or unsupported mapping can select broader checks or block.
 untracked paths, dirty-tree overlap, a successful focused unittest run,
 a broader failing run, stale verification, unavailable and timed-out
 checks, empty test selection, and approval invalidation.
+
+**Phase 4:** Extended the existing navigation skill and `llm/AGENTS.md`,
+and integrated the CLI into the existing retrieval installer. A temporary
+home confirmed that all four Codex/Claude profiles received the same skill,
+`--retrieval-only` copied the CLI and the existing LSP helper, and
+`--docs-only` did not install the CLI. From this Codex session, a clean
+local Git copy of dotfiles went through investigation, a single simulated
+edit to `warning`, impact, dry-run, approved `compact-warning` unittest
+(exit 0), verified status, and replay. The fixture changed only the intended
+source file. `bash -n llm/ai-install.sh` and all 19 engine tests passed.
+No live profile was changed or separate model-backed client session started.

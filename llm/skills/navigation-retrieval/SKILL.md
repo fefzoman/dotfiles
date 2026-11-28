@@ -7,6 +7,13 @@ description: Apply for symbol resolution, syntax-shape searches, behavior discov
 
 Start with supplied paths/identifiers. Reuse evidence; batch independent searches and reads. Do not repeat a query across engines without a specific unresolved question.
 
+For an edit that needs definitions, callers and tests together, use
+`python3 "$HOME/.config/dotfiles/evidence_engine.py" investigate --target SYMBOL --path PATH --json`
+when installed. Use `expand` or the direct tools below for evidence gaps.
+After editing, use `impact --session ID` and `verify --session ID --dry-run`;
+execute only a reviewed, authorized policy. After context reset, use
+`status ID` and `expand ID --replay`. Fall back to direct checks if unavailable.
+
 | Unknown | Next action |
 |---|---|
 | Named file or source | Read directly, using known ranges. |
