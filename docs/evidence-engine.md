@@ -226,9 +226,9 @@ changes, but not when only a transient tool run ID changes.
 - [x] Run the local B/C/D discovery checks. Both compact projections are smaller
   on equal evidence; D's actual recipe is not smaller or faster than C on
   these fixtures.
-- [ ] Run matched model-backed workflows. Authorization was unavailable; the
-  exact procedure and metrics are in the benchmark report.
-- [x] Defer Phase 8: no end-to-end evidence justifies new optimization or state.
+- [x] Run the 27 matched model-backed workflows. The [benchmark report](evidence-benchmark.md#model-backed-pilot-results)
+  records actual usage, verification gaps, and the recommendation to use the engine selectively.
+- [x] Defer Phase 8: the pilot did not justify new optimization or state.
 
 The changes preserve the default full JSON contract, the legacy directory
 behavior and the original query of an existing session. Compact is opt-in

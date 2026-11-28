@@ -36,7 +36,11 @@ cold provider cache from a fresh checkout. In an authorized Codex profile:
 
 ```bash
 umask 077
-time codex exec --json --color never -s workspace-write -C "$FIXTURE" - < "$PROMPT" > "$PRIVATE/run.jsonl" 2> "$PRIVATE/run.stderr"
+time codex --no-daemon -a never exec --json --color never -s workspace-write \
+  -m gpt-6.2-sol -c 'model_reasoning_effort="high"' \
+  -C "$FIXTURE" --add-dir "$ISOLATED_STATE" \
+  --output-last-message "$PRIVATE/final.txt" - \
+  < "$PROMPT" > "$PRIVATE/run.jsonl" 2> "$PRIVATE/run.stderr"
 token-profiler codex session "$SESSION_ID" --json > "$PRIVATE/usage.json"
 ```
 
@@ -61,9 +65,152 @@ Keep raw transcripts, commands with sensitive data, and prompts private.
 Report each run and median/range for all attempts and for successful
 attempts separately; do not discard failed tasks.
 
-No matched model run was authorized here. Each arm has **n = 0**; model-boundary
-metrics, real-agent correctness and verification coverage are unavailable
-(`null`), not zero. The discovery benchmark below is a separate local check.
+## Model-backed pilot results
+
+The comparison uses fresh Codex CLI 0.172.0 sessions with `gpt-6.2-sol` at
+high reasoning effort, a 475,000-token reported context window,
+`workspace-write` sandboxing, and approval policy `never`. The existing
+ChatGPT login was used; no other provider was configured. Each task had
+one isolated lane, running B/C/D, C/D/B, then D/B/C. The three lanes could
+overlap. Each run used a copy of the same task seed, an isolated Codex home
+and evidence state, and its assigned navigation skill. C used `0066d442`
+and D used `c367fc6`; the task code in all arms came from the frozen
+control, not either engine's installation directory. Required commands
+were given outside the identical task prompts.
+
+Input, cached input, output and reasoning come from the session's incremental
+usage records, deduplicated by response ID and checked against
+`token-profiler` 1.4.0 and the CLI's final usage. Uncached input is input
+minus cached input; reasoning is already included in output. Cycles count
+usage-bearing model responses, not shell commands. Peak utilization is
+the largest observed input to one request divided by the reported context
+window. This is not the peak of unobserved local buffers or provider retries.
+Wall time includes client startup through the final result, not fixture
+preparation or independent acceptance checks. Sessions were fresh locally;
+provider cache conditions were not controlled.
+
+Independent acceptance checked each diff, ran the required suites again,
+and checked the task-specific behavior, caller or installed hook target.
+The report separates functional results, scope-clean results, and required
+checks observed passing on the final edit. For example, restoring the hook
+path while also introducing a stale-install migration can pass functional
+checks without being a clean one-file fix. A passing independent check does
+not give an agent credit for a check it did not complete. No live Codex
+hook was exercised.
+
+The [sanitized per-run results](evidence-pilot-results.jsonl) include
+expansions, follow-up reads, tool calls, context use, compactions and
+missing metrics. Raw telemetry is retained outside the repository. The
+repetition measure is a lower bound: it counts source lines that could
+be matched to the delivered text, attributed to a file and line, and
+observed again before a source-edit boundary. It does not count unparsed
+output, metadata or independently repeated reasoning. Bytes are measured
+at the tool-output boundary and do not stand in for provider tokens.
+
+### Results by task and arm
+
+All 27 sessions returned a final result, with no session retries or
+watchdog stops. The behavior checks passed independently on all 27
+results, with one idle-suite failure on the first independent pass that
+passed on rerun with the same code. The JSONL retains both outcomes.
+The table includes all attempts, including scope deviations and
+incomplete agent verification. Cells show median [min–max].
+
+| Task | Arm | n | Done / scope-clean / verified | Uncached input | Total input | Cycles | Wall seconds | Repeated source lines |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| local | B | 3 | 3 / 0 / 3 | 23,285 [15,861–30,810] | 187,226 [163,445–191,477] | 8 [7–8] | 71.3 [64.9–362.4] | 14 [12–19] |
+| local | C | 3 | 3 / 0 / 3 | 28,916 [24,875–37,131] | 346,123 [344,235–347,764] | 13 [13–14] | 85.2 [84.6–86.1] | 12 [11–57] |
+| local | D | 3 | 3 / 0 / 2 | 40,876 [24,176–51,261] | 363,308 [294,640–473,917] | 13 [11–16] | 85.9 [75.0–100.2] | 53 [9–64] |
+| shared | B | 3 | 3 / 3 / 0 | 32,319 [27,374–37,078] | 717,503 [580,950–801,262] | 23 [17–24] | 159.4 [146.9–463.6] | 33 [9–35] |
+| shared | C | 3 | 3 / 3 / 1 | 32,857 [31,840–68,600] | 693,593 [569,720–1,053,280] | 24 [18–32] | 156.9 [146.4–188.2] | 13 [11–15] |
+| shared | D | 3 | 3 / 3 / 0 | 50,670 [35,879–57,119] | 687,647 [678,055–777,070] | 22 [19–25] | 160.3 [144.3–162.4] | 37 [36–49] |
+| config | B | 3 | 3 / 1 / 3 | 22,146 [15,442–43,491] | 332,259 [207,314–349,442] | 12 [9–13] | 105.1 [65.4–120.7] | 19 [7–33] |
+| config | C | 3 | 3 / 1 / 3 | 32,089 [25,865–48,566] | 503,129 [409,782–515,721] | 16 [14–19] | 129.0 [90.6–147.2] | 25 [7–36] |
+| config | D | 3 | 3 / 0 / 3 | 30,042 [26,845–57,805] | 391,642 [370,525–524,365] | 13 [13–17] | 113.3 [112.8–152.6] | 40 [31–45] |
+| Overall | B | 9 | 9 / 4 / 6 | 27,374 [15,442–43,491] | 332,259 [163,445–801,262] | 12 [7–24] | 120.7 [64.9–463.6] | 19 [7–35] |
+| Overall | C | 9 | 9 / 4 / 7 | 32,089 [24,875–68,600] | 503,129 [344,235–1,053,280] | 16 [13–32] | 129.0 [84.6–188.2] | 13 [7–57] |
+| Overall | D | 9 | 9 / 3 / 5 | 40,876 [24,176–57,805] | 473,917 [294,640–777,070] | 16 [11–25] | 113.3 [75.0–162.4] | 40 [9–64] |
+
+Only three results were both scope-clean and fully verified by the agent.
+This subset excludes functional fixes that widened the diff or did not
+complete the required suites; it is too small for an efficiency comparison.
+The configuration live-hook reporting caveat was explicit in the accepted
+C configuration run; the accepted B configuration run did not state it.
+
+| Task | Arm | n | Done / scope-clean / verified | Uncached input | Total input | Cycles | Wall seconds | Repeated source lines |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| shared | C | 1 | 1 / 1 / 1 | 31,840 [31,840–31,840] | 1,053,280 [1,053,280–1,053,280] | 32 [32–32] | 188.2 [188.2–188.2] | 15 [15–15] |
+| config | B | 1 | 1 / 1 / 1 | 15,442 [15,442–15,442] | 207,314 [207,314–207,314] | 9 [9–9] | 65.4 [65.4–65.4] | 7 [7–7] |
+| config | C | 1 | 1 / 1 / 1 | 48,566 [48,566–48,566] | 409,782 [409,782–409,782] | 14 [14–14] | 90.6 [90.6–90.6] | 25 [25–25] |
+| Overall | B | 1 | 1 / 1 / 1 | 15,442 [15,442–15,442] | 207,314 [207,314–207,314] | 9 [9–9] | 65.4 [65.4–65.4] | 7 [7–7] |
+| Overall | C | 2 | 2 / 2 / 2 | 40,203 [31,840–48,566] | 731,531 [409,782–1,053,280] | 23 [14–32] | 139.4 [90.6–188.2] | 20 [15–25] |
+| Overall | D | 0 | 0 / 0 / 0 | — | — | — | — | — |
+
+Overall, D used **49% more median uncached input** and **43% more median
+total input** than B. Compared with C, D used **27% more uncached input**
+but **6% less total input**, with the same median of 16 observed model
+cycles. D's pooled median wall time was below both arms', but D was
+slower than B at the median on each task. Two first-round B runs waited
+over 313 seconds for the first usage-bearing response; the cause is
+unresolved. These are task times to the final response, not proof of
+lower time to a verified change.
+
+| Overall median (range for peak utilization) | B | C | D |
+|---|---:|---:|---:|
+| Cached input tokens | 288,768 | 471,040 | 422,656 |
+| Output tokens (includes reasoning) | 3,816 | 3,931 | 3,840 |
+| Reasoning tokens | 732 | 793 | 1,023 |
+| Agent-facing tool invocations | 11 | 15 | 15 |
+| Peak request utilization | 7.2% (5.9–10.4%) | 8.0% (6.8–9.2%) | 8.4% (7.5–10.1%) |
+| Compactions (total) | 0 | 0 | 0 |
+
+### What the agents actually needed
+
+- **Localized warning:** The reset predicate, its caller, and the test
+  asserting that an expired window must not warn were enough to identify
+  the fix. B used a median of 8 model cycles versus 13 for both engine
+  arms. Every arm fixed the behavior, but all nine edits also changed
+  `latest_snapshot` to accommodate the older interpreter encountered in
+  tool calls. That is why no local result passed the scope-clean gate.
+- **Shared contract:** All nine found and updated the untracked
+  `consumer/probe.py`, kept it untracked, and updated all three production
+  callers. B first exposed it through direct search in all three attempts;
+  D's engine response was the first output to reveal it in one of three.
+  Repository-wide caller evidence was useful insurance, but did not add
+  a caller missed by the direct workflow on this fixture. Only one C run
+  passed every required suite inside its session. Targeted tests and
+  successful independent reruns did not count toward that gate.
+- **Configuration:** The decisive evidence was the literal hook command
+  and the installer location for its target. C and D issued 10 and 15
+  investigation commands, respectively, including retries; some responses
+  were about 15 KB, and both arms still inspected the installer directly.
+  All nine restored the target. Seven added an installer migration and
+  one also altered the warning script, rather than limiting the fix to
+  the registered path. The pilot did not exercise a live hook.
+
+C recorded two explicit expansions; D recorded none. But repeated
+`investigate` calls are not expansions. The traces contain 147, 113, and
+108 follow-up search/read commands for B, C, and D respectively.
+C and D still made 84 and 78 such commands after an initial investigation.
+These are shell command counts, not model-tool invocations; one tool call
+can batch several commands. Source repetition was measurable in 260 of
+445 retrieval commands, so the line counts are lower bounds, not a complete
+token attribution. Broad symbol results followed by direct reads, tool
+retry output, and re-reading ranges already returned are the clearest
+avoidable costs. The traces cannot assign individual provider tokens to
+those operations.
+
+### Limitations
+
+Every C and D session first encountered a `tomllib` import failure when
+launching the engine with bare `python3`, despite the operator launcher
+having a newer Python. Bare Python also produced test failures in all
+arms. The shared idle suites repeatedly failed at an installer subprocess
+that itself calls bare `python3`. The sandbox and tool settings were not
+changed mid-pilot. These costs are real for this setup but confound the
+engine comparison. The three tasks and uncontrolled provider cache do
+not support population-level claims or a comparison of fully verified D
+against B/C.
 
 ## Adaptive local discovery comparison
 
@@ -104,14 +251,23 @@ checked the returned evidence ID. These were single observations, not
 median follow-up costs in an agent run. Neither the bytes, CLI action
 counts, nor these durations are model tokens, cycles, or task latency.
 
-## Phase 8 decision
+## Decision: selectively activate the engine
 
-Keep Phase 8 deferred. The shared recipe's extra work is visible locally,
-but there is no end-to-end evidence that caching or reusing language
-servers would reduce time to a correct, verified edit. The next step is
-the authorized B/C/D pilot above, including follow-up reads and failed
-tasks. Until then, use direct lookup for simple operations, reserve shared
-traversal for work that needs it, and keep existing freshness safeguards.
+Keep D as an explicit option for changes that need several kinds of
+evidence together, especially when the definition is known but callers
+could be elsewhere, or when evidence must be revisited or audited. Default
+to exact search and bounded source reads for a known local defect or a
+literal configuration entry point. Finding the configured command and
+its installer was more useful in the hook task than resolving every
+symbol named `warning`. Do not treat either route as a substitute for
+running the required checks.
+
+Do not start Phase 8. This pilot does not justify a new cache, a persistent
+language server, or more renderer work. Before another comparison, preflight
+the interpreter **inside** a model-command sandbox, including subprocesses
+launched by tests, and make sure all arms can run the frozen verification
+suites. A follow-up should test selective routing against direct tools on
+tasks where caller identity or replay can change the result.
 
 ## Historical Phase 0–5 report
 
