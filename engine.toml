@@ -28,7 +28,7 @@ required = true
 
 [[rules]]
 id = "engine"
-paths = ["engine.toml", "llm/evidence-engine/*", "docs/tool-inventory.md"]
+paths = ["engine.toml", "llm/evidence-engine/*"]
 checks = ["engine"]
 
 [[rules]]
