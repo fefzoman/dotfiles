@@ -49,19 +49,88 @@ a safety fixture, not a third optimization target. No real infrastructure was us
   Keep `-v` for per-test verification. Don't add quiet flags to arbitrary runners.
 - **Recover rather than retry.** For an explicit RTK summary, use the emitted
   `rtk recall HASH`, or add `--full` if you need the complete stored record.
-  Use `--grep`, `--from` or `--lines` to narrow recovery. When storage, exact
-  stream fidelity or retention matters, capture required evidence in an
-  appropriately private artifact on the first invocation. RTK isn't redaction.
+  Use `--grep`, `--from` or `--lines` to narrow recovery. Even `--full` can
+  return normalized or truncated data, and expired records are unavailable.
+  When you need exact evidence, capture it in a private artifact on the first
+  invocation. RTK isn't redaction.
 
-To adopt, back up the affected profile files, close both clients and run
-`bash ai/install.sh --retrieval-only`. It refreshes guidance and removes only
-the managed Bash hook entries in the four profiles. It leaves old `RTK.md`
-files on disk, without importing them, and leaves unrelated hooks and
-permissions intact. Restart the clients and run `bash ai/smoke-test.sh`.
-The docs-only refresh does not remove hooks. User-, plugin- or project-managed
-rewrite hooks are outside this migration and should be reviewed separately.
-For rollback, restore the backed-up profile files; doing so can re-enable the
-known unsafe route. No live migration or rollback was performed here.
+## Adoption runbook (operator authorization required)
+
+The affected homes are `~/.codex`, `~/.codex-work`, `~/.claude` and
+`~/.claude-work`. Each still has one managed rewrite and an old RTK import.
+The two saved Codex command PATHs resolve RTK, Git, ripgrep and the expected
+child Python. No other RTK-named hook was found in these settings; this isn't
+a check of hooks from plugins, managed policy or every worktree.
+
+1. Close all four clients and their IDE sessions. In Bash, review the target
+   paths and any local edits before continuing; stop if a target, its contents
+   or an ancestor is a symlink. Take a private snapshot (it can contain secrets).
+   Only listed paths are included; a missing copy means the path was absent.
+
+   ```bash
+   (
+     set -e
+     umask 077
+     backup=$(mktemp -d "$HOME/.rtk-rollout.XXXXXX")
+     printf 'Backup: %s\n' "$backup"
+     printf '%s\n' .{codex,codex-work}/{AGENTS.md,config.toml,hooks.json} \
+       .{claude,claude-work}/{CLAUDE.md,settings.json} \
+       .{codex,codex-work,claude,claude-work}/skills/{navigation-retrieval,ui-engineering,code-retrieval} \
+       .config/dotfiles/ai-install.sh > "$backup/paths"
+     while IFS= read -r path; do
+       [[ -e "$HOME/$path" ]] || continue
+       mkdir -p "$backup/before/${path%/*}"
+       cp -pRP "$HOME/$path" "$backup/before/$path"
+     done < "$backup/paths"
+     touch "$backup/complete"
+   )
+   ```
+
+2. After the snapshot succeeds, run `bash ai/install.sh --retrieval-only` from
+   the repo root. Stop on a nonzero exit; don't proceed with a partial refresh.
+   This is the narrow install mode: it removes only the managed rewrite
+   entries, refreshes shared guidance, preserves unrelated hooks and permissions,
+   and puts `~/.local/bin` first in the saved Codex command PATHs without
+   dropping entries. Old `RTK.md` files are kept but not imported. Don't use
+   the full installer (which also sets permissions) or `--docs-only` (which
+   doesn't retire hooks) for this rollout.
+3. Open a new shell, run `bash ai/smoke-test.sh` from the repo root, and
+   confirm the four RTK hook-absence checks, policies, refreshed skills and
+   shell config pass. Treat any remaining failure separately. Start fresh
+   client sessions (`codex`, `codex-work`, `claude`, `claude-work`); don't
+   resume sessions with previously loaded settings. Review effective hooks for
+   project or plugin rewrites. A shell check of `git status` versus
+   `rtk git status` in a disposable repo checks CLI availability and distinct
+   output, not the live agent tool. With separate authorization for live agent
+   calls, run the same pair in each client/profile and check the tool's
+   executed command and output: plain Git is raw, explicit RTK runs once.
+
+If rollback is necessary, close the clients again. Set `backup` to the exact
+printed snapshot path. This moves the current copies aside rather than deleting
+them, restores the saved files (including local edits), and leaves originally
+absent paths absent. It doesn't remove the installer's separate legacy-skill
+backups or empty parent directories. Restart and check again. Rollback can
+restore the unsafe automatic routing; don't use it to run the benchmark.
+
+```bash
+(
+  set -eu
+  umask 077
+  backup="$HOME/.rtk-rollout.REPLACE_WITH_PRINTED_SUFFIX"
+  test -f "$backup/complete"
+  after=$(mktemp -d "$backup/after.XXXXXX")
+  while IFS= read -r path; do
+    if [[ -e "$HOME/$path" ]]; then
+      mkdir -p "$after/${path%/*}"
+      mv "$HOME/$path" "$after/$path"
+    fi
+    if [[ -e "$backup/before/$path" ]]; then
+      mkdir -p "$HOME/${path%/*}"
+      cp -pRP "$backup/before/$path" "$HOME/$path"
+    fi
+  done < "$backup/paths"
+)
+```
 
 ## F4A · Deterministic comparison
 
@@ -110,35 +179,59 @@ The final isolated client/installer unittest run passed 100 tests after an
 intermittent idle-checkpoint failure on an earlier run. The token-profiler,
 agent-feedback and smart-read suites also passed (27, 54 and 44 run
 respectively, with 3 smart-read skips). The live smoke test reported 71 passes
-and 18 failures for undeployed hooks, policies, skills and shell config,
-including a stale personal Codex md-to-html skill. No live profiles were
-changed to make smoke pass.
+and 18 failures, reproduced during closeout:
+
+| Classification | Count | Finding |
+|---|---:|---|
+| RTK migration pending | 17 | Four legacy hooks, four old policies with RTK imports, four old navigation-retrieval copies, four old UI-engineering setup pages referring to the import, and one old installed shell script. All changed files match the pre-migration copies. The narrow installer addresses these. |
+| Unrelated local artifact | 1 | Personal Codex md-to-html has an extra `scripts/__pycache__/convert.cpython-313.pyc`; its source files match. Left untouched. |
+| Runtime/environment or intermittent smoke failure | 0 | Startup, PATH and runtime checks passed. The earlier intermittent idle-checkpoint failure was in unittest, not live smoke. |
+
+The documented backup, install and restore procedure passed in four disposable
+homes: all 17 relevant smoke assertions passed after installation, and rollback
+restored the 23 tracked paths, including paths that originally didn't exist.
+No live profile was changed; the 17 migration checks are pending rollout.
 
 ## F4B · Model-boundary pilot (not run)
 
-If separately approved, run a matched Codex B/C pilot: three tasks (diagnose
-a chained test failure, verify a noisy passing suite with a warning, review a
-large exact Git patch) plus one compact config-edit control. Use two repetitions
-per arm (16 fresh sessions). Freeze isolated fixture trees, prompts, model,
-effort, runtime, skills, and permissions; rotate arm order and log cache
-conditions. Use only disposable inputs and existing authentication. Preflight
-effective hooks and child runtime without changing approvals. If one arm can't
-run under the same controls, report it blocked rather than changing them.
+All three arms use plain commands by default; automatic rewriting stays off.
+Only the output guidance changes:
+
+| Arm | Guidance |
+|---|---|
+| A | Ordinary raw command-output selection. Don't require verbose flags or prohibit normal bounded navigation. |
+| B | A plus explicit guidance to choose native concise output or field selection when it preserves the required evidence. |
+| C | B plus optional explicit RTK summaries for non-sensitive, human-facing output. Use recall if omitted evidence is needed; never run the operation again just to recover it. |
+
+If separately authorized, run two repetitions per arm (24 fresh sessions):
+diagnose a chained test failure, verify a noisy passing suite with a warning,
+triage Git status and review an exact patch, and make a compact config edit
+(negative control). The exact patch stays raw in every arm. Use identical
+task prompts and acceptance checks, fresh disposable copies of the same
+fixtures, and the same runtime, model, effort, permissions and navigation
+behavior. In the disposable profiles, put the arm-specific text in one place
+and remove overlapping output guidance from the shared baseline so A doesn't
+inherit B or C. Rotate arm order and record cache conditions. Preflight
+effective hooks and child runtime with existing authentication. If an arm
+can't run under the same controls, record it as blocked rather than changing them.
 
 After each run, read `token-profiler codex session SESSION_ID --json` from the
 pilot's local sessions. Record provider total/cached/uncached input, output,
 reported reasoning (not added again), model calls, and peak request context
 where available. Match tool use/results by ID in the same private transcript
-for invocation counts, recall requests, repeated original commands and
-delivered bytes; record elapsed wall time separately. Count unique incremental
+for invocation counts, recall requests, repeated original commands and bytes
+delivered at the tool boundary; record elapsed wall time separately. Count unique incremental
 usage or final cumulative usage, never both. Mark unavailable fields null with a
 reason. An independent checker, with answers outside agent context, scores the
 required diagnostics, patch or fix, scope and final-state verification. Publish
 only sanitized per-task and overall medians/ranges, with all-attempt and
-completed-only counts. Review correctness first; proposed efficiency gate is
-15% lower median input on noisy tasks, with no verification loss or more than
-10% median latency increase, and no additional work on the control. Local byte
-counts and RTK estimates are not provider tokens.
+completed-only counts. Compare B against A for the native guidance effect and
+C against B for incremental RTK benefit; C against A alone can't separate
+them. Count recall output in delivered bytes and don't force a recall or rerun
+just to exercise a metric. Review correctness first: the proposed efficiency
+gate for each step is 15% lower median input on noisy tasks, without
+verification loss, more than 10% median latency increase, or added work on
+the control. Local byte counts and RTK estimates are not provider tokens.
 
 **Adoption:** retire the managed automatic rewrites when ready to deploy.
 Use the native unittest output choice where appropriate; do not add custom

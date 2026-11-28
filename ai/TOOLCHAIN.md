@@ -14,7 +14,7 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 | Tool | Layer | Question | Effect |
 |---|---|---|---|
 | **Ponytail** | Solution policy | How much should we build? | Smaller implementations; fewer abstractions/dependencies/files |
-| **RTK** | Shell execution | How much terminal output does the model need? | Rewrites supported commands to compact equivalents |
+| **RTK** | Explicit shell utility | Would a human-facing summary suffice? | Compacts supported output when requested |
 | **Superpowers** | Implementation discipline | How do we implement and verify the change? | Conditional TDD, debugging, verification, and review skills |
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
@@ -37,7 +37,7 @@ flowchart TB
 
     agent <-->|"repo navigation"| code["Retrieval skill + smart-read"]
     agent <-->|"dependency docs"| docs["Version-matched official documentation"]
-    agent <-->|"edit, test, git"| shell["File tools + shell<br/>RTK compacts shell output"]
+    agent <-->|"edit, test, git"| shell["File tools + shell<br/>RTK is opt-in"]
 
     session["Hooks + checkpoints + pitstop<br/>guard context, save and resume"] -.-> agent
     agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
@@ -253,7 +253,7 @@ The installer sets `effortLevel = "medium"` in both Claude profiles and a top-le
 
 ### Investigation, output and waiting
 
-The agent selects what to retrieve; tools keep unnecessary text out of context. Use bounded shell reads and smart-read for code and passages, RTK for supported shell output, and explicit field selection for shell envelopes and equivalent MCP representations. Preserve distinct content, errors, warnings and resource links. Large logs stay local with bounded diagnostics and a recovery path. There is no model-based summarizer or universal tool-result rewrite hook.
+The agent selects what to retrieve; tools keep unnecessary text out of context. Use bounded shell reads and smart-read for code and passages, and explicit field selection for shell envelopes and equivalent MCP representations. Keep required source, configuration, patch and machine evidence exact. Use RTK explicitly only for human-facing summaries. Preserve distinct content, errors, warnings and resource links. Large logs stay local with bounded diagnostics and a recovery path. There is no model-based summarizer or universal tool-result rewrite hook.
 
 Running commands retain their native process/session IDs. Wait about 30 seconds with the client's native mechanism, increasing to 60 seconds when progress is unchanged while maintaining user updates; avoid separate sleeps and repeated log tails. Cancellation and final exit status remain part of verification. A new wait daemon is unnecessary.
 
@@ -288,7 +288,7 @@ defaults, hook installation, storage and limitations.
 
 Give the agent the symptom, expected behavior, and any known starting point or constraint. For example: “`GET /users` still returns soft-deleted accounts. Hide them from public listings without changing admin restore.” The policy supplies the workflow; the prompt doesn't need to prescribe tools.
 
-Suppose tracing shows that the list and export share a public query, while admin restore uses a separate lookup. Reuse the existing soft-delete filter in the public query rather than patching each route. Check that list and export still include active accounts and omit deleted ones. The caller trace tells you where to fix the bug and which checks to run; RTK keeps the output short, but doesn't decide which checks matter.
+Suppose tracing shows that the list and export share a public query, while admin restore uses a separate lookup. Reuse the existing soft-delete filter in the public query rather than patching each route. Check that list and export still include active accounts and omit deleted ones. The caller trace tells you where to fix the bug and which checks to run; a compact summary can't decide which checks matter.
 
 ## 9. Configuration ownership
 
@@ -308,20 +308,19 @@ Each piece has exactly one owner:
 
 Apply the retrieval-only migration with running agents closed, then start new sessions. Cached tools in an existing session do not disappear when persisted registrations are removed.
 
-Plugin scope is applied at installation for future sessions, not switched inside a live conversation. Platform plugin installation remains externally managed: the installer does not install missing plugins or enable disabled work selections. Use `codex-work` or `claude-work` for platform tasks once the plugin is installed there. Orca-managed account homes are not modified. Smoke checks verify personal scope, unique hook entries, policy imports and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
+Plugin scope is applied at installation for future sessions, not switched inside a live conversation. Platform plugin installation remains externally managed: the installer does not install missing plugins or enable disabled work selections. Use `codex-work` or `claude-work` for platform tasks once the plugin is installed there. Orca-managed account homes are not modified. Smoke checks verify personal scope, unique hook entries, policies and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
 
 ## 10. Hook coexistence
 
-Codex lifecycle hooks have distinct jobs: RTK rewrites supported Bash commands;
-read hints inspect Bash requests; idle hooks preserve
+Codex lifecycle hooks have distinct jobs: read hints inspect Bash requests; idle hooks preserve
 checkpoints; Ponytail carries its optional plugin procedures. Migration removes
-retired backend hooks and old documentation-MCP matchers while preserving other
+the managed RTK rewrites while preserving other
 commands, even in shared groups. Merge hooks rather than replacing user files,
 and review new or changed Codex hooks in `/hooks`.
 
 ## 11. `AGENTS.md`
 
-Describe behavior, not install manuals: use bounded source retrieval; version-matched official sources for unresolved API contracts; use RTK for supported commands; keep general plugin procedures opt-in; minimize context at the source. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context. If an installer adds a managed RTK block, preserve or reconcile it rather than deleting it.
+Describe behavior, not install manuals: use bounded source retrieval, version-matched official sources for unresolved API contracts, and native output selection before optional RTK summaries. Keep general plugin procedures opt-in. `ai/codex/__AGENTS.md` and `ai/claude/__AGENTS.md` stay short because every always-on line costs context.
 
 Both agent templates keep retrieval and correctness requirements while making general plugin procedures opt-in. Resolve conflicts in this order: explicit user requirements, applicable agent policy, then Superpowers defaults.
 

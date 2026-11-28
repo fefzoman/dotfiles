@@ -217,7 +217,8 @@ rtk discover --all --since 7     # missed filtering opportunities
 rtk gain --all --format json     # machine-readable savings
 ```
 
-See the [RTK audit and benchmark](ai/RTK.md) for tested limitations.
+See the [RTK audit and adoption runbook](ai/RTK.md) for backup, rollout,
+rollback, and tested recovery limits.
 
 ## Ponytail
 
@@ -327,14 +328,13 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 | `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
 | `~/.config/dotfiles/ai-install.sh` | Sourced Codex/Claude profiles, Codex `??` helper, and AI telemetry settings |
 | `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `ai/codex/__AGENTS.md` |
-| `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | RTK, read hints, idle checkpoints, and context-warning hooks |
+| `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | Read hints, idle checkpoints, and context-warning hooks |
 | `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `ai/claude/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |
 | `~/.tmux.conf` | Top status bar, mouse support, pane/window/session bindings |
-| `~/.codex/RTK.md`, `~/.codex-work/RTK.md` | Profile-specific RTK instructions imported by Codex policies |
-| `~/.claude/RTK.md`, `~/.claude-work/RTK.md` | Profile-specific RTK instructions and native command hooks for Claude |
+| `RTK.md` in existing Codex and Claude homes | Legacy instructions; preserved on disk but not imported after migration |
 | `~/.codex/config.toml`, `~/.codex-work/config.toml` | Codex profile settings, MCP servers, and Ponytail registration |
 | `~/.claude/settings.json`, `~/.claude-work/settings.json` | Claude hooks and profile settings |
 | `~/.claude/.claude.json`, `~/.claude-work/.claude.json` | Claude user-level MCP and plugin registration |

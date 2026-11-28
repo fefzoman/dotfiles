@@ -40,7 +40,9 @@ Never install tools, download models, or run embedding `smart-read index` withou
 Narrow paths first: `rg -m` caps matches per file. Use `-l` for filenames and
 check scope, file types and ignores before concluding there are no hits.
 Search rankings and clipped snippets are leads, not proof.
-Prefer native output controls (for example, omit `-v` from `python -m unittest`
-when success IDs are not required). Keep source, final diffs and machine output raw.
+Prefer native output controls when they answer the question: omit `-v` from
+`python -m unittest` when success IDs aren't needed, target search by path,
+use `git status --short` for an overview, or select the requested structured
+fields. Keep required source, config, final diffs and machine output exact.
 Use RTK explicitly for optional human-facing summaries; recover omitted output
 with the emitted `rtk recall` hint, not by rerunning. Never expose private evidence.
