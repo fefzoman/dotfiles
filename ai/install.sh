@@ -125,18 +125,6 @@ install_feedback_hooks() {
   done
 }
 
-retire_rtk() {
-  local profile
-  for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-    agent_config remove-rtk-hooks "$profile/hooks.json"
-  done
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    agent_config remove-rtk-hooks "$profile/settings.json"
-  done
-  agent_config archive-rtk-adapter "$HOME/.config/dotfiles/codex_rtk_hook.py" \
-    "$HOME"/.codex{,-work}/hooks.json "$HOME"/.claude{,-work}/settings.json
-}
-
 install_ponytail() {
   local claude_bin codex_bin profile
 
@@ -170,39 +158,6 @@ install_ponytail() {
       with_claude_profile "$profile" "$claude_bin" plugin update \
         --scope user --yes ponytail@ponytail --json >/dev/null
     echo "==> Ponytail installed for $profile"
-  done
-}
-
-install_superpowers() {
-  local claude_bin codex_bin profile
-
-  codex_bin="$(type -P codex)"
-  for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-    if CODEX_HOME="$profile" "$codex_bin" plugin list --json |
-      agent_config codex-plugin-enabled superpowers@openai-curated superpowers@superpowers-dev; then
-      echo "==> Superpowers already enabled for $profile"
-      continue
-    fi
-    CODEX_HOME="$profile" "$codex_bin" plugin marketplace add obra/superpowers --json >/dev/null || return
-    CODEX_HOME="$profile" "$codex_bin" plugin marketplace upgrade superpowers-dev --json >/dev/null || return
-    CODEX_HOME="$profile" "$codex_bin" plugin add superpowers@superpowers-dev --json >/dev/null || return
-    echo "==> Superpowers installed for $profile"
-  done
-
-  claude_bin="$(type -P claude)"
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    if with_claude_profile "$profile" "$claude_bin" plugin list --json |
-      agent_config claude-plugin-enabled superpowers@claude-plugins-official superpowers@superpowers-dev; then
-      echo "==> Superpowers already enabled for $profile"
-      continue
-    fi
-    with_claude_profile "$profile" "$claude_bin" plugin marketplace add \
-      anthropics/claude-plugins-official >/dev/null 2>&1 ||
-      with_claude_profile "$profile" "$claude_bin" plugin marketplace update \
-        claude-plugins-official >/dev/null || return
-    with_claude_profile "$profile" "$claude_bin" plugin install \
-      --scope user --yes superpowers@claude-plugins-official --json >/dev/null || return
-    echo "==> Superpowers installed for $profile"
   done
 }
 
@@ -381,7 +336,6 @@ echo "==> Installing global Codex and Claude instructions..."
 install_global_agents
 echo "==> Installing Codex command and compact-warning hooks..."
 install_codex_hooks
-retire_rtk
 echo "==> Installing Claude compact-warning status line..."
 install_claude_hook claude/claude_compact_statusline.py statusline
 echo "==> Installing idle compaction hooks..."
@@ -392,8 +346,6 @@ echo "==> Disabling Claude attribution and unused claude.ai connectors, trimming
 configure_claude_settings
 echo "==> Installing Ponytail for Codex and Claude profiles..."
 install_ponytail
-echo "==> Installing Superpowers for Codex and Claude profiles..."
-install_superpowers
 echo "==> Keeping platform plugins in work profiles; preserving work plugin selections..."
 scope_platform_plugins
 echo "==> Limiting startup context and making Superpowers opt-in..."
