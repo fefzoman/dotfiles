@@ -269,7 +269,7 @@ launched by tests, and make sure all arms can run the frozen verification
 suites. A follow-up should test selective routing against direct tools on
 tasks where caller identity or replay can change the result.
 
-## Selective follow-up (O5, prepared but not authorized)
+## Selective follow-up (O5)
 
 Compare **B2** (direct search, syntax and semantic tools; no engine) with
 **S** (the same tools and the selective navigation skill). Both use the
@@ -357,6 +357,84 @@ lower median uncached input on comparable complete complex tasks is a stretch
 goal, not a gate for a correctness/replay advantage. A small sample does not
 prove non-inferiority. Leave O6 deferred unless matched results identify a
 concrete bottleneck.
+
+### O5 matched results
+
+On November 28, 2026, B2 and S each ran T1, T3 and T5 three times
+(18 task executions, 24 model sessions). T2 and T4 were not sampled.
+Both arms used the frozen task revision above, instructions from `ae220ed`,
+Codex CLI 0.172.0, `gpt-6.2-sol` at high effort and Python 3.13.18. Only S
+had the engine installed from `ae220ed`; both arms used the same restricted
+command profile. Three task lanes ran concurrently when active,
+with a sequential, alternating arm order within each lane and a 1,200-second
+watchdog per session. Provider cache conditions were not controlled.
+
+Both uncounted agent-command smoke sessions passed nested Python, the
+compact-warning suite and both idle suites. S also passed installed doctor
+and a minimal investigation; optional Bash/SQL language servers and
+installed ranked range discovery were unavailable. The frozen engine suite
+passed independently in the same OS sandbox configuration. Live hooks
+were not exercised.
+
+| Task | Arm | Complete / attempts | Median uncached input (range) | Median wall seconds (range) |
+|---|---|---:|---:|---:|
+| T1: local | B2 | 3/3 | 31,980 (19,962–37,777) | 74.6 (73.9–85.5) |
+| T1: local | S | 3/3 | 29,859 (25,299–37,458) | 82.7 (57.4–85.1) |
+| T3: shared API | B2 | 3/3 | 44,741 (28,744–58,526) | 123.3 (114.0–128.6) |
+| T3: shared API | S | 3/3 | 38,336 (28,826–60,778) | 115.6 (111.9–123.2) |
+| T5: recovery | B2 | 2/3 | 63,550 (50,848–67,671) | 177.0 (171.3–233.4) |
+| T5: recovery | S | 3/3 | 50,249 (47,095–93,713) | 197.0 (181.3–223.0) |
+| All attempts | B2 | 8/9 | 44,741 (19,962–67,671) | 123.3 (73.9–233.4) |
+| All attempts | S | 9/9 | 38,336 (25,299–93,713) | 115.6 (57.4–223.0) |
+
+For complete attempts only, B2's pooled medians were 41,259 uncached input
+(19,962–67,671) and 118.6 seconds (73.9–177.0). Its two complete T5 attempts
+had medians of 65,611 uncached input (63,550–67,671) and 174.2 seconds
+(171.3–177.0). The remaining complete-only values are unchanged from the
+table. T5 combines both stages; setup and independent acceptance are excluded
+from task wall time. These small samples do not establish non-inferiority.
+
+All 18 edits were scope-clean, all passed the independent behavior probe,
+and all ran the required suites successfully in-agent on the final state.
+One B2 shared-API audit hit the known idle timestamp assertion and passed on
+its recorded retry. One B2 recovery audit failed a Codex idle assertion that
+expected exactly 1,620 seconds and observed 1,620.001; the same 21-test suite
+passed on a diagnostic rerun. The original recovery failure still counts
+against completeness. The [sanitized per-run results](evidence-selective-results.jsonl)
+retain those exits and record setup, acceptance and both recovery stages.
+Deduplicated usage agreed with the CLI and token-profiler in all 24 sessions.
+No incompatible-interpreter or `tomllib` startup errors were recorded.
+Repeated-source counts are a lower bound within each stage, not across handoffs.
+
+**Efficiency verdict: not validated.** S used 6.6% fewer median uncached
+tokens on T1 but took 10.9% longer, outside the agreed 10% latency gate. Neither
+arm invoked the engine in a counted run, and S performed no replay. The pilot
+shows that the selective arm stayed direct; differences in tokens and timing
+cannot establish an engine or replay advantage. It does not justify changing
+the renderer, caches, or language-server startup.
+
+### O6 first optimization
+
+The recovery task exposed duplicate verification, not an engine bottleneck.
+Three of six discovery-only stages (two S, one B2) ran all four required
+suites without editing the fixture, although known-good baseline checks had
+already run during preflight. Their test runners reported about 189 seconds
+of suite time in total. That sum is not end-to-end wall time or a prediction
+of savings: commands can overlap and useful targeted baseline tests still
+have a place.
+
+The shared skill now tells both clients to reuse valid baseline checks at an
+unchanged discovery-only handoff, unless a stage requirement or concrete gap
+calls for another run. Required post-edit checks still run on the final
+state. The change touches no policy, engine implementation, or runner.
+
+For an authorized follow-up, compare just the recovery task with and without
+that guidance. Tell both groups that the known-good baseline was checked.
+Count repeated full-suite runs before edits, measure actual tokens and wall
+time across both stages, and reject the change if final required-check
+coverage or independent acceptance worsens. This pilot predates the new
+guidance; it does not measure the change's savings. Do not change renderers,
+caches, or LSP startup without separate evidence.
 
 ## Historical Phase 0–5 report
 

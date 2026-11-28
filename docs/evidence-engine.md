@@ -307,11 +307,11 @@ behavior, not complete runtime caller coverage or model efficiency.
   Codex command PATHs; partial modes preserve saved profile settings. The
   engine rejects old Python before importing verification code. Verification
   still inherits allowlisted PATH and executes the exact reviewed argv.
-- [ ] **O1 — actual agent-command gate.** Disposable Codex 0.172.0
-  `workspace-write` OS sandbox smoke passed installed doctor, investigation,
-  nested Python and the frozen compact-warning and idle suites. This was
-  `codex sandbox`, not a model's command invocation. Agent-command delivery
-  and live hooks remain unexercised; use the [authorized preflight procedure](evidence-benchmark.md#authorization-and-run-controls).
+- [x] **O1 — actual agent-command gate.** After the preliminary OS sandbox
+  check, two authorized, uncounted Codex 0.172.0 sessions verified Python
+  3.13, nested bare Python and the frozen compact-warning and idle suites
+  inside the actual pilot agent command sandbox. The S smoke also passed
+  installed doctor and investigation. Live client hooks remain unexercised.
 - [x] **O2–O4 — workflow and safeguards.** Both clients receive the same
   direct-first routing, evidence reuse and completion guidance. Regression
   coverage includes omitted source, unchanged deltas, replay of refreshed
@@ -319,11 +319,11 @@ behavior, not complete runtime caller coverage or model efficiency.
   consumer and required broader checks. The historic localized quota seed
   failed before the one-file fix and passed after it, including the exact
   reset boundary. No application logic, CLI schema, or policy rules changed.
-- [x] **O5 — preparation only.** [B2/S fixtures and run controls](evidence-benchmark.md#selective-follow-up-o5-prepared-but-not-authorized)
-  reuse the pilot infrastructure. No model runs, so model-level efficiency
-  and routing adherence remain unvalidated.
-- [ ] **O6 — deferred** until matched benchmark evidence identifies a
-  concrete bottleneck.
+- [x] **O5 — matched follow-up.** The [matched B2/S results](evidence-benchmark.md#o5-matched-results)
+  report actual model outcomes separately from deterministic verification.
+- [x] **O6 — first targeted change.** Avoid repeating valid baseline
+  checks at unchanged discovery-only handoffs. Final-state verification
+  stays mandatory. [Measured cause and limits](evidence-benchmark.md#o6-first-optimization).
 
 **Deterministic checks.** Baseline: 125 `llm` tests (two optional Bash/SQL
 language-server cases skipped) and 29 Codex tests, exit 0. After edits,
@@ -339,3 +339,7 @@ were changed. The OS sandbox smoke used temporary profiles and kept all
 required suites executable; Bash/SQL providers and ranked range discovery
 were unavailable there and not required. No full networked installation
 or live profile update was performed.
+
+The O6 guidance change passed 27 engine tests and 29 installer/navigation
+tests (two optional language-server subtests skipped). These checks establish
+compatibility, not the model-level savings of the new instruction.

@@ -69,7 +69,11 @@ Never install tools, download models, or run embedding `smart-read index` withou
 Narrow paths first: `rg -m` caps matches per file, not globally. Use `-l` for filenames. Missing hits require checking scope, file types and ignore rules. Trace callers/tests before editing shared code; search rankings, graph neighbors, and clipped snippets are discovery evidence, not proof of complete references or behavior.
 
 Stop discovery when the behavior, affected callers, tests and material gaps are
-understood. Review the task-relative diff, including relevant untracked files,
+understood. At an unchanged, discovery-only handoff, reuse valid baseline
+checks. Rerun only when required at that stage or needed to resolve a concrete
+question; baseline results never replace final-state verification.
+
+Review the task-relative diff, including relevant untracked files,
 and run all applicable required checks, directly or via a reviewed engine
 policy (`verify --session SESSION --dry-run` first). Use `impact --session SESSION`
 when it adds value. A focused pass isn't a substitute for mandatory checks;
