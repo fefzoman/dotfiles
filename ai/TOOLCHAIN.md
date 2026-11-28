@@ -19,7 +19,7 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
-This repo installs the stack for personal and work profiles of Codex and Claude Code: smart-read as a shell CLI, Ponytail as a native plugin, RTK via Codex and Claude hooks. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
+This repo installs the stack for personal and work profiles of Codex and Claude Code: smart-read as a shell CLI, Ponytail as a native plugin, and RTK as an explicit shell CLI. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
 
 Two local safeguards complement them, neither runs `/compact` automatically:
 
@@ -125,13 +125,16 @@ confidential source to external queries.
 
 ## 6. RTK
 
-CLI proxy/filter that shrinks shell output **before it becomes model context**. Example: Codex wants `cargo test` → `PreToolUse` hook runs the RTK processor → executes `rtk cargo test` → compact, task-relevant output.
+RTK can shrink human-facing shell output, but changing a command before it runs
+can also change evidence and approval decisions. Both clients now leave shell
+commands alone. Use native bounds first (for example, omit `-v` from
+`python -m unittest` when successful test IDs aren't needed). Request RTK
+explicitly only when its summary is enough; keep sensitive or exact evidence raw.
 
-Verified with **Codex CLI 0.162.1 and RTK 0.49.0**: Codex supports `PreToolUse` rewrites for shell and unified-exec calls, matched as `Bash` with `tool_input.command`. RTK's `init --codex` installs `AGENTS.md`/`RTK.md` instructions only; it does not install a Codex hook. This repo's installer separately merges a Bash hook into both Codex profiles and installs `codex_rtk_hook.py`. The adapter uses `rtk hook claude` and adds the `permissionDecision: "allow"` field required by [Codex's hook contract](https://learn.chatgpt.com/docs/hooks#pretooluse). It changes the command, while Codex's normal permission and sandbox checks still apply.
-
-After installation, restart the shell. Review new or changed Codex hooks in `/hooks` for personal and work CLI sessions. Confirm a plain `git status` tool call executes as `rtk git status` before relying on automatic rewriting. Until then, manually prefix supported commands. `smoke-test.sh` checks configuration and the installed RTK processor's output contract, but cannot establish runtime trust. Force raw output with `RTK_DISABLED=1 <command>` (e.g. `RTK_DISABLED=1 git diff`); already-prefixed and unsupported commands pass through unchanged.
-
-**Impact:** advertised up to ~90% fewer Bash-output bytes for supported workflows — tool output, not total session tokens. Best on tests, builds, git, package managers, repetitive output. **Risk:** filtering can hide details for unusual debugging; rerun that command raw or narrow it.
+After an explicit filter, use the emitted `rtk recall HASH` hint. Add `--full`
+or use `--grep`/`--from`/`--lines` as needed; none reruns the command. Some
+filters store normalized, partial, or no evidence. If exact evidence is required,
+capture it on the first run. See the [capability audit and benchmark](RTK.md).
 
 ## 7. Context safeguards
 
@@ -293,7 +296,7 @@ Each piece has exactly one owner:
 
 | Piece | Owner | Mechanism |
 |---|---|---|
-| Agent policies | `ai/install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes; RTK imports added by `configure_rtk` |
+| Agent policies | `ai/install.sh` `install_global_agents` | `codex/__AGENTS.md` → both Codex homes; `claude/__AGENTS.md` → both Claude homes |
 | Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
 | Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
 | Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |

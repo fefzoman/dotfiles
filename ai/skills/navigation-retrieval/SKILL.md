@@ -40,5 +40,7 @@ Never install tools, download models, or run embedding `smart-read index` withou
 Narrow paths first: `rg -m` caps matches per file. Use `-l` for filenames and
 check scope, file types and ignores before concluding there are no hits.
 Search rankings and clipped snippets are leads, not proof.
-Prefix supported shell commands with RTK;
-fall back to installed tools if unavailable. Never expose secrets or private source.
+Prefer native output controls (for example, omit `-v` from `python -m unittest`
+when success IDs are not required). Keep source, final diffs and machine output raw.
+Use RTK explicitly for optional human-facing summaries; recover omitted output
+with the emitted `rtk recall` hint, not by rerunning. Never expose private evidence.

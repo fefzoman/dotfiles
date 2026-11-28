@@ -49,9 +49,18 @@ class AgentInstallationTests(unittest.TestCase):
                     (profile / "RTK.md").write_text("custom RTK guidance\n")
                     if agent == "codex":
                         (profile / "config.toml").write_text(original)
-                    agent_config.save(str(profile / ("hooks.json" if agent == "codex" else "settings.json")),
-                                      {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
-                                          {"type": "command", "command": "custom-check"}]}]}})
+                    obsolete = {"type": "command", "command": (
+                        'python3 "$HOME/.config/dotfiles/codex_rtk_hook.py"'
+                        if agent == "codex" else "rtk hook claude")}
+                    target = str(profile / ("hooks.json" if agent == "codex" else "settings.json"))
+                    settings = {"hooks": {"PreToolUse": [
+                        {"matcher": "Bash", "hooks": [obsolete, {"type": "command", "command": "custom-check"}]},
+                        {"matcher": "Bash", "hooks": [obsolete]},
+                    ]}}
+                    if agent == "claude":
+                        settings["permissions"] = {"deny": ["Bash(git status)"]}
+                    agent_config.save(target, settings)
+                    self.assertFalse(agent_config.rtk_hooks_absent(target))
             result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
                                     env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")},
                                     capture_output=True, text=True)
@@ -61,10 +70,8 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    reference = f"@{profile}/RTK.md" if agent == "codex" else "@RTK.md"
                     self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
-                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")),
-                                    str(profile / "RTK.md"), reference))
+                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
                     self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
                     self.assertFalse((profile / "skills/code-retrieval").exists())
                     backup, = profile.glob(".code-retrieval-backup.*/code-retrieval/SKILL.md")
@@ -85,10 +92,17 @@ class AgentInstallationTests(unittest.TestCase):
                     [str(binaries), *(entry for entry in saved_path if entry != str(binaries))])
                 self.assertEqual(agent_config.load_toml(str(home / name / "config.toml")), expected)
                 entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "hooks.json"))))
-                self.assertIn(("PreToolUse", "Bash", "command", "custom-check"), entries)
-            for name in (".claude", ".claude-work"):
-                entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "settings.json"))))
                 self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+            for name in (".claude", ".claude-work"):
+                settings = agent_config.load(str(home / name / "settings.json"))
+                entries = list(agent_config.hook_entries(settings))
+                self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+                self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
+            for target in (*home.glob(".codex*/hooks.json"), *home.glob(".claude*/settings.json")):
+                self.assertTrue(agent_config.rtk_hooks_absent(str(target)))
+                migrated = target.read_bytes()
+                agent_config.remove_rtk_hooks(str(target))
+                self.assertEqual(target.read_bytes(), migrated)
 
             smoke = subprocess.run(
                 ["bash", "-ec", 'source "$1"; test "$(command -v python3)" = "$HOME/.local/bin/python3"',
@@ -337,10 +351,9 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 for name in (f".{agent}", f".{agent}-work"):
                     profile = home / name
-                    reference = f"@{profile}/RTK.md" if agent == "codex" else "@RTK.md"
                     self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / agent / "__AGENTS.md"),
-                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")),
-                                    str(profile / "RTK.md"), reference))
+                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
+                    self.assertEqual((profile / "RTK.md").read_text(), "custom RTK guidance\n")
                     for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
                         self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                          (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())

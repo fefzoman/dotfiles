@@ -12,6 +12,7 @@ STATUSLINE = 'python3 "$HOME/.config/dotfiles/claude_compact_statusline.py"'
 CODEX_STATUSLINE = ["model-with-reasoning", "context-used", "used-tokens", "context-window-size", "five-hour-limit", "weekly-limit"]
 IDLE_COMPACT = 'python3 "$HOME/.config/dotfiles/idle_compact.py"'
 OBSOLETE_CODEX_HOOK = r"idle_compact\.py\"?\s+clear$"
+RTK_HOOKS = {'python3 "$HOME/.config/dotfiles/codex_rtk_hook.py"', "rtk hook claude"}
 READ_HINT = 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 CONTEXT_TRIM_ENV = {"CLAUDE_CODE_DISABLE_ARTIFACT": "1", "ENABLE_TOOL_SEARCH": "true"}
 CONTEXT_TRIM_SKILLS = {
@@ -101,6 +102,26 @@ def remove_legacy_hooks(target: str) -> None:
             del events[event]
 
     save(target, data)
+
+
+def remove_rtk_hooks(target: str) -> None:
+    data = load(target)
+    events = data.get("hooks", {})
+    groups = events.get("PreToolUse", [])
+    kept = []
+    for group in groups:
+        hooks = [hook for hook in group.get("hooks", [])
+                 if not is_rtk_hook("PreToolUse", group.get("matcher"), hook.get("type"), hook.get("command"))]
+        if hooks == group.get("hooks", []):
+            kept.append(group)
+        elif hooks:
+            kept.append({**group, "hooks": hooks})
+    if kept != groups:
+        if kept:
+            events["PreToolUse"] = kept
+        else:
+            del events["PreToolUse"]
+        save(target, data)
 
 
 def codex_hooks(target: str, required: str) -> None:
@@ -398,17 +419,11 @@ def context_efficient(agent: str, profile: str) -> bool:
 # Smoke-test checks.
 
 
-def policy_matches(source: str, target: str, rtk_file: str = "", rtk_reference: str = "") -> bool:
+def policy_matches(source: str, target: str) -> bool:
     target = Path(target)
     if not target.is_file():
         return False
-    actual = target.read_text(encoding="utf-8")
-    if rtk_file:
-        reference = rtk_reference or f"@{rtk_file}"
-        if not Path(rtk_file).is_file() or actual.count(reference) != 1:
-            return False
-        actual = actual.replace(reference, "")
-    return actual.strip() == Path(source).read_text(encoding="utf-8").strip()
+    return target.read_text(encoding="utf-8").strip() == Path(source).read_text(encoding="utf-8").strip()
 
 
 def codex_plugin_enabled(plugin_id: str = "ponytail@ponytail", *alternatives: str) -> bool:
@@ -424,6 +439,14 @@ def claude_plugin_enabled(plugin_id: str = "ponytail@ponytail", *alternatives: s
 
 def claude_hook_enabled(settings: str, command: str) -> bool:
     return any(entry[3] == command for entry in hook_entries(load(settings)))
+
+
+def is_rtk_hook(event, matcher, kind, command) -> bool:
+    return (event, matcher, kind) == ("PreToolUse", "Bash", "command") and command in RTK_HOOKS
+
+
+def rtk_hooks_absent(settings: str) -> bool:
+    return not any(is_rtk_hook(*entry) for entry in hook_entries(load(settings)))
 
 
 def statusline_enabled(settings: str) -> bool:
@@ -474,7 +497,7 @@ COMMANDS = {
     for command in (
         codex_shell_path, codex_hooks, remove_legacy_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution, scope_plugins,
         connectors, context_trim, context_efficiency, context_efficient, policy_matches, codex_plugin_enabled,
-        claude_plugin_enabled, claude_hook_enabled, statusline_enabled, attribution_disabled,
+        claude_plugin_enabled, claude_hook_enabled, remove_rtk_hooks, rtk_hooks_absent, statusline_enabled, attribution_disabled,
         context_trimmed, codex_rtk_path, codex_hooks_valid, hooks_unique, plugins_scoped,
     )
 }

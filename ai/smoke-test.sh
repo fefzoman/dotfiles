@@ -114,16 +114,14 @@ check "Sourcing AI configuration loads functions without running the installer" 
   _ "$HOME/.config/dotfiles/ai-install.sh"
 
 rtk_dir="$(dirname "$(command -v rtk)")"
-check "RTK produces valid Codex rewrites and respects bypasses" "RTK Codex hook contract is invalid" \
-  env PYTHONPATH="$SCRIPT_DIR/..${PYTHONPATH:+:$PYTHONPATH}" \
-  python -m unittest ai.codex.test_codex.CodexRtkHookTest
+check "RTK starts" "RTK failed to start" rtk --version
 for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-  check "Codex RTK and compact-warning hooks are configured in $profile" \
-    "Codex RTK or compact-warning hooks are invalid in $profile" \
+  check "Codex hooks are configured in $profile" "Codex hooks are invalid in $profile" \
     agent_config codex-hooks-valid "$SCRIPT_DIR/codex/codex-hooks.json" "$profile/hooks.json"
-  check "Codex policy and RTK import are valid in $profile" \
-    "Codex policy or RTK import is invalid in $profile" \
-    agent_config policy-matches "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md" "$profile/RTK.md"
+  check "Legacy RTK rewrite hook is absent in $profile" "Legacy RTK rewrite hook remains in $profile" \
+    agent_config rtk-hooks-absent "$profile/hooks.json"
+  check "Codex policy is valid in $profile" "Codex policy is invalid in $profile" \
+    agent_config policy-matches "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
   check "Codex compact base instructions are installed in $profile" "Codex compact base instructions are stale in $profile" \
     agent_config codex-model-instructions-valid "$profile/config.toml" "$SCRIPT_DIR/codex-model-instructions.md"
   check "Codex keeps the skills catalog and Superpowers opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
@@ -143,16 +141,15 @@ for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     warn "Claude compact-warning status line is not enabled in $profile"
   fi
 
-  check "Claude policy and RTK import are valid in $profile" \
-    "Claude policy or RTK import is invalid in $profile" \
-    agent_config policy-matches "$SCRIPT_DIR/claude/__AGENTS.md" "$profile/CLAUDE.md" "$profile/RTK.md" '@RTK.md'
+  check "Claude policy is valid in $profile" "Claude policy is invalid in $profile" \
+    agent_config policy-matches "$SCRIPT_DIR/claude/__AGENTS.md" "$profile/CLAUDE.md"
   check "Claude commit and PR attribution is disabled in $profile" \
     "Claude adds commit or PR attribution in $profile" \
     agent_config attribution-disabled "$profile/settings.json"
   check "Claude startup context is trimmed in $profile" "Claude startup context trim is missing in $profile" \
     agent_config context-trimmed "$profile/settings.json"
-  check "RTK command hook is enabled in $profile" "RTK command hook is missing in $profile" \
-    agent_config claude-hook-enabled "$profile/settings.json" "rtk hook claude"
+  check "Legacy RTK rewrite hook is absent in $profile" "Legacy RTK rewrite hook remains in $profile" \
+    agent_config rtk-hooks-absent "$profile/settings.json"
   for sub in arm guard end instructions; do
     check "Idle compaction $sub hook is enabled in $profile" "Idle compaction $sub hook is missing in $profile" \
       agent_config claude-hook-enabled "$profile/settings.json" \

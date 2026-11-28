@@ -203,27 +203,21 @@ installed under `~/.local`, so no Linuxbrew is required.
 
 ## RTK
 
-[RTK](https://github.com/rtk-ai/rtk) filters noisy shell-command output before
-it reaches Codex. Setup disables RTK telemetry, leaves custom filters untrusted,
-and installs RTK awareness instructions into both profiles:
-
-```text
-~/.codex/{AGENTS.md,RTK.md}
-~/.codex-work/{AGENTS.md,RTK.md}
-```
-
-`codex` defaults to `~/.codex`; `codex-work` uses
-`~/.codex-work`. Claude and Claude Work receive native RTK hooks in
-`~/.claude` and `~/.claude-work`. Restart the clients after activation so they
-load the instructions and hooks. Stable RTK currently integrates with Codex
-through instructions rather than a programmatic command hook. Useful commands:
+[RTK](https://github.com/rtk-ai/rtk) is an explicit option for human-facing
+summaries in Codex and Claude Code. The installer no longer registers automatic
+RTK rewrites: those could change exact output or the command presented for
+approval. Keep source, final diffs, pipelines, and machine output raw. If RTK
+prints a recovery hint, use it instead of rerunning the command.
 
 ```bash
 rtk gain                         # savings dashboard
-rtk gain --history               # recent rewritten commands
+rtk gain --history               # recent tracked commands
+rtk gain --recalls               # local recovery counters
 rtk discover --all --since 7     # missed filtering opportunities
 rtk gain --all --format json     # machine-readable savings
 ```
+
+See the [RTK audit and benchmark](ai/RTK.md) for tested limitations.
 
 ## Ponytail
 
@@ -254,16 +248,17 @@ bash ai/install.sh --retrieval-only
 
 This refreshes policies and retrieval skills across both clients' personal
 and work profiles. It puts `~/.local/bin` first in both saved Codex command
-PATHs without removing other entries. It preserves model, reasoning, permissions, RTK imports,
-and unrelated hooks. The old `code-retrieval` skill is moved to a
+PATHs without removing other entries. It retires the managed RTK rewrite hooks
+and stops importing the old RTK guidance (the file is kept). It preserves model,
+reasoning, permissions, and unrelated hooks. The old `code-retrieval` skill is moved to a
 `.code-retrieval-backup.*` directory in its profile. The retired checkpoint
 guide is backed up separately. The installer checks the saved command PATHs,
 nested Python, and the installed retrieval skill.
 Restart clients and shells afterward to load the new configuration.
 
 To refresh only the global policies (`AGENTS.md`/`CLAUDE.md`) and the
-`natural-article`/`navigation-retrieval` skills in all four profiles, keeping RTK
-imports and touching nothing else:
+`natural-article`/`navigation-retrieval` skills in all four profiles without
+changing hooks or runtime settings:
 
 ```bash
 bash ai/install.sh --docs-only

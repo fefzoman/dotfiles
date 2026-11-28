@@ -2,7 +2,7 @@
 
 ## Smart-read selection
 
-Run `search`, `status`, and `index` from the target Git repository, not a parent containing multiple repositories. `outline` works anywhere. Use RTK (for example, `rtk proxy smart-read ...`) when available; examples below show the underlying CLI.
+Run `search`, `status`, and `index` from the target Git repository, not a parent containing multiple repositories. `outline` works anywhere. Use its native bounds to keep results compact; leave machine output unfiltered.
 
 | Need | Command | Use |
 |---|---|---|

@@ -130,18 +130,17 @@ install_feedback_hooks() {
 }
 
 configure_rtk() {
-  local profile rtk_bin
+  rtk telemetry disable
+  remove_rtk_hooks
+}
 
-  rtk_bin="$(command -v rtk)"
-  RTK_TELEMETRY_DISABLED=1 "$rtk_bin" telemetry disable
+remove_rtk_hooks() {
+  local profile
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-    RTK_TELEMETRY_DISABLED=1 CODEX_HOME="$profile" \
-      "$rtk_bin" init -g --codex --no-trust-filters
-    agent_config codex-shell-path "$profile/config.toml" "$PATH"
+    agent_config remove-rtk-hooks "$profile/hooks.json"
   done
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    RTK_TELEMETRY_DISABLED=1 with_claude_profile "$profile" \
-      "$rtk_bin" init -g --agent claude --auto-patch --no-trust-filters
+    agent_config remove-rtk-hooks "$profile/settings.json"
   done
 }
 
@@ -219,16 +218,13 @@ install_global_agents() {
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
 
-  # Partial modes skip configure_rtk, so they restore its RTK import themselves.
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     mkdir -p "$profile"
     install -m 0644 "$SCRIPT_DIR/codex/__AGENTS.md" "$profile/AGENTS.md"
-    if [[ -n "${1:-}" && -f "$profile/RTK.md" ]]; then
-      printf '\n@%s/RTK.md\n' "$profile" >> "$profile/AGENTS.md"
-    fi
     if [[ -z "${1:-}" ]]; then
       install -m 0644 "$SCRIPT_DIR/codex-model-instructions.md" "$profile/model-instructions.md"
       agent_config codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
+      agent_config codex-shell-path "$profile/config.toml" "$PATH"
     elif [[ "$1" == --retrieval-only ]]; then
       agent_config codex-shell-path "$profile/config.toml" "$PATH" "$HOME/.local/bin"
     fi
@@ -236,9 +232,6 @@ install_global_agents() {
   for profile in "$HOME/.claude" "$HOME/.claude-work"; do
     mkdir -p "$profile/commands"
     install -m 0644 "$SCRIPT_DIR/claude/__AGENTS.md" "$profile/CLAUDE.md"
-    if [[ -n "${1:-}" && -f "$profile/RTK.md" ]]; then
-      printf '\n@RTK.md\n' >> "$profile/CLAUDE.md"
-    fi
     if [[ -z "${1:-}" ]]; then
       install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
     fi
@@ -300,8 +293,7 @@ install_codex_hooks() {
   local config_dir="$HOME/.config/dotfiles" profile
 
   mkdir -p "$config_dir"
-  install -m 0755 "$SCRIPT_DIR/codex/codex_compact_warning.py" "$SCRIPT_DIR/codex/codex_rtk_hook.py" \
-    "$config_dir/"
+  install -m 0755 "$SCRIPT_DIR/codex/codex_compact_warning.py" "$config_dir/"
   for profile in "$HOME/.codex" "$HOME/.codex-work"; do
     mkdir -p "$profile"
     agent_config codex-hooks "$profile/hooks.json" "$SCRIPT_DIR/codex/codex-hooks.json"
@@ -375,6 +367,7 @@ install_shell_config() {
 
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
+  remove_rtk_hooks
   install_global_agents --retrieval-only
   mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
