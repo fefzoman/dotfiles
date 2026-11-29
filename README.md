@@ -50,12 +50,10 @@ When executed it installs the tools; when sourced it only loads the AI
 environment, functions, and aliases. `activate.sh` runs the base installer,
 resets the shell to Bash, then installs the AI tooling.
 
-The installer leaves former `~/.codex-work` and `~/.claude-work` directories
-untouched. Review and transfer only the settings you still need. If the old
+The former `~/.codex-work` and `~/.claude-work` homes are no longer managed
+or read by token-profiler. The installer does not delete them. If the old
 installer disabled a plugin such as DLM, enable it in the default client if
-you still need it. Use `token-profiler codex --home "$HOME/.codex-work" sessions`
-to read old Codex transcripts, or use `token-profiler claude --home
-"$HOME/.claude-work" sessions` for Claude.
+you still need it.
 
 Restart Alacritty after installation. Existing tmux shells may also need to be
 restarted before they load the new Bash configuration.

@@ -1532,6 +1532,8 @@ def analyze_claude_session(
         subagent_root = path.with_suffix("") / "subagents"
         if subagent_root.is_dir():
             for subagent_path in sorted(subagent_root.rglob("*.jsonl")):
+                if is_retired_profile_path(subagent_path):
+                    continue
                 previous_end = parse_timestamp(report.ended_at)
                 subagent = analyze_claude_session(
                     subagent_path,
@@ -1566,11 +1568,23 @@ class Profile:
     home: Path
 
 
+def is_retired_profile_path(path: Path) -> bool:
+    home = Path.home()
+    real_home = Path(os.path.realpath(home))
+    absolute, resolved = Path(os.path.abspath(path)), Path(os.path.realpath(path))
+    return any(
+        absolute.is_relative_to(home / name) or resolved.is_relative_to(real_home / name)
+        for name in (".codex-work", ".claude-work")
+    )
+
+
 def profile_for(name: str, home: Path | None = None) -> Profile:
     if name not in {"codex", "claude"}:
         raise ValueError(f"Unknown profile: {name}")
-    configured_home = Path.home() / f".{name}"
-    return Profile(name=name, agent=name, home=(home or configured_home).expanduser())
+    directory = (home or Path.home() / f".{name}").expanduser()
+    if is_retired_profile_path(directory):
+        raise SystemExit("Retired work profile homes are not supported.")
+    return Profile(name=name, agent=name, home=directory)
 
 
 def profile_home_for_session(path: Path, agent: str) -> Path:
@@ -1593,11 +1607,11 @@ def discover_sessions(profile: Profile, include_archived: bool = False) -> list[
 
     paths: list[Path] = []
     for root in roots:
-        if root.exists():
+        if root.exists() and not is_retired_profile_path(root):
             discovered = root.rglob(pattern)
             if profile.agent == "claude":
                 discovered = (path for path in discovered if "subagents" not in path.parts)
-            paths.extend(discovered)
+            paths.extend(path for path in discovered if not path.is_symlink() or not is_retired_profile_path(path))
     return sorted(
         paths,
         key=lambda p: p.stat().st_mtime if p.exists() else 0,
@@ -1621,6 +1635,8 @@ def has_claude_reply(path: Path) -> bool:
 def resolve_session(value: str | None, profile: Profile, include_archived: bool = True) -> Path:
     if value:
         direct = Path(os.path.expanduser(value))
+        if is_retired_profile_path(direct):
+            raise SystemExit("Retired work profile transcripts are not supported.")
         if direct.exists():
             return direct
 

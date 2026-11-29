@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name("token-profiler")
@@ -680,11 +681,45 @@ class ClaudeSessionTest(unittest.TestCase):
             profile = token_profiler.profile_for(agent)
             self.assertEqual(profile.agent, agent)
             self.assertEqual(profile.home, Path.home() / f".{agent}")
-            legacy = Path.home() / f".{agent}-work"
-            args = token_profiler.build_parser().parse_args([agent, "--home", str(legacy), "sessions"])
-            self.assertEqual(token_profiler.profile_for(args.profile, args.home).home, legacy)
+            custom = Path.home() / "custom-agent-home"
+            args = token_profiler.build_parser().parse_args([agent, "--home", str(custom), "sessions"])
+            self.assertEqual(token_profiler.profile_for(args.profile, args.home).home, custom)
             with self.assertRaises(ValueError):
                 token_profiler.profile_for(f"{agent}-work")
+
+    def test_retired_work_homes_and_transcript_paths_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
+            home = Path(directory)
+            for agent, root in (("codex", "sessions"), ("claude", "projects")):
+                with self.subTest(agent=agent):
+                    retired = home / f".{agent}-work"
+                    transcript = retired / root / "rollout-test.jsonl"
+                    transcript.parent.mkdir(parents=True)
+                    transcript.touch()
+                    alias = home / f"{agent}-alias"
+                    alias.symlink_to(retired, target_is_directory=True)
+                    for source in (retired, retired / root, alias):
+                        with self.assertRaisesRegex(SystemExit, "Retired work profile homes"):
+                            token_profiler.main([agent, "--home", str(source), "sessions"])
+                    for source in (transcript, alias / root / transcript.name):
+                        with self.assertRaisesRegex(SystemExit, "Retired work profile transcripts"):
+                            token_profiler.main([agent, "session", str(source)])
+                    profile = token_profiler.profile_for(agent)
+                    linked_root = profile.home / root
+                    linked_root.parent.mkdir()
+                    linked_root.symlink_to(transcript.parent, target_is_directory=True)
+                    self.assertEqual(token_profiler.discover_sessions(profile), [])
+                    linked_root.unlink()
+                    linked_root.mkdir()
+                    (linked_root / transcript.name).symlink_to(transcript)
+                    self.assertEqual(token_profiler.discover_sessions(profile), [])
+                    if agent == "claude":
+                        parent = linked_root / "parent.jsonl"
+                        parent.touch()
+                        subagents = parent.with_suffix("") / "subagents"
+                        subagents.mkdir(parents=True)
+                        (subagents / transcript.name).symlink_to(transcript)
+                        self.assertEqual(token_profiler.analyze_claude_session(parent).subagent_sessions, 0)
 
     def test_claude_parent_includes_companion_subagent_usage(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -11,8 +11,8 @@ The required first subcommand selects the agent and its default home:
 | `codex` | `~/.codex` | `sessions/`, optionally `archived_sessions/` |
 | `claude` | `~/.claude` | `projects/` and companion subagents |
 
-Use `--home PATH` after the selector to read transcripts from a custom or
-former work home, for example `token-profiler claude --home "$HOME/.claude-work" short`.
+Use `--home PATH` after the selector to read transcripts from a custom home.
+The former `~/.codex-work` and `~/.claude-work` homes are not supported.
 
 ## Install
 
