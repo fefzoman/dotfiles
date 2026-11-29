@@ -1,11 +1,11 @@
-# Retrieval optimization: final results
+# Retrieval optimization and strict enforcement: research closeout
 
-**Keep configuration C. The comprehensive 20% input-token reduction target
-was not achieved.** In the repeated live study, C used 4.19% less total input
-and 17.22% fewer tool calls than A. It met the 15% tool-call target in that
-sample, but the benefit varied by task. E was rejected and F was inconclusive.
-The research is closed: neither policy belongs in an active profile, and no
-new policy or trial is planned.
+**Keep C for everyday retrieval. Keep Strict experimental.** C met the
+tool-call target in the original comparison, not the input-token target or
+the mandatory enforcement requirements. The strict boundary enforced
+supported contracts, but the M3 matched run failed. A later bound structural
+pair passed without establishing comprehensive compliance, efficiency or
+production readiness. M4 remains blocked. This research iteration is closed.
 
 ## Objective and retained implementation
 
@@ -63,6 +63,9 @@ standalone probes.
 | Model calls recorded by the profiler | 76 | 71 | 74 | −2.63% |
 | Completed tool calls | 151 | 129 | 125 | −17.22% |
 | Visible retrieval bytes | 89,395 | 52,302 | 48,181 | −46.10% |
+
+Total CLI process time was 343.82 s for A and 316.71 s for C (−7.89%).
+These are sampled process times, not an end-to-end deployment measure.
 
 A → B (policy and skill) saved 6.93% input and 14.57% of tool calls.
 B → C (CLI) increased total input 2.94% while reducing tool calls 3.10%
@@ -135,6 +138,76 @@ descriptive. Do not pool different periods as matched controls or generalize
 to other repos, model settings or Claude live behavior. This is not evidence
 of guaranteed semantic policy compliance or universal optimization.
 
+## Strict milestones and measured results
+
+Strict isolates the repository from the Codex agent in disposable containers.
+A trusted launcher selects the immutable task contract and fixture revision.
+Only typed, budgeted retrieval can cross the source boundary. The backend
+route is fixed, and the external gate checks private, session-bound receipts
+and a separate correctness oracle. Binding fixes the required operation's
+arguments; it does not authorize arbitrary follow-up ranges.
+
+| Milestone | Disposition |
+|---|---|
+| [M0: execution isolation](STRICT-RETRIEVAL-M0.md) | Passed in the pinned Docker/Codex environment using the container-scoped seccomp delta (`b6c35e2`). No change to normal sandbox settings. |
+| [M1](STRICT-RETRIEVAL-M1.md) and [M2](STRICT-RETRIEVAL-M2.md) | Implemented and mechanically verified: fixed routes, read-only contracts, bounded evidence and fail-closed validation. |
+| [Frozen M3](STRICT-RETRIEVAL-M3.md) (`04059b4`) | Native range integration calibration passed. The matched run stopped after four of ten sessions: the accepted range pair cost 30.9% more total input than C with the same native call count; the attempted structural pair cost 47.0% more input and failed the external completion gate despite a correct answer. No comprehensive accepted efficiency comparison. |
+| [Contract-bound candidate](STRICT-RETRIEVAL-M3-ANALYSIS.md) (`493727d`) | Credential-free measurement: 831 → 541 local contract-instruction and tool-schema tokens across five tasks (−34.9%). This is not a provider-usage measurement. |
+| [Bound structural validation](STRICT-RETRIEVAL-M3-BOUND.md) (runner `5ce1d8d`, report `5d9dbf7`) | Both authorized sessions passed. Strict: 43,945 total input tokens versus C's 37,584 (+16.9%), four versus three model responses (+33.3%), two versus four native tool calls (−50%), and +27.4% CLI time. Both answers and external checks passed. Strict had two valid session-bound receipts, zero rejected retrieval operations and no observed unauthorized retrieval. |
+| M4 and deployment | Editing/verification enforcement not established; M4 blocked; Strict deployment not approved. |
+
+The A–F research, frozen M3 and bound pair are separate experiments. There
+is no matched Strict-to-A comparison. Provider cache state was uncontrolled;
+do not attribute its variation to the architecture. Serialized MCP evidence
+and shell retrieval output are different formats, not equivalent source-only
+byte counts. Recorded response usage does not establish tool-to-response
+associations.
+
+## Final acceptance matrix
+
+| Requirement | Final status |
+|---|---|
+| At least 20% total input-token reduction against A | C missed it (−4.19%); B saved more than C (−6.93%) but also missed it. Unverified for Strict. |
+| At least 15% native tool-call reduction against A | C met it in the original sample (−17.22%). Unverified for Strict. |
+| Guaranteed retrieval-policy compliance | Demonstrated for supported formal contracts within the tested isolation boundary, not universally or by C. Remains mandatory. |
+| Deterministic backend selection | Demonstrated within supported contracts after a trusted task is selected; remains mandatory. |
+| Deterministic required-operation arguments | Demonstrated by contract binding; supplementary reads still require validation. |
+| Prevention of unauthorized retrieval | No successful bypass observed in the tested scope; rejected attempts can still occur. |
+| Reliable compliant task execution | Partially demonstrated. Rejecting a completion without valid receipts is not the same as guaranteeing that the task completes. |
+| Correctness preservation | Demonstrated for successful tested tasks; no regression observed in the original C correctness and required-verification sample. Not universal semantic correctness. |
+| Editing and verification enforcement | Not established. The original edit trials checked outcomes, not mechanical enforcement; M4 remains blocked. |
+| Production readiness | Not achieved; no Strict deployment approved. |
+
+A trusted task classification is a precondition. A fixed backend and exact
+arguments prove how an accepted operation ran, not that a natural-language
+request was classified correctly or that its evidence is semantically
+complete. This proof covers synthetic immutable fixtures and standard Codex
+in a pinned environment, not arbitrary repositories, dynamic callers,
+Claude Strict, editing, or a compromised host or backend.
+
+## Deferred work: reduce cumulative input
+
+The principal observed cost is input accumulated across completed model
+responses, not just retrieval call count or individual payload size. The
+bound pair halved tool calls yet completed one more model response and used
+more total input. A credible future investigation should prioritize:
+
+1. Deterministic evidence consolidation.
+2. Fewer unnecessary model-response rounds.
+3. One contract-authorized operation for a structural match and its enclosing context.
+4. Eliminating invalid supplementary range combinations.
+5. Compact MCP serialization that preserves exact source and locations.
+
+The most concrete candidate is returning the structural match and its
+authorized enclosing function together. Before any new live work, a trusted
+contract would need to authorize the combined scope, define deterministic
+selection, enforce output budgets, preserve source isolation and issue valid
+private receipts. Independent correctness checks and offline evidence would
+need to show that it avoids an otherwise necessary retrieval call. That would
+not prove it removes a model response. No design or implementation was
+started; do not resume without separate authorization and evidence of a
+mechanism that preserves the mandatory guarantees.
+
 ## Installation boundary and archived evidence
 
 For retrieval instructions the normal installer copies the shared C policy
@@ -145,9 +218,11 @@ benchmark profiles unless separately enabled. E is available only through
 explicit benchmark selection. F was copied into a disposable profile by the
 archived pilot launcher and is not an installable arm. The benchmark requires
 explicit live authorization and does not run during normal startup. Neither
-F nor E was installed into either active home during the study.
+F nor E was installed into either active home during the study. Strict
+runners are not installer or startup inputs. The scoped seccomp profile is
+passed explicitly to disposable probes and never applied to ordinary sessions.
 
-At finalization, a read-only check of the default Codex and Claude profiles
+At the original A–F closeout, a read-only check of the default Codex and Claude profiles
 found the shared C policy and navigation reference installed, Smart Read
 0.2.0.dev0 exposing the lexical default and explicit expansion, and the
 retrieval guard off and intentionally unregistered in both profiles.
@@ -166,6 +241,35 @@ evidence, with a SHA-256 manifest. Original basenames preserve cross-links;
 older native exports are private, and calibration/C/F exports are sanitized.
 The archive is not an install input, is not checked in, and contains no
 login cache. See the [benchmark runbook](TOOLCHAIN.md#retrieval-benchmarks)
-for the preserved reproduction procedure and the [original plan](../plan.md)
-for historical offline and native fixture details. No rerun is needed to
-close the research.
+for preserved reproduction procedures and `git show 62def2c:plan.md` for
+the original offline and native fixture plan. No live rerun is needed.
+
+## Closeout verification
+
+Repository verification was credential-free. The A–D offline replay,
+scripted Codex and Claude hook probes, Docker M0–M2 regressions, bound
+M3 preflight and offline specialization suite passed. The pinned image
+(`f336d01d84fa`, ARM64) and scoped profile were used only in disposable
+tests. The strict toolchain smoke passed all 50 checks. The six unittest
+suites ran 241 tests with three optional skips and no failures;
+pytest-only cases were not run because pytest was not installed. The
+archived SHA-256 manifest verified. No live inference, new benchmark
+session, profile installation, or change to a frozen implementation was
+part of this closeout.
+
+The old hook probes are not Strict tests: Codex covered registration and
+rollback without trust, and the scripted Claude probe confirmed that a
+malformed optional guard policy failed open. The guard is not the strict
+enforcement boundary.
+
+**Installed state, checked read-only on 2026-11-29:** the default Codex
+and Claude homes matched the C policy and optional navigation skill.
+The selected Codex home override matched C's policy but its navigation
+skill did not match the checkout. The guard was off, with telemetry off,
+and unregistered in all checked homes. None of the inspected user
+configuration files selected the Strict endpoint or scoped seccomp profile.
+The installed Smart Read CLI advertised the lexical default and explicit
+output budgets; installed `token-profiler` matched the checkout, and
+installed `agent-feedback scan` now exposes `--exec-trace`. These checks
+do not attest to every project override or to what a running session
+already loaded.

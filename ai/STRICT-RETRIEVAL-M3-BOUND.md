@@ -140,3 +140,5 @@ python3 -B ai/hooks/strict_m3.py --bound-structural --live --max-sessions 2 \
 
 See the [frozen M3 report](STRICT-RETRIEVAL-M3.md) and
 [offline failure analysis](STRICT-RETRIEVAL-M3-ANALYSIS.md) for the earlier evidence.
+The [research closeout](RETRIEVAL-RESEARCH.md#final-acceptance-matrix) records
+the final requirement status without changing this pair's result.

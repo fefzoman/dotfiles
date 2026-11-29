@@ -1,11 +1,14 @@
 # Strict retrieval M0: scoped Docker feasibility
 
-**M0 PASS for the pinned, credential-free synthetic scope. M1 has not
-started.** A container-scoped seccomp delta lets standard Codex run both
+**M0 PASS for the pinned, credential-free synthetic scope.** A
+container-scoped seccomp delta lets standard Codex run both
 native sandbox profiles. A separate container holds the only copy of the
 synthetic Git fixture. Codex reached one formally authorized line through
 native streamable HTTP MCP, and the trusted test runner rejected completion
 without the matching private receipt.
+
+This report records the M0 gate. See the [research closeout](RETRIEVAL-RESEARCH.md)
+for the later milestones and deployment decision.
 
 ## What blocked the native sandbox
 

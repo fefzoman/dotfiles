@@ -20,7 +20,12 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
-This repo installs the stack for the default Codex and Claude Code homes: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; `agent-feedback` analyzes transcripts and native execution exports offline and also supports opt-in, metadata-only hook diagnostics. The recommended retrieval configuration is C (compact policy, bounded CLI defaults, retrieval guard off). This is a repository configuration recommendation, not a statement that the active homes have been updated. The comprehensive token-reduction target was not met; see [Measured impact and limitations](#14-measured-impact-and-limitations).
+This repo installs the stack for the default Codex and Claude Code homes:
+Smart Read as a shell CLI and Ponytail as a native plugin. For everyday
+retrieval, use configuration C. The isolated Strict implementation is a
+separate Codex research harness, not an installed profile. See
+[Local code retrieval](#4-local-code-retrieval) and the
+[research closeout](RETRIEVAL-RESEARCH.md).
 
 Two local safeguards complement them, neither runs `/compact` automatically:
 
@@ -95,8 +100,15 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 
 ## 4. Local code retrieval
 
-The mandatory shared policy routes discovery without a skill preflight. Consult
-[navigation-retrieval](skills/navigation-retrieval/SKILL.md) for unfamiliar cases.
+### Everyday retrieval: Configuration C
+
+C uses compact [mandatory routing instructions](__AGENTS.md), deterministic
+bounded CLI defaults, native retrieval tools and no retrieval-guard hooks.
+Consult the optional [navigation-retrieval](skills/navigation-retrieval/SKILL.md)
+skill for unfamiliar cases. Use `token-profiler` and `agent-feedback` for
+offline diagnostics. C is the repository recommendation, not a guarantee of
+what is installed or running. Semantic tool selection and compliance remain
+instruction-dependent; C does not provide a retrieval enforcement boundary.
 
 | Retrieval need | Preferred route |
 |---|---|
@@ -128,6 +140,20 @@ for material gaps. These are behavioral instructions, not runtime guarantees.
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. A repository cache lock can reject overlapping searches; a cold-cache collision was observed in the original B pilot. Sequence searches sharing the same cold cache. Ordinary lexical cache refresh during search is not vector indexing.
 - Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
+
+### Experimental strict retrieval
+
+Strict keeps the synthetic repository in a separate disposable backend.
+The launcher selects a trusted, immutable task contract. The contract
+controls the exposed capabilities, binds required arguments in the bound
+variant, and selects a fixed backend for each operation. The external gate
+requires private session-bound receipts and an independent correct answer.
+A denied operation cannot disclose source, but the model can still attempt
+one or fail to complete. This is mechanical enforcement for supported
+formal contracts, not semantic classification or guaranteed task success.
+The harness and its scoped Docker seccomp profile require explicit selection.
+They are not installed or applied to ordinary sessions. Do not deploy Strict.
+See the [design and trust boundary](../STRICT-RETRIEVAL-DESIGN.md).
 
 ### Retrieval guard
 
@@ -301,20 +327,9 @@ profile from a backup if it has newer unrelated edits.
 
 ### Retrieval benchmarks
 
-The [final retrieval research report](RETRIEVAL-RESEARCH.md) records the
-completed studies and recommends C for its bounded defaults and demonstrated
-tool-call savings, not because it met every target. Across 36 matched comparative
-sessions, C reduced total input by 4.19% (target 20%, missed) and completed tool
-calls by 17.22% (target 15%, met in this sample) versus A. B reduced total input
-by 6.93%, more than C in that sample. Correctness and required verification were
-preserved in the audited fixtures. Appropriate tool selection and avoidance of
-unnecessary reads remain mixed. See [Measured impact and limitations](#14-measured-impact-and-limitations).
-
-The 62 live Codex sessions comprise the original 43-session study, eight C/E
-trials, one calibration and ten C/F trials. No comparable live Claude study was
-reported. The commands below are preserved for reproducibility, not a request
-to run more trials. Research is closed unless a new evidenced mechanism warrants
-an explicitly authorized experiment.
+The [research closeout](RETRIEVAL-RESEARCH.md) keeps A–F, frozen Strict M3
+and the bound validation separate. The runbook preserves the harnesses for
+reproduction, not permission to start sessions. The iteration is closed.
 
 ```bash
 python ai/hooks/benchmark.py
@@ -347,11 +362,16 @@ Run `python3 -B ai/hooks/strict_m2.py` for the [M2 read-only contract
 suite](STRICT-RETRIEVAL-M2.md). It reuses the historical fixture generator
 and expected answers without starting any live trial.
 
-The [M3 report](STRICT-RETRIEVAL-M3.md) records the first live gate failure
-and provides the credential-free egress check. A new calibration or live
-batch requires explicit authorization; do not run it as a smoke test.
+For credential-free egress and native MCP checks, run
+`python3 -B ai/hooks/strict_m3.py --bound-structural --encoding-cache "$ENCODING_CACHE_FILE"`.
+The [M3 reports](STRICT-RETRIEVAL-M3.md) identify the pinned encoding cache;
+the [offline comparison](STRICT-RETRIEVAL-M3-ANALYSIS.md) has its own runner.
+Do not add `--live` to a smoke test.
 
-#### Containerized Codex A/B/C pilot
+#### Archived containerized Codex A/B/C pilot
+
+These commands document the historical procedure. They are not routine
+checks or authorization to build an image, create a login, or run a batch.
 
 Build from a separate checkout so untracked files stay out of the build
 context and the pinned baseline remains available. The ARM64 image uses the
@@ -412,16 +432,13 @@ docker run --rm --init \
   ' > "$results/pilot.jsonl" 2> "$results/pilot.stderr"
 ```
 
-Treat the three-session pilot as a smoke test. Once it passes and subscription
-capacity permits, use a fresh results directory for each batch. For compliance,
-select C only (in both harness invocations) and select `range`, `identifier`,
-`behavior`, `syntax`, `alias`, `wiring`, `shared` and `verification` with one
-repeat and `--max-sessions 8`. For an initial comparison, repeat `behavior`,
-`syntax`, `shared` and `verification` across A/B/C three times each
-(`--max-sessions 36`); stop on subscription exhaustion. Keep the same model,
-effort, seed and permissions. Remove the separate login volume when done.
+The three-session pilot was a historical live smoke, not a routine check.
+The original comparison repeated `behavior`, `syntax`, `shared` and
+`verification` across A/B/C three times each (`--max-sessions 36`). Model,
+effort, seed and permissions are part of those archived procedures. Do not
+start another batch or prepare a login as part of this closeout.
 
-#### Experimental execution boundaries
+#### Archived policy variants
 
 E was rejected and is kept only as an explicit benchmark arm (`--arm E`).
 F was inconclusive; its one-sentence diff and disposable launch procedure
@@ -429,9 +446,11 @@ are archived with the evidence. Neither belongs in an active profile.
 The optional `syntax-ambiguous` and `alias-ambiguous` tasks add decoys;
 the original tasks keep their fixtures.
 
-#### Claude live trials
+#### Archived Claude runner interface
 
-Claude uses a new directory and its native batch ceiling:
+The historical harness exposes a separate Claude path with a native batch
+ceiling. This documents its interface, not a completed comparison or a
+Strict implementation for Claude:
 
 ```bash
 python ai/hooks/benchmark.py --prepare /absolute/new-claude-trial --agent claude
@@ -763,38 +782,18 @@ are not additive. There is no centralized retrieval dispatcher.
 
 ### Final retrieval research decision
 
-| Arm | Intervention | Result and disposition |
-|---|---|---|
-| A | Original policy, skill and CLI | Pinned baseline |
-| B | Compact mandatory routing and optional reference; original CLI | 6.93% less total input and 14.57% fewer completed tool calls versus A |
-| C | B plus CLI-owned defaults | 4.19% less total input and 17.22% fewer completed tool calls versus A; recommended configuration, not full acceptance |
-| D | C plus optional R04 Bash pre-hook | Hook process p95 51.42–90.59 ms versus 30 ms target; disabled by default; no comparable live efficiency trial |
-| E | C plus stronger execution-boundary policy | Eight-session pilot: 13.62% less combined input, but behavior input rose 0.77% and unnecessary full-worker reads did not decline; rejected |
-| F | C plus one read-only stopping sentence | Ten-session pilot: 6.62% less read-only input, one fewer response, but inconsistent paired results and 4.72% more overall input; inconclusive, archived |
+Keep C for ordinary use. In the original matched A/B/C comparison C met
+the 15% tool-call target, missed the 20% input-token target, and did not
+establish policy compliance. E was rejected; F was inconclusive. Neither
+belongs in an active profile.
 
-The A/B/C figures come from the 36 matched comparative sessions (12 per arm),
-excluding pilot and standalone trials. E and F use separate matched pilots against
-C; do not chain their percentages or compare separate periods as matched controls.
-
-| C versus A | Observed result | Acceptance |
-|---|---|---|
-| Total input tokens | 1,583,857 → 1,517,445 (−4.19%) | 20% reduction target missed |
-| Completed native tool calls | 151 → 125 (−17.22%) | 15% reduction target met in sample |
-| Visible retrieval bytes | 89,395 → 48,181 (−46.10%) | Output reduced; not equivalent to model-token savings |
-| Uncached input tokens | 140,785 → 115,333 (−18.08%) | Provider cache state uncontrolled |
-| Completed model calls | 76 → 74 (−2.63%) | Limited reduction |
-| Total CLI process time | 343.82 s → 316.71 s (−7.89%) | Sample aggregate; not an end-to-end deployment SLA |
-| Correctness and required verification | No observed regression after corrected scoring and manual review | Preserved in tested fixtures |
-| Appropriate tool selection and unnecessary reads | Mixed; full-worker reads increased from 3 to 6 | Reliable policy compliance not established |
-
-The mandatory policy fell from 1,025 to 1,000 static `o200k_base` tokens. Default
-long-fixture output fell from 8,349 to 3,827 bytes (54.2%); explicit hybrid replay
-was preserved. The isolated deployment rehearsal reached 50/50 strict checks
-and restored its pre-install 44/50 state on rollback. These are packaging and CLI
-measurements, not evidence of production session savings or current active-home
-state. B produced greater total-input reduction than C in the original sample;
-C is preferred for its deterministic output bounds and demonstrated call savings.
-Neither meets the comprehensive acceptance criteria.
+M0 passed in the pinned environment; M1–M2 were implemented and
+mechanically verified. The M3 native calibration passed, but the matched
+M3 acceptance failed. The later two-session contract-bound structural
+validation passed without reversing that decision. **M4 remains blocked
+and Strict deployment is not approved.** The
+[research closeout](RETRIEVAL-RESEARCH.md#final-acceptance-matrix) holds the
+measurements, acceptance matrix and deferred work.
 
 ### Enforcement boundaries
 
@@ -803,16 +802,17 @@ Neither meets the comprehensive acceptance criteria.
 | CLI default lexical mode and snippet budget | Deterministic within smart-read; explicit modes and expansion preserved |
 | No implicit vector indexing | CLI-owned behavior; ordinary lexical cache refresh is allowed |
 | Unauthorized indexing commands | Optional R04 covers recognized static calls only; off in C, not a security boundary |
-| Tool selection, stopping, bounded native reads and evidence reuse | Model-dependent; no guarantee of semantic compliance |
-| Caller tracing and required verification | Policy requirements, evaluated against actual task evidence |
+| C tool selection, stopping, bounded native reads and evidence reuse | Model-dependent; no guarantee of semantic compliance |
+| Strict accepted retrieval and completion | Contract, fixed route, bounded output, private receipts and separate correctness check; no guarantee of correct semantic classification or successful completion |
+| Caller tracing and required verification | Policy requirements evaluated against task evidence; Strict editing and verification enforcement not established |
 | Token consumption | Depends on model response count and context as well as retrieval output; smaller output or fewer tool actions alone is insufficient |
 
 The experiments are preliminary, use small synthetic fixtures and uncontrolled
 provider caching, and do not establish live Claude performance. Exact native
 action-to-response attribution and interactive approval/retry counts were not
 available. No further policy revisions or benchmark expansion are recommended
-without a new, evidenced mechanism. Retain the diagnostics and evaluate real
-engineering tasks. See [RETRIEVAL-RESEARCH.md](RETRIEVAL-RESEARCH.md) for the
+without a separately authorized mechanism that addresses model-response
+overhead and preserves the enforcement guarantees. See [RETRIEVAL-RESEARCH.md](RETRIEVAL-RESEARCH.md) for the
 historical study and audit details.
 
 ## 15. What to measure

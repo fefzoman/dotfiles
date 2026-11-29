@@ -222,6 +222,15 @@ Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 
 ## Retrieval and policy refresh
 
+Use [configuration C](ai/TOOLCHAIN.md#4-local-code-retrieval) for everyday
+retrieval: compact mandatory instructions, bounded Smart Read defaults,
+native tools and the optional navigation skill. Tool selection remains
+instruction-dependent; C does not guarantee retrieval-policy compliance.
+The [experimental Strict harness](ai/TOOLCHAIN.md#experimental-strict-retrieval)
+is not installed by normal setup, and its scoped Docker profile is not
+applied to ordinary sessions. See the
+[research closeout](ai/RETRIEVAL-RESEARCH.md) for the acceptance decision.
+
 The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
 for text matches. Use ast-grep when syntax matters, such as finding calls or
 nesting, and smart-read to find code by behavior or outline a file. For symbol
