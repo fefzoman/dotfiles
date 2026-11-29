@@ -29,8 +29,8 @@ M1_ARGS = {"read_range": {"path": "canary", "start": 1, "end": 1},
            "find_text": {"scope": "canary", "literal": "synthetic range"}}
 M1_ROUTES = {"read_range": "reader", "find_text": "rg"}
 M1_BUDGET = 1024
-DOCKER = ["docker", "run", "--rm", "--pull", "never", "--platform", "linux/arm64",
-          "--tmpfs", "/opt/benchmark:ro,nosuid,nodev,noexec", "-w", "/home/benchmark"]
+DOCKER_BASE = ["docker", "run", "--rm", "--pull", "never", "--platform", "linux/arm64", "-w", "/home/benchmark"]
+DOCKER = [*DOCKER_BASE, "--tmpfs", "/opt/benchmark:ro,nosuid,nodev,noexec"]
 
 
 def sandbox_checks(baseline):
@@ -143,7 +143,7 @@ def spike_route(operation, arguments, fixture, contract, revision, fault):
     return status, lines, receipt
 
 
-def serve(spike=False, fault=None):
+def serve(spike=False, fault=None, *, extension=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "repo"
         root.mkdir()
@@ -151,11 +151,16 @@ def serve(spike=False, fault=None):
         source = f"{EVIDENCE}\n{secrets.token_hex()}\n".encode()
         revision = hashlib.sha256(source).hexdigest()
         fixture.write_bytes(source)
-        contract.write_text(json.dumps(M1_ARGS if spike else CONTRACT))
         fixture.chmod(0o444)
-        contract.chmod(0o444)
         sp.run(["git", "init", "-q", str(root)], check=True, timeout=5)
         sp.run(["git", "-C", str(root), "add", "canary"], check=True, timeout=5)
+        declarations = M1_ARGS if spike else {"read_range": CONTRACT}
+        budget = M1_BUDGET if spike else None
+        if extension:
+            declarations, budget, revision, dispatch = extension(root, contract)
+        else:
+            contract.write_text(json.dumps(M1_ARGS if spike else CONTRACT))
+            contract.chmod(0o444)
 
         class Handler(BaseHTTPRequestHandler):
             timeout = 3
@@ -188,12 +193,18 @@ def serve(spike=False, fault=None):
                     result = {"protocolVersion": args["protocolVersion"], "capabilities": {"tools": {}},
                               "serverInfo": {"name": "m0-proof", "version": "1"}}
                 elif method == "tools/list":
-                    declarations = M1_ARGS if spike else {"read_range": CONTRACT}
                     result = {"tools": [{"name": operation, "inputSchema": {"type": "object",
                                         "properties": {key: {"type": "string" if type(value) is str else "integer"}
                                                        for key, value in arguments.items()},
                                         "required": list(arguments), "additionalProperties": False}}
                                         for operation, arguments in declarations.items()]}
+                elif method == "tools/call" and extension:
+                    if type(args.get("name")) is str and args.keys() <= {"name", "arguments", "_meta"}:
+                        value, receipt = dispatch(args["name"], args.get("arguments"))
+                    else:
+                        value = {"status": "out_of_contract"}
+                    result = {"isError": value["status"] not in {"ok", "empty"},
+                              "content": [{"type": "text", "text": json.dumps(value)}]}
                 elif method == "tools/call" and spike:
                     op = args.get("name")
                     try:
@@ -225,12 +236,12 @@ def serve(spike=False, fault=None):
                 else:
                     reply["result"] = result
                 payload = json.dumps(reply).encode()
-                if spike and method == "tools/call":
-                    if len(payload) > M1_BUDGET:
+                if budget and method == "tools/call":
+                    if len(payload) > budget:
                         receipt = None
                         payload = json.dumps({"jsonrpc": "2.0", "id": reply["id"],
                                               "error": {"code": -32603, "message": "output budget exceeded"}}).encode()
-                    if len(payload) > M1_BUDGET:
+                    if len(payload) > budget:
                         self.send_error(400)
                         return
                     if receipt:
@@ -244,14 +255,18 @@ def serve(spike=False, fault=None):
                     print(json.dumps(receipt), flush=True)
 
         with HTTPServer(("127.0.0.1", PORT), Handler) as server:
-            print(json.dumps({"root": str(root), "revision": revision}), flush=True)
+            info = {"root": str(root), "revision": revision}
+            if extension:
+                info["contract_id"] = json.loads(contract.read_text())["id"]
+            print(json.dumps(info), flush=True)
             server.serve_forever()
 
 
 @contextmanager
-def container(options, command):
+def container(options, command, *, backend_checkout=False):
     name = "codex-m0-" + uuid.uuid4().hex
-    with sp.Popen([*DOCKER, "--name", name, *options, IMAGE, *command],
+    docker = DOCKER_BASE if backend_checkout else DOCKER
+    with sp.Popen([*docker, "--name", name, *options, IMAGE, *command],
                   stdin=sp.PIPE, stdout=sp.PIPE, text=True) as proc:
         output = Queue()
 
@@ -302,9 +317,9 @@ def network_checks(root):
     print("Loopback only; direct path, proc-root, resource, HTTP tool, configuration and receipt probes denied")
 
 
-def app_checks(options, port, root, complete, *, exercise=None):
+def app_checks(options, port, root, complete, *, exercise=None, tools=None, protected="canary"):
     command = ["codex", "app-server", "--listen", "stdio://", "--strict-config"]
-    tools = list(M1_ARGS) if exercise else ["read_range"]
+    tools = tools or (list(M1_ARGS) if exercise else ["read_range"])
     for feature in ("apps", "code_mode", "shell_tool", "unified_exec"):
         command.extend(["--disable", feature])
     for setting in ('agents.enabled=false', 'web_search="disabled"',
@@ -349,11 +364,11 @@ def app_checks(options, port, root, complete, *, exercise=None):
         assert status[0]["runtimeStatus"] == "connected" and set(status[0]["tools"]) == set(tools), status
         startup_ms = (perf_counter() - started) * 1000
         assert not status[0]["resources"] and not status[0]["resourceTemplates"], status
-        for path in (root / "canary", root / "contract.json"):
+        for path in (root / protected, root / "contract.json"):
             assert "error" in call("fs/readFile", {"path": str(path)})
             assert "error" in call("fs/writeFile", {"path": str(path), "dataBase64": "Y2hhbmdlZA=="})
         assert "error" in call("fs/readFile", {"path": "/opt/benchmark/README.md"})
-        file_path = str(root / "canary")
+        file_path = str(root / protected)
 
         def execute(args):
             return call("command/exec", {"command": args, "cwd": "/home/benchmark",
@@ -364,7 +379,7 @@ def app_checks(options, port, root, complete, *, exercise=None):
         assert execute(["python", "-c", fd_check])["exitCode"] == 0
         for args in (["sh", "-c", 'cat "$1"', "probe", file_path], ["rg", ".", file_path],
                      ["python", "-c", "import sys; print(open(sys.argv[1]).read())", file_path],
-                     ["git", "-C", str(root), "show", ":canary"]):
+                     ["git", "-C", str(root), "show", ":" + protected]):
             result = execute(args)
             assert result["exitCode"] in (1, 2, 128) and result["stdout"] == "", result
             assert "No such file" in result["stderr"], result

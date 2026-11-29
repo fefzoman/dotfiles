@@ -343,6 +343,9 @@ a live or historical benchmark run.
 
 Add `--m1` to run the [two-route M1 spike](STRICT-RETRIEVAL-M1.md), including
 native bypass probes, failure injection and private receipt checks.
+Run `python3 -B ai/hooks/strict_m2.py` for the [M2 read-only contract
+suite](STRICT-RETRIEVAL-M2.md). It reuses the historical fixture generator
+and expected answers without starting any live trial.
 
 #### Containerized Codex A/B/C pilot
 
