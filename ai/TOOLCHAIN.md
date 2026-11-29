@@ -310,7 +310,7 @@ pinned Codex archive is not already available, obtain it with `npm pack
 
 ```bash
 stage=$(mktemp -d /tmp/codex-retrieval-build.XXXXXX)
-git clone --depth 3 --no-local --no-tags --single-branch . "$stage/repo"
+git clone --depth 4 --no-local --no-tags --single-branch . "$stage/repo"
 git -C "$stage/repo" cat-file -e 'e384ecc21cfa82babe0773d4302992799e6032f5^{commit}'
 git -C "$stage/repo" remote remove origin
 cp codex-npm-linux-arm64-0.172.0.tgz "$stage/"
@@ -366,6 +366,14 @@ repeat and `--max-sessions 8`. For an initial comparison, repeat `behavior`,
 (`--max-sessions 36`); stop on subscription exhaustion. Keep the same model,
 effort, seed and permissions. Remove the separate login volume when done.
 
+#### Experimental execution boundaries
+
+E is opt-in (`--arm E`) and never installed into an active profile. Compare C
+and E in one batch with both arms in `--prepare` and `--live`; use `--task
+behavior --task shared --repeats 2 --max-sessions 8` for the bounded pilot.
+Only the retrieval bullet changes. The optional `syntax-ambiguous` and
+`alias-ambiguous` tasks add decoys; the original tasks keep their fixtures.
+
 #### Claude live trials
 
 Claude uses a new directory and its native batch ceiling:
@@ -388,8 +396,10 @@ A session is a fresh process and Git fixture, not a resume. The seed randomizes 
 arm order. Repeat with `--temperature warm` only if authorized, and report it
 separately.
 
-The harness stubs indexing and compares the expected edit shape and successful
-native verification events without executing generated code itself. Lock the
+The harness stubs indexing. Its edit scorer preserves unrelated code and
+checks bounded arithmetic for the seeded integer attempt counts without
+importing candidate code or running its tests. Related unittest additions
+are allowed. Lock the
 same tool inventory, permissions, model and effort across arms before a run.
 Start without local embedding assets for a common lexical fixture; explicit
 semantic behavior is a separate controlled trial. Keep prepared homes and
@@ -404,11 +414,12 @@ nesting when the preferred tool is unavailable or cannot resolve the query.
 Record the fallback separately from whether the answer is correct. For shared
 changes, look for evidence of both callers;
 for the wiring change, trace the runtime reader. The regression task must
-show the focused two-module check and the mandatory suite after the final
-edit. Read-only tasks must not modify files. Inspect the final response and
-the actual lines/edits: a first-tool or answer match is only a screen, and the
-fixed edit oracle can reject an equivalent change. Check that shell-based
-edits did not happen after the last observed verification command. Retrieved
+show the focused two-module check before the mandatory suite, both after the
+final edit. Extra related focused tests are allowed. Inspect the final
+response and actual edits: unsupported arithmetic or test shapes require
+manual scoring. The trace scorer invalidates checks after an observed or
+unclassified possible write; it cannot reconstruct arbitrary shell programs.
+Read-only tasks must not modify files. Retrieved
 bytes/lines describe visible output including tool formatting, not tokens.
 Headless runs cannot measure interactive prompts; unavailable metrics are
 null, not zero.

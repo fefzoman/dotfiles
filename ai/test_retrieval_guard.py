@@ -384,7 +384,7 @@ class BenchmarkFixtureTest(unittest.TestCase):
         def item(**fields):
             return {"type": "item.completed", "item": fields}
 
-        def command(cmd, output="OK", code=0):
+        def command(cmd, output="Ran 2 tests in 0.000s\n\nOK\n", code=0):
             return item(type="command_execution", command=cmd, aggregated_output=output, exit_code=code)
 
         events = [
@@ -402,7 +402,7 @@ class BenchmarkFixtureTest(unittest.TestCase):
         row, answer, _, checks, session = benchmark.native_metrics(raw, "codex", "behavior")
         self.assertEqual(session, "fixture")
         self.assertEqual(answer, "worker.retry_backoff")
-        self.assertEqual(checks, {"python -m unittest test_api test_queueing"})
+        self.assertEqual(checks, ["focused"])
         for field, value in {"input_total": 100, "input_uncached": 60, "tool_calls": 6,
                              "deterministic_discovery_calls": 2, "specialized_discovery_calls": 2,
                              "correct_first_discovery": True,
@@ -438,7 +438,7 @@ class BenchmarkFixtureTest(unittest.TestCase):
                 benchmark.codex_chatgpt("codex", base, ("A",), auth)
         self.assertEqual((profile / "auth.json").stat().st_mode & 0o777, 0o600)
 
-    def test_oracle_checks_seeded_fixes_without_executing_candidate(self):
+    def test_oracle_checks_seeded_fixes_without_importing_candidate(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "fixture"
         source = benchmark.live_fixture(root)
         self.assertTrue(benchmark.verify_fixture(root, source, None))
@@ -447,11 +447,76 @@ class BenchmarkFixtureTest(unittest.TestCase):
         worker = root / "worker.py"
         worker.write_bytes(source["worker.py"].replace(b"return 2 ** n", b"return 2 ** max(0, n)", 1))
         self.assertTrue(benchmark.verify_fixture(root, source, "worker.py"))
+        worker.write_bytes(source["worker.py"].replace(b"return 2 ** n", b"attempt = max(n, 0)\n    return 1 << attempt", 1))
+        self.assertTrue(benchmark.verify_fixture(root, source, "worker.py"))
+        valid = worker.read_bytes()
+        worker.write_bytes(valid.replace(b"max(n, 0)", b"max(n, 1)"))
+        self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
+        worker.write_bytes(source["worker.py"].replace(b"return 2 ** n", b"return 2 ** (2 ** (2 ** 16))", 1))
+        self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
+        worker.write_bytes(valid.replace(b"return 1 << attempt", b"return __import__('os').system('exit 0')"))
+        self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
+        worker.write_bytes(valid)
+        regression = root / "test_worker.py"
+        regression.write_text("import unittest, worker\n\nclass Worker(unittest.TestCase):\n"
+                              "    def test_negative(self):\n        self.assertEqual(worker.retry_backoff(-4), 1)\n")
+        self.assertTrue(benchmark.verify_fixture(root, source, "worker.py"))
+        regression.unlink()
         worker.write_bytes(worker.read_bytes() + b"\nraise RuntimeError('must not execute')\n")
         self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
         worker.write_bytes(source["worker.py"])
         (root / "providers.ini").write_text("fast_worker\n")
         self.assertTrue(benchmark.verify_fixture(root, source, "providers.ini"))
+
+    def test_saved_regression_and_ordered_verification(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "fixture"
+        source = benchmark.live_fixture(root)
+        saved = benchmark.AI / "hooks/fixtures"
+        patch = json.loads((saved / "verification-regression.patch.json").read_text())
+        subprocess.run(["git", "apply", "-"], input=patch, text=True, cwd=root, check=True)
+        self.assertTrue(benchmark.verify_fixture(root, source, "worker.py"))
+        test = root / "test_behavior.py"
+        content = test.read_bytes()
+        test.write_bytes(content.replace(b"self.assertEqual(api.compute(3), 8)", b"self.assertEqual(api.compute(3), 9)"))
+        self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
+        test.write_bytes(content + b"\n    def test_unrelated(self):\n        self.assertEqual(1, 1)\n")
+        self.assertFalse(benchmark.verify_fixture(root, source, "worker.py"))
+
+        events = [json.loads(line) for line in (saved / "verification-regression.jsonl").read_text().splitlines()]
+
+        def verification(records):
+            _, _, _, checks, _ = benchmark.native_metrics(b"\n".join(json.dumps(e).encode() for e in records),
+                                                          "codex", "verification")
+            return benchmark.oracle.verification(checks, "verification")[0]
+
+        edit, focus, suite = events[:2], events[2:4], events[4:]
+        self.assertTrue(verification(events))
+        self.assertFalse(verification(edit + suite + focus))
+        self.assertFalse(verification(edit + suite[:1] + focus + suite[1:]))
+        self.assertFalse(verification(focus + edit + suite))
+        self.assertFalse(verification(events + edit))
+        self.assertFalse(verification(focus[:1] + edit + focus[1:] + suite))
+        self.assertFalse(verification(events + [{"type": "item.completed", "item": {
+            "type": "command_execution", "command": "sed -i s/1/2/ worker.py", "exit_code": 1}}]))
+        self.assertFalse(verification(events + [{"type": "item.completed", "item": {
+            "type": "command_execution", "command": "git diff --output=worker.py", "exit_code": 0}}]))
+        suite[-1]["item"]["exit_code"] = 1
+        self.assertFalse(verification(edit + focus + suite))
+
+    def test_policy_e_only_changes_retrieval_and_preserves_historical_tasks(self):
+        def stable(arm):
+            return [line for line in benchmark.policy(arm).splitlines() if not line.startswith(b"- Route retrieval:")]
+
+        self.assertEqual(stable("C"), stable("E"))
+        self.assertNotEqual(benchmark.policy("C"), benchmark.policy("E"))
+        base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        before = benchmark.live_fixture(base / "old", "alias")
+        self.assertEqual(before, benchmark.live_fixture(base / "control", "shared"))
+        alias = benchmark.live_fixture(base / "alias-v2", "alias-ambiguous")
+        syntax = benchmark.live_fixture(base / "syntax-v2", "syntax-ambiguous")
+        self.assertIn(b"from dispatch import compute", alias["api.py"])
+        self.assertIn(b"def launch_in_handler", syntax["decoy.py"])
+        self.assertEqual(syntax["api.py"], before["api.py"])
 
     def test_live_row_distinguishes_correct_edit_from_missing_verification(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))

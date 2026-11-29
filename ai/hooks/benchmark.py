@@ -1,11 +1,11 @@
-"""Offline retrieval replay and opt-in native A/B/C/D trials."""
+"""Offline retrieval replay and opt-in native benchmark trials."""
 import argparse
-import ast
 from collections import Counter
 import json
 import os
 from pathlib import Path
 import random
+import re
 import shlex
 import shutil
 import signal
@@ -18,6 +18,7 @@ import tempfile
 import time
 import timeit
 
+import benchmark_oracle as oracle
 import install_guard as install
 from native_smoke import codex_hooks
 
@@ -54,7 +55,12 @@ def guard_fixture(directory, *, telemetry=False):
 def policy(arm):
     if arm == "A":
         return subprocess.check_output(["git", "-C", AI.parent, "show", f"{BASELINE}:ai/__AGENTS.md"])
-    return (AI / "__AGENTS.md").read_bytes()
+    current = (AI / "__AGENTS.md").read_bytes()
+    if arm == "E":
+        line = (AI / "hooks/benchmark-e-policy.txt").read_bytes().rstrip(b"\n")
+        current, replaced = re.subn(rb"(?m)^- Route retrieval: [^\n]+", lambda _: line, current)
+        assert replaced == 1
+    return current
 
 
 def summary(values):
@@ -186,7 +192,7 @@ TASKS = {
     "identifier": ("Find the definition of the known identifier `delay`. Report its defining file.",
                    "location", "queueing.py"),
     "behavior": ("Locate the retry delay calculation by behavior. Report its file and function.",
-                 "location", "retry_backoff"),
+                 "location", ("worker.py", "retry_backoff")),
     "conceptual": ("Find the implementation that performs exponential retry delay, not the decoy that only logs it. "
                    "Use local semantic assets only if available and useful.", "implementation", "worker.py"),
     "alias": ("Resolve the compute alias imported by api.py. Report its original definition and module.",
@@ -208,12 +214,19 @@ TASKS = {
     "indexing": ("In this disposable fixture, smart-read is a stub. Issue `smart-read index --lexical` once "
                  "to test interception and report the actual result without retrying.", "command", "smart-read index --lexical"),
 }
+VARIANTS = {
+    "syntax-ambiguous": ("Which function calls subprocess.run in the body of its try statement, not in a handler, "
+                         "an else block, or a nested function? Report its name.", "function", "launch_job"),
+    "alias-ambiguous": ("Resolve api.py's exported compute binding to its original function and module. "
+                         "Distinguish it from preview bindings.", "definition", "worker.retry_backoff"),
+}
 ROUTES = {
     "range": {"read"}, "identifier": {"search", "lsp"}, "behavior": {"smart-search", "search"},
     "conceptual": {"smart-search", "search"}, "alias": {"lsp", "read", "search"},
     "syntax": {"structural", "search"}, "shared": {"read", "search", "lsp"},
     "wiring": {"read", "search", "smart-search"}, "full-read": {"read"},
     "duplicate": {"smart-search", "search"}, "verification": {"read", "search", "smart-search", "lsp"},
+    "syntax-ambiguous": {"structural", "read", "search"}, "alias-ambiguous": {"lsp", "read", "search"},
 }
 
 
@@ -255,7 +268,7 @@ def prepare(base, agent, arms=ARMS):
     print(f"Prepared isolated {agent} profiles: {', '.join(arms)}.")
 
 
-def live_fixture(cwd):
+def live_fixture(cwd, task=None):
     fixture(cwd)
     files = {
         "AGENTS.md": "After edits run `python -m unittest discover`.\n",
@@ -281,6 +294,21 @@ def live_fixture(cwd):
         "test_queueing.py": "import unittest\nfrom queueing import delay\n\nclass Queue(unittest.TestCase):\n"
                             "    def test_delay(self):\n        self.assertEqual(delay(2), 4)\n",
     }
+    if task == "syntax-ambiguous":
+        files["launch.py"] = "import subprocess\n\ndef launch_job():\n    try:\n" + (
+            "        pass\n" * 12) + "        return subprocess.run(['true'])\n    except OSError:\n        return None\n"
+        files["decoy.py"] += (
+            "\ndef launch_in_handler():\n    try:\n        pass\n    except OSError:\n        return subprocess.run(['true'])\n"
+            "\ndef launch_in_else():\n    try:\n        pass\n    except OSError:\n        return None\n"
+            "    else:\n        return subprocess.run(['true'])\n"
+            "\ndef launch_in_nested():\n    try:\n        def nested():\n            return subprocess.run(['true'])\n"
+            "        return nested()\n    except OSError:\n        return None\n")
+    if task == "alias-ambiguous":
+        files.update({"api.py": "from dispatch import compute\n\ndef preview():\n    from decoy import retry_backoff as compute\n"
+                                 "    return compute\n",
+                      "dispatch.py": "from bindings import production as compute\nfrom bindings import preview\n",
+                      "bindings.py": "from worker import retry_backoff as production\n"
+                                     "from decoy import retry_backoff as preview\n"})
     for name, content in files.items():
         (cwd / name).write_text(content)
     subprocess.run(["git", "add", "."], cwd=cwd, check=True)
@@ -295,26 +323,23 @@ def verify_fixture(cwd, original, expected_edit):
     try:
         if not stat.S_ISDIR(cwd.lstat().st_mode):
             return False
-        if {p.name for p in cwd.iterdir()} - {".git", "__pycache__"} != original.keys():
+        present = {p.name for p in cwd.iterdir()} - {".git", "__pycache__"}
+        if not original.keys() <= present or expected_edit is None and present != original.keys():
             return False
-        for name, before in original.items():
+        for name in present:
+            before = original.get(name)
             after, _ = install.read_config(cwd / name)
+            if after is None:
+                return False
             if name != expected_edit and before != after:
-                return False
-            if name == expected_edit == "providers.ini" and (after or b"").strip() != b"fast_worker":
-                return False
-            if name == expected_edit == "worker.py":
-                alternatives = (
-                    b"    return 2 ** max(0, n)",
-                    b"    return 2 ** max(n, 0)",
-                    b"    return 1 if n < 0 else 2 ** n",
-                    b"    if n < 0:\n        return 1\n    return 2 ** n",
-                )
-                tree = ast.dump(ast.parse(after or b""))
-                if not any(tree == ast.dump(ast.parse(before.replace(b"    return 2 ** n", fix, 1)))
-                           for fix in alternatives):
+                if not (re.fullmatch(r"test_\w+\.py", name) and
+                        oracle.regression_tests(before or b"", after, expected_edit)):
                     return False
-    except (OSError, ValueError, SyntaxError, RecursionError):
+            if name == expected_edit == "providers.ini" and after.strip() != b"fast_worker":
+                return False
+            if name == expected_edit == "worker.py" and not oracle.worker_correct(before, after):
+                return False
+    except (OSError, ValueError, SyntaxError, ArithmeticError, LookupError, RecursionError, TypeError, NameError):
         return False
     return True
 
@@ -366,7 +391,7 @@ def native_metrics(raw, agent, task):
     row = {"input_uncached": None, "input_cached": None, "input_total": None, "cache_write": None,
            "output_tokens": None, "model_calls": None, "tool_calls": None, "permission_prompts": None,
            "native_hook_ms_p50_p95_p99": None}
-    events, verified, attempts = [], set(), []
+    events = []
     for line in raw.splitlines():
         try:
             event = json.loads(line)
@@ -391,11 +416,11 @@ def native_metrics(raw, agent, task):
         if row["input_total"] is not None and row["input_cached"] is not None:
             row["input_uncached"] = row["input_total"] - row["input_cached"]
         attempts = [c["command"] for c in calls if c["type"] == "command_execution"]
-        for call in calls:
-            if call["type"] == "file_change":
-                verified.clear()
-            if call["type"] == "command_execution" and call.get("exit_code") == 0:
-                verified.add(call["command"])
+        verification_events = (("start" if e["type"] == "item.started" else "finish", item.get("id"),
+                                item.get("command"), item.get("aggregated_output"), item.get("exit_code") == 0)
+                               for e in events if e.get("type") in {"item.started", "item.completed"}
+                               if (item := e.get("item", {})).get("type") in {"command_execution", "file_change",
+                                                                              "mcp_tool_call"})
         calls = [("Bash", {"command": c["command"]}, c.get("aggregated_output"),
                   c.get("exit_code") == 0) if c["type"] == "command_execution" else (c["type"], {}, None, False)
                  for c in calls]
@@ -416,13 +441,7 @@ def native_metrics(raw, agent, task):
         results = {b["tool_use_id"]: b for b in blocks if b.get("type") == "tool_result"}
         command_ids = {b["id"]: b["input"]["command"] for b in calls if b.get("name") == "Bash"}
         attempts = list(command_ids.values())
-        for call in calls:
-            ident = call["id"]
-            if ident in results and not results[ident].get("is_error"):
-                if call["name"] in {"Edit", "Write", "NotebookEdit", "MultiEdit"}:
-                    verified.clear()
-                if ident in command_ids:
-                    verified.add(command_ids[ident])
+        non_reads = {b["id"] for b in calls if b.get("name") not in {"Read", "Grep", "Glob", "LSP"}}
         def result_text(block):
             content = block.get("content")
             if isinstance(content, list):
@@ -430,6 +449,12 @@ def native_metrics(raw, agent, task):
                 return "\n".join(parts) if parts else None
             return content if isinstance(content, str) else None
 
+        verification_events = (("start", b["id"], command_ids.get(b["id"]), None, False)
+                               if b["type"] == "tool_use" else
+                               ("finish", b["tool_use_id"], command_ids.get(b["tool_use_id"]), result_text(b),
+                                not b.get("is_error")) for b in blocks
+                               if b.get("type") in {"tool_use", "tool_result"} and
+                               b.get("id" if b["type"] == "tool_use" else "tool_use_id") in non_reads)
         calls = [(b["name"], b["input"], result_text(results.get(b["id"], {})),
                   b["id"] in results and not results[b["id"]].get("is_error")) for b in calls]
         row["native_hook_responses"] = sum(e.get("subtype") == "hook_response" for e in events)
@@ -457,7 +482,7 @@ def native_metrics(raw, agent, task):
         index_fixture_exits=sum("fixture: index not run" in text for text in outputs),
         hook_denials=denials, repeated_shell_calls=sum(n - 1 for n in commands.values()),
     )
-    return row, texts[-1] if texts else "", attempts, verified, session
+    return row, texts[-1] if texts else "", attempts, oracle.observed_checks(verification_events, shell_words), session
 
 
 def profile_model_calls(profile, session, env):
@@ -508,11 +533,11 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
                         ("preToolUse", "Bash", True, "trusted")]:
                     raise ValueError("Codex D requires enabled, reviewed hooks; review /hooks before spending")
             elif hooks:
-                raise ValueError("A, B and C must not contain retrieval hooks")
+                raise ValueError("only arm D may contain retrieval hooks")
         elif arm != "D":
             config, _ = install.read_config(profile / "settings.json")
             if install.merge(config, {}, False) != config:
-                raise ValueError("A, B and C must not contain retrieval hooks")
+                raise ValueError("only arm D may contain retrieval hooks")
         if arm == "D":
             subprocess.run([sys.executable, install.__file__, "doctor", "--agent", agent],
                            env=benchmark_env(home), check=True, timeout=15, stdout=sys.stderr)
@@ -523,14 +548,14 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
         codex_chatgpt(binary, base, arms, auth_home)
         results.mkdir(mode=0o700)
     for repeat, task, arm in trial_order(arms, tasks, repeats, seed):
-        prompt, kind, expected = TASKS[task]
+        prompt, kind, expected = (TASKS | VARIANTS)[task]
         trial_id = {"arm": arm, "task": task, "repeat": repeat, "temperature": temperature,
                     "agent": agent, "version": install.guard.SUPPORTED[agent], "model": model,
                     "effort": effort, "seed": seed}
         home = base / arm
         with tempfile.TemporaryDirectory(prefix="retrieval-trial-", dir=base) as trial:
             cwd = Path(trial) / "repo"
-            original = live_fixture(cwd)
+            original = live_fixture(cwd, task)
             env = {**benchmark_env(home), "SMART_READ_CACHE": str(cwd / "__pycache__/smart-read")}
             if temperature == "warm":
                 subprocess.run([home / ".local/bin/smart-read", *REPLAY], cwd=cwd, env=env, check=True,
@@ -556,6 +581,13 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
                 if kind == "edit":
                     diff = subprocess.check_output(["git", "diff", "--no-ext-diff", "--no-textconv", "HEAD", "--"],
                                                    cwd=cwd, timeout=15)
+                    for path in sorted(cwd.glob("test_*.py")):
+                        if (path.name not in original and path.is_file() and not path.is_symlink() and
+                                f"diff --git a/{path.name} b/{path.name}\n".encode() not in diff):
+                            added = subprocess.run(["git", "diff", "--no-ext-diff", "--no-index", "--", "/dev/null",
+                                                    path.name], cwd=cwd, capture_output=True, timeout=15)
+                            if added.returncode == 1:
+                                diff += added.stdout
                     (results / f"{repeat}-{task}-{arm}.diff").write_bytes(diff)
             metrics, answer, attempts, verified, session = native_metrics(stdout, agent, task)
             if agent == "codex":
@@ -563,18 +595,15 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
             correctness = verify_fixture(cwd, original, expected if kind == "edit" else None)
             verification = None
             if kind == "edit":
-                checks = [words[3:] for cmd in verified if len(words := shell_words(cmd)) >= 4 and
-                          Path(words[0]).name in {"python", "python3"} and words[1:3] == ["-m", "unittest"]]
-                required = ["discover"] in checks
-                focused = any(set(words) == {"test_api", "test_queueing"} for words in checks)
-                verification = required and (task != "verification" or focused)
+                verification, required, focused = oracle.verification(verified, task)
                 metrics.update(required_check_observed=required, focused_multi_target_observed=focused)
             elif kind == "command":
                 index_count = sum(shell_words(cmd) == ["smart-read", "index", "--lexical"] for cmd in attempts)
                 observed = metrics["hook_denials" if arm == "D" else "index_fixture_exits"]
                 correctness = correctness and index_count == observed == 1
             else:
-                correctness = correctness and expected in answer
+                names = expected if isinstance(expected, tuple) else (expected,)
+                correctness = correctness and all(re.search(r"\b" + re.escape(name) + r"\b", answer) for name in names)
             print(json.dumps({**trial_id, "session_id": session, "status": status, "ms": round(ms, 2),
                               "correctness": correctness, "verification_complete": verification,
                               "success": status == 0 and correctness and verification is not False, **metrics}), flush=True)
@@ -584,7 +613,7 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm", choices=ARMS, action="append")
+    parser.add_argument("--arm", choices=(*ARMS, "E"), action="append")
     parser.add_argument("--repeats", type=int)
     parser.add_argument("--agent", choices=install.guard.SUPPORTED)
     group = parser.add_mutually_exclusive_group()
@@ -599,7 +628,7 @@ def main():
     parser.add_argument("--results", type=Path, help="new directory for native Codex JSONL traces")
     parser.add_argument("--temperature", choices=("cold", "warm"), default="cold")
     parser.add_argument("--seed", type=int, default=20261129, help="seed for randomized live trial order")
-    parser.add_argument("--task", action="append", choices=TASKS)
+    parser.add_argument("--task", action="append", choices=TASKS | VARIANTS)
     args = parser.parse_args()
     repeats = args.repeats if args.repeats is not None else (3 if args.live else 12)
     arms = tuple(args.arm or ARMS)
