@@ -1,0 +1,106 @@
+--- a/smart_read.py
++++ b/smart_read.py
+@@ -4,9 +4,11 @@
+ from __future__ import annotations
+
+ import argparse
++import bisect
+ import ast
+ import fcntl
+ import hashlib
++import io
+ import json
+ import os
+ import re
+@@ -16,6 +18,7 @@
+ import sys
+ import tempfile
+ import time
++import tokenize
+ from collections import defaultdict
+ from contextlib import closing
+ from dataclasses import dataclass
+@@ -849,6 +852,61 @@
+     return f"{file} ({len(lines)} lines)\n" + "\n".join(f"{a:>5}-{b:<5} {s}" for a, b, s in rows)
+
+
++def extract(file: Path, symbol: str, limit: int) -> int:
++    def fallback(reason):
++        print(f"{file}: {reason}; use a native source read", file=sys.stderr)
++        return 1
++
++    if file.suffix.lower() not in (".py", ".pyi"):
++        return fallback("exact extraction is unsupported for this language")
++    try:
++        info = file.stat(follow_symlinks=False)
++        raw = read_current(file, file.absolute().parent, file_signature(info), header=info.st_size)
++        if raw is None:
++            return fallback("file is stale or not a readable regular file")
++        tree = ast.parse(raw)
++        lines = raw.splitlines(keepends=True)
++        normalized = b"\n".join(raw.splitlines()) + b"\n"
++        decorators = defaultdict(list)
++        for token in tokenize.tokenize(io.BytesIO(normalized).readline):
++            if token.type == tokenize.OP and token.string == "@" and not token.line[:token.start[1]].strip():
++                decorators[token.start[1]].append(token.start[0])
++
++        def definitions(node, owner=""):
++            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
++                owner = f"{owner}.{node.name}" if owner else node.name
++                if symbol in (owner, node.name):
++                    start, end = node.lineno, node.end_lineno
++                    if node.decorator_list:
++                        options = decorators[node.col_offset]
++                        start = options[bisect.bisect_right(options, node.decorator_list[0].lineno) - 1]
++                    for i, line in enumerate(lines[end:], end + 1):
++                        if line.lstrip(b" \t").startswith(b"#") and len(line) - len(line.lstrip(b" \t")) > node.col_offset:
++                            end = i
++                        elif line.strip():
++                            break
++                    yield owner, start, end
++            for child in ast.iter_child_nodes(node):
++                yield from definitions(child, owner)
++
++        matches = list(definitions(tree))
++    except (OSError, SyntaxError, ValueError, RecursionError, IndexError, tokenize.TokenError) as exc:
++        return fallback(f"unable to read or parse exact source ({type(exc).__name__})")
++    if not matches:
++        return fallback(f"symbol {symbol!r} not found")
++    if len(matches) > 1:
++        choices = ", ".join(f"{name}:{a}-{b}" for name, a, b in matches[:12])
++        omitted = f", {len(matches) - 12} more" if len(matches) > 12 else ""
++        return fallback(f"ambiguous {symbol!r}: {choices}{omitted}")
++    name, start, end = matches[0]
++    location = f"{file}:{start}-{end} [{name}]"
++    if end - start + 1 > limit:
++        return fallback(f"{location}: no source emitted (exceeds {limit} lines); read lines {start}-{end}")
++    sys.stdout.buffer.write(f"{location} (complete target; related source not expanded)\n".encode()
++                            + b"".join(lines[start - 1:end]))
++    return 0
++
++
+ def main() -> int:
+     parser = argparse.ArgumentParser(prog="smart-read", description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+@@ -866,6 +924,10 @@
+     find.add_argument("--ranges-only", action="store_true", help="print path/range headers without source lines")
+     show = commands.add_parser("outline", help="symbols of a file with line ranges")
+     show.add_argument("file")
++    selected = commands.add_parser("extract", help="read a complete Python definition by symbol")
++    selected.add_argument("file")
++    selected.add_argument("--symbol", required=True)
++    selected.add_argument("--max-lines", type=int, default=160, help="source line budget (default: 160)")
+     build = commands.add_parser("index", help="refresh and embed pending chunks in the foreground (Ctrl-C to stop)")
+     build.add_argument("--root")
+     status = commands.add_parser("status", help="refresh lexical rows and report semantic coverage without downloads")
+@@ -883,6 +945,10 @@
+     if args.command == "gain":
+         print(gain())
+         return 0
++    if args.command == "extract":
++        if args.max_lines < 1:
++            selected.error("--max-lines must be positive")
++        return extract(Path(args.file), args.symbol, args.max_lines)
+     if args.command == "outline":
+         text = outline(Path(args.file))
+         record("outline", 1, 1, Path(args.file).stat().st_size, text)
