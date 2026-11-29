@@ -140,6 +140,9 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM events").fetchone()[0], 1)
 
     def test_quota_failure_preserves_previous_event(self):
+        page_size = self.store.db.execute("PRAGMA page_size").fetchone()[0]
+        max_pages = self.store.db.execute("PRAGMA max_page_count").fetchone()[0]
+        self.assertEqual(page_size * max_pages, 256 * 1024 * 1024)
         self.store.append(event())
         pages = self.store.db.execute("PRAGMA page_count").fetchone()[0]
         self.store.db.execute(f"PRAGMA max_page_count={pages}")
@@ -617,6 +620,7 @@ class InstallerTests(RepositoryTestCase):
             self.assertNotIn(REPOSITORY, path.read_text())
             self.assertEqual(config["hooks"]["PostToolUse"][0]["hooks"][0]["command"], "my-existing-hook")
             self.assertEqual(config["hooks"]["PostToolUse"][0]["matcher"], "Bash")
+            self.assertEqual(config["hooks"]["PostToolUse"][1]["hooks"][0]["timeout"], 10)
             backups = list(path.parent.glob(path.name + ".agent-feedback-backup-*"))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), self.original)

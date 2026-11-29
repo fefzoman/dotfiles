@@ -8,7 +8,7 @@ import stat
 import uuid
 from datetime import datetime, timedelta, timezone
 
-MAX_DATABASE_BYTES = 16 * 1024 * 1024
+MAX_DATABASE_BYTES = 256 * 1024 * 1024
 RETENTION_DAYS = 7
 
 

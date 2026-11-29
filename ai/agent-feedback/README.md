@@ -165,6 +165,9 @@ they are replaced atomically. The installer requires strict JSON objects and
 refuses duplicate keys, symlinks and hardlinks. It checks both configs first,
 but replacement is atomic per file, not across clients, so close config
 editors during installation. Reinstalling is idempotent for that worktree.
+The installer writes a 10-second deadline per collector hook. After upgrading
+the package, rerun the hook installer in each opted-in profile to update
+existing hook definitions.
 
 At run time, a hook's incoming `cwd` must resolve to the registered worktree.
 Events from other worktrees are dropped before storage opens.
@@ -202,10 +205,11 @@ stream output.
 ## Storage and privacy
 
 State lives in `~/.local/state/agent-feedback`: directory mode `0700`, SQLite
-database `0600`, seven-day retention and a 16 MiB database quota. SQLite
-journals can need extra space. `--state-dir PATH` selects a different private
-location. It goes before the subcommand, and must be the same for installation
-and inspection.
+database `0600`, seven-day retention and a 256 MiB database quota. The collector
+applies the new cap when it opens an existing database; no reset or migration
+is needed. SQLite journals can need extra space. `--state-dir PATH` selects a
+different private location. It goes before the subcommand, and must be the same
+for installation and inspection.
 
 Prompts, code, commands, output and transcript paths are never stored. Session
 IDs and shell-command and file-path fingerprints are kept as hashes, which are

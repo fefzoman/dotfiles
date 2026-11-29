@@ -58,7 +58,7 @@ def merged(raw, provider, command, marker):
     hooks = config.setdefault("hooks", {})
     if not isinstance(hooks, dict):
         raise ValueError("expected hooks object")
-    handler = {"type": "command", "command": command, "timeout": 3, "statusMessage": marker}
+    handler = {"type": "command", "command": command, "timeout": 10, "statusMessage": marker}
     for event in HOOK_EVENTS:
         if provider == "codex" and event == "PostToolUseFailure":
             continue

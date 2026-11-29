@@ -9,8 +9,11 @@ events: its SQLite database was full.
 
 ## What the session evidence showed
 
-The default `codex` and `codex-work` profiler homes did not contain the session.
-Orca's active profile did:
+`token-profiler codex` looks under `~/.codex` and `token-profiler codex-work`
+looks under `~/.codex-work`. Neither directory held this session. Orca had
+launched Codex with `CODEX_HOME` set to its own account directory under
+`~/Library/Application Support/orca/codex-accounts/`, so the session was
+saved there instead. Pass that directory explicitly with `--home`:
 
 ```sh
 token-profiler codex --home "$CODEX_HOME" session 01a2258c-551c-7562-aa1f-0fd049889653
@@ -68,12 +71,12 @@ applicable arms. Treat the warnings as a problem in the live session
 coordinating the trials, not as evidence that the trial profiles ran these
 collector hooks.
 
-To restore collection, stop the writers, preserve the full
-`~/.local/state/agent-feedback/events.sqlite3` as a private archive, and let
-the collector initialize a fresh database. Check for both clean hook
-completion and newly recorded events in a short test session. A longer hook
-deadline alone will not fix `SQLITE_FULL` or the scope check's separate Git
-deadline; keep the worktree validation in place.
+The follow-up raises the hook deadline to 10 seconds and the database cap
+to 256 MiB. [Reinstall the package and rerun the hook installer](README.md)
+in the affected profile. The upgraded collector can reuse the existing
+database. Check for both clean hook completion and newly recorded events
+in a short test session. The separate two-second Git deadline is unchanged,
+so slow repository checks can still drop events.
 
 The investigation used read-only session and database queries and temporary
 replays. It did not change the live hooks or database, test a live-profile
