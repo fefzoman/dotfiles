@@ -285,6 +285,10 @@ profile from a backup if it has newer unrelated edits.
 
 ### Retrieval benchmarks
 
+The [final retrieval research report](RETRIEVAL-RESEARCH.md) records the
+completed studies and recommends C. The commands below are preserved for
+reproducibility, not a request to run more trials.
+
 ```bash
 python ai/hooks/benchmark.py
 python ai/hooks/native_smoke.py codex
@@ -301,16 +305,17 @@ See [Phase 2 evidence](../plan.md#phase-2-evidence) for measurements and gates.
 
 #### Containerized Codex A/B/C pilot
 
-Build from a shallow checkout so only tracked source and the pinned baseline
-enter the build context. The ARM64 image uses the Linux release of Codex
-0.172.0 and does not install anything into the host agent profiles. If the
-pinned Codex archive is not already available, obtain it with `npm pack
+Build from a separate checkout so untracked files stay out of the build
+context and the pinned baseline remains available. The ARM64 image uses the
+Linux release of Codex 0.172.0 and does not install anything into the host
+agent profiles. If the pinned Codex archive is not already available, obtain
+it with `npm pack
 @openai/codex@0.172.0-linux-arm64 --pack-destination "$stage"` instead of the
 `cp` below.
 
 ```bash
 stage=$(mktemp -d /tmp/codex-retrieval-build.XXXXXX)
-git clone --depth 4 --no-local --no-tags --single-branch . "$stage/repo"
+git clone --no-local --no-tags --single-branch . "$stage/repo"
 git -C "$stage/repo" cat-file -e 'e384ecc21cfa82babe0773d4302992799e6032f5^{commit}'
 git -C "$stage/repo" remote remove origin
 cp codex-npm-linux-arm64-0.172.0.tgz "$stage/"
@@ -368,11 +373,11 @@ effort, seed and permissions. Remove the separate login volume when done.
 
 #### Experimental execution boundaries
 
-E is opt-in (`--arm E`) and never installed into an active profile. Compare C
-and E in one batch with both arms in `--prepare` and `--live`; use `--task
-behavior --task shared --repeats 2 --max-sessions 8` for the bounded pilot.
-Only the retrieval bullet changes. The optional `syntax-ambiguous` and
-`alias-ambiguous` tasks add decoys; the original tasks keep their fixtures.
+E was rejected and is kept only as an explicit benchmark arm (`--arm E`).
+F was inconclusive; its one-sentence diff and disposable launch procedure
+are archived with the evidence. Neither belongs in an active profile.
+The optional `syntax-ambiguous` and `alias-ambiguous` tasks add decoys;
+the original tasks keep their fixtures.
 
 #### Claude live trials
 

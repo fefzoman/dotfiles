@@ -1,5 +1,11 @@
 # Deterministic retrieval enforcement — implementation plan
 
+The research is complete. The [final report](ai/RETRIEVAL-RESEARCH.md)
+supersedes the pre-live status and recommendations below: keep C, leave D
+off by default, retain E only for reproduction, and leave F undeployed.
+The comprehensive 20% total-input reduction target was not achieved.
+The rest of this document is historical.
+
 ## 1. Objective and scope
 
 Implement the complete policy-as-code integration for Codex and Claude Code. Reduce input tokens, tool calls, redundant discovery and avoidable validation without weakening correctness. The system must use native commands and existing deterministic tools directly, with a small local guard on supported execution boundaries. No new workflow orchestrator, MCP server, LLM, daemon or mandatory preflight model call.
