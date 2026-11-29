@@ -22,8 +22,7 @@ The tools act at different stages; their savings overlap, so percentages are **n
 
 This repo installs the stack for the default Codex and Claude Code homes:
 Smart Read as a shell CLI and Ponytail as a native plugin. For everyday
-retrieval, use configuration C. The isolated Strict implementation is a
-separate Codex research harness, not an installed profile. See
+retrieval, use configuration C. See
 [Local code retrieval](#4-local-code-retrieval) and the
 [research closeout](RETRIEVAL-RESEARCH.md).
 
@@ -140,20 +139,6 @@ for material gaps. These are behavioral instructions, not runtime guarantees.
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. A repository cache lock can reject overlapping searches; a cold-cache collision was observed in the original B pilot. Sequence searches sharing the same cold cache. Ordinary lexical cache refresh during search is not vector indexing.
 - Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
-
-### Experimental strict retrieval
-
-Strict keeps the synthetic repository in a separate disposable backend.
-The launcher selects a trusted, immutable task contract. The contract
-controls the exposed capabilities, binds required arguments in the bound
-variant, and selects a fixed backend for each operation. The external gate
-requires private session-bound receipts and an independent correct answer.
-A denied operation cannot disclose source, but the model can still attempt
-one or fail to complete. This is mechanical enforcement for supported
-formal contracts, not semantic classification or guaranteed task success.
-The harness and its scoped Docker seccomp profile require explicit selection.
-They are not installed or applied to ordinary sessions. Do not deploy Strict.
-See the [retained design and milestone summary](RETRIEVAL-RESEARCH.md#strict-milestones-and-measured-results).
 
 ### Retrieval guard
 
@@ -328,8 +313,8 @@ profile from a backup if it has newer unrelated edits.
 ### Retrieval benchmarks
 
 The [research closeout](RETRIEVAL-RESEARCH.md) keeps A–F, frozen Strict M3
-and the bound validation separate. The runbook preserves the harnesses for
-reproduction, not permission to start sessions. The iteration is closed.
+and the bound validation separate. This runbook documents the retained
+non-Strict harness, not permission to start sessions. The iteration is closed.
 
 ```bash
 python ai/hooks/benchmark.py
@@ -344,31 +329,6 @@ cold and warm lexical caches, verifies exact output for an explicit hybrid
 query without vectors, and separately measures implicit lexical clipping and
 hook startup. Neither replay nor the loopback native checks run a model.
 See [the final retrieval research report](RETRIEVAL-RESEARCH.md) for measurements and gates.
-
-#### Strict retrieval: credential-free M0 check
-
-On the pinned Docker Engine 29.1.3 ARM64 environment, run
-`python3 -B ai/hooks/strict_m0_smoke.py` against the existing benchmark image.
-The check applies a [scoped seccomp profile](hooks/seccomp-codex-strict.json)
-only to disposable probes, checks both native Codex sandboxes, and exercises
-one synthetic MCP contract across separate containers. For the exact delta and
-remaining limits, read the archived M0 report with
-`git show 749629d:ai/STRICT-RETRIEVAL-M0.md`.
-Do not apply the profile to normal sessions or use this check to authorize
-a live or historical benchmark run.
-
-Add `--m1` to run the two-route M1 spike, including
-native bypass probes, failure injection and private receipt checks.
-Run `python3 -B ai/hooks/strict_m2.py` for the M2 read-only contract
-suite. It reuses the historical fixture generator
-and expected answers without starting any live trial.
-
-For credential-free egress and native MCP checks, run
-`python3 -B ai/hooks/strict_m3.py --bound-structural --encoding-cache "$ENCODING_CACHE_FILE"`.
-Read the archived M3 report with `git show 749629d:ai/STRICT-RETRIEVAL-M3.md`
-for the pinned encoding cache. The [offline runner](hooks/strict_m3_offline.py)
-uses the same cache.
-Do not add `--live` to a smoke test.
 
 #### Archived containerized Codex A/B/C pilot
 
@@ -793,9 +753,9 @@ M0 passed in the pinned environment; M1–M2 were implemented and
 mechanically verified. The M3 native calibration passed, but the matched
 M3 acceptance failed. The later two-session contract-bound structural
 validation passed without reversing that decision. **M4 remains blocked
-and Strict deployment is not approved.** The
-[research closeout](RETRIEVAL-RESEARCH.md#final-acceptance-matrix) holds the
-measurements, acceptance matrix and deferred work.
+and Strict deployment is not approved.** The experimental implementation is
+archived in Git history. The [research closeout](RETRIEVAL-RESEARCH.md#strict-milestones-and-measured-results)
+retains the measurements, acceptance matrix and deferred work.
 
 ### Enforcement boundaries
 
@@ -805,8 +765,7 @@ measurements, acceptance matrix and deferred work.
 | No implicit vector indexing | CLI-owned behavior; ordinary lexical cache refresh is allowed |
 | Unauthorized indexing commands | Optional R04 covers recognized static calls only; off in C, not a security boundary |
 | C tool selection, stopping, bounded native reads and evidence reuse | Model-dependent; no guarantee of semantic compliance |
-| Strict accepted retrieval and completion | Contract, fixed route, bounded output, private receipts and separate correctness check; no guarantee of correct semantic classification or successful completion |
-| Caller tracing and required verification | Policy requirements evaluated against task evidence; Strict editing and verification enforcement not established |
+| Caller tracing and required verification | Policy requirements evaluated against task evidence, not mechanically enforced |
 | Token consumption | Depends on model response count and context as well as retrieval output; smaller output or fewer tool actions alone is insufficient |
 
 The experiments are preliminary, use small synthetic fixtures and uncontrolled

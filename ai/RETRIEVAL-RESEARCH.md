@@ -1,6 +1,6 @@
 # Retrieval optimization and strict enforcement: research closeout
 
-**Keep C for everyday retrieval. Keep Strict experimental.** C met the
+**Keep C for everyday retrieval. Strict is archived, not approved for deployment.** C met the
 tool-call target in the original comparison, not the input-token target or
 the mandatory enforcement requirements. The strict boundary enforced
 supported contracts, but the M3 matched run failed. A later bound structural
@@ -140,14 +140,15 @@ of guaranteed semantic policy compliance or universal optimization.
 
 ## Strict milestones and measured results
 
-Strict isolates the repository from the Codex agent in disposable containers.
-A trusted launcher selects the immutable task contract and fixture revision.
-Only typed, budgeted retrieval can cross the source boundary. The backend
-route is fixed, and the external gate checks private, session-bound receipts
-and a separate correctness oracle. Binding fixes the required operation's
-arguments; it does not authorize arbitrary follow-up ranges.
+Strict isolated the repository from the Codex agent in disposable containers.
+A trusted launcher selected the immutable task contract and fixture revision.
+Only typed, budgeted retrieval could cross the source boundary. The backend
+route was fixed, and the external gate checked private, session-bound receipts
+and a separate correctness oracle. Binding fixed the required operation's
+arguments; it did not authorize arbitrary follow-up ranges.
 
-The full design and milestone reports are archived in commit `749629d`.
+The implementation, including its disposable seccomp profile, and the full
+design and milestone reports are preserved in commit `749629d`.
 Read the trust-boundary design with `git show 749629d:STRICT-RETRIEVAL-DESIGN.md`.
 
 | Milestone | Disposition |
@@ -221,9 +222,9 @@ benchmark profiles unless separately enabled. E is available only through
 explicit benchmark selection. F was copied into a disposable profile by the
 archived pilot launcher and is not an installable arm. The benchmark requires
 explicit live authorization and does not run during normal startup. Neither
-F nor E was installed into either active home during the study. Strict
-runners are not installer or startup inputs. The scoped seccomp profile is
-passed explicitly to disposable probes and never applied to ordinary sessions.
+F nor E was installed into either active home during the study. The Strict
+runners were never installer or startup inputs. The scoped seccomp profile
+was used only in disposable probes, not ordinary sessions.
 
 At the original A–F closeout, a read-only check of the default Codex and Claude profiles
 found the shared C policy and navigation reference installed, Smart Read
