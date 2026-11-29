@@ -208,6 +208,8 @@ results.
 
 The [credential-free failure analysis and contract-specialization comparison](STRICT-RETRIEVAL-M3-ANALYSIS.md)
 tests a smaller interface without changing this experiment or its **FAIL** decision.
+The [limited contract-bound structural validation](STRICT-RETRIEVAL-M3-BOUND.md)
+reports a separate two-session pair, not a rerun or M3 acceptance.
 
 ## Reproduction
 
