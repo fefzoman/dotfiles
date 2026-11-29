@@ -153,7 +153,7 @@ one or fail to complete. This is mechanical enforcement for supported
 formal contracts, not semantic classification or guaranteed task success.
 The harness and its scoped Docker seccomp profile require explicit selection.
 They are not installed or applied to ordinary sessions. Do not deploy Strict.
-See the [design and trust boundary](../STRICT-RETRIEVAL-DESIGN.md).
+See the [retained design and milestone summary](RETRIEVAL-RESEARCH.md#strict-milestones-and-measured-results).
 
 ### Retrieval guard
 
@@ -351,21 +351,23 @@ On the pinned Docker Engine 29.1.3 ARM64 environment, run
 `python3 -B ai/hooks/strict_m0_smoke.py` against the existing benchmark image.
 The check applies a [scoped seccomp profile](hooks/seccomp-codex-strict.json)
 only to disposable probes, checks both native Codex sandboxes, and exercises
-one synthetic MCP contract across separate containers. See the
-[M0 report](STRICT-RETRIEVAL-M0.md) for the exact delta and remaining limits.
+one synthetic MCP contract across separate containers. For the exact delta and
+remaining limits, read the archived M0 report with
+`git show 749629d:ai/STRICT-RETRIEVAL-M0.md`.
 Do not apply the profile to normal sessions or use this check to authorize
 a live or historical benchmark run.
 
-Add `--m1` to run the [two-route M1 spike](STRICT-RETRIEVAL-M1.md), including
+Add `--m1` to run the two-route M1 spike, including
 native bypass probes, failure injection and private receipt checks.
-Run `python3 -B ai/hooks/strict_m2.py` for the [M2 read-only contract
-suite](STRICT-RETRIEVAL-M2.md). It reuses the historical fixture generator
+Run `python3 -B ai/hooks/strict_m2.py` for the M2 read-only contract
+suite. It reuses the historical fixture generator
 and expected answers without starting any live trial.
 
 For credential-free egress and native MCP checks, run
 `python3 -B ai/hooks/strict_m3.py --bound-structural --encoding-cache "$ENCODING_CACHE_FILE"`.
-The [M3 reports](STRICT-RETRIEVAL-M3.md) identify the pinned encoding cache;
-the [offline comparison](STRICT-RETRIEVAL-M3-ANALYSIS.md) has its own runner.
+Read the archived M3 report with `git show 749629d:ai/STRICT-RETRIEVAL-M3.md`
+for the pinned encoding cache. The [offline runner](hooks/strict_m3_offline.py)
+uses the same cache.
 Do not add `--live` to a smoke test.
 
 #### Archived containerized Codex A/B/C pilot

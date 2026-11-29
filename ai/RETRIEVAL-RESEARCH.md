@@ -147,13 +147,16 @@ route is fixed, and the external gate checks private, session-bound receipts
 and a separate correctness oracle. Binding fixes the required operation's
 arguments; it does not authorize arbitrary follow-up ranges.
 
+The full design and milestone reports are archived in commit `749629d`.
+Read the trust-boundary design with `git show 749629d:STRICT-RETRIEVAL-DESIGN.md`.
+
 | Milestone | Disposition |
 |---|---|
-| [M0: execution isolation](STRICT-RETRIEVAL-M0.md) | Passed in the pinned Docker/Codex environment using the container-scoped seccomp delta (`b6c35e2`). No change to normal sandbox settings. |
-| [M1](STRICT-RETRIEVAL-M1.md) and [M2](STRICT-RETRIEVAL-M2.md) | Implemented and mechanically verified: fixed routes, read-only contracts, bounded evidence and fail-closed validation. |
-| [Frozen M3](STRICT-RETRIEVAL-M3.md) (`04059b4`) | Native range integration calibration passed. The matched run stopped after four of ten sessions: the accepted range pair cost 30.9% more total input than C with the same native call count; the attempted structural pair cost 47.0% more input and failed the external completion gate despite a correct answer. No comprehensive accepted efficiency comparison. |
-| [Contract-bound candidate](STRICT-RETRIEVAL-M3-ANALYSIS.md) (`493727d`) | Credential-free measurement: 831 → 541 local contract-instruction and tool-schema tokens across five tasks (−34.9%). This is not a provider-usage measurement. |
-| [Bound structural validation](STRICT-RETRIEVAL-M3-BOUND.md) (runner `5ce1d8d`, report `5d9dbf7`) | Both authorized sessions passed. Strict: 43,945 total input tokens versus C's 37,584 (+16.9%), four versus three model responses (+33.3%), two versus four native tool calls (−50%), and +27.4% CLI time. Both answers and external checks passed. Strict had two valid session-bound receipts, zero rejected retrieval operations and no observed unauthorized retrieval. |
+| M0: execution isolation | Passed in the pinned Docker/Codex environment using the container-scoped seccomp delta (`b6c35e2`). No change to normal sandbox settings. |
+| M1 (`c9a2dd8`) and M2 (`bb34e15`) | Implemented and mechanically verified: fixed routes, read-only contracts, bounded evidence and fail-closed validation. |
+| Frozen M3 (`04059b4`) | Native range integration calibration passed. The matched run stopped after four of ten sessions: the accepted range pair cost 30.9% more total input than C with the same native call count; the attempted structural pair cost 47.0% more input and failed the external completion gate despite a correct answer. No comprehensive accepted efficiency comparison. |
+| Contract-bound candidate (`493727d`) | Credential-free measurement: 831 → 541 local contract-instruction and tool-schema tokens across five tasks (−34.9%). This is not a provider-usage measurement. |
+| Bound structural validation (runner `5ce1d8d`, report `5d9dbf7`) | Both authorized sessions passed. Strict: 43,945 total input tokens versus C's 37,584 (+16.9%), four versus three model responses (+33.3%), two versus four native tool calls (−50%), and +27.4% CLI time. Both answers and external checks passed. Strict had two valid session-bound receipts, zero rejected retrieval operations and no observed unauthorized retrieval. |
 | M4 and deployment | Editing/verification enforcement not established; M4 blocked; Strict deployment not approved. |
 
 The A–F research, frozen M3 and bound pair are separate experiments. There
@@ -240,9 +243,9 @@ reports, scorer outputs, command records, exact F diff, and available trace
 evidence, with a SHA-256 manifest. Original basenames preserve cross-links;
 older native exports are private, and calibration/C/F exports are sanitized.
 The archive is not an install input, is not checked in, and contains no
-login cache. See the [benchmark runbook](TOOLCHAIN.md#retrieval-benchmarks)
-for preserved reproduction procedures and `git show 62def2c:plan.md` for
-the original offline and native fixture plan. No live rerun is needed.
+login cache. The [benchmark runbook](TOOLCHAIN.md#retrieval-benchmarks)
+preserves the reproduction procedures. The original offline and native fixture
+plan is archived in Git: `git show 62def2c:plan.md`. No live rerun is needed.
 
 ## Closeout verification
 
