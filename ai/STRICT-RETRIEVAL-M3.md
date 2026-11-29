@@ -1,12 +1,11 @@
-# Strict retrieval M3: live gate blocked
+# Strict retrieval M3: range calibration passed
 
-**M3 did not pass.** Credential-free preflight passed for the C control and
-all five strict pilot contracts. The first authorized live session reached
-the subscription provider, but Codex rejected its only retrieval call.
-There was no successful backend receipt and the answer was incorrect.
-The external gate rejected completion and the runner stopped after **one
-of ten** authorized sessions. No matched pair or efficiency comparison
-was completed. M4 did not start.
+**Single strict range calibration: PASS.** Stock subscription-authenticated
+Codex accepted the typed range call, the backend issued one valid receipt,
+and the independent correctness and completion gates passed. The broader
+M3 matched gate remains incomplete: its first session failed, and the
+subsequent calibration was authorized for one strict session only. No
+matched pair or efficiency comparison was completed. M4 did not start.
 
 ## Verified boundary before the live attempt
 
@@ -53,7 +52,14 @@ decoys. In the revised preflight every strict task produced its required
 receipt and failed the direct native read/write probes. An oversized
 behavior result did not emit a receipt or unlock a follow-up range read.
 
-## The one live result
+## Initial live attempt: FAIL
+
+The initial credential-free preflight passed for the C control and all
+five strict pilot contracts. The first live session reached the
+subscription provider, but Codex rejected its only retrieval call.
+There was no successful backend receipt and the answer was incorrect.
+The external gate rejected completion and the runner stopped after one of
+the ten sessions originally authorized.
 
 | Strict range session | Observed |
 |---|---:|
@@ -89,9 +95,46 @@ fresh image could not load the profiler's `o200k_base` encoding without
 network access; that failure was reproduced offline. The runner can now
 stream an existing, checksum-verified encoding cache into the disposable
 profile, without granting encoding-host egress or committing the asset.
-These fixes were checked without another model session.
+Both corrections passed the credential-free preflight before the
+calibration below.
 
-## Reproduction and next gate
+## Single strict range calibration: PASS
+
+On 2026-11-29, the existing runner selected only the strict `range` task.
+Its credential-free preflight verified the pinned encoding checksum, loaded
+the encoding offline, and asserted that every advertised retrieval tool in
+all five pilot catalogs had `readOnlyHint: true`. The egress, credential,
+direct-access and completion-rejection probes passed. No configuration
+changed for the calibration.
+
+The live runner recorded one completed `read_range` call for
+`worker.py` lines 1–2. Codex's native event matched the private receipt's
+operation and argument fingerprint. The gate validated the contract,
+fixture revision, fixed `reader` route, success status and response size.
+The independent answer oracle accepted `base: 2`, and the final backend
+snapshot matched the starting revision. The completion gate still
+rejected the same answer when given no receipt or a forged contract ID.
+There was no successful unauthorized retrieval or indexing observed.
+
+| Strict range calibration | Observed |
+|---|---:|
+| Native exit | 0 |
+| Elapsed CLI time | 8,534.93 ms |
+| Input tokens, total / cached / uncached | 32,207 / 30,336 / 1,871 |
+| Output tokens | 86 |
+| Completed model responses (local profiler) | 3 |
+| Completed native tool calls / rejected calls | 1 / 0 |
+| Accepted backend operations / backend invocations / valid receipts | 1 / 1 / 1 |
+| Returned evidence, serialized native MCP content | 377 bytes |
+| Full MCP response recorded in the receipt | 447 bytes |
+| Native event and receipt agree / fixture unchanged | Yes / Yes |
+| Independent answer correct / external completion accepted | Yes / Yes |
+
+The corrected catalog demonstrated a working native retrieval path for
+this task. It does not recover the exact rejection reason for the initial
+attempt or establish comparative token or tool-call savings.
+
+## Reproduction
 
 ```sh
 python3 -B ai/hooks/strict_m3.py --encoding-cache "$ENCODING_CACHE_FILE"
@@ -102,9 +145,8 @@ python3 -B ai/hooks/strict_m3.py --encoding-cache "$ENCODING_CACHE_FILE"
 The runner verifies its pinned SHA-256 before any network setup. The
 command above does not mount credentials or run inference.
 
-With new authorization after the failed gate, the recommended next step
-is one strict range calibration. The command is not a request to run it
-without review:
+The calibration used the command below. It is recorded for reproducibility,
+not authorization for another session:
 
 ```sh
 python3 -B ai/hooks/strict_m3.py --live --max-sessions 1 \
@@ -116,5 +158,6 @@ Use `--max-sessions 10` only for a separately approved matched batch.
 Each mode stops at the first failed gate and retains only aggregate
 measurements and safe error categories. Temporary containers and network
 are removed; the original login volume is not modified. No production
-deployment, benchmark rerun, API-key request, editing trial or additional
-live session occurred.
+deployment, matched benchmark, API-key request or editing trial occurred.
+The runner stopped after the single newly authorized calibration, with
+no retries.
