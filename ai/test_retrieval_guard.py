@@ -413,6 +413,30 @@ class BenchmarkFixtureTest(unittest.TestCase):
         row, *_ = benchmark.native_metrics(search, "codex", "identifier")
         self.assertTrue(row["correct_first_discovery"])
         self.assertEqual(row["specialized_discovery_calls"], 0)
+        self.assertIsNone(row["input_total"])
+        usage = b'{"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":8}}'
+        row, *_ = benchmark.native_metrics(usage, "codex", "identifier")
+        self.assertEqual(row["input_total"], 100)
+        self.assertIsNone(row["input_uncached"])
+        self.assertIsNone(row["input_cached"])
+
+    def test_codex_preflight_requires_native_sandbox_and_chatgpt(self):
+        base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        profile = base / "A/.codex"
+        profile.mkdir(parents=True)
+        auth = base / "auth"
+        auth.mkdir()
+        (auth / "auth.json").write_text("test placeholder")
+        with patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(1, "sandbox")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                benchmark.codex_chatgpt("codex", base, ("A",), auth)
+        self.assertFalse((profile / "auth.json").exists())
+
+        api_status = subprocess.CompletedProcess([], 0, b"Logged in using an API key\n", b"")
+        with patch.object(subprocess, "run"), patch.object(benchmark, "run", return_value=(api_status, 0)):
+            with self.assertRaisesRegex(ValueError, "signed in with ChatGPT"):
+                benchmark.codex_chatgpt("codex", base, ("A",), auth)
+        self.assertEqual((profile / "auth.json").stat().st_mode & 0o777, 0o600)
 
     def test_oracle_checks_seeded_fixes_without_executing_candidate(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "fixture"

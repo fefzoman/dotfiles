@@ -27,6 +27,7 @@ ARMS = ("A", "B", "C", "D")
 SEARCH = ("search", "retry backoff", "--path", "worker.py")
 CLI_FILES = ("smart_read.py", "smart_read_models.py", "smart_read_preview.py", "smart_read_structure.py")
 REPLAY = (*SEARCH, "--hybrid", "-k", "5", "--max-tokens", "1024")
+CHATGPT = ("-c", 'forced_login_method="chatgpt"', "-c", 'cli_auth_credentials_store="file"')
 
 
 def fixture(root):
@@ -224,9 +225,9 @@ def benchmark_env(home):
             "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
-def prepare(base, agent):
+def prepare(base, agent, arms=ARMS):
     base.mkdir(mode=0o700)
-    for arm in ARMS:
+    for arm in arms:
         home = base / arm
         profile = home / ("." + agent)
         profile.mkdir(parents=True, mode=0o700)
@@ -251,7 +252,7 @@ def prepare(base, agent):
             settings.chmod(0o600)
             subprocess.run([sys.executable, install.__file__, "install", "--agent", agent], check=True,
                            timeout=15, env=benchmark_env(home))
-    print("Prepared isolated profiles. Provision identical auth, permissions and tool settings; review Codex D in /hooks.")
+    print(f"Prepared isolated {agent} profiles: {', '.join(arms)}.")
 
 
 def live_fixture(cwd):
@@ -385,10 +386,10 @@ def native_metrics(raw, agent, task):
                  e.get("item", {}).get("type") in {"command_execution", "file_change", "mcp_tool_call", "web_search"}]
         texts = [e["item"]["text"] for e in events if e.get("type") == "item.completed" and
                  e.get("item", {}).get("type") == "agent_message"]
-        if totals:
-            row.update(input_uncached=totals["input_tokens"] - totals["cached_input_tokens"],
-                       input_cached=totals["cached_input_tokens"], cache_write=totals["cache_write_input_tokens"],
-                       output_tokens=totals["output_tokens"])
+        row.update(input_total=totals.get("input_tokens"), input_cached=totals.get("cached_input_tokens"),
+                   cache_write=totals.get("cache_write_input_tokens"), output_tokens=totals.get("output_tokens"))
+        if row["input_total"] is not None and row["input_cached"] is not None:
+            row["input_uncached"] = row["input_total"] - row["input_cached"]
         attempts = [c["command"] for c in calls if c["type"] == "command_execution"]
         for call in calls:
             if call["type"] == "file_change":
@@ -477,7 +478,21 @@ def trial_order(arms, tasks, repeats, seed):
                 yield repeat, task, arm
 
 
-def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, seed):
+def codex_chatgpt(binary, base, arms, auth_home):
+    subprocess.run([binary, "sandbox", "-P", ":workspace", "--", "/bin/true"],
+                   cwd=base, env=benchmark_env(base / arms[0]), check=True, timeout=15)
+    for arm in arms:
+        home = base / arm
+        credential = home / ".codex/auth.json"
+        with ((auth_home / "auth.json").open("rb") as source,
+              open(credential, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as target):
+            shutil.copyfileobj(source, target)
+        status, _ = run([binary, *CHATGPT, "login", "status"], env=benchmark_env(home), timeout=15)
+        if status.returncode or b"Logged in using ChatGPT" not in (status.stdout + status.stderr).splitlines():
+            raise ValueError("the isolated Codex profile must be signed in with ChatGPT")
+
+
+def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, seed, *, auth_home=None, results=None):
     binary, _, _ = install.installed_agent(agent)
     if agent == "codex" and not shutil.which("token-profiler"):
         raise ValueError("Codex model-call counts require the existing token-profiler CLI")
@@ -504,6 +519,9 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
             state = install.guard.policy_at(home / ".config/dotfiles/retrieval-guard")
             if state["mode"] != "enforce" or state["telemetry"] or "R04" not in state["rules"]:
                 raise ValueError("D requires minimal R04 enforcement, with telemetry off")
+    if agent == "codex":
+        codex_chatgpt(binary, base, arms, auth_home)
+        results.mkdir(mode=0o700)
     for repeat, task, arm in trial_order(arms, tasks, repeats, seed):
         prompt, kind, expected = TASKS[task]
         trial_id = {"arm": arm, "task": task, "repeat": repeat, "temperature": temperature,
@@ -513,13 +531,13 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
         with tempfile.TemporaryDirectory(prefix="retrieval-trial-", dir=base) as trial:
             cwd = Path(trial) / "repo"
             original = live_fixture(cwd)
-            env = {**benchmark_env(home), "SMART_READ_CACHE": str(Path(trial) / "search-cache")}
+            env = {**benchmark_env(home), "SMART_READ_CACHE": str(cwd / "__pycache__/smart-read")}
             if temperature == "warm":
                 subprocess.run([home / ".local/bin/smart-read", *REPLAY], cwd=cwd, env=env, check=True,
                                capture_output=True, timeout=20)
             run_prompt = prompt
             run_prompt += " Do not create worktrees, spawn subagents, install tools, or download models."
-            argv = ([binary, "exec", "--json", "--model", model,
+            argv = ([binary, "exec", "--json", "--sandbox", "workspace-write", "--model", model, *CHATGPT,
                      "-c", f"model_reasoning_effort={json.dumps(effort)}",
                      "-c", f"shell_environment_policy.set.PATH={json.dumps(env['PATH'])}"] if agent == "codex" else
                     [binary, "-p", "--verbose", "--output-format", "stream-json", "--model", model,
@@ -527,9 +545,18 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
                      "--max-budget-usd", str(budget)])
             try:
                 status, stdout, ms = run_live([*argv, run_prompt], cwd, env)
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
                 print(json.dumps({**trial_id, "status": "timeout"}), flush=True)
+                if agent == "codex":
+                    (results / f"{repeat}-{task}-{arm}.jsonl").write_bytes(error.output or b"")
+                    raise
                 continue
+            if agent == "codex":
+                (results / f"{repeat}-{task}-{arm}.jsonl").write_bytes(stdout)
+                if kind == "edit":
+                    diff = subprocess.check_output(["git", "diff", "--no-ext-diff", "--no-textconv", "HEAD", "--"],
+                                                   cwd=cwd, timeout=15)
+                    (results / f"{repeat}-{task}-{arm}.diff").write_bytes(diff)
             metrics, answer, attempts, verified, session = native_metrics(stdout, agent, task)
             if agent == "codex":
                 metrics["model_calls"] = profile_model_calls(home / ".codex", session, env)
@@ -568,37 +595,40 @@ def main():
     parser.add_argument("--effort", help="same reasoning effort for every arm")
     parser.add_argument("--max-sessions", type=int, help="explicit upper bound on attempted live sessions")
     parser.add_argument("--max-budget-usd", type=float, help="Claude batch budget, divided evenly by sessions")
-    parser.add_argument("--provider-budget-confirmed", action="store_true",
-                        help="confirm a provider-enforced budget (required for Codex exec)")
+    parser.add_argument("--chatgpt-auth-home", type=Path, help="isolated Codex login directory (file store)")
+    parser.add_argument("--results", type=Path, help="new directory for native Codex JSONL traces")
     parser.add_argument("--temperature", choices=("cold", "warm"), default="cold")
     parser.add_argument("--seed", type=int, default=20261129, help="seed for randomized live trial order")
     parser.add_argument("--task", action="append", choices=TASKS)
     args = parser.parse_args()
     repeats = args.repeats if args.repeats is not None else (3 if args.live else 12)
     arms = tuple(args.arm or ARMS)
+    if len(set(arms)) != len(arms):
+        parser.error("select each arm at most once")
     if not 1 <= repeats <= 100:
         parser.error("repeats must be between 1 and 100")
     if args.live or args.prepare:
         if not args.agent or install.installed_agent(args.agent)[1] != install.guard.SUPPORTED[args.agent]:
             parser.error("select a supported installed version with --agent")
         if args.prepare:
-            prepare(args.prepare.resolve(), args.agent)
+            prepare(args.prepare.resolve(), args.agent, arms)
         elif not args.allow_model_calls:
             parser.error("live trials use real model calls; explicit --allow-model-calls is required")
         else:
             tasks = tuple(args.task or TASKS)
-            if len(set(arms)) != len(arms) or len(set(tasks)) != len(tasks):
-                parser.error("select each arm and task at most once")
+            if len(set(tasks)) != len(tasks):
+                parser.error("select each task at most once")
             sessions = len(arms) * len(tasks) * repeats
             if not args.model or not args.effort or args.max_sessions is None or not 1 <= sessions <= args.max_sessions:
                 parser.error(f"live trials need --model, --effort, and --max-sessions of at least {sessions}")
-            if args.agent == "codex" and not args.provider_budget_confirmed:
-                parser.error("Codex exec has no CLI dollar ceiling; require a provider budget and --provider-budget-confirmed")
+            if args.agent == "codex" and not (args.chatgpt_auth_home and args.results):
+                parser.error("Codex live runs need --chatgpt-auth-home and --results")
             if args.agent == "claude" and not (args.max_budget_usd and 0 < args.max_budget_usd < float("inf")):
                 parser.error("Claude live runs need an explicit positive --max-budget-usd")
             try:
                 live(args.live.resolve(), args.agent, arms, repeats, args.temperature, tasks,
-                     args.model, args.effort, (args.max_budget_usd or 0) / sessions, args.seed)
+                     args.model, args.effort, (args.max_budget_usd or 0) / sessions, args.seed,
+                     auth_home=args.chatgpt_auth_home, results=args.results)
             except (OSError, ValueError, RuntimeError, AssertionError, subprocess.SubprocessError) as error:
                 parser.exit(1, f"Benchmark stopped: {error}\n")
     else:

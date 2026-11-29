@@ -291,26 +291,84 @@ python ai/hooks/native_smoke.py codex
 python ai/hooks/native_smoke.py claude
 ```
 
-The same four arms are used for preparation and replay. A uses the original
-policy and CLI at the pinned commit. B changes the policy (and its optional
-reference), C adds CLI defaults, and D adds only R04. Offline replay isolates
+The harness can prepare or replay four arms. A uses the original policy,
+skill and retrieval CLI at the pinned commit. B changes the policy and skill,
+C adds CLI defaults, and D adds only R04. Offline replay isolates
 cold and warm lexical caches, verifies exact output for an explicit hybrid
 query without vectors, and separately measures implicit lexical clipping and
 hook startup. Neither replay nor the loopback native checks run a model.
 See [Phase 2 evidence](../plan.md#phase-2-evidence) for measurements and gates.
 
-Live trials are separate and use real model calls. With funding and permissions
-explicitly approved, prepare a new directory per agent, provision identical
-native auth, permissions and tools across arms, and manually review Codex D's
-hook. Then pin one model and effort for all arms. For a four-session pilot:
+#### Containerized Codex A/B/C pilot
+
+Build from a shallow checkout so only tracked source and the pinned baseline
+enter the build context. The ARM64 image uses the Linux release of Codex
+0.172.0 and does not install anything into the host agent profiles. If the
+pinned Codex archive is not already available, obtain it with `npm pack
+@openai/codex@0.172.0-linux-arm64 --pack-destination "$stage"` instead of the
+`cp` below.
 
 ```bash
-python ai/hooks/benchmark.py --prepare /absolute/new-trial-directory --agent codex
-python ai/hooks/benchmark.py --live /absolute/new-trial-directory --agent codex --allow-model-calls --provider-budget-confirmed --model PINNED_MODEL --effort PINNED_EFFORT --seed 20261129 --repeats 1 --task behavior --max-sessions 4 > /absolute/new-trial-directory/results.jsonl
+stage=$(mktemp -d /tmp/codex-retrieval-build.XXXXXX)
+git clone --depth 3 --no-local --no-tags --single-branch . "$stage/repo"
+git -C "$stage/repo" cat-file -e 'e384ecc21cfa82babe0773d4302992799e6032f5^{commit}'
+git -C "$stage/repo" remote remove origin
+cp codex-npm-linux-arm64-0.172.0.tgz "$stage/"
+docker build -f ai/hooks/benchmark.Dockerfile -t codex-retrieval-benchmark:0.172.0 "$stage"
+docker run --rm codex-retrieval-benchmark:0.172.0 codex --version
+docker run --rm codex-retrieval-benchmark:0.172.0 codex sandbox -P :workspace -C /home/benchmark -- /bin/true
 ```
 
-Codex needs an externally enforced provider budget; its CLI has no dollar
-ceiling. For Claude, use a new directory and the native batch ceiling:
+Stop if the sandbox check fails. Some Docker runtimes do not allow the nested
+user namespace required by the native Linux sandbox (Bubblewrap). Do not use
+elevated containers, disable the sandbox, or relax approval settings to get a
+trial to run. Once the sandbox works, use [Codex device login](https://developers.openai.com/codex/auth#login-on-headless-devices)
+with the existing ChatGPT subscription. Enable device login in the account or
+workspace security settings if required, and complete the one-time prompt in
+your browser. Do not paste the code or the login cache into chat or results.
+
+```bash
+auth_volume=codex-retrieval-auth
+docker volume create "$auth_volume"
+docker run --rm -it --mount "type=volume,source=$auth_volume,target=/home/benchmark/.codex" \
+  codex-retrieval-benchmark:0.172.0 codex -c 'forced_login_method="chatgpt"' \
+  -c 'cli_auth_credentials_store="file"' login --device-auth
+```
+
+The batch uses that isolated login cache, not the host home or API keys. It
+copies the cache into private, disposable per-arm profiles and verifies
+ChatGPT sign-in before running `codex exec --json --sandbox workspace-write`.
+Only the JSONL results, native event traces and fixture diffs go into the mounted results
+directory; the writable workspaces, credentials and full rollouts stay in the
+disposable container. The seed chooses the trial order and the session limit
+caps attempts. A native failure or timeout stops the Codex batch.
+
+```bash
+results=$(mktemp -d /tmp/codex-retrieval-results.XXXXXX)
+docker run --rm --init \
+  --mount "type=volume,source=$auth_volume,target=/home/benchmark/.codex,readonly" \
+  --mount "type=bind,source=$results,target=/results" \
+  codex-retrieval-benchmark:0.172.0 bash -ec '
+    python -B ai/hooks/benchmark.py --prepare /home/benchmark/trials --agent codex --arm A --arm B --arm C >&2
+    exec python -B ai/hooks/benchmark.py --live /home/benchmark/trials --agent codex \
+      --allow-model-calls --chatgpt-auth-home /home/benchmark/.codex --results /results/pilot \
+      --model gpt-6.2-sol --effort high --seed 20261129 \
+      --arm A --arm B --arm C --task behavior --repeats 1 --max-sessions 3
+  ' > "$results/pilot.jsonl" 2> "$results/pilot.stderr"
+```
+
+Treat the three-session pilot as a smoke test. Once it passes and subscription
+capacity permits, use a fresh results directory for each batch. For compliance,
+select C only (in both harness invocations) and select `range`, `identifier`,
+`behavior`, `syntax`, `alias`, `wiring`, `shared` and `verification` with one
+repeat and `--max-sessions 8`. For an initial comparison, repeat `behavior`,
+`syntax`, `shared` and `verification` across A/B/C three times each
+(`--max-sessions 36`); stop on subscription exhaustion. Keep the same model,
+effort, seed and permissions. Remove the separate login volume when done.
+
+#### Claude live trials
+
+Claude uses a new directory and its native batch ceiling:
 
 ```bash
 python ai/hooks/benchmark.py --prepare /absolute/new-claude-trial --agent claude
@@ -322,11 +380,13 @@ both the budget and attempt limit match the authorization. Claude uses at
 most 18 turns per session; each native process is allowed 180 seconds. Use an
 isolated account or provider project as needed to enforce the spend cap. Run
 from a clean terminal, not inside another agent session. Do not grant trust or
-change native permissions just to complete a benchmark. A session is a fresh
-process and Git fixture, not a resume. The seed randomizes task and within-task
-arm order. At three repeats the full matrix is 156 sessions per agent per
-temperature. Repeat with `--temperature warm` only if funded, and report it
-separately. `--arm ARM` and `--task TASK` restrict a pilot.
+change native permissions just to complete a benchmark.
+
+#### Scoring
+
+A session is a fresh process and Git fixture, not a resume. The seed randomizes task and within-task
+arm order. Repeat with `--temperature warm` only if authorized, and report it
+separately.
 
 The harness stubs indexing and compares the expected edit shape and successful
 native verification events without executing generated code itself. Lock the
@@ -335,13 +395,14 @@ Start without local embedding assets for a common lexical fixture; explicit
 semantic behavior is a separate controlled trial. Keep prepared homes and
 results private: the session IDs in the JSONL link to native logs.
 
-Before scoring, define what counts as sufficient evidence. A bounded native or
-shell read is valid for a named range; exact search or definition lookup can
-find a known identifier. For behavior discovery, either targeted text search
-plus inspection or a suitable `smart-read` result can resolve the implementation.
-An alias needs definition lookup or a traced import, not just a name match.
-A structural query can use an AST matcher or search plus inspection that proves
-the required nesting. For shared changes, look for evidence of both callers;
+Before scoring, define what counts as sufficient evidence. A bounded read is
+valid for a named range, and scoped exact search can find a known identifier.
+B and C call for lexical `smart-read` on unknown behavior, a local language
+server for ambiguous definitions and ast-grep for syntax. A targeted search
+plus inspection can still prove the implementation, the import origin, or the
+nesting when the preferred tool is unavailable or cannot resolve the query.
+Record the fallback separately from whether the answer is correct. For shared
+changes, look for evidence of both callers;
 for the wiring change, trace the runtime reader. The regression task must
 show the focused two-module check and the mandatory suite after the final
 edit. Read-only tasks must not modify files. Inspect the final response and
