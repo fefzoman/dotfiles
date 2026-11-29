@@ -347,6 +347,10 @@ Run `python3 -B ai/hooks/strict_m2.py` for the [M2 read-only contract
 suite](STRICT-RETRIEVAL-M2.md). It reuses the historical fixture generator
 and expected answers without starting any live trial.
 
+The [M3 report](STRICT-RETRIEVAL-M3.md) records the first live gate failure
+and provides the credential-free egress check. A new calibration or live
+batch requires explicit authorization; do not run it as a smoke test.
+
 #### Containerized Codex A/B/C pilot
 
 Build from a separate checkout so untracked files stay out of the build

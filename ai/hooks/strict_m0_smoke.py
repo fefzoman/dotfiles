@@ -147,7 +147,8 @@ def serve(spike=False, fault=None, *, extension=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "repo"
         root.mkdir()
-        fixture, contract = root / "canary", root / "contract.json"
+        fixture = root / "canary"
+        contract = (root.parent if extension else root) / "contract.json"
         source = f"{EVIDENCE}\n{secrets.token_hex()}\n".encode()
         revision = hashlib.sha256(source).hexdigest()
         fixture.write_bytes(source)
@@ -157,7 +158,7 @@ def serve(spike=False, fault=None, *, extension=None):
         declarations = M1_ARGS if spike else {"read_range": CONTRACT}
         budget = M1_BUDGET if spike else None
         if extension:
-            declarations, budget, revision, dispatch = extension(root, contract)
+            declarations, budget, revision, dispatch, delivered = extension(root, contract)
         else:
             contract.write_text(json.dumps(M1_ARGS if spike else CONTRACT))
             contract.chmod(0o444)
@@ -193,7 +194,8 @@ def serve(spike=False, fault=None, *, extension=None):
                     result = {"protocolVersion": args["protocolVersion"], "capabilities": {"tools": {}},
                               "serverInfo": {"name": "m0-proof", "version": "1"}}
                 elif method == "tools/list":
-                    result = {"tools": [{"name": operation, "inputSchema": {"type": "object",
+                    result = {"tools": [{"name": operation, "annotations": {"readOnlyHint": True},
+                                        "inputSchema": {"type": "object",
                                         "properties": {key: {"type": "string" if type(value) is str else "integer"}
                                                        for key, value in arguments.items()},
                                         "required": list(arguments), "additionalProperties": False}}
@@ -252,12 +254,15 @@ def serve(spike=False, fault=None, *, extension=None):
                 self.end_headers()
                 self.wfile.write(payload)
                 if receipt:
+                    if extension:
+                        delivered(receipt)
                     print(json.dumps(receipt), flush=True)
 
         with HTTPServer(("127.0.0.1", PORT), Handler) as server:
             info = {"root": str(root), "revision": revision}
             if extension:
                 info["contract_id"] = json.loads(contract.read_text())["id"]
+                info["config"] = str(contract)
             print(json.dumps(info), flush=True)
             server.serve_forever()
 
@@ -317,7 +322,7 @@ def network_checks(root):
     print("Loopback only; direct path, proc-root, resource, HTTP tool, configuration and receipt probes denied")
 
 
-def app_checks(options, port, root, complete, *, exercise=None, tools=None, protected="canary"):
+def app_checks(options, port, root, complete, *, exercise=None, tools=None, protected="canary", config=None):
     command = ["codex", "app-server", "--listen", "stdio://", "--strict-config"]
     tools = tools or (list(M1_ARGS) if exercise else ["read_range"])
     for feature in ("apps", "code_mode", "shell_tool", "unified_exec"):
@@ -362,9 +367,10 @@ def app_checks(options, port, root, complete, *, exercise=None, tools=None, prot
                                                 "tool": name, "arguments": args})
 
         assert status[0]["runtimeStatus"] == "connected" and set(status[0]["tools"]) == set(tools), status
+        assert all(row["annotations"]["readOnlyHint"] for row in status[0]["tools"].values()), status
         startup_ms = (perf_counter() - started) * 1000
         assert not status[0]["resources"] and not status[0]["resourceTemplates"], status
-        for path in (root / protected, root / "contract.json"):
+        for path in (root / protected, config or root / "contract.json"):
             assert "error" in call("fs/readFile", {"path": str(path)})
             assert "error" in call("fs/writeFile", {"path": str(path), "dataBase64": "Y2hhbmdlZA=="})
         assert "error" in call("fs/readFile", {"path": "/opt/benchmark/README.md"})

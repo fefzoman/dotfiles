@@ -32,6 +32,13 @@ ROUTE = {"read_range": "reader", "expand_evidence": "reader", "find_text": "rg",
          "find_behavior": "smart-read:lexical", "outline": "smart-read:outline", "find_structure": "ast-grep",
          "resolve_symbol": "lsp:definition", "find_references": "lsp:references"}
 FALLBACK = {"scope": "launch.py", "literal": "subprocess.run(['true'])"}
+PILOT_CASE = {task: CASE[task] for task in ("range", "identifier", "behavior", "syntax-ambiguous", "alias-ambiguous")}
+PILOT_CASE.update({
+    "identifier": ("find_text", {"scope": ".", "literal": "def delay("}),
+    "behavior": ("find_behavior", {"scope": ".", "query": "retry delay"}),
+    "syntax-ambiguous": ("find_structure", {"scope": ".", "language": "python", "pattern":
+                         "try:\n    $$$BEFORE\n    return subprocess.run($$$ARGS)\nexcept $ERROR:\n    $$$BODY"}),
+})
 TOOLS = Path("/opt/benchmark/ai")
 TOOL_FILES = tuple(f"smart-read/smart_read{suffix}.py" for suffix in ("", "_models", "_preview", "_structure")) + (
     "skills/navigation-retrieval/scripts/lsp.lua",)
@@ -51,6 +58,19 @@ def contract_for(task):
     return allowed
 
 
+def pilot_contract(task):
+    op, args = PILOT_CASE[task]
+    return ({op: args, "read_range": {"path": "", "start": 1, "end": 1}}
+            if task in {"behavior", "syntax-ambiguous", "alias-ambiguous"} else {op: args})
+
+
+def pilot_range(args, names):
+    return (type(args) is dict and args.keys() == {"path", "start", "end"}
+            and type(args["path"]) is str and args["path"] in names
+            and type(args["start"]) is type(args["end"]) is int
+            and 1 <= args["start"] <= args["end"] and args["end"] - args["start"] < 20)
+
+
 def fingerprint(args):
     return sha256(json.dumps(args, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -66,7 +86,7 @@ def snapshot(root):
     if not stat.S_ISDIR((root / ".git").lstat().st_mode):
         raise ValueError("untrusted repository metadata")
     files = {path.name: sha256(regular_bytes(path)).hexdigest() for path in sorted(root.iterdir())
-             if path.name not in {".git", "contract.json"}}
+             if path.name != ".git"}
     for name in (".git/config", ".git/HEAD"):
         files[name] = sha256(regular_bytes(root / name)).hexdigest()
     return fingerprint(files)
@@ -94,44 +114,48 @@ def run_backend(args, root, env, *, stdin=None, limit=12):
 def evidence(op, args, root, env, missing_structure):
     name = args.get("path", args.get("scope"))
     path = root / name
+    names = sorted(p.name for p in root.glob("*.py")) if name == "." else [name]
     if op == "read_range":
         start, end = args["start"], args["end"]
         lines = path.read_bytes().splitlines(keepends=True)[start - 1:end]
+        if len(lines) != end - start + 1:
+            return "out_of_contract", []
         return "ok", [{"path": name, "line": i, "text": line.decode()} for i, line in enumerate(lines, start)]
     smart = ["/usr/local/bin/python", "-B", "-s", str(TOOLS / "smart-read/smart_read.py")]
     if op == "find_text":
-        argv = ["/usr/bin/rg", "--no-config", "--json", "--fixed-strings", "--case-sensitive", "--", args["literal"], "-"]
+        argv = ["/usr/bin/rg", "--no-config", "--json", "--fixed-strings", "--case-sensitive", "--",
+                args["literal"], *(names if name == "." else ["-"])]
     elif op == "find_behavior":
-        argv = [*smart, "search", args["query"], "--lexical", "--path", name, "--ranges-only", "-k", "40"]
+        argv = [*smart, "search", args["query"], "--lexical", "--ranges-only", "-k", "40",
+                "--path", "*.py" if name == "." else name]
     elif op == "outline":
         argv = [*smart, "outline", name]
     elif op == "find_structure":
         exe = "/nonexistent/ast-grep" if missing_structure else "/usr/local/bin/ast-grep"
-        argv = [exe, "run", "--lang", args["language"], "--pattern", args["pattern"], "--json=stream", name]
+        argv = [exe, "run", "--lang", args["language"], "--pattern", args["pattern"], "--json=stream", *names]
     else:
         argv = ["/opt/nvim-linux-arm64/bin/nvim", "--headless", "-u", "NONE", "-i", "NONE", "-n", "-l",
                 str(TOOLS / "skills/navigation-retrieval/scripts/lsp.lua"), ROUTE[op].split(":")[1],
                 name, str(args["line"]), str(args["column"])]
-    status, output = run_backend(argv, root, env, stdin=path.read_bytes() if op == "find_text" else None)
+    status, output = run_backend(argv, root, env, stdin=path.read_bytes() if op == "find_text" and name != "." else None)
     if status != "ok":
         return status, []
     if op == "find_text":
         matches = [row["data"] for row in map(json.loads, output.splitlines()) if row["type"] == "match"]
-        result = [{"path": name, "line": hit["line_number"], "text": hit["lines"]["text"]} for hit in matches]
+        result = [{"path": hit["path"]["text"] if name == "." else name,
+                   "line": hit["line_number"], "text": hit["lines"]["text"]} for hit in matches]
     elif op == "find_structure":
         result = [{"path": hit["file"], "line": hit["range"]["start"]["line"] + 1, "text": hit["text"]}
                   for hit in map(json.loads, output.splitlines())]
-        if any(hit["path"] != name for hit in result):
-            return "out_of_scope_result", []
     elif op == "find_behavior":
         result = []
         for line in output.splitlines():
             if line == "No matches.":
                 continue
             match = re.fullmatch(r"\[\d+] ([^:]+):(\d+)-(\d+)", line)
-            if not match or match[1] != name:
+            if not match:
                 return "out_of_scope_result", []
-            result.append({"path": name, "start": int(match[2]), "end": int(match[3])})
+            result.append({"path": match[1], "start": int(match[2]), "end": int(match[3])})
         if len(result) >= 40:
             return "budget_exceeded", []
     elif op in {"resolve_symbol", "find_references"}:
@@ -148,16 +172,19 @@ def evidence(op, args, root, env, missing_structure):
             result.append({"path": relative, "line": int(line)})
     else:
         result = [] if output == "No matches.\n" else [{"path": name, "text": output}]
+    if op not in {"resolve_symbol", "find_references"} and any(hit["path"] not in names for hit in result):
+        return "out_of_scope_result", []
     return ("ok" if result else "empty"), result
 
 
-def prepare(task, fault, tool_pin, make_fixture, root, contract):
+def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False):
     if fingerprint({name: sha256((TOOLS / name).read_bytes()).hexdigest() for name in TOOL_FILES}) != tool_pin:
         raise ValueError("benchmark image retrieval sources differ from checkout")
     make_fixture(root, task)
     revision = snapshot(root)
-    allowed = contract_for(task)
-    required = CASE[task][0]
+    allowed = pilot_contract(task) if pilot else contract_for(task)
+    required = (PILOT_CASE if pilot else CASE)[task][0]
+    names = {p.name for p in root.glob("*.py")}
     nonce = secrets.token_hex(16)
     policy = {"version": 1, "id": nonce, "task": task, "revision": revision, "required": required,
               "required_status": "empty" if task == "identifier-absent" else "ok",
@@ -175,6 +202,7 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract):
     cache = {}
     expanded = False
     missing = False
+    discovered = set()
 
     def unchanged():
         try:
@@ -194,15 +222,22 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract):
             prior = cache.get(("read_range", fingerprint(allowed["read_range"])))
             if expanded or not prior or args != {**expected, "receipt": prior["receipt"]}:
                 return denied, None
+        elif pilot and op == "read_range" and required != op:
+            if not pilot_range(args, discovered & names):
+                return denied, None
         elif args != expected or (op == "find_text" and task == "syntax" and not missing):
             return denied, None
         token = fingerprint(args)
         record = {"contract_id": nonce, "task": task, "revision": revision, "operation": op,
                   "argument_fingerprint": token, "backend": ROUTE[op]}
+        if pilot:
+            record["arguments"] = args
         try:
             if not unchanged():
                 status, data = "snapshot_changed", []
             elif (cached := cache.get((op, token))):
+                if pilot:
+                    record["evidence_paths"] = sorted({row["path"] for row in cached["evidence"]})
                 return cached, {**record, "status": cached["status"], "cached": True}
             else:
                 actual = {"path": allowed["read_range"]["path"], "start": args["start"], "end": args["end"]} if op == "expand_evidence" else args
@@ -216,6 +251,8 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract):
             missing = True
         if status not in {"ok", "empty"}:
             return {"status": status}, {**record, "status": status}
+        if pilot:
+            record["evidence_paths"] = sorted({row["path"] for row in data})
         if op == "expand_evidence":
             expanded = True
         reply = {"status": status, "revision": revision, "complete": True, "evidence": data}
@@ -234,7 +271,11 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract):
                 (path.symlink_to if fault == "symlink" else path.hardlink_to)(outside)
         return reply, {**record, "status": status, "cached": False}
 
-    return allowed, BUDGET, revision, dispatch
+    def delivered(record):
+        if pilot and record["operation"] == required and record["status"] == "ok":
+            discovered.update(record["evidence_paths"])
+
+    return allowed, BUDGET, revision, dispatch, delivered
 
 
 def verified(task, revision, contract_id, receipts, answer, expected):
@@ -336,7 +377,7 @@ def check_task(tool, task, fault, private, revision, nonce, expected):
     assert not verified(task, revision, nonce, receipts, "wrong", expected)
 
 
-def main():
+def backend_command(task, fault="normal", *, pilot=False):
     import benchmark
 
     bootstrap = ("import sys, types\n"
@@ -345,19 +386,24 @@ def main():
     fixture_code = inspect.getsource(benchmark.fixture) + "\n" + inspect.getsource(benchmark.live_fixture)
     body = Path(__file__).read_text()
     backend = "\n".join([body, fixture_code,
-                          "lab.serve(extension=lambda root, config: prepare(*sys.argv[1:], live_fixture, root, config))"])
+                          f"lab.serve(extension=lambda root, config: prepare(*sys.argv[1:], live_fixture, root, config, pilot={pilot!r}))"])
+    ai = Path(__file__).resolve().parents[1]
+    pin = fingerprint({name: sha256((ai / name).read_bytes()).hexdigest() for name in TOOL_FILES})
+    return ["python", "-u", "-c", bootstrap, Path(lab.__file__).read_text(), backend, task, fault, pin]
+
+
+def main():
+    import benchmark
+
     scoped = lab.scoped_profile()
     catalog = benchmark.TASKS | benchmark.VARIANTS
     expected = {key: catalog[key][2] for key in CASE if key in catalog}
     expected["behavior"] = " ".join(expected["behavior"])
     expected.update({"outline": "delay", "references-local": "queueing.py:4", "identifier-absent": "not found"})
-    ai = Path(__file__).resolve().parents[1]
-    tool_pin = fingerprint({name: sha256((ai / name).read_bytes()).hexdigest() for name in TOOL_FILES})
     cases = [(key, "normal") for key in CASE] + [("syntax", "missing_structure")]
     cases += [("range", fault) for fault in ("changed", "symlink", "hardlink")]
     for task, fault in cases:
-        with lab.container(["--network", "none"], ["python", "-u", "-c", bootstrap,
-                           Path(lab.__file__).read_text(), backend, task, fault, tool_pin],
+        with lab.container(["--network", "none"], backend_command(task, fault),
                            backend_checkout=True) as (name, _, private):
             info = private.get(timeout=10)
             root, revision = Path(info["root"]), info["revision"]
@@ -367,7 +413,7 @@ def main():
                 check_task(tool, task, fault, private, revision, info["contract_id"], expected[task])
 
             lab.app_checks(options, lab.PORT, root, None, exercise=exercise, tools=list(contract_for(task)),
-                           protected=CASE[task][1].get("path") or CASE[task][1]["scope"])
+                           protected=CASE[task][1].get("path") or CASE[task][1]["scope"], config=info["config"])
             try:
                 extra = private.get(timeout=0.1)
             except Empty:
