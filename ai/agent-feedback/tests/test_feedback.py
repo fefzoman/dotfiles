@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from agent_feedback.cli import bounded_lines, main
 from agent_feedback.diagnosis import analyze
+from agent_feedback.exec_trace import Evidence
 from agent_feedback.hooks import MAX_MESSAGE_BYTES, fingerprint, normalize
 from agent_feedback.install_hooks import install, merged, read_config, replace_config
 from agent_feedback.remediation import ProposalError, propose
@@ -529,6 +530,61 @@ class ScanTests(unittest.TestCase):
         pages = [capture(call=str(offset), code=None, tool_name="Read", tool_response={},
                          tool_input={"file_path": "/f", "offset": offset}) for offset in (1, 100)]
         self.assertEqual(analyze(pages), [])
+
+
+class ExecTraceTests(unittest.TestCase):
+    def test_saved_fixture_matches_native_items_without_printing_source(self):
+        trace = str(Path(__file__).parent / "fixtures/shared-exec.jsonl")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["scan", "--exec-trace", trace, "--exec-trace", trace, "--format", "json"]), 0)
+        report = json.loads(out.getvalue())
+        self.assertEqual((report["transcripts"], report["completed_turns"], report["tool_calls"],
+                          report["command_executions"]), (1, 1, 11, 10))
+        self.assertIsNone(report["seconds"])
+        self.assertEqual(report["uncached_input_tokens"], report["input_tokens"] - report["cached_input_tokens"])
+        self.assertEqual({f["rule"]: [e["trace_item"] for e in f["evidence"]] for f in report["findings"]}, {
+            "full_read_after_targeted": ["item_10"], "overlapping_inventories": ["item_6"],
+            "overlapping_source_results": ["item_12"], "repeated_git_probe": ["item_7"],
+            "repeated_source_range": ["item_11"],
+        })
+        self.assertTrue(all(not f["eligible_for_draft"] and f["cost"]["tokens"] is None for f in report["findings"]))
+        self.assertNotIn("retry_backoff", out.getvalue())
+        self.assertNotIn("worker.py", out.getvalue())
+        self.assertNotIn("/home/benchmark", out.getvalue())
+
+    def test_source_evidence_resets_on_edits_and_possible_writes(self):
+        scan = Evidence()
+
+        def read(ident, body="return 1\n"):
+            return scan.observe("item.completed", {"id": ident, "type": "command_execution",
+                                                   "command": "sed -n '2p' worker.py", "exit_code": 0,
+                                                   "aggregated_output": body})
+
+        self.assertEqual(read("item_1"), [])
+        self.assertEqual(read("item_2", "return 2\n"), [])
+        scan.observe("item.started", {"id": "item_9", "type": "command_execution", "command": "python --version"})
+        self.assertEqual(read("item_3", "return 2\n"), ["repeated_source_range"])
+        scan.observe("item.started", {"id": "item_4", "type": "file_change"})
+        self.assertEqual(read("item_5"), [])
+        scan.observe("item.completed", {"id": "item_4", "type": "file_change"})
+        self.assertEqual(read("item_6"), [])
+        scan.observe("item.completed", {"id": "item_7", "type": "command_execution",
+                                        "command": "git diff --output=worker.py", "exit_code": 0})
+        self.assertEqual(read("item_8"), [])
+
+    def test_missing_usage_is_not_reported_as_zero(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "incomplete.jsonl"
+            path.write_text('{"type":"thread.started","thread_id":"fixture"}\n'
+                            '{"type":"turn.completed","usage":{"input_tokens":51,"output_tokens":2}}\n')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["scan", "--exec-trace", str(path), "--format", "json"]), 0)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["input_tokens"], 51)
+        self.assertIsNone(report["cached_input_tokens"])
+        self.assertIsNone(report["uncached_input_tokens"])
 
 
 class RepositoryTestCase(unittest.TestCase):

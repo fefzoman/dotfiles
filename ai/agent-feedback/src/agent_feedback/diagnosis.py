@@ -46,7 +46,7 @@ RULES = {
     },
     "oversized_output": {
         "category": "context", "classification": "suspected_waste",
-        "description": f"A tool result exceeded {OVERSIZED_BYTES // 1000} KB, and every later model call re-sends it.",
+        "description": f"A visible tool result exceeded {OVERSIZED_BYTES // 1000} KB. Later requests may include it.",
         "recommendation": "Narrow searches, page through large files and filter or summarize command output "
                           "before it reaches the context.",
         "instruction": "Keep tool output small: bound searches and reads to the needed range and filter noisy "
@@ -65,10 +65,27 @@ RULES = {
                           "Do not infer task failure or successful validation from missing telemetry.",
     },
 }
+EXPORT_RULES = {
+    "repeated_source_range": ("A bounded read returned only nonblank source lines returned earlier in this turn.",
+                              "Check whether prior output was still available before re-reading the range."),
+    "overlapping_source_results": ("At least two, and at least half, of a search result's visible source lines matched earlier output.",
+                                   "Check what new information the search supplied; overlap alone does not show waste."),
+    "full_read_after_targeted": ("A whole-file read included a path already seen in a targeted read or search.",
+                                 "Check whether a missing implementation boundary or caller warranted expanding the read."),
+    "overlapping_inventories": ("One visible file inventory contained all paths from another in the same turn.",
+                                "Check whether broadening or narrowing the inventory answered an open question."),
+    "repeated_git_probe": ("The same Git subcommand returned identical visible output again.",
+                           "Check whether different flags established something new; a post-edit check is different."),
+}
+RULES.update({rule: {"category": "context", "classification": "observation", "description": description,
+                     "recommendation": recommendation} for rule, (description, recommendation) in EXPORT_RULES.items()})
 
 
 def reference(event):
-    return {key: event[key] for key in ("installation_id", "provider", "repository_id", "session_id", "event_id")}
+    result = {key: event[key] for key in ("installation_id", "provider", "repository_id", "session_id", "event_id")}
+    if item := event.get("local", {}).get("trace_item"):
+        result["trace_item"] = item
+    return result
 
 
 def analyze(events, *, account=False):
@@ -104,6 +121,9 @@ def analyze(events, *, account=False):
             reads[path].add(target)
         if tool.get("output_bytes", 0) > OVERSIZED_BYTES:
             groups[(repo, "oversized_output", None)].append(event)
+        for rule in event.get("local", {}).get("retrieval_signals", ()):
+            if rule in EXPORT_RULES:
+                groups[(repo, rule, None)].append(event)
         if event.get("turn_id"):
             turns[(repo, session, event["turn_id"])].append(event)
     for (repo, _, _), calls in turns.items():
@@ -190,7 +210,8 @@ def markdown(findings, total_tokens=None, total_calls=None):
             lines.extend([f"Cost: {tokens or 0:,} tokens{share}; {(seconds or 0) / 60:.1f} min{rate}.", ""])
         lines.append("Evidence:")
         evidence = finding["evidence"]
-        lines.extend(f"- {row['provider']}/{row['session_id']}/{row['event_id']}" for row in evidence[:EVIDENCE_LINES])
+        lines.extend(f"- {row['provider']}/{row['session_id']}/{row.get('trace_item', row['event_id'])}"
+                     for row in evidence[:EVIDENCE_LINES])
         if len(evidence) > EVIDENCE_LINES:
             lines.append(f"- and {len(evidence) - EVIDENCE_LINES} more (use --format json)")
         lines.extend(["", *finding["limitations"], ""])

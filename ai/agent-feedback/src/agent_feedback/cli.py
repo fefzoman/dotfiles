@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 import sys
 
-from . import diagnosis, scan
+from . import diagnosis, exec_trace, scan
 from .hooks import MAX_MESSAGE_BYTES, PROVIDERS, normalize, repository_id
 from .remediation import ProposalError, propose
 from .report import markdown, summarize
@@ -35,6 +35,8 @@ def parser():
         command = commands.add_parser(name)
         if name == "scan":
             command.set_defaults(hooks=False, repo=None, repository=None)
+            command.add_argument("--exec-trace", action="append", type=Path, metavar="PATH",
+                                 help="scan a saved Codex exec --json file or directory instead of local profiles")
             source = command
         else:
             command.add_argument("--repo", type=Path, help="limit to this Git repository; required for transcript patches")
@@ -69,7 +71,22 @@ def bounded_lines(stream):
 
 def workflow(args):
     repo = root(args.repo or Path.cwd()) if args.repo or args.hooks else None
-    if args.hooks:
+    exports = getattr(args, "exec_trace", None)
+    if exports:
+        labels, stats = {}, dict(source=exec_trace.SOURCE, transcripts=0, tool_calls=0, seconds=None,
+                                 command_executions=0, completed_turns=0,
+                                 usage_coverage=dict.fromkeys(exec_trace.COST_FIELDS, 0),
+                                 **dict.fromkeys(exec_trace.COST_FIELDS, 0))
+        findings = diagnosis.analyze(exec_trace.events(exports, labels, stats))
+        for finding in findings:
+            finding["eligible_for_draft"] = False
+        for key, count in stats["usage_coverage"].items():
+            if not count or count != stats["completed_turns"]:
+                stats[key] = None
+        total, cached, output = (stats[key] for key in exec_trace.COST_FIELDS)
+        stats["tokens"] = total + output if total is not None and output is not None else None
+        stats["uncached_input_tokens"] = total - cached if total is not None and cached is not None and cached <= total else None
+    elif args.hooks:
         selected = repository_id(identity(repo, args.repository))
         store = Store(args.state_dir)
         try:
@@ -86,15 +103,17 @@ def workflow(args):
         findings = diagnosis.analyze(events, account=repo is None)
 
     if args.command == "scan":
-        stats.update(seconds=round(stats["seconds"], 1), since=args.since.isoformat() if args.since else None)
+        if not exports:
+            stats.update(seconds=round(stats["seconds"], 1), since=args.since.isoformat() if args.since else None)
         if args.format == "json":
             print(json.dumps({**stats, "repositories": labels, "findings": findings}, indent=2))
         else:
             window = f" since {stats['since']}" if args.since else ""
+            usage = f"{stats['tokens']:,} tokens" if stats["tokens"] is not None else "token totals unavailable"
+            duration = "tool times unavailable" if exports else f"{stats['seconds'] / 3600:.1f} h of tool steps"
             print(diagnosis.markdown(findings, stats["tokens"], stats["tool_calls"])
                   + f"\nScanned {stats['transcripts']} transcripts{window}, "
-                  f"{stats['tool_calls']} tool calls, {stats['tokens']:,} tokens, "
-                  f"{stats['seconds'] / 3600:.1f} h of tool steps. Findings can overlap.\n\nRepositories:\n"
+                  f"{stats['tool_calls']} tool calls, {usage}, {duration}. Findings can overlap.\n\nRepositories:\n"
                   + "".join(f"- {key[:12]}: {value}\n" for key, value in sorted(labels.items(), key=lambda item: item[1])),
                   end="")
     elif args.command == "analyze":
@@ -118,6 +137,8 @@ def workflow(args):
 def main(argv=None):
     command_line = parser()
     args = command_line.parse_args(argv)
+    if getattr(args, "exec_trace", None) and (args.since or args.details):
+        command_line.error("--exec-trace does not support --since or --details")
     if args.command in ("scan", "analyze", "propose"):
         if args.repository and not args.hooks:
             command_line.error("--repository requires --hooks")

@@ -40,10 +40,10 @@ def transcripts(home):
             yield provider, path
 
 
-def records(path):
+def records(path, markers=MARKERS):
     with open(path, encoding="utf-8", errors="replace") as stream:
         for line in stream:
-            if not any(marker in line for marker in MARKERS):
+            if not any(marker in line for marker in markers):
                 continue
             try:
                 record = json.loads(line)

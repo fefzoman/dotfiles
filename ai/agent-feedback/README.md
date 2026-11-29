@@ -44,6 +44,26 @@ and `archived_sessions`) transcripts in memory. They don't scan other user
 accounts. Reuse the same `--since` cutoff at each step: each command rereads the
 transcripts, so new activity can change the evidence between steps.
 
+To count completed actions from saved `codex exec --json` output, scan the
+export directly. This mode reads only the named JSONL files or the immediate
+JSONL children of the named directories, not the agent profiles:
+
+```bash
+agent-feedback scan --exec-trace /path/to/results/pilot --format json
+```
+
+The export scan compares returned path/line/content, file listings and Git
+output across one turn, resetting on edits and unclassified possible writes.
+Its findings are observations, never recommendations eligible for an
+automatic draft. A full read can still be justified, and matching lines do
+not prove that a task was ready to stop. Different file scopes, unrecognized
+formats, truncation and missing working directories can limit coverage.
+The report contains no source text or arguments. It counts visible native
+items, not model-program calls, and reports completed-turn usage only;
+timestamps and per-model-call attribution are unavailable from these exports.
+Use `token-profiler` with a native rollout when exact per-call usage records
+are needed. Export scans do not support `--since` or `--details`.
+
 When a rule fires in multiple repositories or workspaces, the report adds an
 `account-wide` issue. Proposing it prints a recommendation, not a patch. For a
 repository issue, pass `--repo /path/to/repo` to `propose`. A patch needs at
