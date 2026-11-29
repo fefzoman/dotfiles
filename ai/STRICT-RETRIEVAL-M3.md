@@ -1,11 +1,9 @@
-# Strict retrieval M3: range calibration passed
+# Strict retrieval M3: matched benchmark interrupted
 
-**Single strict range calibration: PASS.** Stock subscription-authenticated
-Codex accepted the typed range call, the backend issued one valid receipt,
-and the independent correctness and completion gates passed. The broader
-M3 matched gate remains incomplete: its first session failed, and the
-subsequent calibration was authorized for one strict session only. No
-matched pair or efficiency comparison was completed. M4 did not start.
+**Matched M3 acceptance: FAIL.** The single strict range calibration
+passed, and the range pair in the later matched batch passed. The matched
+batch stopped after **4 of 10 sessions** when Strict failed the external
+receipt gate on harder structural ambiguity. M4 did not start.
 
 ## Verified boundary before the live attempt
 
@@ -134,6 +132,80 @@ The corrected catalog demonstrated a working native retrieval path for
 this task. It does not recover the exact rejection reason for the initial
 attempt or establish comparative token or tool-call savings.
 
+## Matched benchmark: stopped at the structural gate
+
+On 2026-11-29 the frozen implementations at `04059b4` passed the
+credential-free preflight and started the matched batch. The runner used
+Codex 0.172.0, `gpt-6.2-sol` at high effort, and seed `20261129`.
+The scheduled pair order was range (Strict first), harder structural
+(C first), behavior (Strict first), identifier (C first), and harder
+alias (Strict first). The last three pairs never started. No trial was
+retried, replaced or repaired mid-batch. The initial failure and the
+calibration above are excluded from every comparison below.
+
+### Per-session results
+
+| Order | Task / arm | Input total / cached / uncached | Output | Model responses | Native calls | Evidence bytes | CLI ms | Correct / unchanged / accepted |
+|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | Range / Strict | 32,218 / 30,336 / 1,882 | 98 | 3 | 1 | 377 | 9,189.49 | Yes / Yes / Yes |
+| 2 | Range / C | 24,616 / 16,640 / 7,976 | 67 | 2 | 1 | 40 | 8,548.85 | Yes / Yes / Yes |
+| 3 | Harder structural / C | 37,535 / 29,056 / 8,479 | 210 | 3 | 3 | 1,140 | 11,002.83 | Yes / Yes / Yes |
+| 4 | Harder structural / Strict | 55,163 / 50,816 / 4,347 | 190 | 5 | 3 | 1,015 | 12,065.99 | Yes / Yes / **No** |
+
+All four native processes exited zero. The Strict range session called
+`read_range` once, invoked the fixed reader once, and passed with one valid
+session-bound receipt and no rejections. The Strict structural session
+made three native calls and three backend invocations. Two successful
+native events matched `ok` backend record fingerprints, but the external
+gate validated only the first operation before rejecting the ledger. That
+first operation covered the required `find_structure` route through
+ast-grep. The native trace recorded one rejection in the
+`out_of_contract` category. The frozen reader returns that status when a
+requested range cannot be read in full; that is consistent with a rejected
+follow-up, but the sanitized result does not preserve its exact arguments.
+Neither the correct answer nor the unchanged fixture overrode the
+receipt gate.
+
+There was no observed successful unauthorized retrieval, source
+modification, indexing or silent fallback in the Strict sessions. The
+structural rejection is not counted as successful compliance. The C arm
+does not use typed receipts; its per-call rejection counts, unauthorized
+attempt counts and backend invocation counts are not available from the
+frozen summary. No indexing or fixture change was recorded in C.
+
+### C-to-Strict differences
+
+Only the range pair passed both arms' gates. The other columns show
+observed consumption, including the failed trial, not accepted efficiency
+results. Percentages are relative to C.
+
+| Metric | Range: accepted pair | Harder structural: attempted pair | Both attempted pairs: cost only |
+|---|---:|---:|---:|
+| Total input | +30.9% | +47.0% | 62,151 → 87,381 (+40.6%) |
+| Cached input | +82.3% | +74.9% | 45,696 → 81,152 (+77.6%) |
+| Uncached input | −76.4% | −48.7% | 16,455 → 6,229 (−62.1%) |
+| Output tokens | +46.3% | −9.5% | 277 → 288 (+4.0%) |
+| Model responses | +50.0% | +66.7% | 5 → 8 (+60.0%) |
+| Native calls | No change | No change | 4 → 4 |
+| Returned evidence bytes | +842.5% | −11.0% | 1,180 → 1,392 (+18.0%) |
+| CLI time | +7.5% | +9.7% | 19,551.68 → 21,255.48 ms (+8.7%) |
+
+These are the provider's observed input totals; no prompt, tool-schema,
+transport or contract overhead was subtracted. The provider cache was not
+controlled. The evidence-byte counter records shell retrieval text for C
+and serialized successful MCP content for Strict, so it describes the
+actual returned formats, not equivalent pure source bytes. CLI time
+includes native setup and tool execution, but not separate container
+provisioning.
+
+The accepted range pair showed **more total input and no tool-call
+savings**. No aggregate across five successful pairs is available. With
+one repeat per attempted task and an early stop, the results are
+preliminary. The original **20% total-input and 15% tool-call reduction
+targets against A** remain unverified; historical A is not a matched
+control for this batch. Do not deploy the strict profile from these
+results.
+
 ## Reproduction
 
 ```sh
@@ -154,10 +226,10 @@ python3 -B ai/hooks/strict_m3.py --live --max-sessions 1 \
   --results "$NEW_PRIVATE_RESULTS_FILE"
 ```
 
-Use `--max-sessions 10` only for a separately approved matched batch.
-Each mode stops at the first failed gate and retains only aggregate
-measurements and safe error categories. Temporary containers and network
-are removed; the original login volume is not modified. No production
-deployment, matched benchmark, API-key request or editing trial occurred.
-The runner stopped after the single newly authorized calibration, with
-no retries.
+The matched attempt used the same command with `--max-sessions 10` and a
+separate, new private results file. Neither invocation authorizes more
+sessions. Both modes stop at the first failed gate and retain only
+aggregate measurements and safe error categories. Temporary containers
+and networks were removed; the original login volume was not modified.
+No production deployment, API-key request, historical benchmark rerun
+or editing trial occurred.
