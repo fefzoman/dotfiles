@@ -223,21 +223,6 @@ keys below.
 Activation installs `fzf` but does not enable its Bash keybindings. `Ctrl+r`
 at the Bash prompt searches Readline history, not the `fzf` picker.
 
-## AI Terminals
-
-The personal and work commands launch the same clients with different profiles.
-
-| Launch | Keybinding or command | Action |
-|---|---|---|
-| `codex` / `codex-work` | Type `/` at an empty prompt | Open the slash-command menu |
-| | `/status` / `/quit` | Show session status / exit |
-| `claude` / `claude-work` | `Esc` | Interrupt the current response or close a dialog |
-| | `/help` | Show help |
-
-See the [Codex CLI command reference](https://developers.openai.com/codex/cli/slash-commands)
-and [Claude Code interactive mode reference](https://code.claude.com/docs/en/interactive-mode)
-for more controls.
-
 ## Daily Workflow
 
 ```text
