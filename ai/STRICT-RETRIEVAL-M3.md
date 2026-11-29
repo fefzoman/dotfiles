@@ -206,6 +206,9 @@ targets against A** remain unverified; historical A is not a matched
 control for this batch. Do not deploy the strict profile from these
 results.
 
+The [credential-free failure analysis and contract-specialization comparison](STRICT-RETRIEVAL-M3-ANALYSIS.md)
+tests a smaller interface without changing this experiment or its **FAIL** decision.
+
 ## Reproduction
 
 ```sh

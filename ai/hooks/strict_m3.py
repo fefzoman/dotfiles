@@ -364,14 +364,17 @@ def assets(arm):
     return [json.dumps(item) for item in files.items()]
 
 
-def trial_command(arm, task, *, dry=False):
+def trial_command(arm, task, *, dry=False, specialized=False):
     text = (benchmark.TASKS | benchmark.VARIANTS)[task][0] + " " + FORM[task]
     allowed = list(strict.pilot_contract(task))
     if arm == "strict":
         op, args = strict.PILOT_CASE[task]
-        text += f" Use retrieval MCP {op} with {json.dumps(args)} first; a successful receipt is required."
+        text += (f" Use retrieval MCP {op} first." if specialized else
+                 f" Use retrieval MCP {op} with {json.dumps(args)} first; a successful receipt is required.")
         if "read_range" in allowed and op != "read_range":
-            text += " Then you may read up to 20 lines at a time from returned files with read_range(path,start,end)."
+            text += (" Then read_range accepts exact ranges of up to 20 lines in returned files; past EOF is rejected."
+                     if specialized else
+                     " Then you may read up to 20 lines at a time from returned files with read_range(path,start,end).")
     code = inline(permission, native_trial, benchmark.fixture, benchmark.live_fixture) + "\nnative_trial()"
     config = [arm, task, text, allowed, dry]
     return ["python", "-u", "-c", code, json.dumps(config), *assets(arm)]

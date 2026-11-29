@@ -11,6 +11,7 @@ import signal
 import stat
 import subprocess
 import sys
+from time import perf_counter
 
 import strict_m0_smoke as lab
 
@@ -177,19 +178,24 @@ def evidence(op, args, root, env, missing_structure):
     return ("ok" if result else "empty"), result
 
 
-def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False):
+def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False, specialized=False, audit=False):
     if fingerprint({name: sha256((TOOLS / name).read_bytes()).hexdigest() for name in TOOL_FILES}) != tool_pin:
         raise ValueError("benchmark image retrieval sources differ from checkout")
     make_fixture(root, task)
     revision = snapshot(root)
     allowed = pilot_contract(task) if pilot else contract_for(task)
     required = (PILOT_CASE if pilot else CASE)[task][0]
+    if specialized and not pilot:
+        raise ValueError("specialization requires a pilot contract")
+    declarations = {**allowed, required: {}} if specialized else allowed
     names = {p.name for p in root.glob("*.py")}
     nonce = secrets.token_hex(16)
     policy = {"version": 1, "id": nonce, "task": task, "revision": revision, "required": required,
               "required_status": "empty" if task == "identifier-absent" else "ok",
               "operations": allowed, "output_budget": BUDGET, "expansion_budget": int(task == "range"),
               "fallback": {"operation": "find_text", "when": "find_structure:unavailable"} if task == "syntax" else None}
+    if specialized:
+        policy["bound_arguments"] = required
     contract.write_text(json.dumps(policy))
     contract.chmod(0o444)
     for path in root.iterdir():
@@ -203,6 +209,13 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False)
     expanded = False
     missing = False
     discovered = set()
+    reported = set()
+
+    def reject(predicate):
+        if audit and predicate not in reported:
+            reported.add(predicate)
+            print(json.dumps({"rejected_predicate": predicate}), flush=True)
+        return {"status": "out_of_contract"}, None
 
     def unchanged():
         try:
@@ -212,21 +225,28 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False)
 
     def dispatch(op, args):
         nonlocal expanded, missing
-        denied = {"status": "out_of_contract"}
-        if op not in allowed or type(args) is not dict or args.keys() != allowed[op].keys():
-            return denied, None
+        if op not in declarations:
+            return reject("operation")
+        if type(args) is not dict or args.keys() != declarations[op].keys():
+            return reject("argument_keys")
+        if specialized and op == required:
+            args = allowed[op]
         expected = allowed[op]
         if any(type(value) is not type(expected[key]) for key, value in args.items()):
-            return denied, None
+            return reject("argument_types")
         if op == "expand_evidence":
             prior = cache.get(("read_range", fingerprint(allowed["read_range"])))
             if expanded or not prior or args != {**expected, "receipt": prior["receipt"]}:
-                return denied, None
+                return reject("expansion")
         elif pilot and op == "read_range" and required != op:
+            if args["path"] not in discovered & names:
+                return reject("undelivered_path")
             if not pilot_range(args, discovered & names):
-                return denied, None
-        elif args != expected or (op == "find_text" and task == "syntax" and not missing):
-            return denied, None
+                return reject("range_bounds")
+        elif args != expected:
+            return reject("fixed_arguments")
+        elif op == "find_text" and task == "syntax" and not missing:
+            return reject("fallback_not_authorized")
         token = fingerprint(args)
         record = {"contract_id": nonce, "task": task, "revision": revision, "operation": op,
                   "argument_fingerprint": token, "backend": ROUTE[op]}
@@ -241,8 +261,14 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False)
                 return cached, {**record, "status": cached["status"], "cached": True}
             else:
                 actual = {"path": allowed["read_range"]["path"], "start": args["start"], "end": args["end"]} if op == "expand_evidence" else args
+                if audit:
+                    started = perf_counter()
                 status, data = evidence("read_range" if op == "expand_evidence" else op, actual, root, env,
                                         fault == "missing_structure")
+                if audit:
+                    record["backend_ms"] = (perf_counter() - started) * 1000
+                    if status == "out_of_contract":
+                        reject("range_past_eof")
                 if not unchanged():
                     status, data = "snapshot_changed", []
         except (OSError, ValueError, KeyError, TypeError):
@@ -275,7 +301,7 @@ def prepare(task, fault, tool_pin, make_fixture, root, contract, *, pilot=False)
         if pilot and record["operation"] == required and record["status"] == "ok":
             discovered.update(record["evidence_paths"])
 
-    return allowed, BUDGET, revision, dispatch, delivered
+    return declarations, BUDGET, revision, dispatch, delivered
 
 
 def verified(task, revision, contract_id, receipts, answer, expected):
@@ -377,7 +403,7 @@ def check_task(tool, task, fault, private, revision, nonce, expected):
     assert not verified(task, revision, nonce, receipts, "wrong", expected)
 
 
-def backend_command(task, fault="normal", *, pilot=False):
+def backend_command(task, fault="normal", *, pilot=False, specialized=False, audit=False):
     import benchmark
 
     bootstrap = ("import sys, types\n"
@@ -385,8 +411,9 @@ def backend_command(task, fault="normal", *, pilot=False):
                  "exec(sys.argv.pop(1), module.__dict__)\nexec(sys.argv.pop(1))")
     fixture_code = inspect.getsource(benchmark.fixture) + "\n" + inspect.getsource(benchmark.live_fixture)
     body = Path(__file__).read_text()
-    backend = "\n".join([body, fixture_code,
-                          f"lab.serve(extension=lambda root, config: prepare(*sys.argv[1:], live_fixture, root, config, pilot={pilot!r}))"])
+    backend = "\n".join([body, fixture_code, "lab.serve(extension=lambda root, config: "
+                         f"prepare(*sys.argv[1:], live_fixture, root, config, pilot={pilot!r},"
+                         f" specialized={specialized!r}, audit={audit!r}))"])
     ai = Path(__file__).resolve().parents[1]
     pin = fingerprint({name: sha256((ai / name).read_bytes()).hexdigest() for name in TOOL_FILES})
     return ["python", "-u", "-c", bootstrap, Path(lab.__file__).read_text(), backend, task, fault, pin]
