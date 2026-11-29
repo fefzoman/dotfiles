@@ -1,0 +1,408 @@
+"""Silent native retrieval policy hook. No tool execution or permission grants."""
+import json
+import os
+import re
+import stat
+import sys
+import time
+
+SUPPORTED = {"codex": "0.172.0", "claude": "2.1.332"}
+TOOLS = {
+    "codex": {"Bash", "apply_patch"},
+    "claude": {"Bash", "Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit"},
+}
+EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure"}
+RULES = {f"R{i:02}" for i in range(1, 10)}
+LIMIT = 1024 * 1024
+TAIL = 32 * 1024
+DENIAL = "Run smart-read index yourself in a foreground terminal if you want to index this repository."
+# A recognizer, not a shell parser: only standalone static words with this grammar qualify.
+WORD = re.compile(r"""[a-zA-Z0-9_./:@%+,=-]+|'[^'\r\n\x00-\x1f\x7f]*'|"[^"\x00-\x1f\x7f$\\`!]*" """, re.X)
+SOURCE = {".py", ".sh", ".rs", ".js", ".ts", ".tsx", ".go", ".c", ".cpp", ".h", ".lua", ".rb", ".sql"}
+MODE_FLAGS = {"--lexical", "--hybrid", "--semantic"}
+SEARCH_FLAGS = MODE_FLAGS | {"--ranges-only", "--diagnostics", "--shell-scope", "--evidence"}
+SEARCH_VALUES = {"-k", "--path", "--max-tokens", "--profile"}
+
+
+def static_words(command):
+    if not isinstance(command, str) or len(command) > 8192 or command.strip(" \t") == "":
+        return [], 0
+    words, ends, pos = [], [], 0
+    while pos < len(command):
+        if command[pos] in " \t":
+            pos += 1
+            continue
+        match = WORD.match(command, pos)
+        if match is None or (match.end() < len(command) and command[match.end()] not in " \t"):
+            return [], 0
+        word = match[0]
+        if word.startswith("="):  # zsh expands unquoted =NAME via PATH.
+            return [], 0
+        words.append(word[1:-1] if word[0] in "'\"" else word)
+        pos = match.end()
+        ends.append(pos)
+    return words, ends[1] if len(ends) >= 2 else 0
+
+
+def options(args, flags, values):
+    found, positional = {}, []
+    it = iter(args)
+    for arg in it:
+        if arg == "--":
+            positional.extend(it)
+            break
+        if not arg.startswith("-"):
+            positional.append(arg)
+            continue
+        option, eq, value = arg.partition("=")
+        if option.startswith("-k") and not eq and option != "-k" and "-k" in values:
+            option, eq, value = "-k", "=", option[2:]
+        if option in values:
+            value = value if eq else next(it, None)
+            if value is None or (not eq and value.startswith("-")):
+                return None, []
+        elif option in flags and not eq:
+            value = True
+        else:
+            return None, []
+        if option in found:
+            return None, []
+        found[option] = value
+    return found, positional
+
+
+def normalize(cmd, args, boundary, policy):
+    opts, query = options(args, SEARCH_FLAGS, SEARCH_VALUES)
+    if opts is None or len(query) != 1 or len(MODE_FLAGS & opts.keys()) > 1:
+        return None, []
+    mode = next(iter(MODE_FLAGS & opts.keys()), None)
+    profile = opts.get("--profile")
+    if (profile is not None and (profile not in {"balanced", "quality"} or mode in {"--semantic", "--lexical"})
+            or ("--evidence" in opts and profile is None)
+            or ("--shell-scope" in opts and profile is None and mode != "--lexical")):
+        return None, []
+    for name in ("-k", "--max-tokens"):
+        if name in opts and not re.fullmatch(r"[+]?\d{1,8}", opts[name]):
+            return None, []
+    if "--max-tokens" in opts and int(opts["--max-tokens"]) < 1:
+        return None, []
+    changes = []
+    if mode is None and profile is None:
+        changes.append(("R01", " --lexical"))
+    if "-k" not in opts:
+        changes.append(("R02", f" -k {policy['search_results']}"))
+    if (profile is None and mode in {None, "--lexical"}
+            and not {"--max-tokens", "--ranges-only", "--evidence", "--diagnostics", "-k"} & opts.keys()):
+        changes.append(("R03", f" --max-tokens {policy['snippet_budget']}"))
+    active = [(rule, text) for rule, text in changes if rule in policy["rules"]]
+    rewritten = cmd[:boundary] + "".join(text for _, text in active) + cmd[boundary:]
+    return rewritten, [rule for rule, _ in active]
+
+
+def file_version(cwd, name):
+    from pathlib import Path
+
+    if not isinstance(name, str) or len(name) > 4096 or not os.path.isabs(cwd):
+        return None
+    path = Path(name)
+    if path.is_absolute():
+        if not path.is_relative_to(cwd):
+            return None
+        path = path.relative_to(cwd)
+    if path.suffix not in SOURCE or not 0 < len(path.parts) <= 24 or ".." in path.parts:
+        return None
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
+    try:
+        if cwd != os.getcwd():
+            return None
+        fd = os.open(".", flags)
+    except OSError:
+        return None
+    try:
+        device = os.fstat(fd).st_dev
+        for part in path.parts[:-1]:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+            if os.fstat(fd).st_dev != device:
+                return None
+        info = os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+        if info.st_dev == device and stat.S_ISREG(info.st_mode):
+            return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    except (OSError, ValueError):
+        pass
+    finally:
+        os.close(fd)
+    return None
+
+
+def smart_read_name(word):
+    return word == "smart-read" or word == os.path.expanduser("~/.local/bin/smart-read")
+
+
+def index_call(words):
+    if len(words) < 2 or words[1] != "index" or not smart_read_name(words[0]):
+        return False
+    opts, positional = options(words[2:], {"--lexical", "--shell-scope"}, {"--root", "--profile"})
+    return (opts is not None and not positional and "--" not in words[2:]
+            and opts.get("--profile") in {None, "balanced", "quality"}
+            and not {"--lexical", "--profile"} <= opts.keys()
+            and ("--shell-scope" not in opts or bool({"--lexical", "--profile"} & opts.keys())))
+
+
+def classify(tool, inp, cwd, policy):
+    cmd = inp.get("command")
+    operation, rules, action, proposed, version = "unknown", [], "pass", None, None
+    if tool in {"Edit", "Write", "NotebookEdit", "apply_patch"}:
+        operation = "edit"
+    if tool in {"Read", "Grep", "Glob"}:
+        operation = {"Read": "read", "Grep": "search", "Glob": "list"}[tool]
+        if tool == "Read" and not {"offset", "limit"} & inp.keys() and "R06" in policy["rules"]:
+            version = file_version(cwd, inp.get("file_path"))
+        if tool in {"Grep", "Glob"} and not inp.get("path") and not inp.get("head_limit"):
+            rules.append("R05")
+    if tool == "Bash":
+        words, boundary = static_words(cmd)
+        if words and smart_read_name(words[0]):
+            if len(words) >= 2 and words[1] == "search":
+                proposed, rules = normalize(cmd, words[2:], boundary, policy)
+                if proposed is not None:
+                    operation, action = "smart-search", "rewrite" if rules else "pass"
+                    opts, _ = options(words[2:], SEARCH_FLAGS, SEARCH_VALUES)
+                    if int(opts.get("-k", 0)) > policy["search_results"]:
+                        rules.append("R05")
+            elif index_call(words):
+                operation = "index"
+                if "R04" in policy["rules"]:
+                    rules, action = ["R04"], "deny"
+            elif len(words) == 3 and words[1] == "outline":
+                operation = "outline"
+        elif words and words[0] == "rg":
+            opts, positional = options(words[1:], {"--files", "-F", "-n", "-l"}, {"-m", "-g", "--glob"})
+            if opts is not None:
+                operation = "list" if "--files" in opts else "search"
+                if len(positional) <= (0 if operation == "list" else 1):
+                    rules.append("R05")
+        elif len(words) == 2 and words[0] == "cat" and not words[1].startswith("-"):
+            operation = "read"
+            if "R06" in policy["rules"]:
+                version = file_version(cwd, words[1])
+        elif words and words[0] == "sed" and "-n" in words:
+            operation = "read"
+        elif len(words) > 1 and words[0] in {"ast-grep", "sg"} and words[1] in {"run", "scan"}:
+            operation = "structural"
+        elif words and words[0] == "nvim" and "--headless" in words and "-l" in words:
+            pos = words.index("-l") + 1
+            if pos < len(words) and words[pos].endswith("/scripts/lsp.lua"):
+                operation = "lsp"
+    if version and version[2] >= policy["large_read_bytes"]:
+        rules.append("R06")
+    return operation, action, [r for r in rules if r in policy["rules"]], proposed, version
+
+
+def strict_json(raw):
+    def unique(pairs):
+        result = dict(pairs)
+        if len(pairs) != len(result):
+            raise ValueError("duplicate keys")
+        return result
+
+    def reject_constant(_):
+        raise ValueError("invalid JSON constant")
+
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
+
+
+def private_open(path, flags):
+    fd = os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or info.st_mode & 0o077:
+        os.close(fd)
+        raise ValueError("not a private regular file")
+    return fd
+
+
+def policy_at(directory):
+    with os.fdopen(private_open(os.path.join(directory, "retrieval-policy.json"), os.O_RDONLY), "rb") as stream:
+        return parse_policy(stream.read(65537))
+
+
+def parse_policy(raw):
+    if len(raw) > 65536:
+        raise ValueError("policy size")
+    p = strict_json(raw)
+    if (not isinstance(p, dict) or type(p.get("schema")) is not int or p["schema"] != 1
+            or p.get("mode") not in ("off", "observe", "enforce")
+            or type(p.get("post_tool_use", False)) is not bool
+            or type(p.get("telemetry")) is not bool or not isinstance(p.get("rules"), list)
+            or any(not isinstance(r, str) or r not in RULES for r in p["rules"])
+            or any(type(p.get(key)) is not int or not 1 <= p[key] <= maximum
+                   for key, maximum in (("search_results", 100), ("snippet_budget", 2250),
+                                        ("large_read_bytes", LIMIT * 100)))):
+        raise ValueError("invalid policy")
+    checks = p.get("required_checks", {})
+    if (not isinstance(checks, dict) or any(
+            not os.path.isabs(cwd) or not isinstance(cmds, list)
+            or any(not isinstance(cmd, str) or not static_words(cmd)[0] for cmd in cmds)
+            for cwd, cmds in checks.items())):
+        raise ValueError("invalid required_checks")
+    return p
+
+
+def binary_id(path):
+    info = os.stat(path)
+    return f"{info.st_dev}:{info.st_ino}:{info.st_size}:{info.st_mtime_ns}"
+
+
+def digest(key, *values):
+    import hmac
+
+    return hmac.digest(key, json.dumps(values, sort_keys=True).encode("ascii"), "sha256").hex()[:32]
+
+
+def rows(stream, limit=LIMIT):
+    size = stream.seek(0, os.SEEK_END)
+    stream.seek(max(0, size - limit))
+    if size > limit:
+        stream.readline(limit)
+    result = []
+    for line in stream.read(limit).splitlines():
+        try:
+            row = json.loads(line)
+            if isinstance(row, dict):
+                result.append(row)
+        except ValueError:
+            pass
+    return result
+
+
+def record(directory, row, event, inp, cwd, policy, version, start):
+    import fcntl
+
+    with os.fdopen(private_open(os.path.join(directory, "retrieval-key"), os.O_RDONLY), "rb") as stream:
+        key = stream.read(33)
+    if len(key) != 32:
+        raise ValueError("invalid metrics key")
+    session, call = event.get("session_id"), event.get("tool_use_id")
+    row["session"] = digest(key, row["agent"], session) if isinstance(session, str) and session else None
+    row["call"] = digest(key, row["session"], call) if isinstance(call, str) and call else None
+    row["scope"] = digest(key, cwd) if cwd else None
+    phase, op = row["phase"], row["operation"]
+    seen_scope = row["session"], row["scope"]
+    check = inp.get("command")
+    row["check"] = (digest(key, check) if "R09" in policy["rules"] and isinstance(check, str)
+                    and check in policy.get("required_checks", {}).get(cwd, []) else None)
+    if phase == "PreToolUse" and op in {"smart-search", "search", "read", "list", "outline"} and "R07" in policy["rules"]:
+        identity = static_words(check)[0] if row["tool"] == "Bash" else inp
+        row["fingerprint"] = digest(key, op, version, identity)
+    if phase == "PostToolUse":
+        response = event.get("tool_response")
+        if isinstance(response, str):
+            row["reported_bytes"] = len(response.encode("utf-8", errors="replace"))
+        elif row["tool"] == "Bash" and isinstance(response, dict):
+            parts = [response.get(field) for field in ("stdout", "stderr")]
+            if all(isinstance(part, str) for part in parts):
+                row["reported_bytes"] = sum(len(part.encode("utf-8", errors="replace")) for part in parts)
+    with os.fdopen(private_open(os.path.join(directory, "retrieval-events.jsonl"), os.O_RDWR | os.O_CREAT), "r+b") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if all(seen_scope) and (row.get("fingerprint") or (phase == "PreToolUse" and op == "edit" and "R08" in policy["rules"])):
+            scoped = [r for r in rows(stream, TAIL) if (r.get("session"), r.get("scope")) == seen_scope]
+            investigated = False
+            for prior in reversed(scoped):
+                if prior.get("phase") == "PreToolUse" and prior.get("operation") in {"edit", "unknown"}:
+                    break
+                if row.get("fingerprint") and row["fingerprint"] == prior.get("fingerprint"):
+                    row["rules"].append("R07")
+                    break
+                if prior.get("phase") == "PostToolUse" and prior.get("operation") in {"read", "search", "smart-search", "outline"}:
+                    investigated = True
+            if op == "edit" and not investigated:
+                row["rules"].append("R08")
+        row["hook_ms"] = round((time.perf_counter() - start) * 1000, 3)
+        payload = (json.dumps(row, separators=(",", ":")) + "\n").encode("ascii")
+        if stream.seek(0, os.SEEK_END) + len(payload) > LIMIT:
+            stream.seek(0)
+            stream.truncate()
+        stream.write(payload)
+
+
+def handle(directory, agent, version, binary, stamp, stream):
+    start = time.perf_counter()
+    policy = policy_at(directory)
+    payload = stream.read(LIMIT + 1)
+    if policy["mode"] == "off":
+        return None
+    if len(payload) > LIMIT:
+        raise ValueError("event size")
+    event = strict_json(payload)
+    if not isinstance(event, dict):
+        raise ValueError("invalid event")
+    phase, tool, inp = (event.get(name) for name in ("hook_event_name", "tool_name", "tool_input"))
+    cwd = event.get("cwd", "")
+    if (not isinstance(phase, str) or phase not in EVENTS or not isinstance(tool, str)
+            or not isinstance(cwd, str) or not isinstance(inp, dict)):
+        raise ValueError("invalid event fields")
+    if tool not in TOOLS[agent]:
+        return None
+    command = inp.get("command")
+    if tool == "Bash" and not isinstance(command, str):
+        raise ValueError("missing Bash command")
+    pre = phase == "PreToolUse"
+    telemetry = policy["telemetry"] and (pre or policy.get("post_tool_use", False))
+    may_deny = (pre and tool == "Bash" and policy["mode"] == "enforce" and "R04" in policy["rules"]
+                and "index" in command and "smart-read" in command)
+    if not (telemetry or may_deny):
+        return None
+    if not telemetry and not index_call(static_words(command)[0]):
+        return None
+    try:
+        supported = SUPPORTED[agent] == version and stamp == binary_id(binary)
+    except OSError:
+        supported = False
+    op, candidate, rules, _, file = (classify(tool, inp, cwd, policy) if telemetry
+                                     else ("index", "deny", ["R04"], None, None))
+    eligible = pre and supported and op == "index" and "R04" in policy["rules"]
+    # Neither release has a verified rewrite preserving original and rewritten permission decisions.
+    effect = ("pass" if pre else "observe")
+    if pre and rules:
+        effect = "deny" if eligible and candidate == "deny" and policy["mode"] == "enforce" else "observe"
+    if telemetry:
+        row = {"time": int(time.time()), "agent": agent, "version": version, "tool": tool, "operation": op,
+               "phase": phase, "coverage": ("unsupported-version" if not supported else
+                                             "unclassified" if op == "unknown" else "recognized"),
+               "eligible": eligible, "candidate": candidate if pre else "observe", "effective": effect,
+               "rules": rules if pre else [], "mode": policy["mode"],
+               "outcome": ("blocked" if effect == "deny" else "not-run-yet" if pre else "failure"
+                           if phase == "PostToolUseFailure" else "success" if agent == "claude" else "reported"),
+               "reason": ("rewrite-permission-unverified" if pre and candidate == "rewrite" else "manual-index"
+                          if pre and candidate == "deny" else "heuristic" if pre and rules else "no-intervention")}
+        try:
+            record(directory, row, event, inp, cwd, policy, file, start)
+        except (OSError, ValueError, RecursionError):
+            pass
+    if effect == "deny":
+        return {"hookSpecificOutput": {"hookEventName": phase, "permissionDecision": "deny",
+                                       "permissionDecisionReason": DENIAL}}
+    return None
+
+
+def main(args):
+    directory = os.path.dirname(os.path.realpath(__file__))
+    if len(args) != 4 or args[0] not in SUPPORTED:
+        return 1
+    try:
+        result = handle(directory, *args, sys.stdin.buffer)
+    except (OSError, ValueError, RecursionError, TypeError):
+        try:
+            fd = private_open(os.path.join(directory, "retrieval-unhealthy"), os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            os.close(fd)
+        except (OSError, ValueError):
+            pass
+        return 1
+    if result is not None:
+        print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

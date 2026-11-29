@@ -49,15 +49,16 @@ SQL = "with spend as (\n  select * from raw\n)\nselect * from spend\n\ncreate ta
 
 
 class SmartReadTest(unittest.TestCase):
-    def test_cli_modes_are_exclusive_and_hybrid_preserves_the_default(self):
+    def test_cli_modes_are_exclusive_and_lexical_is_the_default(self):
         def search(*flags):
             return subprocess.run([*CLI, "search", "refresh_token", *flags], cwd=self.root,
                                   capture_output=True, text=True)
 
         default, hybrid = search(), search("--hybrid", "--diagnostics")
         self.assertEqual((default.returncode, hybrid.returncode), (0, 0))
-        self.assertEqual(default.stdout, hybrid.stdout)
+        self.assertEqual(default.stdout, search("--lexical").stdout)
         self.assertEqual(default.stderr, "")
+        self.assertIn("requested=lexical effective=lexical", search("--diagnostics").stderr)
         self.assertIn("requested=hybrid effective=lexical semantic=missing", hybrid.stderr)
         semantic = search("--semantic", "--diagnostics")
         self.assertEqual(semantic.returncode, 0)
@@ -65,6 +66,32 @@ class SmartReadTest(unittest.TestCase):
         self.assertNotIn("[1]", semantic.stdout)
         self.assertIn("requested=semantic effective=none", semantic.stderr)
         self.assertEqual(search("--lexical", "--semantic").returncode, 2)
+
+    def test_default_snippet_budget_and_explicit_expansion(self):
+        (self.root / "budget.py").write_text("def budget():\n" +
+                                           "    # budget " + "🙂" * 850 + "\n" +
+                                           "    # budget " + "é" * 850 + "\n")
+        def output(*flags):
+            return subprocess.check_output([*CLI, "search", "budget", "--path", "budget.py", *flags], cwd=self.root)
+
+        default = output("--diagnostics")
+        self.assertLessEqual(len(default), sr.DEFAULT_TOKENS * 4)
+        self.assertIn(sr.CAP_NOTICE.encode(), default)
+        for flags in (("-k", "8"), ("--max-tokens", "2250"), ("--hybrid",), ("--profile", "balanced")):
+            self.assertIn(("é" * 850).encode(), output(*flags))
+        self.assertNotIn(b"# budget", output("--ranges-only"))
+
+    def test_default_result_limit_is_reported_without_changing_range_only_records(self):
+        for i in range(7):
+            (self.root / f"match_{i}.py").write_text("def distinct_target():\n    return 1\n")
+        command = [*CLI, "search", "distinct_target", "--path", "match_*.py"]
+        default = subprocess.check_output(command, cwd=self.root, text=True)
+        self.assertIn("Top 5 shown", default)
+        ranges = subprocess.check_output([*command, "--ranges-only"], cwd=self.root, text=True)
+        expanded = subprocess.check_output([*command, "--ranges-only", "-k", "7"], cwd=self.root, text=True)
+        self.assertEqual(len(ranges.splitlines()), 5)
+        self.assertEqual(len(expanded.splitlines()), 7)
+        self.assertEqual(ranges, "\n".join(expanded.splitlines()[:5]) + "\n")
 
     def test_lexical_search_works_when_cache_is_not_writable(self):
         with patch.object(sr, "CACHE", Path("/unwritable/cache")), \
@@ -74,6 +101,19 @@ class SmartReadTest(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(sr.main(), 0)
         self.assertIn("auth.py", output.getvalue())
+
+    def test_search_does_not_embed_pending_chunks_or_build_graphs(self):
+        for flags in ([], ["--lexical"], ["--hybrid"], ["--semantic"],
+                      ["--profile", "balanced"], ["--profile", "quality"]):
+            with self.subTest(flags=flags), patch.object(sr, "repo_root", return_value=self.root), \
+                    patch.object(sys, "argv", ["smart-read", "search", "refresh token", *flags]), \
+                    patch.multiple(sr, embed_pending=Mock(side_effect=AssertionError("unexpected indexing")),
+                                   embedder=Mock(side_effect=AssertionError("unexpected model download"))), \
+                    patch.multiple(p, index_vectors=Mock(side_effect=AssertionError("unexpected preview indexing")),
+                                   build_graph=Mock(side_effect=AssertionError("unexpected graph build"))), \
+                    redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(sr.main(), 0)
+                self.assertIn("No semantic matches" if "--semantic" in flags else "auth.py", output.getvalue())
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()

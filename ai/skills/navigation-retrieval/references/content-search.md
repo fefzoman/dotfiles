@@ -6,7 +6,7 @@ Run `search`, `status`, and `index` from the target Git repository, not a parent
 
 | Need | Command | Use |
 |---|---|---|
-| Model-free discovery | `smart-read search 'behavior' --lexical -k 5` | Default for agents; exact and near identifiers, configuration, prose discovery. |
+| Model-free discovery | `smart-read search 'behavior' --lexical` | Default for agents; exact and near identifiers, configuration, prose discovery. |
 | Lightweight conceptual search | `smart-read search 'behavior' --profile balanced -k 5 --diagnostics` | Opt-in preview; Blink body/metadata, protected fusion, bounded relationship discovery. |
 | Hard conceptual search | `smart-read search 'behavior' --profile quality -k 5 --diagnostics` | Opt-in preview; Jina code-token MaxSim over the first 30 candidates, with higher cost. |
 | Existing standard hybrid | `smart-read search 'behavior' --hybrid -k 5 --diagnostics` | Legacy lexical + local dense vectors; alternative if already provisioned. |
@@ -16,7 +16,7 @@ Prefer a single informed route. Escalate only when the previous evidence is insu
 
 ### Modes, availability and scope
 
-- Always specify `--lexical` for model-free search. Omitting the mode uses standard hybrid; modes are mutually exclusive. `--profile` selects an advanced hybrid preview and cannot be combined with `--lexical` or `--semantic`.
+- The current CLI defaults to lexical; use explicit `--lexical` on older installs. Modes are mutually exclusive. `--profile` selects an advanced hybrid preview and cannot be combined with `--lexical` or `--semantic`.
 - `--diagnostics` reports effective mode, coverage, and fallback reasons on stderr. Standard hybrid falls back to lexical; Balanced falls back to lexical for missing/invalid Blink coverage; Quality falls back to Balanced when the Jina head cannot be fully scored (and to lexical if Blink is unusable). Stale/unbuilt graphs are omitted. Semantic-only never substitutes lexical matches; a valid search with no vectors can exit successfully with no results. Do not mistake fallback for advanced retrieval or an empty result for absence of code.
 - If availability is genuinely uncertain, use `smart-read status` or `smart-read status --profile balanced|quality` (choose one profile). Status may be slower than a query; prefer one diagnostic search when it can answer the task. `status --lexical` needs no model. If a preview is unavailable, continue with existing tools rather than repeatedly retrying or indexing.
 - `--path PATH` filters results by file, directory prefix or glob, not discovery. Use it for known scope; omit it when finding unknown locations or intentionally discovering graph neighbors. Graph traversal is disabled for scoped queries and is bounded to eligible unscoped prose queries. Resolved imports/dbt refs do not establish calls or relevance.
@@ -27,7 +27,7 @@ Search refreshes source but never downloads models, fills missing passage vector
 
 ## Read complete ranges
 
-Use `-k 5` (or fewer), `--ranges-only` for locations, and `--max-tokens N` when a bounded snippet response is useful. The latter enforces a UTF-8 byte budget of `min(4*N, 9000)`, not an exact token count. Search shows at most 40 source lines per result; a symbol header is not proof that the entire body was displayed. A missing match can be due to ranking, clipping, indexing scope, or unavailable models.
+Lexical snippets default to five results and 4,096 bytes. Use `--ranges-only` for locations, `-k` to change the result count, or `--max-tokens N` for a different byte budget of `min(4*N, 9000)`, not an exact token count. Search shows at most 40 source lines per result; a symbol header is not proof that the entire body was displayed. A missing match can be due to ranking, clipping, indexing scope, or unavailable models.
 
 For a known symbol, locate its definition and surrounding boundaries with `rg -n`. Read decorators, the complete body, relevant validation, and error handling. A following match is a boundary only when its scope proves it: nested methods and multiline shell bodies require structural inspection. Use `smart-read outline FILE` when boundaries are ambiguous. If a snippet is incomplete, read the missing ranges with `sed`; do not keep requesting the same context.
 

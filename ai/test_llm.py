@@ -28,6 +28,10 @@ class AgentInstallationTests(unittest.TestCase):
             binaries.mkdir(parents=True)
             for name in ("python", "python3"):
                 (binaries / name).symlink_to(sys.executable)
+            for name, version in (("codex", "codex-cli 0.172.0"), ("claude", "2.1.332 (Claude Code)")):
+                binary = binaries / name
+                binary.write_text(f"#!/bin/sh\nprintf '%s\\n' '{version}'\n")
+                binary.chmod(0o755)
             installed = home / ".config/dotfiles"
             pgrep = binaries / "pgrep"
             pgrep.write_text("#!/bin/sh\nexit 1\n")
@@ -50,7 +54,8 @@ class AgentInstallationTests(unittest.TestCase):
                     settings["permissions"] = {"deny": ["Bash(git status)"]}
                 agent_config.save(target, settings)
             args = ["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"]
-            env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+            env = {k: v for k, v in os.environ.items() if k not in {"CODEX_HOME", "CLAUDE_CONFIG_DIR"}}
+            env.update(HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"))
             result = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
@@ -75,11 +80,13 @@ class AgentInstallationTests(unittest.TestCase):
                 [str(binaries), *(entry for entry in saved_path if entry != str(binaries))])
             self.assertEqual(agent_config.load_toml(str(profile / "config.toml")), expected)
             entries = list(agent_config.hook_entries(agent_config.load(str(profile / "hooks.json"))))
-            self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+            self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
+            self.assertEqual(len(entries), 1)
             profile = home / ".claude"
             settings = agent_config.load(str(profile / "settings.json"))
             entries = list(agent_config.hook_entries(settings))
-            self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+            self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
+            self.assertEqual(len(entries), 1)
             self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
@@ -98,9 +105,50 @@ class AgentInstallationTests(unittest.TestCase):
 
             (home / ".codex/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
             failed = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
-                                    env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
+                                    env=env, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertIn(".codex: git is missing from PATH", failed.stderr)
+
+            custom = {**env, "CODEX_HOME": str(home / "custom codex"), "CLAUDE_CONFIG_DIR": str(home / "custom claude")}
+            policy = installed / "retrieval-guard/retrieval-policy.json"
+            policy.write_text(json.dumps(json.loads(policy.read_text()) | {"mode": "enforce"}))
+            redirected = subprocess.run(args, env=custom, capture_output=True, text=True, timeout=30)
+            self.assertEqual(redirected.returncode, 0, redirected.stderr)
+            self.assertEqual((home / "custom codex/AGENTS.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
+            self.assertEqual((home / "custom claude/CLAUDE.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
+            self.assertIn("retrieval_guard", (home / "custom codex/hooks.json").read_text())
+            self.assertIn("retrieval_guard", (home / "custom claude/settings.json").read_text())
+            self.assertNotIn("PostToolUse", (home / "custom claude/settings.json").read_text())
+
+    def test_full_install_and_strict_smoke_in_disposable_home_without_downloads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            bins = home / ".local/bin"
+            bins.mkdir(parents=True)
+            for name in ("python", "python3"):
+                (bins / name).symlink_to(sys.executable)
+            fixtures = {
+                "pgrep": "exit 1",
+                "codex": 'if [ "$1" = --version ]; then echo "codex-cli 0.172.0"; fi',
+                "claude": 'if [ "$1" = --version ]; then echo "2.1.332 (Claude Code)"; fi',
+                **dict.fromkeys(("brew", "npm", "curl", "uv", "node", "smart-read", "agent-feedback",
+                                 "agent-feedback-install-hooks", "fixture-pip"), "exit 0"),
+            }
+            for name, body in fixtures.items():
+                command = bins / name
+                command.write_text(f"#!/bin/sh\n{body}\n")
+                command.chmod(0o700)
+            env = {**os.environ, "HOME": str(home), "PYTHON_BIN": str(bins / "fixture-pip"),
+                   "PATH": f"{bins}:{os.environ['PATH']}", "CODEX_HOME": str(home / "unused-custom"),
+                   "CLAUDE_CONFIG_DIR": str(home / "unused-custom")}
+            result = subprocess.run(["bash", SCRIPT_DIR / "install.sh"], env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertFalse((home / "unused-custom").exists())
+            checked = subprocess.run(["bash", SCRIPT_DIR / "smoke-test.sh", "--strict"], env=env,
+                                     capture_output=True, text=True, timeout=30)
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+            self.assertIn("0 warnings, 0 failed", checked.stdout)
+            self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -155,18 +203,6 @@ class AgentInstallationTests(unittest.TestCase):
             for agent, filename in (("codex", "config.toml"), ("claude", "settings.json")):
                 self.assertTrue(agent_config.context_efficient(agent, str(home / f".{agent}")))
                 self.assertFalse((home / f".{agent}-work" / filename).exists())
-
-    def test_read_hint_keeps_unrelated_hooks_in_same_group(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = str(Path(directory) / "settings.json")
-            custom = {"type": "command", "command": "custom-check"}
-            agent_config.save(path, {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
-                {"type": "command", "command": agent_config.READ_HINT}, custom]}]}})
-            for _ in range(2):
-                agent_config.read_hint(path)
-            entries = list(agent_config.hook_entries(agent_config.load(path)))
-            self.assertEqual(sum(e[3] == "custom-check" for e in entries), 1)
-            self.assertEqual(sum(e[3] == agent_config.READ_HINT for e in entries), 1)
 
     def test_idle_hook_install_keeps_unrelated_commands(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -259,7 +295,7 @@ class AgentInstallationTests(unittest.TestCase):
                     (home / profile / filename).read_text(),
                     (SCRIPT_DIR / "__AGENTS.md").read_text(),
                 )
-                self.assertIn("for known identifiers/ranges without loading retrieval instructions",
+                self.assertIn("Route retrieval:",
                               (home / profile / filename).read_text())
                 if agent == "codex":
                     self.assertTrue(agent_config.codex_model_instructions_valid(
@@ -672,7 +708,7 @@ class IdleCompactTest(unittest.TestCase):
             self.assertIsNone(ic.MANUAL.fullmatch(command))
 
     def test_focused_handoff_retains_constraints_and_sections_without_touching_normal_checkpoint(self) -> None:
-        now = time.time()
+        now = int(time.time())
         constraints = (
             "No deployment without explicit approval.", "Never expose customer identifiers.",
             "Never delete the original database.", "Keep the existing public API compatible.",
@@ -1096,71 +1132,6 @@ class NavigationLspTests(unittest.TestCase):
                                     capture_output=True, timeout=5)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("within the current project", result.stderr)
-
-
-HOOK = Path(__file__).with_name("read_hint.py")
-
-
-class ReadHintTest(unittest.TestCase):
-    def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
-        (self.dir / "big.py").write_text("x = 1\n" * 80)
-        (self.dir / "small.py").write_text("x = 1\n" * 79)
-        bin_dir = self.dir / "bin"
-        bin_dir.mkdir()
-        (bin_dir / "smart-read").write_text("#!/bin/sh\n")
-        (bin_dir / "smart-read").chmod(0o755)
-        self.env = os.environ | {"PATH": f"{bin_dir}:{os.environ['PATH']}"}
-
-    def run_hook(self, tool, tool_input, env=None):
-        hook = {"cwd": str(self.dir), "tool_name": tool, "tool_input": tool_input}
-        out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(hook), capture_output=True, text=True,
-                             env=env or self.env, check=True).stdout
-        return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
-
-    def test_whole_reads_of_large_files_get_a_hint(self):
-        self.assertIn("big.py has 80 lines", self.run_hook("Read", {"file_path": str(self.dir / "big.py")}))
-        self.assertIn("smart-read outline big.py", self.run_hook("Bash", {"command": "cat big.py"}))
-
-    def test_cd_before_a_read_resolves_against_the_new_directory(self):
-        (self.dir / "repo").mkdir()
-        (self.dir / "repo/deep.py").write_text("x = 1\n" * 80)
-        self.assertIn("repo/deep.py has 80 lines", self.run_hook("Bash", {"command": "cd repo && cat deep.py"}))
-        self.assertIn(f"{self.dir}/repo/deep.py has 80 lines",
-                      self.run_hook("Bash", {"command": f"cd {self.dir}/repo && git status; cat deep.py"}))
-        self.assertEqual(self.run_hook("Bash", {"command": "cd repo && cat big.py"}), "")
-
-    def test_native_reads_of_large_skills_with_quoted_paths_get_a_hint(self):
-        skill = self.dir / "a skill/SKILL.md"
-        skill.parent.mkdir()
-        skill.write_text("instruction\n" * 80)
-        hint = self.run_hook("Bash", {"command": "cat 'a skill/SKILL.md'"})
-        self.assertIn("has 80 lines", hint)
-        self.assertIn("smart-read outline 'a skill/SKILL.md'", hint)
-
-    def test_first_whole_read_of_a_huge_file_is_denied_once_per_session(self):
-        (self.dir / "huge.py").write_text("x = 1\n" * 300)
-        hook = {"cwd": str(self.dir), "session_id": f"t{os.getpid()}", "tool_name": "Read",
-                "tool_input": {"file_path": str(self.dir / "huge.py")}}
-
-        def run(extra=None):
-            out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(hook | (extra or {})),
-                                 capture_output=True, text=True, env=self.env, check=True).stdout
-            return json.loads(out)["hookSpecificOutput"]
-
-        self.addCleanup(Path(tempfile.gettempdir(), f"read-hint-{hook['session_id']}").unlink, missing_ok=True)
-        first = run()
-        self.assertEqual(first["permissionDecision"], "deny")
-        self.assertIn("huge.py has 300 lines", first["permissionDecisionReason"])
-        self.assertNotIn("permissionDecision", run())
-        self.assertNotIn("permissionDecision", run({"tool_input": {"file_path": str(self.dir / "big.py")}}))
-
-    def test_ranged_small_piped_or_uninstalled_reads_pass_silently(self):
-        self.assertEqual(self.run_hook("Read", {"file_path": str(self.dir / "big.py"), "offset": 1, "limit": 50}), "")
-        self.assertEqual(self.run_hook("Read", {"file_path": str(self.dir / "small.py")}), "")
-        self.assertEqual(self.run_hook("Bash", {"command": "cat big.py | head -50"}), "")
-        self.assertEqual(self.run_hook("Bash", {"command": "sed -n 1,50p big.py"}), "")
-        self.assertEqual(self.run_hook("Read", {"file_path": str(self.dir / "big.py")}, env=os.environ | {"PATH": "/usr/bin:/bin"}), "")
 
 
 if __name__ == "__main__":

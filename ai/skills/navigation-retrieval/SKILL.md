@@ -1,9 +1,11 @@
 ---
 name: navigation-retrieval
-description: Guide code investigation, caller tracing, and verification. Use for unclear behavior or symbol identity; skip for simple lookups and issue keys.
+description: Optional reference for code retrieval, escalation, tool limitations, caller tracing, and verification.
 ---
 
 # Engineering loop
+
+The shared policy already sets the default routes. Consult this reference when a route or its limitations are unfamiliar, not as a preflight.
 
 1. **Find the cause, not just the symptom.** Start at supplied paths or names. Before editing shared code, trace material callers, contracts, tests and runtime wiring across the worktree, including relevant untracked consumers. Follow aliases and configuration; static search alone cannot rule out dynamic callers.
 2. **Stop discovery when evidence is sufficient.** Know the behavior, affected scope and how to check it. Search again only to resolve a material gap or contradiction. Reuse valid evidence and batch independent reads.
@@ -30,7 +32,7 @@ Inspect relevant ignored inputs, submodules and external configuration directly.
 
 # Discover with bounded context
 
-Use explicit `--lexical` by default. Start with at most five results; use `--ranges-only` for locations or `--max-tokens 1024` for a bounded snippet response when useful. Read complete relevant bodies, validation, and error handling from current source.
+Use `--lexical` for compatibility with older installs. The current CLI defaults to five lexical results and bounded snippets; use `--ranges-only` for locations or expand explicitly when necessary. Read complete relevant bodies, validation, and error handling from current source.
 
 If lexical results cannot resolve a conceptual query, deliberately escalate to `--profile balanced` when its local index is available. Use `--profile quality` only for difficult conceptual queries when the expected benefit justifies higher latency and memory. Standard `--hybrid` remains an alternative when its local vectors are available. Do not run all profiles in sequence. See [content-search](references/content-search.md) for selection, fallbacks, scope, and caller verification.
 

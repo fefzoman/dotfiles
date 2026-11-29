@@ -239,10 +239,13 @@ bash ai/install.sh --retrieval-only
 
 This refreshes the global policies, `navigation-retrieval` and `ui-engineering`
 skills, and the sourced AI shell configuration. It puts `~/.local/bin` first
-in the saved Codex command PATH without removing other entries, and leaves
-model, reasoning, permissions, and hooks unchanged. The installer checks the
-saved command PATH, nested Python, and the installed retrieval skill.
-Restart clients and shells afterward to load the new configuration.
+in the saved Codex command PATH, removes the managed whole-file hint, and
+installs the optional [retrieval guard](ai/TOOLCHAIN.md#retrieval-guard). Custom
+`CODEX_HOME` and `CLAUDE_CONFIG_DIR` are honored by this refresh. Existing
+model, effort, permissions, and unrelated hooks are preserved.
+Restart the clients. Fresh installs register no retrieval hooks. This refresh
+does not reinstall smart-read; see its [installation commands](ai/smart-read/README.md#installation)
+for the new CLI defaults.
 
 To refresh the global policies and all four shared skills in both default
 agent homes without changing hooks or runtime settings:

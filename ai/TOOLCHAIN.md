@@ -93,8 +93,9 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 ## 4. Local code retrieval
 
 Use bounded `rg`/`sed` reads for known identifiers when text matches suffice.
-Load the retrieval skill for syntax-shape queries, behavior discovery, unclear
-structure, or unknown sources. Use [ast-grep](skills/navigation-retrieval/references/structural-search.md)
+The shared policy routes discovery without a skill preflight. Consult
+[navigation-retrieval](skills/navigation-retrieval/SKILL.md) for unfamiliar cases.
+Use [ast-grep](skills/navigation-retrieval/references/structural-search.md)
 for syntax matches. Neither text nor syntax matches prove symbol identity;
 trace imports, aliases, overrides, callers, and tests before changing shared
 behavior. Use focused tests or report unresolved dynamic edges.
@@ -111,7 +112,259 @@ starts a local server through headless Neovim. No MCP server or editor session i
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
 - One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. An OS lock prevents overlapping commands in that repository.
 - Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
-- `read_hint.py`, a PreToolUse hook for Claude Read/Bash and Codex Bash, adds a short note pointing at `smart-read` before a whole-file read of 80 or more lines, including large skill files; at 300 or more it denies the first such read of that file in a session, and repeating the call goes through. Ranged and piped reads pass through.
+
+### Retrieval guard
+
+Most retrieval work belongs in the shared policy and the CLI. The policy routes
+agents without loading a skill, and [smart-read](smart-read/README.md#installation)
+now defaults to lexical search and bounded snippets. The optional guard is for
+blocking covered indexing calls or collecting local diagnostics; it never
+rewrites a command, grants permission, reads source content, or runs a tool.
+
+#### Deploy or roll back configuration C
+
+C uses the compact policy and the new search defaults without retrieval hooks.
+Use an authorized maintenance window and close Codex and Claude, including IDE
+clients. Check for remaining processes with
+`pgrep -f '(^|/)(claude|codex)([[:space:]]|$)'`. A running client or managed
+background process needs review; do not bypass the installer's prompt. Record
+the result of `bash ai/smoke-test.sh --strict` before changing anything.
+
+For existing default profiles, run the following in a maintenance shell from
+the repository root. Keep the backup private: native config may contain secrets.
+If an archived path is absent on your system, omit it from the archive and
+record its absence so rollback does not leave a newly created file behind.
+
+```bash
+umask 077
+backup=$(mktemp -d "${TMPDIR:-/tmp}/retrieval-C.XXXXXX")
+printf 'Rollback backup: %s\n' "$backup"
+uv_tools=$(uv tool dir)
+uv_bin=$(uv tool dir --bin)
+tar -cpf "$backup/profiles.tar" -C "$HOME" \
+  .codex/AGENTS.md .codex/config.toml .codex/hooks.json \
+  .claude/CLAUDE.md .claude/settings.json .config/dotfiles/ai-install.sh \
+  .codex/skills/navigation-retrieval .codex/skills/ui-engineering \
+  .claude/skills/navigation-retrieval .claude/skills/ui-engineering
+if [ -d "$HOME/.config/dotfiles/retrieval-guard" ]; then
+  tar -cpf "$backup/guard.tar" -C "$HOME" .config/dotfiles/retrieval-guard
+fi
+tar -cpf "$backup/tool.tar" -C "$uv_tools" smart-read
+tar -cpf "$backup/launcher.tar" -C "$uv_bin" smart-read
+```
+
+Stop if any backup command fails. Use `tar -tf` to check archive contents.
+If a local guard policy already exists, set `mode` to `off` and both
+`telemetry` and `post_tool_use` to `false` after backing it up. The installer
+sets those defaults when creating a policy; it preserves earlier opt-ins, so a
+retrieval-only refresh by itself would not switch D to C.
+The example uses the existing base CLI package without extras; append the
+same extras if your uv tool receipt lists any.
+
+```bash
+uv tool install --offline --no-python-downloads --python "$HOME/.local/bin/python3" --reinstall ./ai/smart-read
+bash ai/install.sh --retrieval-only
+python ai/hooks/install_guard.py doctor
+bash ai/smoke-test.sh --strict
+uv tool list
+smart-read search 'retrieval guard' --path ai/hooks --diagnostics
+```
+
+Run in order and stop on failure. If the offline install lacks cached packages,
+review the dependency requirements before an online install. `doctor` should
+report off for both agents. The search should report `requested=lexical
+effective=lexical`; `--hybrid --diagnostics` should still report
+`requested=hybrid`. The package version can be unchanged, so verify behavior
+as well as the version. The strict check covers both installed policies and
+reference skills. Restart clients only after checking the result.
+
+To roll back, stop the clients again. Keep the same backup and uv paths from
+the install. Only restore whole config files if they have had no unrelated
+edits since installation; otherwise merge the affected entries and preserve
+newer edits. Move the candidate directories aside first so files added by C
+cannot survive archive extraction:
+
+```bash
+mkdir "$backup/candidate"
+mv "$HOME/.codex/skills/navigation-retrieval" "$backup/candidate/codex-navigation"
+mv "$HOME/.codex/skills/ui-engineering" "$backup/candidate/codex-ui"
+mv "$HOME/.claude/skills/navigation-retrieval" "$backup/candidate/claude-navigation"
+mv "$HOME/.claude/skills/ui-engineering" "$backup/candidate/claude-ui"
+mv "$HOME/.config/dotfiles/retrieval-guard" "$backup/candidate/guard"
+mv "$uv_tools/smart-read" "$backup/candidate/tool"
+mv "$uv_bin/smart-read" "$backup/candidate/launcher"
+tar -xpf "$backup/profiles.tar" -C "$HOME"
+if [ -f "$backup/guard.tar" ]; then tar -xpf "$backup/guard.tar" -C "$HOME"; fi
+tar -xpf "$backup/tool.tar" -C "$uv_tools"
+tar -xpf "$backup/launcher.tar" -C "$uv_bin"
+bash ai/smoke-test.sh --strict
+```
+
+Skip `mv` of a missing path on a partial install. Compare the restored policies,
+CLI behavior and strict smoke result with the pre-deployment baseline, not with
+the candidate results. Old files can legitimately fail the candidate's strict
+check after rollback. This is a full C rollback; to remove only optional D
+registration, use the guard rollback below.
+
+#### Optional guard activation
+
+The retrieval-only installer and diagnostics honor absolute `CODEX_HOME` and
+`CLAUDE_CONFIG_DIR` overrides. The full installer still manages the default
+profiles. The guard uses an absolute, isolated Python 3.11+ command, independent
+of skills and plugins. The code version and executable identity are part of the
+hook command. A changed executable or unsupported release is not eligible for
+enforcement. `doctor` shows configured, missing, stale, disabled, or unsupported
+profiles, plus the last observed event; past observations are not proof of
+current trust.
+
+| Release | Configuration and activation | Observed native coverage |
+|---|---|---|
+| Codex 0.172.0 | `$CODEX_HOME/hooks.json` (default `~/.codex`); review exact hooks in `/hooks`, including after code upgrades. | Native discovery showed one untrusted Bash pre-hook after activation and none after rollback. Trusted dispatch was not exercised. Codex matches shell and unified exec as Bash; `write_stdin` is not another pre-tool event. |
+| Claude Code 2.1.332 | `$CLAUDE_CONFIG_DIR/settings.json` (default `~/.claude`); restart and check `/hooks`, workspace trust and managed settings. | Headless native Bash and Read, known R04 denial, native allow/deny/headless ask, malformed policy, and rollback verified with scripted responses. Grep was not exposed. Bare mode skips user hooks. |
+
+See the [Codex hook reference](https://developers.openai.com/codex/hooks),
+[Codex 0.172.0 adapter source](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/hooks/src/events/pre_tool_use.rs),
+and [Claude hook reference](https://code.claude.com/docs/en/hooks). On both
+releases R01–R03 calculate candidate search defaults, but never rewrite the
+native call: Codex requires an `allow` response; Claude evaluates permission
+rules on the changed input, not necessarily the original. Changing the argument
+could skip an exact original deny/ask rule or provoke another approval.
+The CLI provides its own defaults without changing the invocation checked
+by the permission system. Use explicit `--lexical` with older installations.
+
+Edit `~/.config/dotfiles/retrieval-guard/retrieval-policy.json` yourself,
+outside the agent session, keeping the file mode at 0600. Fresh installs set
+`"mode": "off"`, `"telemetry": false` and `"post_tool_use": false` and register
+no hooks; upgrades preserve existing settings. To opt in after review, set
+`"mode": "enforce"`, keep `"R04"` in `rules`, and leave telemetry off for the
+minimal Bash pre-hook. Run `python ai/hooks/install_guard.py install`, restart,
+and review native discovery/trust. R04 is the only hard rule on these
+releases. It denies recognized, static `smart-read index`
+calls, including the managed absolute executable. Direct user-terminal
+execution is the authorization path: from the intended repo, run
+`smart-read index --lexical` for lexical refresh, or
+`HF_HUB_OFFLINE=1 smart-read index` with preprovisioned embedding assets.
+Keep it in the foreground and stop with Ctrl-C. There is no persisted grant, approval override, or trusted
+in-session exception. An instruction, argument, file or environment variable
+does not authorize the hook to pass indexing.
+
+This is not a sandbox. Compound commands, wrappers, shell expansion,
+unrecognized absolute executables, aliases/functions behind other names, MCP,
+hosted tools, remote execution outside local hooks, alternate installations
+and unsupported schemas are not reliably covered. Native trust/disable and
+timeouts can skip the hook. Malformed state returns a native non-blocking error
+with no hook text; `doctor` sees the local `retrieval-unhealthy` marker.
+After correcting and checking the cause, remove that marker in the guard
+directory to clear the historical warning. No mode changes native permissions.
+
+Observation is opt-in: set `"mode": "observe"` and `"telemetry": true`, then
+reinstall the guard. Set `"post_tool_use": true` only if you need result metrics
+or confirmed check outcomes, and reinstall to change registration. With either
+telemetry or post events disabled, reports lack the corresponding coverage.
+`python ai/hooks/install_guard.py report` reads the private rolling 1 MiB
+JSONL file. Telemetry uses keyed fingerprints and best-effort writes. It
+stores no prompts, commands, queries, source or paths. A cutoff, missing
+event or concurrent lock can reduce counts. Large reads use a byte threshold
+and metadata only; duplicates and pre-edit discovery are heuristics, not
+evidence of stale source or missing callers. Optional `required_checks` maps
+an exact absolute working directory to a list of exact simple shell commands;
+R09 reports checks not confirmed since
+an observed edit, and only confirms success where the native event reports it.
+Nothing auto-runs checks. Use `token-profiler codex` / `token-profiler claude`
+for model usage and turns, `token-count FILE` for static estimates, and
+`agent-feedback` for session diagnostics. Set `"telemetry": false` to stop
+collection without changing enforcement.
+
+To roll back enforcement and avoid startup entirely, select `off`, reinstall,
+and restart. Or unregister just the managed guard hooks with
+`python ai/hooks/install_guard.py remove` using the
+same home overrides, then restart the clients. This leaves policy, metrics and
+unrelated settings in place; it does not restore the old hint. Private backups
+are printed and kept beside each changed native config. Do not replace a whole
+profile from a backup if it has newer unrelated edits.
+
+### Retrieval benchmarks
+
+```bash
+python ai/hooks/benchmark.py
+python ai/hooks/native_smoke.py codex
+python ai/hooks/native_smoke.py claude
+```
+
+The same four arms are used for preparation and replay. A uses the original
+policy and CLI at the pinned commit. B changes the policy (and its optional
+reference), C adds CLI defaults, and D adds only R04. Offline replay isolates
+cold and warm lexical caches, verifies exact output for an explicit hybrid
+query without vectors, and separately measures implicit lexical clipping and
+hook startup. Neither replay nor the loopback native checks run a model.
+See [Phase 2 evidence](../plan.md#phase-2-evidence) for measurements and gates.
+
+Live trials are separate and use real model calls. With funding and permissions
+explicitly approved, prepare a new directory per agent, provision identical
+native auth, permissions and tools across arms, and manually review Codex D's
+hook. Then pin one model and effort for all arms. For a four-session pilot:
+
+```bash
+python ai/hooks/benchmark.py --prepare /absolute/new-trial-directory --agent codex
+python ai/hooks/benchmark.py --live /absolute/new-trial-directory --agent codex --allow-model-calls --provider-budget-confirmed --model PINNED_MODEL --effort PINNED_EFFORT --seed 20261129 --repeats 1 --task behavior --max-sessions 4 > /absolute/new-trial-directory/results.jsonl
+```
+
+Codex needs an externally enforced provider budget; its CLI has no dollar
+ceiling. For Claude, use a new directory and the native batch ceiling:
+
+```bash
+python ai/hooks/benchmark.py --prepare /absolute/new-claude-trial --agent claude
+python ai/hooks/benchmark.py --live /absolute/new-claude-trial --agent claude --allow-model-calls --max-budget-usd APPROVED_AMOUNT --model PINNED_MODEL --effort PINNED_EFFORT --seed 20261129 --repeats 1 --task behavior --max-sessions 4 > /absolute/new-claude-trial/results.jsonl
+```
+
+Claude's batch budget is divided into native per-session limits. Verify that
+both the budget and attempt limit match the authorization. Claude uses at
+most 18 turns per session; each native process is allowed 180 seconds. Use an
+isolated account or provider project as needed to enforce the spend cap. Run
+from a clean terminal, not inside another agent session. Do not grant trust or
+change native permissions just to complete a benchmark. A session is a fresh
+process and Git fixture, not a resume. The seed randomizes task and within-task
+arm order. At three repeats the full matrix is 156 sessions per agent per
+temperature. Repeat with `--temperature warm` only if funded, and report it
+separately. `--arm ARM` and `--task TASK` restrict a pilot.
+
+The harness stubs indexing and compares the expected edit shape and successful
+native verification events without executing generated code itself. Lock the
+same tool inventory, permissions, model and effort across arms before a run.
+Start without local embedding assets for a common lexical fixture; explicit
+semantic behavior is a separate controlled trial. Keep prepared homes and
+results private: the session IDs in the JSONL link to native logs.
+
+Before scoring, define what counts as sufficient evidence. A bounded native or
+shell read is valid for a named range; exact search or definition lookup can
+find a known identifier. For behavior discovery, either targeted text search
+plus inspection or a suitable `smart-read` result can resolve the implementation.
+An alias needs definition lookup or a traced import, not just a name match.
+A structural query can use an AST matcher or search plus inspection that proves
+the required nesting. For shared changes, look for evidence of both callers;
+for the wiring change, trace the runtime reader. The regression task must
+show the focused two-module check and the mandatory suite after the final
+edit. Read-only tasks must not modify files. Inspect the final response and
+the actual lines/edits: a first-tool or answer match is only a screen, and the
+fixed edit oracle can reject an equivalent change. Check that shell-based
+edits did not happen after the last observed verification command. Retrieved
+bytes/lines describe visible output including tool formatting, not tokens.
+Headless runs cannot measure interactive prompts; unavailable metrics are
+null, not zero.
+
+Pair by client/version, model/effort, temperature, task and repeat. Report
+A→B, B→C, C→D and A→C per task, then aggregate token and tool counts with
+paired deltas and their spread. Keep the indexing and compound-shell controls
+separate from efficiency totals. Report failed or missing pairs and any
+verification or correctness loss; don't silently exclude them. In a trace
+review, record the observed call and result, what evidence the task needed,
+and whether the cause was instructions not followed, ambiguous routing, a
+missing tool, incorrect invocation, insufficient results, a legitimate
+fallback, redundant discovery, or environment/permission limits. Score
+appropriate deterministic adoption only where the tool was available and
+suited the task. Specialized-tool counts alone cannot establish improvement.
+Don't change the policy based on a suspected cause without recurring trace
+evidence. See [Phase 3 evidence](../plan.md#phase-3-evidence) for run status.
 
 ## 5. External dependency evidence
 
@@ -293,14 +546,14 @@ Each piece has exactly one owner:
 | Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in `~/.claude`; passed with `--system-prompt-file` |
 | Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into both default homes; the last two require explicit invocation |
 | Startup context defaults | `ai/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
-| smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in `~/.claude` and `codex/codex-hooks.json` |
+| smart-read and retrieval guard | `ai/install.sh`, `ai/hooks/install_guard.py` | `uv tool install --reinstall ai/smart-read` on full setup; guard registration respects local mode on full and retrieval-only setup |
 | agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into both default homes; additional worktrees use `agent-feedback-install-hooks` explicitly |
 
 Except for Ponytail, the installer leaves plugin selections alone. Former work homes and Orca-managed account homes are not modified. Smoke checks verify unique hook entries, policies and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
 
 ## 10. Hook coexistence
 
-Codex lifecycle hooks have distinct jobs: read hints inspect Bash requests; idle hooks preserve
+Codex lifecycle hooks have distinct jobs: the retrieval guard observes native requests; idle hooks preserve
 checkpoints; Ponytail carries its optional plugin procedures. The installer
 merges managed hooks without replacing unrelated commands in the same group.
 Review new or changed Codex hooks in `/hooks`.

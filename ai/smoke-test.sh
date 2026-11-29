@@ -74,7 +74,7 @@ done
 
 check "Installed AI shell config matches the repository" "Installed AI shell config is missing or stale" \
   cmp -s "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
-for file in codex/codex_compact_warning.py idle_compact.py read_hint.py \
+for file in codex/codex_compact_warning.py idle_compact.py \
   claude/claude_compact_statusline.py; do
   check "Installed $file matches the repository" "Installed $file is missing or stale" \
     cmp -s "$SCRIPT_DIR/$file" "$HOME/.config/dotfiles/${file##*/}"
@@ -88,7 +88,7 @@ check "Codex checkpoint skill matches the repository" "Codex checkpoint skill is
 for profile in "$HOME/.codex" "$HOME/.claude"; do
   for skill in natural-article navigation-retrieval md-to-html ui-engineering; do
     check "$skill skill matches the repository in $profile" "$skill skill is missing or stale in $profile" \
-      diff -qr "$SCRIPT_DIR/skills/$skill" "$profile/skills/$skill"
+      diff -qr -x __pycache__ "$SCRIPT_DIR/skills/$skill" "$profile/skills/$skill"
   done
 done
 
@@ -143,10 +143,10 @@ check "/pitstop command matches the repository in $profile" "/pitstop command is
   cmp -s "$SCRIPT_DIR/claude/pitstop.md" "$profile/commands/pitstop.md"
 check "/checkpoint command matches the repository in $profile" "/checkpoint command is missing or stale in $profile" \
   cmp -s "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/checkpoint.md"
-check "smart-read hint is enabled in $profile" "smart-read hint is missing in $profile" \
-  agent_config claude-hook-enabled "$profile/settings.json" 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 check "Claude limits the skill budget and keeps Ponytail on in $profile" "Claude context defaults are stale in $profile" \
   agent_config context-efficient claude "$profile"
+check "Retrieval guard registration matches policy" "Retrieval guard is missing, stale, disabled or unsupported; run install_guard.py doctor" \
+  env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" doctor
 
 echo "------------------------"
 printf 'Result: %d passed, %d warnings, %d failed\n' "$PASSES" "$WARNINGS" "$FAILURES"

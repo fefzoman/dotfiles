@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "mode": "off",
+  "rules": ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09"],
+  "search_results": 5,
+  "snippet_budget": 1024,
+  "large_read_bytes": 12000,
+  "telemetry": false,
+  "post_tool_use": false
+}

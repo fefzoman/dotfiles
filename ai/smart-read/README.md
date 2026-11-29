@@ -17,7 +17,7 @@ uv tool install --reinstall './ai/smart-read[preview]'  # optional v3 profiles
 Run search, status, and index inside the target Git repository. `outline` works anywhere.
 
 ```bash
-smart-read search 'where are API retries configured' --lexical
+smart-read search 'where are API retries configured'
 smart-read search 'token refresh' --lexical --path src/auth/ -k 3
 smart-read search 'refresh token' --lexical --max-tokens 1200
 smart-read search 'refresh token' --lexical --ranges-only
@@ -35,13 +35,13 @@ smart-read gain   # estimated context savings
 
 | Selection | Retrieval | Best suited for |
 |---|---|---|
-| `--lexical` | BM25, trigram, code-aware ranking | Identifiers, configuration, errors; agent default |
-| `--hybrid` (CLI default) | Lexical + local FastEmbed vectors | General hybrid search |
+| `--lexical` (default) | BM25, trigram, code-aware ranking | Identifiers, configuration, errors |
+| `--hybrid` | Lexical + local FastEmbed vectors | General hybrid search |
 | `--semantic` | Validated local vectors only | Semantic-only discovery |
 | `--profile balanced` | Lexical + Blink dual representations + bounded graph discovery | Lightweight conceptual search |
 | `--profile quality` | Balanced + Jina MaxSim reranking at depth 30 | Difficult conceptual queries |
 
-Lexical search never loads a model. Hybrid falls back to lexical when vectors are unavailable; semantic-only returns no matches with a coverage message rather than substituting lexical results. Modes are mutually exclusive. Profiles are opt-in hybrid previews and cannot be combined with `--lexical` or `--semantic`. There is no automatic model routing.
+Lexical search never loads a model. Search refreshes its local lexical cache but never embeds the corpus, builds a relationship graph, or downloads models. Hybrid falls back to lexical when vectors are unavailable; semantic-only returns no matches with a coverage message rather than substituting lexical results. Modes are mutually exclusive. Profiles are opt-in hybrid previews and cannot be combined with `--lexical` or `--semantic`. There is no automatic model routing.
 
 ### Local model setup
 
@@ -81,7 +81,7 @@ Git discovery → Symbol-aware chunks → Incremental SQLite index
 - **Standard hybrid:** exact cosine similarity over local CPU embeddings; weighted RRF (k=60, BM25/trigram/dense weights 0.7/0.3/1), up to 50 candidates per channel.
 - **Balanced:** separate Blink body and metadata similarities contribute one semantic rank; identifier protection, signature discovery, and bounded one-hop resolved Python imports/dbt references enrich candidates. Graph expansion is limited to unscoped prose queries; edges do not prove runtime calls or relevance.
 - **Quality:** contextual Jina code-token MaxSim over the first 30 candidates, with FP16 passage storage, FP32 scoring, and direct-match tiers.
-- **Rendering:** duplicate ranges are removed, overlaps clipped, and lower-ranked candidates backfill slots. Each result shows at most 40 source lines. `--ranges-only` omits source; `--max-tokens N` enforces a UTF-8 byte cap of `min(4 × N, 9000)` on stdout, including headers and notices. This is a token estimate, not a tokenizer guarantee.
+- **Rendering:** lexical snippets default to five results and 4,096 UTF-8 bytes. The output marks clipped lines or capped output. Read complete relevant ranges directly, use `--ranges-only` for location headers, or expand with `-k` and `--max-tokens`. An explicit `-k` alone uses the legacy output cap, as do explicit dense modes and profiles. `--max-tokens N` caps stdout at `min(4 × N, 9000)` bytes, including headers and notices. Each result shows at most 40 source lines; overlap handling and ranking are unchanged.
 
 `outline` uses [ast-grep outline](https://ast-grep.github.io/reference/cli/outline) when available, otherwise built-in parsing. SQL shares search boundaries; decorated Python uses the built-in parser.
 
@@ -100,7 +100,6 @@ Git discovery → Symbol-aware chunks → Incremental SQLite index
 | `SMART_READ_JINA_DIR` | Pinned local Jina snapshot |
 | `SMART_READ_SQL_PARSER=regex` | Disable optional SQL grammar |
 | `SMART_READ_SQL_DIAGNOSTICS=1` | Explain SQL parser fallback |
-| `READ_HINT_MIN_LINES` | Whole-file read warning threshold (default 80) |
 
 The standard cache uses `*-v2.db`; previews use separate `*-v2-preview1.db` and `*-v2-preview1-shell.db` files. Balanced and Quality share source rows, Blink vectors, and graph data within a scope. Preview caches validate worktree identity, source bytes, parser/model/tokenizer identities, and vector payloads. Changed files invalidate affected vectors and graph snapshots; unchanged content can be reused across branches.
 
@@ -139,6 +138,6 @@ These descriptive results use range containment, not independently reviewed evid
 
 ## Agent integration and usage stats
 
-Claude Code and Codex use `search --lexical` for discovery and `outline` for file structure. Embedding indexing runs only on explicit user request and must stop on cancellation. `read_hint.py` adds a non-blocking reminder for whole-file reads at or above the configured threshold.
+Claude Code and Codex can use `search --lexical` for discovery even with an older CLI and `outline` for file structure. Embedding indexing requires explicit user authorization and must stop on cancellation. The optional [retrieval guard](../TOOLCHAIN.md#retrieval-guard) never rewrites a command or clips a native read.
 
 `search` and `outline` append usage to `~/.cache/smart-read/usage.jsonl`; sandboxed Codex can write to `$TMPDIR/smart-read-usage.jsonl` instead. `smart-read gain` merges logs and reports calls, ranges, files, and estimated token savings per agent and command. Run it periodically because temporary logs can be purged. Savings are an upper bound: characters / 4 compared with reading every shown file in full, without subtracting later range reads.

@@ -11,7 +11,6 @@ from pathlib import Path
 STATUSLINE = 'python3 "$HOME/.config/dotfiles/claude_compact_statusline.py"'
 CODEX_STATUSLINE = ["model-with-reasoning", "context-used", "used-tokens", "context-window-size", "five-hour-limit", "weekly-limit"]
 IDLE_COMPACT = 'python3 "$HOME/.config/dotfiles/idle_compact.py"'
-READ_HINT = 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 CONTEXT_TRIM_ENV = {"CLAUDE_CODE_DISABLE_ARTIFACT": "1", "ENABLE_TOOL_SEARCH": "true"}
 CONTEXT_TRIM_SKILLS = {
     **dict.fromkeys(("docs", "docx", "pptx", "xlsx", "pdf", "google-workspace", "morning", "import-memory", "skill-creator"), "off"),
@@ -225,17 +224,6 @@ def statusline(settings: str) -> None:
     save(settings, data)
 
 
-def read_hint(settings: str) -> None:
-    data = load(settings)
-    hooks = data.setdefault("hooks", {})
-    groups = hooks.setdefault("PreToolUse", [])
-    for entry in groups:
-        entry["hooks"] = [hook for hook in entry.get("hooks", []) if hook.get("command") != READ_HINT]
-    hooks["PreToolUse"] = [entry for entry in groups if entry["hooks"]] + [
-        {"matcher": "Read|Bash", "hooks": [{"type": "command", "command": READ_HINT, "timeout": 5}]}]
-    save(settings, data)
-
-
 def idle_compact(settings: str) -> None:
     data = load(settings)
     wanted = {
@@ -376,7 +364,7 @@ def hooks_unique(settings: str) -> bool:
 COMMANDS = {
     command.__name__.replace("_", "-"): command
     for command in (
-        codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution,
+        codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, statusline, idle_compact, attribution,
         connectors, context_trim, context_efficiency, context_efficient, policy_matches,
         claude_hook_enabled, statusline_enabled, attribution_disabled,
         context_trimmed, codex_hooks_valid, hooks_unique,

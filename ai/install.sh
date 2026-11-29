@@ -146,11 +146,15 @@ install_ponytail() {
 }
 
 install_global_agents() {
-  local profile skill
+  local profile skill codex_profile="$HOME/.codex" claude_profile="$HOME/.claude"
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
-  [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
+  if [[ "${1:-}" == --retrieval-only ]]; then
+    skills=(navigation-retrieval ui-engineering)
+    codex_profile="${CODEX_HOME:-$codex_profile}"
+    claude_profile="${CLAUDE_CONFIG_DIR:-$claude_profile}"
+  fi
 
-  profile="$HOME/.codex"
+  profile="$codex_profile"
   mkdir -p "$profile"
   install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
   if [[ -z "${1:-}" ]]; then
@@ -160,13 +164,13 @@ install_global_agents() {
   elif [[ "$1" == --retrieval-only ]]; then
     agent_config codex-shell-path "$profile/config.toml" "$PATH" "$HOME/.local/bin"
   fi
-  profile="$HOME/.claude"
+  profile="$claude_profile"
   mkdir -p "$profile/commands"
   install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
   if [[ -z "${1:-}" ]]; then
     install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
   fi
-  for profile in "$HOME/.codex" "$HOME/.claude"; do
+  for profile in "$codex_profile" "$claude_profile"; do
     for skill in "${skills[@]}"; do
       mkdir -p "$profile/skills/$skill"
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
@@ -175,7 +179,7 @@ install_global_agents() {
 }
 
 check_retrieval_install() {
-  local profile
+  local profile codex_profile="${CODEX_HOME:-$HOME/.codex}" claude_profile="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
   "$HOME/.local/bin/python3" -c '
 import os, shutil, subprocess, sys
 from pathlib import Path
@@ -185,7 +189,7 @@ if sys.version_info < (3, 11):
 import tomllib
 
 paths = {"installer": os.environ["PATH"]}
-with (Path.home() / ".codex/config.toml").open("rb") as config:
+with (Path(sys.argv[1]) / "config.toml").open("rb") as config:
     paths[".codex"] = tomllib.load(config)["shell_environment_policy"]["set"]["PATH"]
 for profile, path in paths.items():
     for tool in ("git", "rg"):
@@ -196,8 +200,8 @@ for profile, path in paths.items():
     if child.strip() != sys.executable:
         raise SystemExit(f"{profile}: child Python is {child.strip()}")
 print("Retrieval Python:", sys.version.split()[0], sys.executable)
-'
-  for profile in "$HOME/.codex" "$HOME/.claude"; do
+' "$codex_profile"
+  for profile in "$codex_profile" "$claude_profile"; do
     rg -qxF 'name: navigation-retrieval' "$profile/skills/navigation-retrieval/SKILL.md"
   done
   echo "Retrieval checks passed locally. Restart clients and shells to load the updated settings."
@@ -269,6 +273,7 @@ install_shell_config() {
 
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
+  python "$SCRIPT_DIR/hooks/install_guard.py" install
   install_global_agents --retrieval-only
   mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
@@ -285,6 +290,8 @@ fi
 warn_live_sessions || exit 1
 echo "==> Installing AI command-line tools..."
 install_ai_tools
+echo "==> Installing silent retrieval guard..."
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" install
 echo "==> Installing global Codex and Claude instructions..."
 install_global_agents
 echo "==> Installing Codex command and compact-warning hooks..."
@@ -293,8 +300,6 @@ echo "==> Installing Claude compact-warning status line..."
 install_claude_hook claude/claude_compact_statusline.py statusline
 echo "==> Installing idle compaction hooks..."
 install_idle_compact
-echo "==> Installing smart-read hints for large whole-file reads..."
-install_claude_hook read_hint.py read-hint
 echo "==> Disabling Claude attribution and unused claude.ai connectors, trimming context, setting effort..."
 configure_claude_settings
 echo "==> Installing Ponytail for Codex and Claude profiles..."
@@ -307,7 +312,7 @@ echo "==> Installing Codex and Claude token profiler..."
 bash "$SCRIPT_DIR/token-profiler/install.sh"
 echo "==> Installing AI shell configuration..."
 install_shell_config
-check_retrieval_install
+CODEX_HOME="$HOME/.codex" CLAUDE_CONFIG_DIR="$HOME/.claude" check_retrieval_install
 echo "==> Review new or changed Codex hooks in /hooks; Claude user and plugin hooks run by default."
 echo "==> Running LLM toolchain smoke test..."
-bash "$SCRIPT_DIR/smoke-test.sh"
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR bash "$SCRIPT_DIR/smoke-test.sh"

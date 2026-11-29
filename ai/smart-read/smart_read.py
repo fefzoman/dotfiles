@@ -37,7 +37,8 @@ RRF_WEIGHTS = (0.7, 0.3, 1.0)
 PATH_BOOST, DEFINITION_BOOST, NORMALIZED_DEFINITION_BOOST = 0.02, 0.01, 0.006
 PARTIAL_DEFINITION_BOOST = 0.02
 HIT_LINES, OUTPUT_CAP = 40, 9000
-CAP_NOTICE = "… output capped; narrow with --path or -k"
+DEFAULT_RESULTS, DEFAULT_TOKENS = 5, 1024
+CAP_NOTICE = "… output capped; narrow scope or raise --max-tokens (up to 2250)"
 EMBED_CHARS = 2000
 INDEX_VERSION = 2
 TEXT_SUFFIXES = {
@@ -720,7 +721,7 @@ def search(db: sqlite3.Connection, root: Path, query: str, path: str | None, k: 
 
 
 def render(db: sqlite3.Connection, hits: list[Hit], note: str, *,
-           max_tokens: int | None = None, ranges_only: bool = False) -> str:
+           max_tokens: int | None = None, ranges_only: bool = False, top_default: bool = False) -> str:
     out = [note] if note else []
     for n, hit in enumerate(hits, 1):
         path, start, end = hit.path, hit.start, hit.end
@@ -735,6 +736,8 @@ def render(db: sqlite3.Connection, hits: list[Hit], note: str, *,
         more = f"\n      … {len(lines) - len(shown)} more lines (read {path} lines {start + len(shown)}-{end})" \
             if len(lines) > len(shown) else ""
         out.append(f"{header}  {symbol}  ({hit.score:.2f})\n{body}{more}")
+    if top_default and len(hits) == DEFAULT_RESULTS:
+        out.append(f"Top {DEFAULT_RESULTS} shown; use -k to inspect more candidates.")
     text = ("\n" if ranges_only else "\n\n").join(out) or "No matches."
     if max_tokens is None and not ranges_only:
         return text if len(text) <= OUTPUT_CAP else text[:OUTPUT_CAP] + "\n" + CAP_NOTICE
@@ -750,8 +753,8 @@ def render(db: sqlite3.Connection, hits: list[Hit], note: str, *,
 
 
 def found(db: sqlite3.Connection, hits: list[Hit], note: str, *,
-          max_tokens: int | None = None, ranges_only: bool = False) -> str:
-    text = render(db, hits, note, max_tokens=max_tokens, ranges_only=ranges_only)
+          max_tokens: int | None = None, ranges_only: bool = False, top_default: bool = False) -> str:
+    text = render(db, hits, note, max_tokens=max_tokens, ranges_only=ranges_only, top_default=top_default)
     paths = sorted({hit.path for hit in hits})
     files, size = db.execute(
         f"SELECT count(*), coalesce(sum(size), 0) FROM files WHERE path IN ({','.join('?' * len(paths))})", paths).fetchone()
@@ -851,14 +854,13 @@ def main() -> int:
     find = commands.add_parser("search", help="find the code relevant to a question or identifier")
     find.add_argument("query")
     find.add_argument("--path", help="limit to a file, directory prefix or glob (repo-relative)")
-    find.add_argument("-k", type=int, default=5)
+    find.add_argument("-k", type=int, help=f"maximum results (default: {DEFAULT_RESULTS})")
     mode = find.add_mutually_exclusive_group()
-    mode.add_argument("--lexical", dest="mode", action="store_const", const="lexical", help="BM25 + trigram only, no models")
-    mode.add_argument("--hybrid", dest="mode", action="store_const", const="hybrid", help="lexical plus valid local vectors (default)")
+    mode.add_argument("--lexical", dest="mode", action="store_const", const="lexical", help="BM25 + trigram only, no models (default)")
+    mode.add_argument("--hybrid", dest="mode", action="store_const", const="hybrid", help="lexical plus valid local vectors")
     mode.add_argument("--semantic", dest="mode", action="store_const", const="semantic", help="valid local vectors only")
-    find.set_defaults(mode="hybrid")
     find.add_argument("--diagnostics", action="store_true", help="report requested and effective modes on stderr")
-    find.add_argument("--max-tokens", type=int, help="estimated output budget (UTF-8 bytes capped at four per token)")
+    find.add_argument("--max-tokens", type=int, help=f"estimated output budget (implicit lexical snippets: {DEFAULT_TOKENS})")
     find.add_argument("--ranges-only", action="store_true", help="print path/range headers without source lines")
     show = commands.add_parser("outline", help="symbols of a file with line ranges")
     show.add_argument("file")
@@ -885,6 +887,14 @@ def main() -> int:
         print(text)
         return 0
     command = dict(search=find, index=build, status=status)[args.command]
+    if args.command == "search":
+        if args.mode is None:
+            args.mode = "hybrid" if args.profile else "lexical"
+        args.top_default = args.k is None and args.mode == "lexical" and not args.ranges_only
+        if args.top_default and args.max_tokens is None:
+            args.max_tokens = DEFAULT_TOKENS
+        if args.k is None:
+            args.k = DEFAULT_RESULTS
     model_free = getattr(args, "mode", None) == "lexical" or getattr(args, "lexical", False)
     if args.profile and (model_free or getattr(args, "mode", None) == "semantic"):
         command.error("--profile requires hybrid retrieval; omit it for --lexical or --semantic")
@@ -927,7 +937,8 @@ def main() -> int:
                         path = os.path.relpath(path, root)
                     hits, note = search(db, root, args.query, path, args.k, use_dense=args.mode != "lexical",
                                         semantic_only=args.mode == "semantic", diagnostics=args.diagnostics)
-                    print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
+                    print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only,
+                                top_default=args.top_default))
     except PermissionError:
         if namespace:
             print(f"{root}: cannot access smart-read preview source or cache", file=sys.stderr)
@@ -937,7 +948,8 @@ def main() -> int:
         with closing(connect(root, memory=True)) as db:
             path = os.path.relpath(args.path, root) if args.path and Path(args.path).is_absolute() else args.path
             hits, note = search(db, root, args.query, path, args.k, use_dense=False, diagnostics=args.diagnostics)
-            print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only))
+            print(found(db, hits, note, max_tokens=args.max_tokens, ranges_only=args.ranges_only,
+                        top_default=args.top_default))
     except KeyboardInterrupt:
         print("Index/search interrupted; completed embedding batches are saved.", file=sys.stderr)
         return 130
