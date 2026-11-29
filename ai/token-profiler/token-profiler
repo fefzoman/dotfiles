@@ -1567,11 +1567,10 @@ class Profile:
 
 
 def profile_for(name: str, home: Path | None = None) -> Profile:
-    if name not in {"codex", "codex-work", "claude", "claude-work"}:
+    if name not in {"codex", "claude"}:
         raise ValueError(f"Unknown profile: {name}")
-    agent = name.split("-", 1)[0]
     configured_home = Path.home() / f".{name}"
-    return Profile(name=name, agent=agent, home=(home or configured_home).expanduser())
+    return Profile(name=name, agent=name, home=(home or configured_home).expanduser())
 
 
 def profile_home_for_session(path: Path, agent: str) -> Path:
@@ -2454,7 +2453,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
 
     profiles = p.add_subparsers(dest="profile", required=True)
-    for profile_name in ("codex", "codex-work", "claude", "claude-work"):
+    for profile_name in ("codex", "claude"):
         profile_parser = profiles.add_parser(
             profile_name,
             help=f"Profile {profile_name} sessions.",

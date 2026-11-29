@@ -10,7 +10,7 @@ After closing Claude and Codex sessions, run this from the dotfiles repository:
 bash ai/install.sh --docs-only
 ```
 
-This refreshes managed global policies and shared skills in `~/.codex`, `~/.codex-work`, `~/.claude` and `~/.claude-work`, without changing model configuration or hooks. Review local policy edits before running: these files are replaced, not merged. Start a new session afterward.
+This refreshes managed global policies and shared skills in `~/.codex` and `~/.claude`, without changing model configuration or hooks. Review local policy edits before running: these files are replaced, not merged. Start a new session afterward.
 
 In a frontend repository, use the existing `DESIGN.md`. If the project needs a new contract, copy and customize [the template](../templates/DESIGN.md) only when that file does not exist. Record the actual component paths, tokens and representative screens rather than leaving “inspect repo” placeholders. An existing product's design takes precedence over template defaults.
 
@@ -28,7 +28,7 @@ The [bundled pick-ui-library skill](pick-ui-library/SKILL.md) supplies task-spec
 
 For compatible projects, the [shadcn MCP documentation](https://ui.shadcn.com/docs/mcp) explains registry discovery. The [Playwright MCP documentation](https://github.com/microsoft/playwright-mcp) covers interactive browser automation. Neither replaces the project's component setup or test suite. Configure them before starting a new session, not midway through a UI task.
 
-Merge only missing servers from [the Claude example](claude-mcp.example.json) into the frontend project's `.mcp.json`, or from [the Codex example](codex-config.example.toml) into the chosen `$CODEX_HOME/config.toml` (`~/.codex` for personal, `~/.codex-work` for work). Never overwrite either configuration or register an already available server twice. Examples follow upstream `@latest` recipes; select reviewed package versions for a reproducible deployment. They require Node/npm, network access and browser setup as described upstream; these integrations have not been runtime-tested by the dotfiles checks.
+Merge only missing servers from [the Claude example](claude-mcp.example.json) into the frontend project's `.mcp.json`, or from [the Codex example](codex-config.example.toml) into `~/.codex/config.toml` (or `$CODEX_HOME/config.toml` if you set a custom home). Never overwrite either configuration or register an already available server twice. Examples follow upstream `@latest` recipes; select reviewed package versions for a reproducible deployment. They require Node/npm, network access and browser setup as described upstream; these integrations have not been runtime-tested by the dotfiles checks.
 
 Keep browser sessions on local previews with test data. Inspect third-party components before execution and avoid exposing authenticated production sessions, secrets or private data to untrusted pages or registries.
 

@@ -44,11 +44,18 @@ non-strict test automatically after installation.
 `base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `ai/install.sh` owns
 Codex, Claude Code, Ponytail, the token
 profiler, and AI profile shell commands. It configures every applicable tool
-for personal and work Codex/Claude profiles and installs the shared `ai/__AGENTS.md`
+in the default Codex and Claude homes and installs the shared `ai/__AGENTS.md`
 as `AGENTS.md` for Codex and `CLAUDE.md` for Claude.
 When executed it installs the tools; when sourced it only loads the AI
 environment, functions, and aliases. `activate.sh` runs the base installer,
 resets the shell to Bash, then installs the AI tooling.
+
+The installer leaves former `~/.codex-work` and `~/.claude-work` directories
+untouched. Review and transfer only the settings you still need. If the old
+installer disabled a plugin such as DLM, enable it in the default client if
+you still need it. Use `token-profiler codex --home "$HOME/.codex-work" sessions`
+to read old Codex transcripts, or use `token-profiler claude --home
+"$HOME/.claude-work" sessions` for Claude.
 
 Restart Alacritty after installation. Existing tmux shells may also need to be
 restarted before they load the new Bash configuration.
@@ -165,13 +172,13 @@ Python, Vim, Vimdoc, and YAML.
 
 | Tool | Purpose | Common commands and examples |
 |---|---|---|
-| Codex | Coding agent with shell, repository, MCP, plugin, and current-environment access | `codex`, `codex-work`, `codex exec 'PROMPT'`, `codex resume`; `?? 'QUESTION'` uses `gpt-6-sol` with medium reasoning |
-| Claude Code | Coding agent configured with the same optimization stack | `claude`, `claude-work`, `claude -p 'PROMPT'`, `claude --version` |
+| Codex | Coding agent with shell, repository, MCP, plugin, and current-environment access | `codex`, `codex exec 'PROMPT'`, `codex resume`; `?? 'QUESTION'` uses `gpt-6-sol` with medium reasoning |
+| Claude Code | Coding agent configured with the same optimization stack | `claude`, `claude -p 'PROMPT'`, `claude --version` |
 | Ponytail | Guides agents toward the smallest correct implementation | Codex: `@ponytail`, `@ponytail-review`; Claude: `/ponytail`, `/ponytail-review` |
-| token-profiler | Local usage, inner-session, context, and optimization reports for all four agent profiles | `token-profiler codex`, `token-profiler codex-work short`, `token-profiler claude current`, `token-profiler codex top --by command` |
+| token-profiler | Local usage, inner-session, context, and optimization reports for Codex and Claude | `token-profiler codex`, `token-profiler codex short`, `token-profiler claude current`, `token-profiler codex top --by command` |
 | tiktoken | Tokenizer used by token-profiler for diagnostic attribution estimates | `python -c 'import tiktoken; print(tiktoken.get_encoding("o200k_base"))'` |
 | token-count | Counts tokens in a UTF-8 file; defaults to `o200k_base`, with optional OpenAI model selection | `token-count FILE`, `token-count FILE --model gpt-4o`, `token-count --help` |
-| LLM smoke test | Verifies commands, profile routing, policies, hooks, plugins, and MCPs without model calls | `bash ./ai/smoke-test.sh`, `bash ./ai/smoke-test.sh --strict` |
+| LLM smoke test | Verifies commands, shell setup, policies, skills, hooks, and Ponytail settings without model calls | `bash ./ai/smoke-test.sh`, `bash ./ai/smoke-test.sh --strict` |
 
 ### Linux Support Packages
 
@@ -208,9 +215,9 @@ changing exact evidence or hiding diagnostics.
 ## Ponytail
 
 [Ponytail](https://github.com/DietrichGebert/ponytail) is installed as a plugin
-in all personal and work Codex/Claude profiles and enabled by default. Node.js is installed because Ponytail's hooks require it.
+in both clients and enabled by default. Node.js is installed because Ponytail's hooks require it.
 
-Codex requires review of new or changed hooks in `/hooks` in both profiles.
+Codex requires review of new or changed hooks in `/hooks`.
 Claude user and enabled plugin hooks run by default; project hooks require trusting the folder.
 Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
 `/ponytail` commands.
@@ -234,13 +241,13 @@ bash ai/install.sh --retrieval-only
 
 This refreshes the global policies, `navigation-retrieval` and `ui-engineering`
 skills, and the sourced AI shell configuration. It puts `~/.local/bin` first
-in both saved Codex command PATHs without removing other entries, and leaves
+in the saved Codex command PATH without removing other entries, and leaves
 model, reasoning, permissions, and hooks unchanged. The installer checks the
-saved command PATHs, nested Python, and the installed retrieval skill.
+saved command PATH, nested Python, and the installed retrieval skill.
 Restart clients and shells afterward to load the new configuration.
 
-To refresh the global policies and all four shared skills in both clients'
-personal and work profiles without changing hooks or runtime settings:
+To refresh the global policies and all four shared skills in both default
+agent homes without changing hooks or runtime settings:
 
 ```bash
 bash ai/install.sh --docs-only
@@ -253,13 +260,13 @@ cleans up retired tools.
 ## Token Profiler
 
 `token-profiler` is installed from `ai/token-profiler/` into `~/.local/bin`.
-The first subcommand selects the agent and profile explicitly:
+The first subcommand selects the agent and uses its default home:
 
 ```bash
 token-profiler codex                       # ~/.codex, latest full report
-token-profiler codex-work short            # ~/.codex-work, compact report
+token-profiler codex short                 # compact report
 token-profiler claude                      # ~/.claude, latest full report
-token-profiler claude-work current --json  # ~/.claude-work, JSON report
+token-profiler claude current --json       # JSON report
 token-profiler codex sessions
 token-profiler claude session SESSION_ID
 token-profiler codex top --by command --sessions 100
@@ -268,6 +275,7 @@ token-profiler codex top --by command --sessions 100
 Codex sessions come from `sessions/` and `archived_sessions/`; Claude Code
 transcripts come from `projects/` inside the selected profile, including
 companion subagent transcripts in the parent session totals.
+
 Exact telemetry includes input, cache reads, cache creation when available,
 output, reasoning when available, model calls, and compactions. Reports also
 show exact usage for the latest inner session, where a gap greater than 30
@@ -309,17 +317,17 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 | Path | Purpose |
 |---|---|
 | `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
-| `~/.config/dotfiles/ai-install.sh` | Sourced Codex/Claude profiles, Codex `??` helper, and AI telemetry settings |
-| `~/.codex/AGENTS.md`, `~/.codex-work/AGENTS.md` | Global Codex policy installed from `ai/__AGENTS.md` |
-| `~/.codex/hooks.json`, `~/.codex-work/hooks.json` | Read hints, idle checkpoints, and context-warning hooks |
-| `~/.claude/CLAUDE.md`, `~/.claude-work/CLAUDE.md` | Global Claude policy installed from `ai/__AGENTS.md` |
+| `~/.config/dotfiles/ai-install.sh` | Sourced Claude wrapper, Codex `??` helper, and AI telemetry settings |
+| `~/.codex/AGENTS.md` | Global Codex policy installed from `ai/__AGENTS.md` |
+| `~/.codex/hooks.json` | Read hints, idle checkpoints, and context-warning hooks |
+| `~/.claude/CLAUDE.md` | Global Claude policy installed from `ai/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
 | `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |
 | `~/.tmux.conf` | Top status bar, mouse support, pane/window/session bindings |
-| `~/.codex/config.toml`, `~/.codex-work/config.toml` | Codex profile settings, MCP servers, and Ponytail registration |
-| `~/.claude/settings.json`, `~/.claude-work/settings.json` | Claude hooks and profile settings |
-| `~/.claude/.claude.json`, `~/.claude-work/.claude.json` | Claude user-level MCP and plugin registration |
+| `~/.codex/config.toml` | Codex profile settings, MCP servers, and Ponytail registration |
+| `~/.claude/settings.json` | Claude hooks and profile settings |
+| `~/.claude.json` | Claude user-level MCP registration |
 
 Existing Alacritty, Neovim, and tmux files receive timestamped `.bak.*` copies.
 The Bash reset moves previous shell files and frameworks, including Oh My Bash,
@@ -339,9 +347,7 @@ into a backup instead of deleting them:
 | `ll`, `gst` | Detailed file listing and `git status` |
 | `term`, `terminal`, `alac` | Open Alacritty |
 | `codex [ARGS]` | Ponytail-enabled Codex with `~/.codex` |
-| `codex-work [ARGS]` | Same with `~/.codex-work` |
 | `claude [ARGS]` | Ponytail-enabled Claude with `~/.claude` |
-| `claude-work [ARGS]` | Same with `~/.claude-work` |
 | `?? [QUESTION]` | Answer through Codex using `gpt-6-sol` with medium reasoning |
 
 Bash loads `bash-completion` directly. It also registers completions from

@@ -36,51 +36,51 @@ class AgentInstallationTests(unittest.TestCase):
             original = ('model="custom"\nmodel_reasoning_effort="high"\napproval_policy="on-request"\n'
                         f'[shell_environment_policy.set]\nPATH={json.dumps(os.pathsep.join(saved_path))}\nKEEP="yes"\n')
             for agent in ("codex", "claude"):
-                for name in (f".{agent}", f".{agent}-work"):
-                    profile = home / name
-                    custom = profile / "skills/navigation-retrieval/references/local.md"
-                    custom.parent.mkdir(parents=True)
-                    custom.write_text("Local reference\n")
-                    if agent == "codex":
-                        (profile / "config.toml").write_text(original)
-                    target = str(profile / ("hooks.json" if agent == "codex" else "settings.json"))
-                    settings = {"hooks": {"PreToolUse": [
-                        {"matcher": "Bash", "hooks": [{"type": "command", "command": "custom-check"}]},
-                    ]}}
-                    if agent == "claude":
-                        settings["permissions"] = {"deny": ["Bash(git status)"]}
-                    agent_config.save(target, settings)
+                profile = home / f".{agent}"
+                custom = profile / "skills/navigation-retrieval/references/local.md"
+                custom.parent.mkdir(parents=True)
+                custom.write_text("Local reference\n")
+                if agent == "codex":
+                    (profile / "config.toml").write_text(original)
+                target = str(profile / ("hooks.json" if agent == "codex" else "settings.json"))
+                settings = {"hooks": {"PreToolUse": [
+                    {"matcher": "Bash", "hooks": [{"type": "command", "command": "custom-check"}]},
+                ]}}
+                if agent == "claude":
+                    settings["permissions"] = {"deny": ["Bash(git status)"]}
+                agent_config.save(target, settings)
             args = ["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"]
             env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
             result = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
+            self.assertFalse((home / ".codex-work").exists())
+            self.assertFalse((home / ".claude-work").exists())
             self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "install.sh").read_text())
             for agent in ("codex", "claude"):
-                for name in (f".{agent}", f".{agent}-work"):
-                    profile = home / name
-                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
-                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
-                    self.assertEqual((profile / "skills/navigation-retrieval/references/local.md").read_text(),
-                                     "Local reference\n")
-                    for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
-                                 "navigation-retrieval/references/structural-search.md",
-                                 "navigation-retrieval/references/language-servers.md",
-                                 "navigation-retrieval/scripts/lsp.lua"):
-                        self.assertEqual((profile / "skills" / path).read_bytes(),
-                                         (SCRIPT_DIR / "skills" / path).read_bytes())
-            for name in (".codex", ".codex-work"):
-                expected = tomllib.loads(original)
-                expected["shell_environment_policy"]["set"]["PATH"] = os.pathsep.join(
-                    [str(binaries), *(entry for entry in saved_path if entry != str(binaries))])
-                self.assertEqual(agent_config.load_toml(str(home / name / "config.toml")), expected)
-                entries = list(agent_config.hook_entries(agent_config.load(str(home / name / "hooks.json"))))
-                self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
-            for name in (".claude", ".claude-work"):
-                settings = agent_config.load(str(home / name / "settings.json"))
-                entries = list(agent_config.hook_entries(settings))
-                self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
-                self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
+                profile = home / f".{agent}"
+                self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
+                                str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
+                self.assertEqual((profile / "skills/navigation-retrieval/references/local.md").read_text(),
+                                 "Local reference\n")
+                for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
+                             "navigation-retrieval/references/structural-search.md",
+                             "navigation-retrieval/references/language-servers.md",
+                             "navigation-retrieval/scripts/lsp.lua"):
+                    self.assertEqual((profile / "skills" / path).read_bytes(),
+                                     (SCRIPT_DIR / "skills" / path).read_bytes())
+            profile = home / ".codex"
+            expected = tomllib.loads(original)
+            expected["shell_environment_policy"]["set"]["PATH"] = os.pathsep.join(
+                [str(binaries), *(entry for entry in saved_path if entry != str(binaries))])
+            self.assertEqual(agent_config.load_toml(str(profile / "config.toml")), expected)
+            entries = list(agent_config.hook_entries(agent_config.load(str(profile / "hooks.json"))))
+            self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+            profile = home / ".claude"
+            settings = agent_config.load(str(profile / "settings.json"))
+            entries = list(agent_config.hook_entries(settings))
+            self.assertEqual(entries, [("PreToolUse", "Bash", "command", "custom-check")])
+            self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(again.returncode, 0, again.stderr)
@@ -96,11 +96,11 @@ class AgentInstallationTests(unittest.TestCase):
                 )
                 self.assertEqual((smoke.returncode, smoke.stdout, smoke.stderr), (19, payload, b""))
 
-            (home / ".codex-work/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
+            (home / ".codex/config.toml").write_text('[shell_environment_policy.set]\nPATH="/no-tools"\n')
             failed = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--retrieval-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(failed.returncode, 0)
-            self.assertIn(".codex-work: git is missing from PATH", failed.stderr)
+            self.assertIn(".codex: git is missing from PATH", failed.stderr)
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -145,46 +145,16 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Stop running agents", result.stderr)
 
-    def test_context_defaults_reach_all_four_installed_profiles(self):
+    def test_context_defaults_only_change_default_profiles(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             for name in (".codex", ".codex-work", ".claude", ".claude-work"):
                 (home / name).mkdir()
             result = self.run_installer_function("configure_context_efficiency", home)
             self.assertEqual(result.returncode, 0, result.stderr)
-            for agent in ("codex", "claude"):
-                for name in (f".{agent}", f".{agent}-work"):
-                    self.assertTrue(agent_config.context_efficient(agent, str(home / name)))
-
-    def test_platform_plugins_are_scoped_without_touching_work_or_custom_settings(self):
-        with tempfile.TemporaryDirectory() as directory:
             for agent, filename in (("codex", "config.toml"), ("claude", "settings.json")):
-                for suffix in ("", "-work"):
-                    profile = Path(directory) / f".{agent}{suffix}"
-                    profile.mkdir()
-                    path = profile / filename
-                    initial = ('# keep this comment\nmodel = "keep"\n'
-                               '[plugins."dlm@dlm-user"]\nenabled = true\nother = 1\n'
-                               '[plugins."custom@mine"]\nenabled = true\n' if agent == "codex" else
-                               json.dumps({"enabledPlugins": {"dlm@dlm-user": True, "custom@mine": True}, "custom": 1}))
-                    path.write_text(initial)
-                    self.assertEqual(agent_config.plugins_scoped(agent, str(profile)), bool(suffix))
-                    for _ in range(2):
-                        agent_config.scope_plugins(agent, str(profile))
-                    self.assertTrue(agent_config.plugins_scoped(agent, str(profile)))
-                    data = agent_config.load_toml(str(path)) if agent == "codex" else agent_config.load(str(path))
-                    plugins = data["plugins"] if agent == "codex" else data["enabledPlugins"]
-                    active = plugins["dlm@dlm-user"]["enabled"] if agent == "codex" else plugins["dlm@dlm-user"]
-                    self.assertEqual(active, bool(suffix))
-                    if suffix:
-                        self.assertEqual(path.read_text(), initial)
-                    if agent == "codex":
-                        self.assertIn("# keep this comment", path.read_text())
-                        self.assertEqual(plugins["custom@mine"], {"enabled": True})
-                        self.assertEqual(plugins["dlm@dlm-user"]["other"], 1)
-                    else:
-                        self.assertTrue(plugins["custom@mine"])
-                        self.assertEqual(data["custom"], 1)
+                self.assertTrue(agent_config.context_efficient(agent, str(home / f".{agent}")))
+                self.assertFalse((home / f".{agent}-work" / filename).exists())
 
     def test_read_hint_keeps_unrelated_hooks_in_same_group(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -209,17 +179,6 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(sum(e[3] == "custom-check" for e in entries), 1)
             self.assertIs(agent_config.load(path)["idleCompaction"], False)
 
-    def test_plugin_scope_rejects_unsupported_toml_without_writing(self):
-        with tempfile.TemporaryDirectory() as directory:
-            profile = Path(directory) / ".codex"
-            profile.mkdir()
-            path = profile / "config.toml"
-            original = 'plugins = { "dlm@dlm-user" = { enabled = true } }\n'
-            path.write_text(original)
-            with self.assertRaises((SystemExit, tomllib.TOMLDecodeError)):
-                agent_config.scope_plugins("codex", str(profile))
-            self.assertEqual(path.read_text(), original)
-
     def test_duplicate_codex_hooks_are_repaired_and_custom_hooks_survive(self):
         with tempfile.TemporaryDirectory() as directory:
             required = SCRIPT_DIR / "codex/codex-hooks.json"
@@ -241,7 +200,7 @@ class AgentInstallationTests(unittest.TestCase):
         source = (SCRIPT_DIR / "install.sh").read_text()
         functions = "\n".join(
             re.search(rf"^{function}\(\) \{{.*?^\}}", source, re.M | re.S)[0]
-            for function in ("agent_config", "with_claude_profile", name)
+            for function in ("agent_config", "with_default_claude", name)
         )
         return subprocess.run(
             ["bash", "-euo", "pipefail", "-c", functions + "\n" + extra + "\n" + name],
@@ -249,24 +208,26 @@ class AgentInstallationTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
-    def test_feedback_hooks_preserve_all_profiles_and_are_idempotent(self):
+    def test_feedback_hooks_only_update_default_profiles_and_are_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             paths = [home / profile / filename for profile, filename in (
-                (".claude", "settings.json"), (".claude-work", "settings.json"),
-                (".codex", "hooks.json"), (".codex-work", "hooks.json"))]
+                (".claude", "settings.json"), (".codex", "hooks.json"))]
             original = {"permissions": {"keep": True}, "hooks": {
                 "PreToolUse": [{"matcher": "Bash", "hooks": [
                     {"type": "command", "command": "custom-check"}]}]}}
             for path in paths:
                 path.parent.mkdir()
                 path.write_text(json.dumps(original))
-            extra = ('agent-feedback-install-hooks() { PYTHONPATH="$SCRIPT_DIR/agent-feedback/src" '
+            extra = ('export CLAUDE_CONFIG_DIR="$HOME/.claude-work" CODEX_HOME="$HOME/.codex-work"\n'
+                     'agent-feedback-install-hooks() { PYTHONPATH="$SCRIPT_DIR/agent-feedback/src" '
                      'python -P -m agent_feedback.install_hooks "$@"; }')
             snapshots = None
             for _ in range(2):
                 result = self.run_installer_function("install_feedback_hooks", home, extra)
                 self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertFalse((home / ".codex-work").exists())
+                self.assertFalse((home / ".claude-work").exists())
                 current = [path.read_bytes() for path in paths]
                 if snapshots is not None:
                     self.assertEqual(current, snapshots)
@@ -292,8 +253,7 @@ class AgentInstallationTests(unittest.TestCase):
             result = self.run_installer_function("install_global_agents", home)
             self.assertEqual(result.returncode, 0, result.stderr)
             for profile, agent, filename in (
-                (".codex", "codex", "AGENTS.md"), (".codex-work", "codex", "AGENTS.md"),
-                (".claude", "claude", "CLAUDE.md"), (".claude-work", "claude", "CLAUDE.md"),
+                (".codex", "codex", "AGENTS.md"), (".claude", "claude", "CLAUDE.md"),
             ):
                 self.assertEqual(
                     (home / profile / filename).read_text(),
@@ -330,29 +290,31 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((home / ".config/dotfiles/ai-install.sh").exists())
             for agent in ("codex", "claude"):
-                for name in (f".{agent}", f".{agent}-work"):
-                    profile = home / name
-                    self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
-                                    str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
-                    for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
-                        self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
-                                         (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
-                    policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()
-                    for skill in ("ui-engineering", "md-to-html"):
-                        self.assertNotIn(skill, policy)
-                        installed = profile / "skills" / skill
-                        self.assertIn("disable-model-invocation: true",
-                                      (installed / "SKILL.md").read_text())
-                        self.assertEqual((installed / "agents/openai.yaml").read_text(),
-                                         "policy:\n  allow_implicit_invocation: false\n")
-                    for source in (SCRIPT_DIR / "skills/ui-engineering").rglob("*"):
-                        if source.is_file():
-                            self.assertEqual((profile / "skills/ui-engineering" /
-                                              source.relative_to(SCRIPT_DIR / "skills/ui-engineering")).read_bytes(),
-                                             source.read_bytes())
-                    self.assertEqual((profile / "config.toml").read_text(), 'model="custom"\n')
-                    self.assertFalse((profile / "model-instructions.md").exists())
-                    self.assertFalse((profile / "system-prompt.md").exists())
+                profile = home / f".{agent}"
+                self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
+                                str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
+                for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
+                    self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
+                                     (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
+                policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()
+                for skill in ("ui-engineering", "md-to-html"):
+                    self.assertNotIn(skill, policy)
+                    installed = profile / "skills" / skill
+                    self.assertIn("disable-model-invocation: true",
+                                  (installed / "SKILL.md").read_text())
+                    self.assertEqual((installed / "agents/openai.yaml").read_text(),
+                                     "policy:\n  allow_implicit_invocation: false\n")
+                for source in (SCRIPT_DIR / "skills/ui-engineering").rglob("*"):
+                    if source.is_file():
+                        self.assertEqual((profile / "skills/ui-engineering" /
+                                          source.relative_to(SCRIPT_DIR / "skills/ui-engineering")).read_bytes(),
+                                         source.read_bytes())
+                self.assertEqual((profile / "config.toml").read_text(), 'model="custom"\n')
+                self.assertFalse((profile / "model-instructions.md").exists())
+                self.assertFalse((profile / "system-prompt.md").exists())
+                legacy = home / f".{agent}-work"
+                self.assertEqual(list(legacy.iterdir()), [legacy / "config.toml"])
+                self.assertEqual((legacy / "config.toml").read_text(), 'model="custom"\n')
 
     def test_codex_hooks_updates_timeout_without_duplicates(self):
         with tempfile.TemporaryDirectory() as directory:

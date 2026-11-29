@@ -24,7 +24,6 @@ CLAUDE_DENIED_TOOLS = ("ScheduleWakeup", "Workflow", "SendFeedback", "ReportFind
                        "ListAgents", "CronCreate", "CronDelete", "CronList", "DesignSync", "PushNotification",
                        "RemoteTrigger", "PublishPlugin", "SendToProject", "SendToProjectContext", "EnterWorktree",
                        "ExitWorktree", "NotebookEdit")
-WORK_PLUGINS = ("dlm@dlm-user",)
 PONYTAIL = "ponytail@ponytail"
 SHELL_BEGIN = "# BEGIN AI TOOLING SHELL ENVIRONMENT"
 SHELL_END = "# END AI TOOLING SHELL ENVIRONMENT"
@@ -237,38 +236,6 @@ def read_hint(settings: str) -> None:
     save(settings, data)
 
 
-def scope_plugins(agent: str, profile: str) -> None:
-    if agent not in {"codex", "claude"}:
-        raise ValueError(f"Unknown agent: {agent}")
-    profile = Path(profile)
-    if profile.name != f".{agent}":
-        return
-    if agent == "claude":
-        path = str(profile / "settings.json")
-        data = load(path)
-        data.setdefault("enabledPlugins", {}).update(dict.fromkeys(WORK_PLUGINS, False))
-        save(path, data)
-        return
-    path = profile / "config.toml"
-    text = path.read_text() if path.exists() else ""
-    expected = tomllib.loads(text)
-    for plugin in WORK_PLUGINS:
-        table = expected.setdefault("plugins", {}).setdefault(plugin, {})
-        if table.get("enabled") is False:
-            continue
-        table["enabled"] = False
-        pattern = rf'(?ms)^(\[plugins\.(?:"{re.escape(plugin)}"|\'{re.escape(plugin)}\')\][^\n]*\n)(.*?)(?=^\[|\Z)'
-        section = re.search(pattern, text)
-        if section:
-            body, count = re.subn(r"(?m)^[ \t]*enabled[ \t]*=.*$", "enabled = false", section[2])
-            text = text[:section.start()] + section[1] + (body if count else "enabled = false\n" + body) + text[section.end():]
-        else:
-            text = text.rstrip() + f"\n\n[plugins.{json.dumps(plugin)}]\nenabled = false\n"
-    if tomllib.loads(text) != expected:
-        raise SystemExit(f"{path}: scope platform plugins manually; unsupported TOML layout")
-    path.write_text(text)
-
-
 def idle_compact(settings: str) -> None:
     data = load(settings)
     wanted = {
@@ -406,24 +373,13 @@ def hooks_unique(settings: str) -> bool:
     return len(entries) == len(set(entries))
 
 
-def plugins_scoped(agent: str, profile: str) -> bool:
-    profile = Path(profile)
-    if profile.name != f".{agent}":
-        return True
-    if agent == "codex":
-        plugins = load_toml(str(profile / "config.toml")).get("plugins", {})
-        return all(plugins.get(plugin, {}).get("enabled") is False for plugin in WORK_PLUGINS)
-    plugins = load(str(profile / "settings.json")).get("enabledPlugins", {})
-    return all(plugins.get(plugin) is False for plugin in WORK_PLUGINS)
-
-
 COMMANDS = {
     command.__name__.replace("_", "-"): command
     for command in (
-        codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution, scope_plugins,
+        codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, read_hint, statusline, idle_compact, attribution,
         connectors, context_trim, context_efficiency, context_efficient, policy_matches,
         claude_hook_enabled, statusline_enabled, attribution_disabled,
-        context_trimmed, codex_hooks_valid, hooks_unique, plugins_scoped,
+        context_trimmed, codex_hooks_valid, hooks_unique,
     )
 }
 

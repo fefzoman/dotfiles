@@ -260,7 +260,7 @@ class RequestComparisonTest(unittest.TestCase):
     def test_cli_available_for_all_profiles_and_errors_do_not_echo_content(self):
         import contextlib
         import io
-        for profile in ("codex", "codex-work", "claude", "claude-work"):
+        for profile in ("codex", "claude"):
             args = token_profiler.build_parser().parse_args([profile, "compare-requests", "a", "b"])
             self.assertEqual(args.command, "compare-requests")
         with tempfile.TemporaryDirectory() as directory:
@@ -675,14 +675,16 @@ class ClaudeSessionTest(unittest.TestCase):
         self.assertEqual(report.calls[1].attributed["Reasoning/thinking"], 200)
         self.assertAlmostEqual(sum(report.calls[1].attributed.values()), 1405)
 
-    def test_profile_subcommands_map_to_distinct_homes(self) -> None:
-        personal = token_profiler.profile_for("claude")
-        work = token_profiler.profile_for("claude-work")
-
-        self.assertEqual(personal.agent, "claude")
-        self.assertEqual(personal.home, Path.home() / ".claude")
-        self.assertEqual(work.agent, "claude")
-        self.assertEqual(work.home, Path.home() / ".claude-work")
+    def test_profiles_use_default_homes_and_accept_an_override(self) -> None:
+        for agent in ("codex", "claude"):
+            profile = token_profiler.profile_for(agent)
+            self.assertEqual(profile.agent, agent)
+            self.assertEqual(profile.home, Path.home() / f".{agent}")
+            legacy = Path.home() / f".{agent}-work"
+            args = token_profiler.build_parser().parse_args([agent, "--home", str(legacy), "sessions"])
+            self.assertEqual(token_profiler.profile_for(args.profile, args.home).home, legacy)
+            with self.assertRaises(ValueError):
+                token_profiler.profile_for(f"{agent}-work")
 
     def test_claude_parent_includes_companion_subagent_usage(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

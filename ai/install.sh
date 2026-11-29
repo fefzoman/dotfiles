@@ -43,9 +43,6 @@ claude() {
   fi
 }
 
-alias claude-work='CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
-alias codex-work='CODEX_HOME="$HOME/.codex-work" codex'
-
 export PATH="$HOME/.local/bin:${PATH#"$HOME/.local/bin:"}"
 
 # Sourcing configures the shell; executing continues with installation.
@@ -66,17 +63,9 @@ agent_config() {
   python "$SCRIPT_DIR/agent_config.py" "$@"
 }
 
-# The default Claude profile must run without CLAUDE_CONFIG_DIR: setting it,
-# even to ~/.claude, moves user MCPs to ~/.claude/.claude.json, which the
-# VS Code extension never reads.
-with_claude_profile() {
-  local profile="$1"
-  shift
-  if [[ "$profile" == "$HOME/.claude" ]]; then
-    env -u CLAUDE_CONFIG_DIR "$@"
-  else
-    CLAUDE_CONFIG_DIR="$profile" "$@"
-  fi
+# Setting CLAUDE_CONFIG_DIR moves user MCPs away from the VS Code extension.
+with_default_claude() {
+  env -u CLAUDE_CONFIG_DIR "$@"
 }
 
 warn_live_sessions() {
@@ -118,47 +107,42 @@ install_ai_tools() {
 }
 
 install_feedback_hooks() {
-  local suffix
-  for suffix in "" -work; do
-    CLAUDE_CONFIG_DIR="$HOME/.claude$suffix" CODEX_HOME="$HOME/.codex$suffix" \
-      agent-feedback-install-hooks --repo "$SCRIPT_DIR/.." || return
-  done
+  CLAUDE_CONFIG_DIR="$HOME/.claude" CODEX_HOME="$HOME/.codex" \
+    agent-feedback-install-hooks --repo "$SCRIPT_DIR/.."
 }
 
 install_ponytail() {
   local claude_bin codex_bin profile
 
   codex_bin="$(type -P codex)"
-  for profile in "$HOME/.codex" "$HOME/.codex-work"; do
+  profile="$HOME/.codex"
+  CODEX_HOME="$profile" "$codex_bin" plugin marketplace add \
+    DietrichGebert/ponytail --json >/dev/null 2>&1 || {
+    # A 'ponytail' marketplace left over from another source blocks the add.
+    CODEX_HOME="$profile" "$codex_bin" plugin marketplace remove \
+      ponytail >/dev/null 2>&1 || true
     CODEX_HOME="$profile" "$codex_bin" plugin marketplace add \
-      DietrichGebert/ponytail --json >/dev/null 2>&1 || {
-      # A 'ponytail' marketplace left over from another source blocks the add.
-      CODEX_HOME="$profile" "$codex_bin" plugin marketplace remove \
-        ponytail >/dev/null 2>&1 || true
-      CODEX_HOME="$profile" "$codex_bin" plugin marketplace add \
-        DietrichGebert/ponytail --json >/dev/null
-    }
-    CODEX_HOME="$profile" "$codex_bin" plugin marketplace upgrade \
-      ponytail --json >/dev/null
-    CODEX_HOME="$profile" "$codex_bin" plugin add \
-      ponytail@ponytail --json >/dev/null
-    sed -i.bak 's/^codex_hooks[[:space:]]*=/hooks =/' "$profile/config.toml"
-    rm -f "$profile/config.toml.bak"
-    echo "==> Ponytail installed for $profile"
-  done
+      DietrichGebert/ponytail --json >/dev/null
+  }
+  CODEX_HOME="$profile" "$codex_bin" plugin marketplace upgrade \
+    ponytail --json >/dev/null
+  CODEX_HOME="$profile" "$codex_bin" plugin add \
+    ponytail@ponytail --json >/dev/null
+  sed -i.bak 's/^codex_hooks[[:space:]]*=/hooks =/' "$profile/config.toml"
+  rm -f "$profile/config.toml.bak"
+  echo "==> Ponytail installed for $profile"
 
   claude_bin="$(type -P claude)"
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    with_claude_profile "$profile" "$claude_bin" plugin marketplace add \
-      DietrichGebert/ponytail >/dev/null 2>&1 ||
-      with_claude_profile "$profile" "$claude_bin" plugin marketplace update \
-        ponytail >/dev/null
-    with_claude_profile "$profile" "$claude_bin" plugin install \
-      --scope user --yes ponytail@ponytail --json >/dev/null 2>&1 ||
-      with_claude_profile "$profile" "$claude_bin" plugin update \
-        --scope user --yes ponytail@ponytail --json >/dev/null
-    echo "==> Ponytail installed for $profile"
-  done
+  profile="$HOME/.claude"
+  with_default_claude "$claude_bin" plugin marketplace add \
+    DietrichGebert/ponytail >/dev/null 2>&1 ||
+    with_default_claude "$claude_bin" plugin marketplace update \
+      ponytail >/dev/null
+  with_default_claude "$claude_bin" plugin install \
+    --scope user --yes ponytail@ponytail --json >/dev/null 2>&1 ||
+    with_default_claude "$claude_bin" plugin update \
+      --scope user --yes ponytail@ponytail --json >/dev/null
+  echo "==> Ponytail installed for $profile"
 }
 
 install_global_agents() {
@@ -166,25 +150,23 @@ install_global_agents() {
   local skills=(natural-article navigation-retrieval md-to-html ui-engineering)
   [[ "${1:-}" != --retrieval-only ]] || skills=(navigation-retrieval ui-engineering)
 
-  for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-    mkdir -p "$profile"
-    install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
-    if [[ -z "${1:-}" ]]; then
-      install -m 0644 "$SCRIPT_DIR/codex-model-instructions.md" "$profile/model-instructions.md"
-      agent_config codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
-      agent_config codex-shell-path "$profile/config.toml" "$PATH"
-    elif [[ "$1" == --retrieval-only ]]; then
-      agent_config codex-shell-path "$profile/config.toml" "$PATH" "$HOME/.local/bin"
-    fi
-  done
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    mkdir -p "$profile/commands"
-    install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
-    if [[ -z "${1:-}" ]]; then
-      install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
-    fi
-  done
-  for profile in "$HOME/.codex" "$HOME/.codex-work" "$HOME/.claude" "$HOME/.claude-work"; do
+  profile="$HOME/.codex"
+  mkdir -p "$profile"
+  install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
+  if [[ -z "${1:-}" ]]; then
+    install -m 0644 "$SCRIPT_DIR/codex-model-instructions.md" "$profile/model-instructions.md"
+    agent_config codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
+    agent_config codex-shell-path "$profile/config.toml" "$PATH"
+  elif [[ "$1" == --retrieval-only ]]; then
+    agent_config codex-shell-path "$profile/config.toml" "$PATH" "$HOME/.local/bin"
+  fi
+  profile="$HOME/.claude"
+  mkdir -p "$profile/commands"
+  install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
+  if [[ -z "${1:-}" ]]; then
+    install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
+  fi
+  for profile in "$HOME/.codex" "$HOME/.claude"; do
     for skill in "${skills[@]}"; do
       mkdir -p "$profile/skills/$skill"
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
@@ -203,9 +185,8 @@ if sys.version_info < (3, 11):
 import tomllib
 
 paths = {"installer": os.environ["PATH"]}
-for profile in (".codex", ".codex-work"):
-    with (Path.home() / profile / "config.toml").open("rb") as config:
-        paths[profile] = tomllib.load(config)["shell_environment_policy"]["set"]["PATH"]
+with (Path.home() / ".codex/config.toml").open("rb") as config:
+    paths[".codex"] = tomllib.load(config)["shell_environment_policy"]["set"]["PATH"]
 for profile, path in paths.items():
     for tool in ("git", "rg"):
         if not shutil.which(tool, path=path):
@@ -216,44 +197,35 @@ for profile, path in paths.items():
         raise SystemExit(f"{profile}: child Python is {child.strip()}")
 print("Retrieval Python:", sys.version.split()[0], sys.executable)
 '
-  for profile in "$HOME/.codex" "$HOME/.codex-work" "$HOME/.claude" "$HOME/.claude-work"; do
+  for profile in "$HOME/.codex" "$HOME/.claude"; do
     rg -qxF 'name: navigation-retrieval' "$profile/skills/navigation-retrieval/SKILL.md"
   done
   echo "Retrieval checks passed locally. Restart clients and shells to load the updated settings."
 }
 
-scope_platform_plugins() {
-  agent_config scope-plugins codex "$HOME/.codex"
-  agent_config scope-plugins claude "$HOME/.claude"
-}
-
 install_codex_hooks() {
-  local config_dir="$HOME/.config/dotfiles" profile
+  local config_dir="$HOME/.config/dotfiles" profile="$HOME/.codex"
 
   mkdir -p "$config_dir"
   install -m 0755 "$SCRIPT_DIR/codex/codex_compact_warning.py" "$config_dir/"
-  for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-    mkdir -p "$profile"
-    agent_config codex-hooks "$profile/hooks.json" "$SCRIPT_DIR/codex/codex-hooks.json"
-    agent_config codex-statusline "$profile/config.toml"
-    agent_config codex-effort "$profile/config.toml"
-    agent_config codex-permissions "$profile/config.toml"
-  done
+  mkdir -p "$profile"
+  agent_config codex-hooks "$profile/hooks.json" "$SCRIPT_DIR/codex/codex-hooks.json"
+  agent_config codex-statusline "$profile/config.toml"
+  agent_config codex-effort "$profile/config.toml"
+  agent_config codex-permissions "$profile/config.toml"
 }
 
 install_claude_hook() {
-  local script="$1" setting="$2" config_dir="$HOME/.config/dotfiles" profile
+  local script="$1" setting="$2" config_dir="$HOME/.config/dotfiles" profile="$HOME/.claude"
 
   mkdir -p "$config_dir"
   install -m 0755 "$SCRIPT_DIR/$script" "$config_dir/"
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    mkdir -p "$profile"
-    agent_config "$setting" "$profile/settings.json"
-  done
+  mkdir -p "$profile"
+  agent_config "$setting" "$profile/settings.json"
 }
 
 install_idle_compact() {
-  local config_dir="$HOME/.config/dotfiles" name profile
+  local config_dir="$HOME/.config/dotfiles" name profile="$HOME/.claude"
 
   mkdir -p "$config_dir"
   install -m 0755 "$SCRIPT_DIR/idle_compact.py" "$config_dir/idle_compact.py"
@@ -261,35 +233,27 @@ install_idle_compact() {
     mkdir -p "$HOME/.agents/skills/$name"
     install -m 0644 "$SCRIPT_DIR/codex/$name/SKILL.md" "$HOME/.agents/skills/$name/SKILL.md"
   done
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    mkdir -p "$profile/commands"
-    install -m 0644 "$SCRIPT_DIR/claude/pitstop.md" "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/"
-    agent_config idle-compact "$profile/settings.json"
-  done
+  mkdir -p "$profile/commands"
+  install -m 0644 "$SCRIPT_DIR/claude/pitstop.md" "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/"
+  agent_config idle-compact "$profile/settings.json"
 }
 
 configure_claude_settings() {
-  local claude_bin listing profile
+  local claude_bin listing profile="$HOME/.claude"
 
   claude_bin="$(type -P claude)"
-  for profile in "$HOME/.claude" "$HOME/.claude-work"; do
-    mkdir -p "$profile"
-    listing="$(with_claude_profile "$profile" "$claude_bin" mcp list 2>/dev/null || true)"
-    agent_config attribution "$profile/settings.json"
-    agent_config connectors "$profile/settings.json" "$listing"
-    agent_config context-trim "$profile/settings.json"
-    agent_config effort "$profile/settings.json"
-    agent_config claude-permissions "$profile/settings.json"
-  done
+  mkdir -p "$profile"
+  listing="$(with_default_claude "$claude_bin" mcp list 2>/dev/null || true)"
+  agent_config attribution "$profile/settings.json"
+  agent_config connectors "$profile/settings.json" "$listing"
+  agent_config context-trim "$profile/settings.json"
+  agent_config effort "$profile/settings.json"
+  agent_config claude-permissions "$profile/settings.json"
 }
 
 configure_context_efficiency() {
-  local agent profile
-  for agent in codex claude; do
-    for profile in "$HOME/.$agent" "$HOME/.$agent-work"; do
-      agent_config context-efficiency "$agent" "$profile" || return
-    done
-  done
+  agent_config context-efficiency codex "$HOME/.codex" || return
+  agent_config context-efficiency claude "$HOME/.claude"
 }
 
 install_shell_config() {
@@ -335,11 +299,9 @@ echo "==> Disabling Claude attribution and unused claude.ai connectors, trimming
 configure_claude_settings
 echo "==> Installing Ponytail for Codex and Claude profiles..."
 install_ponytail
-echo "==> Keeping platform plugins in work profiles; preserving work plugin selections..."
-scope_platform_plugins
 echo "==> Limiting startup context..."
 configure_context_efficiency || exit 1
-echo "==> Installing repository-scoped feedback hooks in personal and work profiles..."
+echo "==> Installing repository-scoped feedback hooks for Codex and Claude..."
 install_feedback_hooks
 echo "==> Installing Codex and Claude token profiler..."
 bash "$SCRIPT_DIR/token-profiler/install.sh"

@@ -6,7 +6,7 @@ was expensive, but not why. `agent-feedback` looks at what agents actually did
 (which tools they called, what failed, how much output came back) and turns
 recurring patterns into findings with concrete fixes.
 
-It works with both Claude Code and Codex, in personal and work profiles. The
+It works with both Claude Code and Codex. The
 CLI has no dependencies and runs entirely on the local machine: analysis is
 deterministic and makes no network or model requests.
 
@@ -19,7 +19,7 @@ hooks offer a separate seven-day history.
 
 The full `ai/install.sh` installs the package with `uv tool` and Python
 3.13 (the package itself requires Python 3.12 or later). It also merges
-collection hooks for this dotfiles worktree into all four profiles. To install
+collection hooks for this dotfiles worktree into both default agent homes. To install
 only the CLI:
 
 ```sh
@@ -148,13 +148,11 @@ turn that crosses the date is counted only from the date onward.
 ## Collecting with hooks
 
 Hook collection records metadata while sessions run, in Git worktrees you opt
-in. `install.sh` registers this dotfiles worktree in all four profiles;
+in. `install.sh` registers this dotfiles worktree in both default agent homes;
 other worktrees stay unobserved until you register them with agents closed:
 
 ```sh
 agent-feedback-install-hooks --repo /absolute/path/to/project
-CLAUDE_CONFIG_DIR="$HOME/.claude-work" CODEX_HOME="$HOME/.codex-work" \
-  agent-feedback-install-hooks --repo /absolute/path/to/project
 ```
 
 The installer covers both clients by default; `--agent claude` or

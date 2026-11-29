@@ -18,7 +18,7 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
-This repo installs the stack for personal and work profiles of Codex and Claude Code: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
+This repo installs the stack for the default Codex and Claude Code homes: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
 
 Two local safeguards complement them, neither runs `/compact` automatically:
 
@@ -42,13 +42,13 @@ flowchart TB
     agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
 ```
 
-Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `install.sh` wires the stack into personal and work profiles; `smoke-test.sh` checks the setup.
+Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `install.sh` configures the default homes; `smoke-test.sh` checks the setup.
 
 ### Library-first UI work
 
 The [UI engineering skill](skills/ui-engineering/SKILL.md) and [Markdown-to-HTML skill](skills/md-to-html/SKILL.md) are explicit opt-ins, not defaults for UI or formatting requests. Use `$ui-engineering` or `$md-to-html` in Codex, and `/ui-engineering` or `/md-to-html` in Claude. Invoking either skill does not enable any MCP servers; use existing project tools unless the session was explicitly started with the optional integrations.
 
-New applications default to React + Tailwind + shadcn/ui, with Sonner, Vaul, cmdk and NumberFlow where useful; existing stacks and explicit user preferences take precedence. The skill bundles a pinned `pick-ui-library` reference, a project design-contract template, optional shadcn/Playwright MCP configuration examples, and a Playwright/axe QA starter. None installs a framework, adds dependencies, or changes an application's files automatically. Follow the [setup guide](skills/ui-engineering/references/setup.md) to refresh all four profiles with `bash ai/install.sh --docs-only` after closing running agents. Optional tools are configured before a new session; existing project tooling takes precedence.
+New applications default to React + Tailwind + shadcn/ui, with Sonner, Vaul, cmdk and NumberFlow where useful; existing stacks and explicit user preferences take precedence. The skill bundles a pinned `pick-ui-library` reference, a project design-contract template, optional shadcn/Playwright MCP configuration examples, and a Playwright/axe QA starter. None installs a framework, adds dependencies, or changes an application's files automatically. Follow the [setup guide](skills/ui-engineering/references/setup.md) to refresh both clients with `bash ai/install.sh --docs-only` after closing running agents. Optional tools are configured before a new session; existing project tooling takes precedence.
 
 This workflow supplies defaults, not a hard guarantee of visual quality. Actual browser inspection and project-specific CI provide evidence; unavailable checks must be reported rather than claimed. The dotfiles regression tests verify policy and bundled-file installation, not the appearance of a frontend application.
 
@@ -56,20 +56,19 @@ This workflow supplies defaults, not a hard guarantee of visual quality. Actual 
 
 Codex's base prompt consumes context before the task starts. `ai/codex-model-instructions.md` reduces the inspected Codex CLI 0.167.0 session's base prompt from 3,320 to 244 words (92.7% fewer words, not a measured token or cost saving). It keeps task completion, authorization, safe changes, verification and honest reporting. Detailed writing rules and repeated workflow explanations were removed.
 
-`install_global_agents` copies this file to `model-instructions.md` in both `~/.codex` and `~/.codex-work`, then sets the absolute `model_instructions_file` path at the top level of each `config.toml`. Reinstalling restores the override. Claude has no persistent setting for this. `install_global_agents` copies `ai/claude-system-prompt.md` to `system-prompt.md` in both Claude homes, and the sourced `claude` shell function passes it with `--system-prompt-file` (skipped when a `--system-prompt*` flag is given). This covers `claude` and `claude-work` in the terminal; the VS Code extension keeps the default prompt. The replacement drops the default memory-system instructions, and its quality has not been benchmarked. `AGENTS.md`, plugin instructions, permission context and tool definitions remain separate.
+`install_global_agents` copies this file to `model-instructions.md` in `~/.codex`, then sets the absolute `model_instructions_file` path at the top level of `config.toml`. Reinstalling restores the override. Claude has no persistent setting for this. `install_global_agents` copies `ai/claude-system-prompt.md` to `system-prompt.md` in `~/.claude`, and the sourced `claude` shell function passes it with `--system-prompt-file` (skipped when a `--system-prompt*` flag is given). This covers `claude` in the terminal; the VS Code extension keeps the default prompt. The replacement drops the default memory-system instructions, and its quality has not been benchmarked. `AGENTS.md`, plugin instructions, permission context and tool definitions remain separate.
 
 To apply only this change, run from the repository root before starting a new session:
 
 ```bash
-for profile in "$HOME/.codex" "$HOME/.codex-work"; do
-  mkdir -p "$profile"
-  install -m 0644 ai/codex-model-instructions.md "$profile/model-instructions.md"
-  python3 ai/agent_config.py codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
-  python3 ai/agent_config.py codex-permissions "$profile/config.toml"
-done
+profile="$HOME/.codex"
+mkdir -p "$profile"
+install -m 0644 ai/codex-model-instructions.md "$profile/model-instructions.md"
+python3 ai/agent_config.py codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
+python3 ai/agent_config.py codex-permissions "$profile/config.toml"
 ```
 
-The smoke test checks that each configured file matches the repository copy. For a new session, inspect the rollout's `session_meta` event and its `payload.base_instructions.text` to confirm the resolved prompt. Existing sessions can retain their saved base instructions. To restore Codex's default for future sessions, remove the top-level `model_instructions_file` setting; the next installer run will set it again.
+The smoke test checks that the configured file matches the repository copy. For a new session, inspect the rollout's `session_meta` event and its `payload.base_instructions.text` to confirm the resolved prompt. Existing sessions can retain their saved base instructions. To restore Codex's default for future sessions, remove the top-level `model_instructions_file` setting; the next installer run will set it again.
 
 Prompt quality after compaction has not been benchmarked. OpenAI [discourages overriding the model instructions](https://github.com/openai/codex/blob/rust-v0.167.0/codex-rs/config/src/config_toml.rs#L251-L255) because performance may degrade. The custom prompt also needs manual review as Codex evolves.
 
@@ -85,7 +84,7 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 ```
 
 - Codex: skills + lifecycle hooks; invoke with `@ponytail`, `@ponytail-review`. A root `AGENTS.md` can carry the core policy where the plugin isn't active.
-- Claude: `/ponytail` commands. This repo installs once for `~/.claude` and once with `CLAUDE_CONFIG_DIR=~/.claude-work`.
+- Claude: `/ponytail` commands. The installer uses `~/.claude`.
 
 **Reduces:** generated LOC, new abstractions, unnecessary dependencies, files changed, and code later read/tested/diffed/reviewed/sent back through context. The project's own benchmark reports ~54% less LOC, 22% fewer tokens, 20% lower cost, 27% less elapsed time — project-reported, not universal; token savings are a side effect and vary by model and task.
 
@@ -242,7 +241,7 @@ The global policy tells both agents never to suggest `/model`, `/effort` or `/fa
 
 ### Default effort
 
-The installer sets `effortLevel = "medium"` in both Claude profiles and a top-level `model_reasoning_effort = "medium"` in both Codex homes; profile tables keep their own. Claude keeps thinking in context for the whole session and Codex until the next user message, so every thinking token is re-read on each later call. Start a session with `claude --effort high` (or `codex -c model_reasoning_effort=high`) when Medium stalls on hard design or debugging; switching mid-session rewrites the cache.
+The installer sets `effortLevel = "medium"` in `~/.claude` and a top-level `model_reasoning_effort = "medium"` in `~/.codex`; profile tables keep their own. Claude keeps thinking in context for the whole session and Codex until the next user message, so every thinking token is re-read on each later call. Start a session with `claude --effort high` (or `codex -c model_reasoning_effort=high`) when Medium stalls on hard design or debugging; switching mid-session rewrites the cache.
 
 ### Investigation, output and waiting
 
@@ -252,7 +251,7 @@ Running commands retain their native process/session IDs. Wait about 30 seconds 
 
 ### Token-profiler
 
-`token-profiler codex | codex-work | claude | claude-work`. Model-call windows split after gaps > 30 min and report: context size on the first resumed call; first-call fresh input and its share of the window's fresh input; later-call fresh total and average; cold-start, idle-resume, post-compaction, setting-change and unexplained-miss attribution where the transcript shows enough. Claude records add exact cache-read and cache-creation counts. Reads local session files only; no model/API requests.
+`token-profiler codex` or `token-profiler claude`. Model-call windows split after gaps > 30 min and report: context size on the first resumed call; first-call fresh input and its share of the window's fresh input; later-call fresh total and average; cold-start, idle-resume, post-compaction, setting-change and unexplained-miss attribution where the transcript shows enough. Claude records add exact cache-read and cache-creation counts. Reads local session files only; no model/API requests.
 
 Programmatic tool counts identify source call sites, not proven executions. The profiler resolves literal calls and simple `ALL_TOOLS.find` lookups using exact names or MCP suffixes; other dynamic calls remain unresolved. Combined output stays with its `exec batch`, and multi-file output is not divided among filenames. Unknown per-tool payload is `null` in JSON. Exact provider usage is unchanged; attribution cannot establish an unexplained cache miss's cause.
 
@@ -272,7 +271,7 @@ collect metadata-only events for registered worktrees, which `analyze`,
 `report` and the review-only `propose` patches work from.
 
 `ai/install.sh` installs the package with `uv tool` and registers this
-dotfiles worktree in all four profiles. Other worktrees stay unobserved until
+dotfiles worktree in both default homes. Other worktrees stay unobserved until
 registered with `agent-feedback-install-hooks`. [The agent-feedback
 guide](agent-feedback/README.md) covers the rules, suggestions, privacy
 defaults, hook installation, storage and limitations.
@@ -289,16 +288,15 @@ Each piece has exactly one owner:
 
 | Piece | Owner | Mechanism |
 |---|---|---|
-| Agent policies | `ai/install.sh` `install_global_agents` | `ai/__AGENTS.md` → `AGENTS.md` in both Codex homes and `CLAUDE.md` in both Claude homes |
-| Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in both Codex homes; `agent_config.py codex-model-instructions` persists the absolute override path |
-| Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in both Claude homes; passed with `--system-prompt-file` |
-| Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into all four profiles; the last two require explicit invocation |
+| Agent policies | `ai/install.sh` `install_global_agents` | `ai/__AGENTS.md` → `AGENTS.md` in `~/.codex` and `CLAUDE.md` in `~/.claude` |
+| Codex base prompt | `ai/install.sh` `install_global_agents` | `ai/codex-model-instructions.md` → `model-instructions.md` in `~/.codex`; `agent_config.py codex-model-instructions` persists the absolute override path |
+| Claude base prompt | `ai/install.sh` `install_global_agents`, `claude()` | `ai/claude-system-prompt.md` → `system-prompt.md` in `~/.claude`; passed with `--system-prompt-file` |
+| Shared local skills | `ai/install.sh` `install_global_agents` | Installs `natural-article`, `navigation-retrieval`, `md-to-html` and `ui-engineering`, including references, scripts and assets, into both default homes; the last two require explicit invocation |
 | Startup context defaults | `ai/agent_config.py` `context_efficiency`, called by the installer | Disables the Codex automatic skills catalog and enables Ponytail in both clients; keeps Codex's skill cap at 2,000 tokens and Claude's command budget at 8,000 characters |
-| Platform plugin scope | `ai/agent_config.py` `scope_plugins`, called by the installer | `WORK_PLUGINS` (currently `dlm@dlm-user`) is disabled in personal profiles; work selections and unrelated plugins are preserved |
-| smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in both Claude profiles and `codex/codex-hooks.json` |
-| agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into all four profiles; additional worktrees use `agent-feedback-install-hooks` explicitly |
+| smart-read | `ai/install.sh` `install_ai_tools`, `install_claude_hook` | `uv tool install --reinstall ai/smart-read`; `read_hint.py` PreToolUse hook in `~/.claude` and `codex/codex-hooks.json` |
+| agent-feedback | `ai/install.sh` `install_ai_tools`, `install_feedback_hooks` | `uv tool install --reinstall ai/agent-feedback`; merges dotfiles-worktree metadata hooks into both default homes; additional worktrees use `agent-feedback-install-hooks` explicitly |
 
-Plugin scope is applied at installation for future sessions, not switched inside a live conversation. Platform plugin installation remains externally managed: the installer does not install missing plugins or enable disabled work selections. Use `codex-work` or `claude-work` for platform tasks once the plugin is installed there. Orca-managed account homes are not modified. Smoke checks verify personal scope, unique hook entries, policies and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
+Except for Ponytail, the installer leaves plugin selections alone. Former work homes and Orca-managed account homes are not modified. Smoke checks verify unique hook entries, policies and skill copies; reinstalling managed hooks preserves unrelated commands even when they share a hook group.
 
 ## 10. Hook coexistence
 
@@ -313,17 +311,17 @@ Describe behavior, not install manuals: use bounded source retrieval, version-ma
 
 The shared policy keeps retrieval and correctness requirements while making general plugin procedures opt-in. Explicit user requirements take precedence over agent policy.
 
-To refresh the policies and skills in all four profiles without changing runtime settings, close running agents and run `bash ai/install.sh --docs-only` from the repo root before starting a new session.
+To refresh the policies and skills in both default homes without changing runtime settings, close running agents and run `bash ai/install.sh --docs-only` from the repo root before starting a new session.
 
 ## 12. Session configuration
 
 ### Startup context
 
-The installer turns off the shell sandbox in both Codex profiles. It sets `sandbox_mode = "danger-full-access"`, `default_permissions = ":danger-full-access"` (a built-in Codex CLI 0.167.0 profile) and `approval_policy = "never"`, and it removes the permission profile that earlier installs managed. Commands can therefore write anywhere your user account can, including credential caches such as `~/.aws/cli/cache`, and they run without approval. Other permission profiles and `[sandbox_workspace_write]` settings are left as they are. Installer reruns restore these defaults. Apply the command block under **Compact Codex base instructions**, then start a new session, because a running session keeps the sandbox it started with.
+The installer turns off the shell sandbox in `~/.codex`. It sets `sandbox_mode = "danger-full-access"`, `default_permissions = ":danger-full-access"` (a built-in Codex CLI 0.167.0 profile) and `approval_policy = "never"`, and it removes the permission profile that earlier installs managed. Commands can therefore write anywhere your user account can, including credential caches such as `~/.aws/cli/cache`, and they run without approval. Other permission profiles and `[sandbox_workspace_write]` settings are left as they are. Installer reruns restore these defaults. Apply the command block under **Compact Codex base instructions**, then start a new session, because a running session keeps the sandbox it started with.
 
-Both Claude profiles use `dontAsk` and turn off the Bash sandbox (`sandbox.enabled = false`). Because `dontAsk` denies any tool that is not explicitly allowed, the installer allows `Bash`, `Read`, `WebSearch`, `AskUserQuestion` and the file-editing tools, so every shell command runs unsandboxed without a prompt. `Read` must be allowed explicitly: otherwise reads outside the working directories are denied, and `Edit` and `Write` then refuse to change those files. File tools can also write outside the working directories (`blockWritesOutsideWorkingDirectories = false`). This broad write access carries the same risk as the Codex default. Other `sandbox` keys are left as they are. The installer also adds bare-name `deny` rules for built-in tools that local transcripts show are unused or rare (`CLAUDE_DENIED_TOOLS` in `agent_config.py`). A bare-name rule removes the tool's schema from the prompt, so `/loop`, Workflow scripts and the other listed tools stop working until the rule is removed. `Agent` stays enabled because web pages are fetched through the web-fetch subagent.
+The default Claude configuration uses `dontAsk` and turns off the Bash sandbox (`sandbox.enabled = false`). Because `dontAsk` denies any tool that is not explicitly allowed, the installer allows `Bash`, `Read`, `WebSearch`, `AskUserQuestion` and the file-editing tools, so every shell command runs unsandboxed without a prompt. `Read` must be allowed explicitly: otherwise reads outside the working directories are denied, and `Edit` and `Write` then refuse to change those files. File tools can also write outside the working directories (`blockWritesOutsideWorkingDirectories = false`). This broad write access carries the same risk as the Codex default. Other `sandbox` keys are left as they are. The installer also adds bare-name `deny` rules for built-in tools that local transcripts show are unused or rare (`CLAUDE_DENIED_TOOLS` in `agent_config.py`). A bare-name rule removes the tool's schema from the prompt, so `/loop`, Workflow scripts and the other listed tools stop working until the rule is removed. `Agent` stays enabled because web pages are fetched through the web-fetch subagent.
 
-`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. Ponytail is enabled in both clients. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. DLM remains scoped to work profiles. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
+`agent_config.py context-efficiency` disables the automatic Codex skills catalog (`skills.include_instructions = false`), retains `skills.max_context_tokens = 2000` for explicit opt-in, and keeps Claude’s `SLASH_COMMAND_TOOL_CHAR_BUDGET` at 8,000 characters. Ponytail is enabled in both clients. Skills and deferred MCP tools stay installed; use an explicit skill path or skill discovery when needed. Small configuration tasks use file tools and existing policy rather than loading general procedures. These are startup defaults and leave permission settings unchanged. Apply installs before starting new sessions, and keep the model, tools, plugins and skills stable throughout each conversation.
 
 ## 13. When to bypass a layer
 

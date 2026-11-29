@@ -9,8 +9,8 @@ events: its SQLite database was full.
 
 ## What the session evidence showed
 
-`token-profiler codex` looks under `~/.codex` and `token-profiler codex-work`
-looks under `~/.codex-work`. Neither directory held this session. Orca had
+`token-profiler codex` looks under `~/.codex` by default. Neither that
+directory nor the former `~/.codex-work` held this session. Orca had
 launched Codex with `CODEX_HOME` set to its own account directory under
 `~/Library/Application Support/orca/codex-accounts/`, so the session was
 saved there instead. Pass that directory explicitly with `--home`:

@@ -405,12 +405,12 @@ class CodexIdleCompactTest(unittest.TestCase):
         for name in ("pitstop", "checkpoint"):
             self.assertEqual((self.home / f".agents/skills/{name}/SKILL.md").read_bytes(),
                              (root / f"codex/{name}/SKILL.md").read_bytes())
-        for profile in [".claude", ".claude-work"]:
-            self.assertTrue((self.home / profile / "commands/pitstop.md").is_file())
-            self.assertTrue((self.home / profile / "commands/checkpoint.md").is_file())
-            self.assertEqual((self.home / profile / "commands/checkpoint.md").read_bytes(),
-                             (root / "claude/checkpoint.md").read_bytes())
-            self.assertIn("Stop", json.loads((self.home / profile / "settings.json").read_text())["hooks"])
+        profile = self.home / ".claude"
+        for name in ("pitstop", "checkpoint"):
+            self.assertEqual((profile / f"commands/{name}.md").read_bytes(),
+                             (root / f"claude/{name}.md").read_bytes())
+        self.assertIn("Stop", json.loads((profile / "settings.json").read_text())["hooks"])
+        self.assertFalse((self.home / ".claude-work").exists())
         required = root / "codex/codex-hooks.json"
         target = self.home / "hooks.json"
         agent_config.codex_hooks(str(target), str(required))

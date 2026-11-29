@@ -4,16 +4,15 @@ Local, read-only token and optimization reporting for Codex and Claude Code.
 
 ## Profiles
 
-The required first subcommand selects both the agent and its fixed profile:
+The required first subcommand selects the agent and its default home:
 
 | Selector | Home | Session files |
 |---|---|---|
 | `codex` | `~/.codex` | `sessions/`, optionally `archived_sessions/` |
-| `codex-work` | `~/.codex-work` | `sessions/`, optionally `archived_sessions/` |
 | `claude` | `~/.claude` | `projects/` and companion subagents |
-| `claude-work` | `~/.claude-work` | `projects/` and companion subagents |
 
-Use `--home PATH` after the selector to inspect a nonstandard profile.
+Use `--home PATH` after the selector to read transcripts from a custom or
+former work home, for example `token-profiler claude --home "$HOME/.claude-work" short`.
 
 ## Install
 
@@ -36,9 +35,7 @@ Without a report action, the latest full report is shown:
 
 ```bash
 token-profiler codex
-token-profiler codex-work
 token-profiler claude
-token-profiler claude-work
 ```
 
 Each profile supports the same actions:
