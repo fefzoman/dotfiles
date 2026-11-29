@@ -341,6 +341,9 @@ one synthetic MCP contract across separate containers. See the
 Do not apply the profile to normal sessions or use this check to authorize
 a live or historical benchmark run.
 
+Add `--m1` to run the [two-route M1 spike](STRICT-RETRIEVAL-M1.md), including
+native bypass probes, failure injection and private receipt checks.
+
 #### Containerized Codex A/B/C pilot
 
 Build from a separate checkout so untracked files stay out of the build
