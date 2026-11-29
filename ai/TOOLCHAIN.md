@@ -322,7 +322,7 @@ python ai/hooks/native_smoke.py codex
 python ai/hooks/native_smoke.py claude
 ```
 
-The original harness prepares or replays A–D; E is retained as an explicit experimental arm and F as an archived policy diff and disposable launch procedure. A uses the original policy,
+The retained harness prepares or replays A–D. A uses the original policy,
 skill and retrieval CLI at the pinned commit. B changes the policy and skill,
 C adds CLI defaults, and D adds only R04. Offline replay isolates
 cold and warm lexical caches, verifies exact output for an explicit hybrid
@@ -402,9 +402,9 @@ start another batch or prepare a login as part of this closeout.
 
 #### Archived policy variants
 
-E was rejected and is kept only as an explicit benchmark arm (`--arm E`).
+E was rejected; its policy is archived in Git at `6ddc478`.
 F was inconclusive; its one-sentence diff and disposable launch procedure
-are archived with the evidence. Neither belongs in an active profile.
+are archived with the evidence. Neither is a selectable benchmark arm.
 The optional `syntax-ambiguous` and `alias-ambiguous` tasks add decoys;
 the original tasks keep their fixtures.
 

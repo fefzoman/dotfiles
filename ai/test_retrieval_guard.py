@@ -503,12 +503,7 @@ class BenchmarkFixtureTest(unittest.TestCase):
         suite[-1]["item"]["exit_code"] = 1
         self.assertFalse(verification(edit + focus + suite))
 
-    def test_policy_e_only_changes_retrieval_and_preserves_historical_tasks(self):
-        def stable(arm):
-            return [line for line in benchmark.policy(arm).splitlines() if not line.startswith(b"- Route retrieval:")]
-
-        self.assertEqual(stable("C"), stable("E"))
-        self.assertNotEqual(benchmark.policy("C"), benchmark.policy("E"))
+    def test_ambiguity_variants_preserve_historical_tasks(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))
         before = benchmark.live_fixture(base / "old", "alias")
         self.assertEqual(before, benchmark.live_fixture(base / "control", "shared"))

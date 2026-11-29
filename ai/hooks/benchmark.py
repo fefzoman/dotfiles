@@ -55,12 +55,7 @@ def guard_fixture(directory, *, telemetry=False):
 def policy(arm):
     if arm == "A":
         return subprocess.check_output(["git", "-C", AI.parent, "show", f"{BASELINE}:ai/__AGENTS.md"])
-    current = (AI / "__AGENTS.md").read_bytes()
-    if arm == "E":
-        line = (AI / "hooks/benchmark-e-policy.txt").read_bytes().rstrip(b"\n")
-        current, replaced = re.subn(rb"(?m)^- Route retrieval: [^\n]+", lambda _: line, current)
-        assert replaced == 1
-    return current
+    return (AI / "__AGENTS.md").read_bytes()
 
 
 def summary(values):
@@ -613,7 +608,7 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm", choices=(*ARMS, "E"), action="append")
+    parser.add_argument("--arm", choices=ARMS, action="append")
     parser.add_argument("--repeats", type=int)
     parser.add_argument("--agent", choices=install.guard.SUPPORTED)
     group = parser.add_mutually_exclusive_group()

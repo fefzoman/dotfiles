@@ -328,7 +328,7 @@ changing `PY_VERSION` carries packages over. Global npm packages live in
 | `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
 | `~/.config/dotfiles/ai-install.sh` | Sourced Claude wrapper, Codex `??` helper, and AI telemetry settings |
 | `~/.codex/AGENTS.md` | Global Codex policy installed from `ai/__AGENTS.md` |
-| `~/.codex/hooks.json` | Read hints, idle checkpoints, and context-warning hooks |
+| `~/.codex/hooks.json` | Idle checkpoint, context-warning, and feedback hooks; the optional retrieval guard is off by default |
 | `~/.claude/CLAUDE.md` | Global Claude policy installed from `ai/__AGENTS.md` |
 | `~/.bash_profile` | Loads `~/.bashrc` for login shells |
 | `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |

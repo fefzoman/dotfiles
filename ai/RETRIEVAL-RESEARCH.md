@@ -24,7 +24,7 @@ input target was not used to rescore the study.
 | B | Compact shared policy and optional navigation reference; original retrieval CLI | Live policy/skill comparison |
 | C | B plus CLI-owned lexical defaults and bounded snippets | Recommended repository and installation default |
 | D | C plus the optional R04 Bash pre-hook | Offline/native fixture evidence only; keep off by default |
-| E | C with a [replacement retrieval bullet](hooks/benchmark-e-policy.txt) covering execution boundaries | Rejected; benchmark-only |
+| E | C with a replacement retrieval bullet covering execution boundaries (`6ddc478`) | Rejected; archived only |
 | F | C with the single sentence below | Inconclusive; archived only |
 
 F inserted “Stop read-only discovery once evidence resolves the answer,
@@ -218,9 +218,10 @@ For retrieval instructions the normal installer copies the shared C policy
 and named skill sources. It does not read study reports, fixture data, or
 arm overlays. Fresh guard state is off with telemetry and post-tool hooks
 off; upgrades preserve explicit opt-ins. D's hook is confined to prepared
-benchmark profiles unless separately enabled. E is available only through
-explicit benchmark selection. F was copied into a disposable profile by the
-archived pilot launcher and is not an installable arm. The benchmark requires
+benchmark profiles unless separately enabled. E was available only through
+explicit benchmark selection; its policy is preserved in Git history
+(`git show 6ddc478:ai/hooks/benchmark-e-policy.txt`). The archived pilot launcher
+copied F into a disposable profile; F is not an installable arm. The benchmark requires
 explicit live authorization and does not run during normal startup. Neither
 F nor E was installed into either active home during the study. The Strict
 runners were never installer or startup inputs. The scoped seccomp profile
