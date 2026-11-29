@@ -330,6 +330,17 @@ query without vectors, and separately measures implicit lexical clipping and
 hook startup. Neither replay nor the loopback native checks run a model.
 See [the final retrieval research report](RETRIEVAL-RESEARCH.md) for measurements and gates.
 
+#### Strict retrieval: credential-free M0 check
+
+On the pinned Docker Engine 29.1.3 ARM64 environment, run
+`python3 -B ai/hooks/strict_m0_smoke.py` against the existing benchmark image.
+The check applies a [scoped seccomp profile](hooks/seccomp-codex-strict.json)
+only to disposable probes, checks both native Codex sandboxes, and exercises
+one synthetic MCP contract across separate containers. See the
+[M0 report](STRICT-RETRIEVAL-M0.md) for the exact delta and remaining limits.
+Do not apply the profile to normal sessions or use this check to authorize
+a live or historical benchmark run.
+
 #### Containerized Codex A/B/C pilot
 
 Build from a separate checkout so untracked files stay out of the build
