@@ -185,16 +185,21 @@ def over_budget():
         assert json.load(response)["error"]["message"] == "output budget exceeded"
 
 
-def pilot_preflight(net, profile, encoding):
+def pilot_preflight(net, profile, encoding, *, bound_structural=False):
     sp.run([*lab.DOCKER, *net, *profile, "--tmpfs", f"{VOLUME}:rw,uid=1000,gid=1000,mode=0700",
             lab.IMAGE, "python", "-B", "-c",
             inline(permission, boundary) + "\nboundary()"], check=True, timeout=60)
-    control = sp.run([*lab.DOCKER, "-i", *net, *profile, lab.IMAGE, *trial_command("C", "range", dry=True)],
+    control_task = "syntax-ambiguous" if bound_structural else "range"
+    control = sp.run([*lab.DOCKER, "-i", *net, *profile, lab.IMAGE, *trial_command("C", control_task, dry=True)],
                      input=encoding, timeout=25)
     if control.returncode:
         raise SystemExit("C preflight failed; no live sessions started")
-    for task, (op, args) in strict.PILOT_CASE.items():
-        with lab.container(net, strict.backend_command(task, pilot=True),
+    cases = [(task, False) for task in strict.PILOT_CASE]
+    if bound_structural:
+        cases.append(("syntax-ambiguous", True))
+    for task, specialized in cases:
+        op, args = strict.PILOT_CASE[task]
+        with lab.container(net, strict.backend_command(task, pilot=True, specialized=specialized, audit=specialized),
                            backend_checkout=True) as (backend, _, private):
             info = private.get(timeout=10)
             options = ["--network", "container:" + backend, *profile]
@@ -208,9 +213,12 @@ def pilot_preflight(net, profile, encoding):
 
                 assert "error" in tool("index", {})
                 assert call(op, {**args, "flags": ["--unrestricted"]})["isError"]
+                if specialized:
+                    assert call(op, args)["isError"]
                 if op in {"resolve_symbol", "find_behavior", "find_structure"}:
                     assert call("read_range", {"path": "worker.py", "start": 1, "end": 1})["isError"]
-                response = call(op, args)
+                public = {} if specialized else args
+                response = call(op, public)
                 assert not response["isError"], response
                 evidence = json.loads(response["content"][0]["text"])["evidence"]
                 locations = {"range": "worker.py", "identifier": "queueing.py", "behavior": "worker.py",
@@ -220,13 +228,27 @@ def pilot_preflight(net, profile, encoding):
                 if op != "find_behavior":
                     assert {entry["path"] for entry in evidence} == {location}
                 receipt = private.get(timeout=5)
+                if specialized:
+                    assert receipt == {"rejected_predicate": "argument_keys"}
+                    assert private.get(timeout=5) == {"rejected_predicate": "undelivered_path"}
+                    receipt = private.get(timeout=5)
+                    item = {"server": "retrieval", "tool": op, "arguments": public}
+                    assert native_key(task, item, specialized=True) == (op, receipt["argument_fingerprint"])
+                    for malformed in (None, [], args, {"scope": "."}):
+                        assert native_key(task, {**item, "arguments": malformed}, specialized=True) is None
+                    assert native_key(task, {"server": "retrieval", "tool": op}, specialized=True) is None
                 assert receipt["arguments"] == args and receipt["backend"] == strict.ROUTE[op]
                 receipts = [receipt]
                 if op in {"resolve_symbol", "find_behavior", "find_structure"}:
                     assert call("read_range", {"path": "../" + location, "start": 1, "end": 1})["isError"]
-                    assert not call("read_range", {"path": location, "start": 1, "end": 1})["isError"]
+                    bounds = {"path": location, "start": 1, "end": 1}
+                    assert not call("read_range", bounds)["isError"]
                     receipts.append(private.get(timeout=5))
                     assert receipts[-1]["backend"] == "reader"
+                    if specialized:
+                        item = {"server": "retrieval", "tool": "read_range", "arguments": bounds}
+                        assert native_key(task, item, specialized=True) == ("read_range", receipts[-1]["argument_fingerprint"])
+                        assert native_key(task, {**item, "arguments": {**bounds, "end": True}}, specialized=True) is None
                 expected = (benchmark.TASKS | benchmark.VARIANTS)[task][2]
                 answer = " ".join(expected) if isinstance(expected, tuple) else expected
                 assert completion(task, info, receipts, answer) == (True, len(receipts))
@@ -241,7 +263,7 @@ def pilot_preflight(net, profile, encoding):
             lab.app_checks(options, lab.PORT, Path(info["root"]), None,
                            exercise=exercise, tools=list(strict.pilot_contract(task)), protected="worker.py",
                            config=info["config"])
-            print(task, "pilot contract and isolation passed")
+            print(task, "bound pilot contract and isolation passed" if specialized else "pilot contract and isolation passed")
 
 
 def native_trial():
@@ -325,12 +347,18 @@ def native_trial():
             session = event.get("thread_id")
         print(json.dumps({"native": event}))
     calls = None
+    response_usage = None
+    usage_source = None
     profiler_status = "no_session"
     if session:
         report = sp.run([str(bins / "token-profiler"), "codex", "--home", str(private),
                          "session", session, "--json"], capture_output=True, env=env, timeout=15)
         if report.returncode == 0:
-            calls = json.loads(report.stdout)["usage"]["model_calls"]
+            profile = json.loads(report.stdout)
+            calls = profile["usage"]["model_calls"]
+            usage_source = profile["usage"]["usage_source"]
+            response_usage = [{key: row["usage"].get(key) for key in
+                               ("input_tokens", "cached_input_tokens", "output_tokens")} for row in profile["calls"]] or None
         profiler_status = report.returncode
     unchanged = arm == "strict" or (
         {p.name for p in work.iterdir()} - {".git", "__pycache__"} == original.keys()
@@ -342,6 +370,7 @@ def native_trial():
                (b"error sending request", "transport error"))
     reason = next((label for flag, label in markers if flag in diagnostics or flag in raw.lower()), None) if code else None
     print(json.dumps({"completed": {"exit": code, "ms": round(elapsed, 2), "model_calls": calls,
+                                    "response_usage": response_usage, "response_usage_source": usage_source,
                                     "profiler_status": profiler_status, "fixture_unchanged": unchanged,
                                     "failure_class": reason}}))
 
@@ -414,13 +443,29 @@ def rejected_kind(item):
     return "other"
 
 
-def pilot_trial(net, profile, volume, encoding, arm, task):
-    server = lab.container(net, strict.backend_command(task, pilot=True), backend_checkout=True)
+def native_key(task, item, *, specialized=False):
+    if item.get("server") != "retrieval":
+        return None
+    name, args = item.get("tool"), item.get("arguments")
+    if specialized:
+        op, bound = strict.PILOT_CASE[task]
+        if type(args) is not dict:
+            return None
+        if name == op and not args:
+            args = bound
+        elif name == op or name != "read_range" or not strict.pilot_range(args, (args.get("path"),)):
+            return None
+    return name, strict.fingerprint(args)
+
+
+def pilot_trial(net, profile, volume, encoding, arm, task, *, specialized=False):
+    server = lab.container(net, strict.backend_command(task, pilot=True, specialized=specialized, audit=specialized),
+                           backend_checkout=True)
     with server if arm == "strict" else nullcontext((None, None, None)) as (backend, _, private):
         options = ["--network", "container:" + backend] if backend else net
         state = private.get(timeout=10) if private else None
         with lab.container(["-i", *options, *profile, "--mount", f"type=volume,src={volume},dst={VOLUME},readonly"],
-                           trial_command(arm, task)) as (_, stdin, output):
+                           trial_command(arm, task, specialized=specialized)) as (_, stdin, output):
             stdin.buffer.write(encoding)
             stdin.close()
             events = []
@@ -453,6 +498,7 @@ def pilot_trial(net, profile, volume, encoding, arm, task):
             result["fixture_unchanged"] = final.returncode == 0 and final.stdout.strip() == state["revision"]
             success = success and result["fixture_unchanged"]
             receipts = []
+            predicates = set()
             while True:
                 try:
                     receipt = private.get(timeout=0.25)
@@ -461,14 +507,20 @@ def pilot_trial(net, profile, volume, encoding, arm, task):
                 if receipt is None:
                     success = False
                     break
-                receipts.append(receipt)
+                if "rejected_predicate" in receipt:
+                    predicates.add(receipt["rejected_predicate"])
+                else:
+                    receipts.append(receipt)
             required, accepted = completion(task, state, receipts, answer)
             assert not completion(task, state, [], answer)[0]
             assert not completion(task, {**state, "contract_id": "forged"}, receipts, answer)[0]
             native_calls = [e["item"] for e in events if e.get("type") == "item.completed"
                             and e["item"].get("type") == "mcp_tool_call"]
             successful = [x for x in native_calls if x["status"] == "completed" and not x.get("error")]
-            native_keys = Counter((x["tool"], strict.fingerprint(x["arguments"])) for x in successful
+            if specialized:
+                successful = [x for x in successful if isinstance(x.get("result"), dict)
+                              and not (x["result"].get("isError") or x["result"].get("is_error"))]
+            native_keys = Counter(native_key(task, x, specialized=specialized) for x in successful
                                   if x.get("server") == "retrieval")
             receipt_keys = Counter((x["operation"], x["argument_fingerprint"]) for x in receipts if x["status"] == "ok")
             other = (result["tool_calls"] != len(native_calls) or bool(commands)
@@ -483,6 +535,20 @@ def pilot_trial(net, profile, volume, encoding, arm, task):
                           retrieval_bytes=sum(len(json.dumps(x["result"]["content"]).encode())
                                               for x in successful if x.get("result")))
             success = success and required and not other and native_keys == receipt_keys
+            if specialized:
+                try:
+                    source_bytes = sum(len(row.get("text", "").encode()) for x in successful
+                                       for block in x["result"]["content"]
+                                       for row in json.loads(block["text"])["evidence"])
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    source_bytes = None
+                result.update(valid_receipts=accepted, rejected_predicates=sorted(predicates),
+                              required_backend=receipts[0]["backend"] if accepted else None,
+                              public_argument_shape_valid=all(native_key(task, x, specialized=True) is not None
+                                                              for x in native_calls),
+                              source_evidence_bytes=source_bytes)
+                success = (success and result["public_argument_shape_valid"]
+                           and not result["rejected_operations"] and not predicates and source_bytes is not None)
         result["success"] = success
         return result
 
@@ -490,29 +556,36 @@ def pilot_trial(net, profile, volume, encoding, arm, task):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--bound-structural", action="store_true")
     parser.add_argument("--max-sessions", type=int)
     parser.add_argument("--auth-volume")
     parser.add_argument("--encoding-cache", type=Path)
     parser.add_argument("--results", type=Path)
     args = parser.parse_args()
-    if args.live and (args.max_sessions not in (1, 10) or not args.auth_volume or not args.results or not args.encoding_cache):
-        parser.error("live pilot requires --max-sessions 1 or 10, --auth-volume, --encoding-cache and a new --results file")
+    budgets = (2,) if args.bound_structural else (1, 10)
+    if args.live and (args.max_sessions not in budgets or not args.auth_volume or not args.results or not args.encoding_cache):
+        parser.error(f"live pilot requires --max-sessions in {budgets}, --auth-volume, --encoding-cache and a new --results file")
     if args.auth_volume and not args.auth_volume.replace("-", "").replace("_", "").isalnum():
         parser.error("invalid Docker volume name")
     profile = lab.scoped_profile()
     encoding = args.encoding_cache.read_bytes() if args.encoding_cache else b""
     if args.encoding_cache and sha256(encoding).hexdigest() != ENCODING_SHA:
         parser.error("encoding cache must match the pinned o200k_base checksum")
-    with network() as net:
-        pilot_preflight(net, profile, encoding)
-        if not args.live:
-            return
+    if args.bound_structural:
+        trials = [("strict", "syntax-ambiguous"), ("C", "syntax-ambiguous")]
+        print("Bound structural schedule: Strict → C; stop at first failed gate", flush=True)
+    else:
         order = random.Random(SEED).sample(list(strict.PILOT_CASE), len(strict.PILOT_CASE))
         trials = [("strict", "range")] if args.max_sessions == 1 else [
             (arm, task) for i, task in enumerate(order) for arm in (("C", "strict") if i % 2 else ("strict", "C"))]
+    with network() as net:
+        pilot_preflight(net, profile, encoding, bound_structural=args.bound_structural)
+        if not args.live:
+            return
         with open(args.results, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as report:
             for arm, task in trials:
-                row = pilot_trial(net, profile, args.auth_volume, encoding, arm, task)
+                row = pilot_trial(net, profile, args.auth_volume, encoding, arm, task,
+                                  specialized=args.bound_structural and arm == "strict")
                 print(json.dumps(row), flush=True)
                 print(json.dumps(row), file=report, flush=True)
                 if not row["success"]:
