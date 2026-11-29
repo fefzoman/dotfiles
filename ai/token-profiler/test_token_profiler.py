@@ -775,8 +775,10 @@ class ClaudeSessionTest(unittest.TestCase):
             profile = token_profiler.profile_for("claude", home)
             discovered = token_profiler.discover_sessions(profile)
             report = token_profiler.analyze_profile_session(discovered[0], profile)
+            session = token_profiler.report_to_json(report)["session"]
 
         self.assertEqual(discovered, [transcript])
+        self.assertEqual((session["agent"], session["profile"]), ("claude", "claude"))
         self.assertEqual(report.subagent_sessions, 1)
         self.assertEqual(report.total.input_tokens, 220)
         self.assertEqual(report.total.cached_input_tokens, 70)

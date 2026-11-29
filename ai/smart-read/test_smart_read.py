@@ -543,7 +543,7 @@ class SemanticLifecycleTest(unittest.TestCase):
         self.sr.embed_pending(self.db)
         for identity, dimension in (("revision-B", 2), ("revision-A", 3)):
             self.load.return_value = (self.model, identity, dimension)
-            self.assertEqual(self.sr.dense(self.db, "oldword", None), [])
+            self.assertEqual(self.sr.semantic(self.db, "oldword", None), ([], "stale", 0, 1))
             self.assertEqual(self.status(), ("stale", 0, 1))
         self.load.return_value = (self.model, "revision-A", 2)
         self.db.execute("UPDATE chunks SET vec=X'0000803F00000000'")
@@ -632,7 +632,7 @@ class SemanticLifecycleTest(unittest.TestCase):
         with patch.object(self.sr, "sql_parser_identity", return_value="different-parser"):
             self.assertEqual(self.sr.refresh(self.db, self.root), 1)
         self.assertEqual(self.status(), ("partial", 1, 2))
-        self.assertEqual(self.sr.dense(self.db, "oldword", "query.sql"), [])
+        self.assertEqual(self.sr.semantic(self.db, "oldword", "query.sql"), ([], "stale", 0, 1))
 
     def test_model_identity_changes_when_a_local_artifact_is_replaced(self):
         directory = self.root.parent / "revision-1"

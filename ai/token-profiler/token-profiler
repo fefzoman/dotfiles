@@ -2,7 +2,7 @@
 """Local Codex and Claude Code session token profiler.
 
 Reads Codex rollout JSONL and Claude Code transcript JSONL files from the
-selected personal or work profile.
+selected agent home.
 
 Exact metrics:
   - cumulative input/cached/output/reasoning token counts
@@ -268,7 +268,6 @@ class ActivityEvent:
 class SessionReport:
     path: Path
     agent: str = "codex"
-    profile: str = "codex"
     session_id: str = ""
     cwd: str = ""
     originator: str = ""
@@ -1279,7 +1278,6 @@ def analyze_claude_session(
     report = SessionReport(
         path=path,
         agent="claude",
-        profile="claude",
         session_id=session_id_from_path(path),
         source="Claude Code",
         usage_source="assistant message usage",
@@ -1563,7 +1561,6 @@ def analyze_claude_session(
 
 @dataclasses.dataclass(frozen=True)
 class Profile:
-    name: str
     agent: str
     home: Path
 
@@ -1584,7 +1581,7 @@ def profile_for(name: str, home: Path | None = None) -> Profile:
     directory = (home or Path.home() / f".{name}").expanduser()
     if is_retired_profile_path(directory):
         raise SystemExit("Retired work profile homes are not supported.")
-    return Profile(name=name, agent=name, home=directory)
+    return Profile(agent=name, home=directory)
 
 
 def profile_home_for_session(path: Path, agent: str) -> Path:
@@ -1671,14 +1668,11 @@ def analyze_profile_session(
     profile: Profile,
     keep_calls: bool = True,
 ) -> SessionReport:
-    report = (
+    return (
         analyze_session(path, keep_calls=keep_calls)
         if profile.agent == "codex"
         else analyze_claude_session(path, keep_calls=keep_calls)
     )
-    report.agent = profile.agent
-    report.profile = profile.name
-    return report
 
 
 # ----------------------------- rendering -----------------------------
@@ -2013,7 +2007,7 @@ def print_usage(usage: Usage) -> None:
 def render_report(report: SessionReport, top_n: int = 8, show_calls: int = 10) -> None:
     print(style(f"{report.agent.upper()} TOKEN PROFILE", "bold", "cyan"))
     print("─" * 72)
-    print_kv("Profile", report.profile)
+    print_kv("Profile", report.agent)
     print_kv("Session", report.session_id)
     print_kv("Project", report.cwd or "-")
     print_kv("Title", report.title or "-")
@@ -2200,7 +2194,7 @@ def render_short_report(report: SessionReport) -> None:
 
     print(style(f"{report.agent.upper()} TOKEN PROFILE — SHORT", "bold", "cyan"))
     print("─" * 72)
-    print_kv("Profile", report.profile)
+    print_kv("Profile", report.agent)
     print_kv("Session", report.session_id)
     print_kv("Project", report.cwd or "-")
     print_kv("Model", model)
@@ -2244,7 +2238,7 @@ def report_to_json(report: SessionReport) -> dict[str, Any]:
     return {
         "session": {
             "agent": report.agent,
-            "profile": report.profile,
+            "profile": report.agent,
             "id": report.session_id,
             "cwd": report.cwd,
             "title": report.title,

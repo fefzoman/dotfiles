@@ -562,7 +562,7 @@ def embed_pending(db: sqlite3.Connection) -> int:
     return completed
 
 
-def semantic(db: sqlite3.Connection, query: str | None, path: str | None, *, enabled: bool = True, loaded=None):
+def semantic(db: sqlite3.Connection, query: str | None, path: str | None, *, enabled: bool = True):
     clause, args = path_clause(path)
     total, stored = db.execute(f"SELECT count(*),count(c.vec) FROM chunks c WHERE 1 {clause}", args).fetchone()
     if not enabled:
@@ -571,7 +571,7 @@ def semantic(db: sqlite3.Connection, query: str | None, path: str | None, *, ena
         state = "stale" if total and db.execute("SELECT 1 FROM meta WHERE key='indexed_vectors'").fetchone() else "missing"
         return [], state, 0, total
     try:
-        model, identity, dimension = loaded or embedder(local_files_only=True)
+        model, identity, dimension = embedder(local_files_only=True)
         ids, matrix = valid_vectors(db, identity, dimension, path)
     except ImportError:
         return [], "disabled", 0, total
@@ -589,10 +589,6 @@ def semantic(db: sqlite3.Connection, query: str | None, path: str | None, *, ena
         return [], "stale", 0, total
     scores = matrix @ vector
     return [ids[i] for i in (-scores).argsort(kind="stable")[:CANDIDATES]], state, ready, total
-
-
-def dense(db: sqlite3.Connection, query: str, path: str | None, *, loaded=None) -> list[int]:
-    return semantic(db, query, path, loaded=loaded)[0]
 
 
 def rrf(rankings: list[list[int]], weights: tuple[float, ...] = RRF_WEIGHTS,
