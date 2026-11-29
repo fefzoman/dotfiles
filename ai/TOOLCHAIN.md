@@ -6,7 +6,7 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 
 ### Default workflow
 
-1. **Find the implementation.** Start with a supplied path, symbol, or failing test. Read known ranges directly; use the retrieval skill when the location or structure is unclear. Resolve third-party API questions only when they affect the fix.
+1. **Find the implementation.** Start with a supplied path, symbol, or failing test. Read known ranges directly; follow the mandatory retrieval routing policy for unknown locations, structures and symbol identities. Consult `navigation-retrieval` only when additional methodology is needed. Resolve third-party API questions only when they affect the fix.
 2. **Trace callers before editing.** Follow references to actual consumers and tests. Read the relevant bodies and contracts, including validation and error paths. Widen the search if an indirect caller or shared contract could change the fix.
 3. **Make the smallest complete fix.** Reuse existing patterns and fix the root cause once. Include affected callers and a regression check where behavior changes; preserve security, accessibility, and data-loss safeguards.
 4. **Run focused checks and review the diff.** Start with the affected tests and required project checks. Broaden validation when focused checks don't cover the change's reach or a failure points beyond it. Inspect the diff, then stop when the requested behavior is covered; report any checks you couldn't run.
@@ -14,17 +14,19 @@ A small fix can still need careful tracing. Cut work that doesn't change the dec
 | Tool | Layer | Question | Effect |
 |---|---|---|---|
 | **Ponytail** | Solution policy | How much should we build? | Smaller implementations; fewer abstractions/dependencies/files |
+| **Mandatory retrieval routing** | Agent policy | Which retrieval method fits the task? | Routes discovery without a mandatory skill load; compliance is model-dependent |
+| **smart-read** | Local CLI | Where is the relevant implementation? | Lexical-first discovery with bounded default output and explicit expansion |
 | **Native output selection** | Command and tool options | What output is needed now? | Selects evidence at its source without rewriting commands |
 
 The tools act at different stages; their savings overlap, so percentages are **never added**.
 
-This repo installs the stack for the default Codex and Claude Code homes: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; agent-feedback adds opt-in, metadata-only hook diagnostics.
+This repo installs the stack for the default Codex and Claude Code homes: smart-read as a shell CLI and Ponytail as a native plugin. Both clients talk to Anthropic and OpenAI directly. `token-profiler` reads local Codex and Claude sessions per profile; `agent-feedback` analyzes transcripts and native execution exports offline and also supports opt-in, metadata-only hook diagnostics. The recommended retrieval configuration is C (compact policy, bounded CLI defaults, retrieval guard off). This is a repository configuration recommendation, not a statement that the active homes have been updated. The comprehensive token-reduction target was not met; see [Measured impact and limitations](#14-measured-impact-and-limitations).
 
 Two local safeguards complement them, neither runs `/compact` automatically:
 
 - Codex: a hook warning when a large same-thread context nears a quota stop;
 - Claude Code: the same warning in its native, token-free status line, which also shows prompt-cache warmth, hit ratio, misses and prefix size.
-  Codex 0.162.1 has no equivalent: its status line accepts only built-in items, none for cache stats.
+  In the inspected Codex 0.162.1 release, the native status line had no equivalent cache-stat items. This is a version-specific observation, not a claim about later releases.
 
 ## 2. Mental model
 
@@ -32,17 +34,19 @@ Two local safeguards complement them, neither runs `/compact` automatically:
 flowchart TB
     user["You"] --> agent["Codex / Claude Code"]
     agent <-->|"requests / responses"| models["Model providers"]
-    policy["AGENTS.md / CLAUDE.md<br/>Ponytail: scope"] -.-> agent
+    policy["AGENTS.md / CLAUDE.md<br/>Mandatory routing and correctness<br/>Ponytail: scope"] -.-> agent
 
-    agent <-->|"repo navigation"| code["Retrieval skill + smart-read"]
+    agent <-->|"repo navigation"| code["Bounded rg / sed · smart-read<br/>ast-grep · local LSP"]
+    reference["navigation-retrieval<br/>Optional methodology"] -.-> agent
+    guard["Optional retrieval guard<br/>Off in configuration C"] -.-> agent
     agent <-->|"dependency docs"| docs["Version-matched official documentation"]
     agent <-->|"edit, test, git"| shell["File tools + native shell"]
 
     session["Hooks + checkpoints + pitstop<br/>guard context, save and resume"] -.-> agent
-    agent -->|"session logs"| profiler["token-profiler<br/>measure usage and cache misses"]
+    agent -->|"local session logs / exec exports"| profiler["token-profiler + agent-feedback<br/>Offline usage and action diagnostics"]
 ```
 
-Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed. `install.sh` configures the default homes; `smoke-test.sh` checks the setup.
+Solid arrows show the working loop; dotted arrows show guidance and session support. Tools are chosen as needed, directly by the agent; there is no mandatory retrieval dispatcher or orchestration layer. `install.sh` configures the default homes; `smoke-test.sh` checks the setup.
 
 ### Library-first UI work
 
@@ -58,14 +62,13 @@ Codex's base prompt consumes context before the task starts. `ai/codex-model-ins
 
 `install_global_agents` copies this file to `model-instructions.md` in `~/.codex`, then sets the absolute `model_instructions_file` path at the top level of `config.toml`. Reinstalling restores the override. Claude has no persistent setting for this. `install_global_agents` copies `ai/claude-system-prompt.md` to `system-prompt.md` in `~/.claude`, and the sourced `claude` shell function passes it with `--system-prompt-file` (skipped when a `--system-prompt*` flag is given). This covers `claude` in the terminal; the VS Code extension keeps the default prompt. The replacement drops the default memory-system instructions, and its quality has not been benchmarked. `AGENTS.md`, plugin instructions, permission context and tool definitions remain separate.
 
-To apply only this change, run from the repository root before starting a new session:
+To apply only the Codex base-prompt override, run from the repository root before starting a new session. This does not require changing native permissions:
 
 ```bash
 profile="$HOME/.codex"
 mkdir -p "$profile"
 install -m 0644 ai/codex-model-instructions.md "$profile/model-instructions.md"
 python3 ai/agent_config.py codex-model-instructions "$profile/config.toml" "$profile/model-instructions.md"
-python3 ai/agent_config.py codex-permissions "$profile/config.toml"
 ```
 
 The smoke test checks that the configured file matches the repository copy. For a new session, inspect the rollout's `session_meta` event and its `payload.base_instructions.text` to confirm the resolved prompt. Existing sessions can retain their saved base instructions. To restore Codex's default for future sessions, remove the top-level `model_instructions_file` setting; the next installer run will set it again.
@@ -92,25 +95,38 @@ claude plugin marketplace add DietrichGebert/ponytail && claude plugin install p
 
 ## 4. Local code retrieval
 
-Use bounded `rg`/`sed` reads for known identifiers when text matches suffice.
-The shared policy routes discovery without a skill preflight. Consult
+The mandatory shared policy routes discovery without a skill preflight. Consult
 [navigation-retrieval](skills/navigation-retrieval/SKILL.md) for unfamiliar cases.
-Use [ast-grep](skills/navigation-retrieval/references/structural-search.md)
-for syntax matches. Neither text nor syntax matches prove symbol identity;
-trace imports, aliases, overrides, callers, and tests before changing shared
-behavior. Use focused tests or report unresolved dynamic edges.
-When symbol identity matters, the [LSP helper](skills/navigation-retrieval/references/language-servers.md)
-starts a local server through headless Neovim. No MCP server or editor session is required.
+
+| Retrieval need | Preferred route |
+|---|---|
+| Named source or known range | Bounded direct read |
+| Exact text or known identifier | Scoped `rg` with limits, then relevant source |
+| Unknown implementation or behavior | `smart-read search QUERY --lexical`, scoped with `--path` as needed |
+| Unclear definition boundaries | `smart-read outline FILE` |
+| Syntax structure | [ast-grep](skills/navigation-retrieval/references/structural-search.md) |
+| Ambiguous symbol identity | [Local LSP](skills/navigation-retrieval/references/language-servers.md) |
+
+The LSP helper starts a local server through headless Neovim; no MCP server
+or editor session is required. Use the cheapest conclusive evidence when a
+preferred tool is unavailable or insufficient, and distinguish legitimate
+fallbacks from policy deviations. Neither text nor syntax matches alone
+necessarily prove symbol identity; trace imports, aliases, overrides, callers,
+runtime wiring and tests before changing shared behavior. Read complete relevant
+code, including validation and error paths; snippets are leads. Use focused tests
+or report unresolved dynamic edges. Reuse unchanged evidence and expand only
+for material gaps. These are behavioral instructions, not runtime guarantees.
 
 ### smart-read
 
-`smart-read` (`ai/smart-read/`, installed with `uv tool`) supports finding code by behavior ("where are spend retries configured") and reading part of a large SQL, Terraform, YAML or Markdown file. File reads were 30–55% of re-read input in the largest Claude sessions, mostly whole files printed with `cat`. It is a CLI, so both clients use it through the shell with no extra tool schemas.
+`smart-read` (`ai/smart-read/`, installed with `uv tool`) supports finding code by behavior ("where are spend retries configured") and reading part of a large SQL, Terraform, YAML or Markdown file. In the previously measured largest Claude sessions, file reads were 30–55% of re-read input, mostly whole files printed with `cat`; this is historical evidence, not a general estimate. It is a CLI, so both clients use it through the shell with no extra tool schemas.
 
 - `search "<question>" [--path P] [-k N]` inside the target Git repository:
-  - Fuses BM25, trigram, and existing local code embeddings (`jina-embeddings-v2-base-code`); pending chunks use lexical retrieval. Search never creates embeddings or starts workers. Agents default to `--lexical` to avoid loading models.
-  - It prints the best line ranges with line numbers.
+  - Defaults to lexical retrieval (BM25 and trigram) and bounded snippets; `--lexical` is still the explicit policy route and works with older installations.
+  - Explicit `--hybrid` combines lexical retrieval and existing local code embeddings (`jina-embeddings-v2-base-code`), with lexical retrieval for pending chunks. Explicit `--semantic` and preview modes remain available subject to their dependencies. Search does not implicitly build embeddings or graphs or start indexing workers.
+  - Prints ranked line ranges with line numbers, caps default snippet output, and reports the cap. Explicit expansion is available through the CLI options. A cap is not a substitute for reading complete relevant implementations. Ranking is unchanged; ties can differ across cache histories.
 - `outline FILE` uses `ast-grep outline` for symbol and member ranges when available, with a built-in fallback.
-- One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. An OS lock prevents overlapping commands in that repository.
+- One SQLite index per repository lives under `~/.cache/smart-read` and refreshes incrementally. If sandbox permissions block cache writes, `search --lexical` uses an in-memory index for that call, without escalation or embeddings. `index` embeds pending chunks in the foreground, with batch progress and Ctrl-C cancellation, only on explicit user request. A repository cache lock can reject overlapping searches; a cold-cache collision was observed in the original B pilot. Sequence searches sharing the same cold cache. Ordinary lexical cache refresh during search is not vector indexing.
 - Keep agent discovery lexical-first. Use `--max-tokens` or `--ranges-only` to bound output; use `--hybrid` deliberately for conceptual discovery with local vectors. See [smart-read modes and release notes](smart-read/README.md).
 
 ### Retrieval guard
@@ -200,7 +216,7 @@ tar -xpf "$backup/launcher.tar" -C "$uv_bin"
 bash ai/smoke-test.sh --strict
 ```
 
-Skip `mv` of a missing path on a partial install. Compare the restored policies,
+Skip `mv` of a missing path on a partial install. For paths recorded absent before installation, remove only the newly created managed paths after confirming that they contain no unrelated user changes; archive them privately if uncertain. Compare the restored policies,
 CLI behavior and strict smoke result with the pre-deployment baseline, not with
 the candidate results. Old files can legitimately fail the candidate's strict
 check after rollback. This is a full C rollback; to remove only optional D
@@ -286,8 +302,19 @@ profile from a backup if it has newer unrelated edits.
 ### Retrieval benchmarks
 
 The [final retrieval research report](RETRIEVAL-RESEARCH.md) records the
-completed studies and recommends C. The commands below are preserved for
-reproducibility, not a request to run more trials.
+completed studies and recommends C for its bounded defaults and demonstrated
+tool-call savings, not because it met every target. Across 36 matched comparative
+sessions, C reduced total input by 4.19% (target 20%, missed) and completed tool
+calls by 17.22% (target 15%, met in this sample) versus A. B reduced total input
+by 6.93%, more than C in that sample. Correctness and required verification were
+preserved in the audited fixtures. Appropriate tool selection and avoidance of
+unnecessary reads remain mixed. See [Measured impact and limitations](#14-measured-impact-and-limitations).
+
+The 62 live Codex sessions comprise the original 43-session study, eight C/E
+trials, one calibration and ten C/F trials. No comparable live Claude study was
+reported. The commands below are preserved for reproducibility, not a request
+to run more trials. Research is closed unless a new evidenced mechanism warrants
+an explicitly authorized experiment.
 
 ```bash
 python ai/hooks/benchmark.py
@@ -295,13 +322,13 @@ python ai/hooks/native_smoke.py codex
 python ai/hooks/native_smoke.py claude
 ```
 
-The harness can prepare or replay four arms. A uses the original policy,
+The original harness prepares or replays A–D; E is retained as an explicit experimental arm and F as an archived policy diff and disposable launch procedure. A uses the original policy,
 skill and retrieval CLI at the pinned commit. B changes the policy and skill,
 C adds CLI defaults, and D adds only R04. Offline replay isolates
 cold and warm lexical caches, verifies exact output for an explicit hybrid
 query without vectors, and separately measures implicit lexical clipping and
 hook startup. Neither replay nor the loopback native checks run a model.
-See [Phase 2 evidence](../plan.md#phase-2-evidence) for measurements and gates.
+See [the final retrieval research report](RETRIEVAL-RESEARCH.md) for measurements and gates.
 
 #### Containerized Codex A/B/C pilot
 
@@ -326,8 +353,12 @@ docker run --rm codex-retrieval-benchmark:0.172.0 codex sandbox -P :workspace -C
 
 Stop if the sandbox check fails. Some Docker runtimes do not allow the nested
 user namespace required by the native Linux sandbox (Bubblewrap). Do not use
-elevated containers, disable the sandbox, or relax approval settings to get a
-trial to run. Once the sandbox works, use [Codex device login](https://developers.openai.com/codex/auth#login-on-headless-devices)
+elevated containers, disable the native Codex sandbox, or relax native approval
+settings to get a trial to run. The historical disposable ARM64 studies used a
+separately authorized exception to Docker's outer syscall filter because it
+blocked Bubblewrap; native workspace-write behavior was checked. The example
+above does not reproduce that exception automatically. If it fails, stop and
+review the environment rather than weakening isolation silently. Once the sandbox works, use [Codex device login](https://developers.openai.com/codex/auth#login-on-headless-devices)
 with the existing ChatGPT subscription. Enable device login in the account or
 workspace security settings if required, and complete the one-time prompt in
 your browser. Do not paste the code or the login cache into chat or results.
@@ -343,9 +374,7 @@ docker run --rm -it --mount "type=volume,source=$auth_volume,target=/home/benchm
 The batch uses that isolated login cache, not the host home or API keys. It
 copies the cache into private, disposable per-arm profiles and verifies
 ChatGPT sign-in before running `codex exec --json --sandbox workspace-write`.
-Only the JSONL results, native event traces and fixture diffs go into the mounted results
-directory; the writable workspaces, credentials and full rollouts stay in the
-disposable container. The seed chooses the trial order and the session limit
+The historical A/B/C runner exported JSONL results, native events and fixture diffs; the later C/F study retained sanitized allowlisted per-response usage and native action projections before teardown. Keep workspaces, credentials and full rollouts private in the disposable container. Review the actual runner export path before use; avoid retaining unnecessary raw source or credentials. The seed chooses the trial order and the session limit
 caps attempts. A native failure or timeout stops the Codex batch.
 
 ```bash
@@ -441,7 +470,7 @@ fallback, redundant discovery, or environment/permission limits. Score
 appropriate deterministic adoption only where the tool was available and
 suited the task. Specialized-tool counts alone cannot establish improvement.
 Don't change the policy based on a suspected cause without recurring trace
-evidence. See [Phase 3 evidence](../plan.md#phase-3-evidence) for run status.
+evidence. See [the final retrieval research report](RETRIEVAL-RESEARCH.md) for completed run status. Counterbalance arm order within each task in any future small paired experiment; a random seed alone does not guarantee balance.
 
 ## 5. External dependency evidence
 
@@ -533,7 +562,7 @@ Plain files, one folder per session: no shared writer, no locks, atomic rename o
 | Option | Why not |
 |---|---|
 | Headless summary over `transcript.md` | Uncached input (~3× the wake's cost), trimmed tool output, no cache renewal |
-| Claude `claude -p --resume <id> --fork-session` | Different tools, system prompt and git snapshot break the cached prefix, so it rewrites the whole context |
+| Earlier Claude headless fork experiment with a different prompt/tool prefix | Reported cache rewrite when tools, system prompt and Git snapshot differed. This is a historical configuration-specific result; it does not reject the current warm-cache fork procedure above. Exact differences require source/history verification. |
 | Keep-warm pings | Context never shrinks; each hour away still costs ~0.1× context |
 | Inject `/compact` into the open session | No interface in the VS Code extension |
 | Compact inside a local proxy | The model would see a summary the client never shows |
@@ -585,6 +614,21 @@ Running commands retain their native process/session IDs. Wait about 30 seconds 
 
 Programmatic tool counts identify source call sites, not proven executions. The profiler resolves literal calls and simple `ALL_TOOLS.find` lookups using exact names or MCP suffixes; other dynamic calls remain unresolved. Combined output stays with its `exec batch`, and multi-file output is not divided among filenames. Unknown per-tool payload is `null` in JSON. Exact provider usage is unchanged; attribution cannot establish an unexplained cache miss's cause.
 
+For Codex native rollouts with `token_usage_record.response_id`, count incremental
+`usage` once per distinct response ID and reconcile with final `thread_token_usage`,
+legacy cumulative snapshots when present, `token-profiler` and the native exec
+turn total. Cached input is a subset of total input; uncached input is the
+difference. Cumulative snapshots are cross-checks, not additional usage. This
+accounting reconciled the calibration and all ten C/F trials. It counts completed
+responses with recorded usage, not failed or retried inference attempts.
+
+Native exec actions and rollout wrapper calls are distinct. Exact action-to-response
+attribution was unavailable in the tested Codex release; do not infer a join from
+adjacency, timestamps or tool grouping. The earlier exec-only exports contain turn
+totals, not per-response usage. For future authorized trials, retain a private,
+credential-free projection before deleting temporary rollouts. These are validated
+measurement procedures, not a claim that every profiler report exposes each field.
+
 Nested-call attribution has regression coverage in [the profiler tests](token-profiler/test_token_profiler.py); [the measurement guide](token-profiler/README.md) explains the estimates separately from provider-reported totals.
 
 ### agent-feedback
@@ -600,9 +644,27 @@ nothing, names no commands or files unless given `--details`, and
 collect metadata-only events for registered worktrees, which `analyze`,
 `report` and the review-only `propose` patches work from.
 
+For offline analysis of a saved native Codex exec export, use:
+
+```bash
+agent-feedback scan --exec-trace PATH
+```
+
+This mode reconciles completed native action counts separately from wrapper-call
+counts and reports repeated bounded ranges, overlapping displayed search lines,
+whole-file expansions after targeted reads, contained inventories and repeated
+displayed Git state. In the historical 51-session corpus, it accounted for all
+530 completed native actions, including 84 C/E actions where the earlier scanner
+counted 39 tool steps. Findings are observable patterns, not proof of redundant
+work or semantic sufficiency. Legitimate expansions can be flagged and compound
+or concatenated output can hide source provenance. Review material findings
+against the task and ordered native evidence; no corpus-wide precision or recall
+is established. The scan is offline and does not inject findings into the model.
+
 `ai/install.sh` installs the package with `uv tool` and registers this
-dotfiles worktree in both default homes. Other worktrees stay unobserved until
-registered with `agent-feedback-install-hooks`. [The agent-feedback
+dotfiles worktree in both default homes. Other worktrees do not receive the
+opt-in hook collection until registered with `agent-feedback-install-hooks`;
+local transcript and explicit exec-export scans are separate. [The agent-feedback
 guide](agent-feedback/README.md) covers the rules, suggestions, privacy
 defaults, hook installation, storage and limitations.
 
@@ -630,8 +692,8 @@ Except for Ponytail, the installer leaves plugin selections alone. Former work h
 
 ## 10. Hook coexistence
 
-Codex lifecycle hooks have distinct jobs: the retrieval guard observes native requests; idle hooks preserve
-checkpoints; Ponytail carries its optional plugin procedures. The installer
+Codex lifecycle hooks have distinct jobs: the optional retrieval guard observes or blocks covered native requests when enabled; idle hooks preserve
+checkpoints; Ponytail carries its optional plugin procedures. Configuration C disables retrieval-guard registration, not unrelated lifecycle or diagnostic hooks. The installer
 merges managed hooks without replacing unrelated commands in the same group.
 Review new or changed Codex hooks in `/hooks`.
 
@@ -647,7 +709,14 @@ To refresh the policies and skills in both default homes without changing runtim
 
 ### Startup context
 
-The installer turns off the shell sandbox in `~/.codex`. It sets `sandbox_mode = "danger-full-access"`, `default_permissions = ":danger-full-access"` (a built-in Codex CLI 0.167.0 profile) and `approval_policy = "never"`, and it removes the permission profile that earlier installs managed. Commands can therefore write anywhere your user account can, including credential caches such as `~/.aws/cli/cache`, and they run without approval. Other permission profiles and `[sandbox_workspace_write]` settings are left as they are. Installer reruns restore these defaults. Apply the command block under **Compact Codex base instructions**, then start a new session, because a running session keeps the sandbox it started with.
+The following describes the supplied documentation's full-install host defaults,
+not a verified snapshot of the active homes or a recommendation to weaken native
+permissions. Retrieval-only C installation preserves native permissions. The live
+Codex benchmark instead used isolated subscription-authenticated Docker workspaces
+with native workspace-write sandboxing; its results do not validate unrestricted
+host execution. Review permissions separately from retrieval efficiency.
+
+The installer turns off the shell sandbox in `~/.codex`. It sets `sandbox_mode = "danger-full-access"`, `default_permissions = ":danger-full-access"` (a built-in Codex CLI 0.167.0 profile) and `approval_policy = "never"`, and it removes the permission profile that earlier installs managed. Commands can therefore write anywhere your user account can, including credential caches such as `~/.aws/cli/cache`, and they run without approval. Other permission profiles and `[sandbox_workspace_write]` settings are left as they are. Installer reruns restore these defaults. These are broad host permissions, not requirements of retrieval configuration C. The documented permission-specific command is `python3 ai/agent_config.py codex-permissions "$HOME/.codex/config.toml"`; run it only if those permissions are explicitly intended, then start a new session. A running session keeps the sandbox it started with. The base-prompt override is independent of this command.
 
 The default Claude configuration uses `dontAsk` and turns off the Bash sandbox (`sandbox.enabled = false`). Because `dontAsk` denies any tool that is not explicitly allowed, the installer allows `Bash`, `Read`, `WebSearch`, `AskUserQuestion` and the file-editing tools, so every shell command runs unsandboxed without a prompt. `Read` must be allowed explicitly: otherwise reads outside the working directories are denied, and `Edit` and `Write` then refuse to change those files. File tools can also write outside the working directories (`blockWritesOutsideWorkingDirectories = false`). This broad write access carries the same risk as the Codex default. Other `sandbox` keys are left as they are. The installer also adds bare-name `deny` rules for built-in tools that local transcripts show are unused or rare (`CLAUDE_DENIED_TOOLS` in `agent_config.py`). A bare-name rule removes the tool's schema from the prompt, so `/loop`, Workflow scripts and the other listed tools stop working until the rule is removed. `Agent` stays enabled because web pages are fetched through the web-fetch subagent.
 
@@ -664,17 +733,87 @@ The default Claude configuration uses `dontAsk` and turns off the Bash sandbox (
 | Security, trust-boundary validation, accessibility, data-loss protection | Never simplified away |
 | Tool unavailable/broken | Continue with built-ins; correctness never depends on the stack |
 
-## 14. Expected impact
+## 14. Measured impact and limitations
 
-The stack targets different sources of waste: Ponytail limits unnecessary code,
-the retrieval dispatcher limits unnecessary reads, official sources resolve missing
-API contracts, and native selection limits noisy shell output. Don't assume
-their effects are additive. Measure complete correct tasks with actual model
-usage, not retrieved-text estimates.
+The stack targets different sources of waste: Ponytail guides implementation
+scope, the mandatory policy guides retrieval, CLI defaults and native selectors
+bound output, and version-matched sources resolve material API gaps. Their effects
+are not additive. There is no centralized retrieval dispatcher.
+
+### Final retrieval research decision
+
+| Arm | Intervention | Result and disposition |
+|---|---|---|
+| A | Original policy, skill and CLI | Pinned baseline |
+| B | Compact mandatory routing and optional reference; original CLI | 6.93% less total input and 14.57% fewer completed tool calls versus A |
+| C | B plus CLI-owned defaults | 4.19% less total input and 17.22% fewer completed tool calls versus A; recommended configuration, not full acceptance |
+| D | C plus optional R04 Bash pre-hook | Hook process p95 51.42–90.59 ms versus 30 ms target; disabled by default; no comparable live efficiency trial |
+| E | C plus stronger execution-boundary policy | Eight-session pilot: 13.62% less combined input, but behavior input rose 0.77% and unnecessary full-worker reads did not decline; rejected |
+| F | C plus one read-only stopping sentence | Ten-session pilot: 6.62% less read-only input, one fewer response, but inconsistent paired results and 4.72% more overall input; inconclusive, archived |
+
+The A/B/C figures come from the 36 matched comparative sessions (12 per arm),
+excluding pilot and standalone trials. E and F use separate matched pilots against
+C; do not chain their percentages or compare separate periods as matched controls.
+
+| C versus A | Observed result | Acceptance |
+|---|---|---|
+| Total input tokens | 1,583,857 → 1,517,445 (−4.19%) | 20% reduction target missed |
+| Completed native tool calls | 151 → 125 (−17.22%) | 15% reduction target met in sample |
+| Visible retrieval bytes | 89,395 → 48,181 (−46.10%) | Output reduced; not equivalent to model-token savings |
+| Uncached input tokens | 140,785 → 115,333 (−18.08%) | Provider cache state uncontrolled |
+| Completed model calls | 76 → 74 (−2.63%) | Limited reduction |
+| Total CLI process time | 343.82 s → 316.71 s (−7.89%) | Sample aggregate; not an end-to-end deployment SLA |
+| Correctness and required verification | No observed regression after corrected scoring and manual review | Preserved in tested fixtures |
+| Appropriate tool selection and unnecessary reads | Mixed; full-worker reads increased from 3 to 6 | Reliable policy compliance not established |
+
+The mandatory policy fell from 1,025 to 1,000 static `o200k_base` tokens. Default
+long-fixture output fell from 8,349 to 3,827 bytes (54.2%); explicit hybrid replay
+was preserved. The isolated deployment rehearsal reached 50/50 strict checks
+and restored its pre-install 44/50 state on rollback. These are packaging and CLI
+measurements, not evidence of production session savings or current active-home
+state. B produced greater total-input reduction than C in the original sample;
+C is preferred for its deterministic output bounds and demonstrated call savings.
+Neither meets the comprehensive acceptance criteria.
+
+### Enforcement boundaries
+
+| Behavior | Control and limitation |
+|---|---|
+| CLI default lexical mode and snippet budget | Deterministic within smart-read; explicit modes and expansion preserved |
+| No implicit vector indexing | CLI-owned behavior; ordinary lexical cache refresh is allowed |
+| Unauthorized indexing commands | Optional R04 covers recognized static calls only; off in C, not a security boundary |
+| Tool selection, stopping, bounded native reads and evidence reuse | Model-dependent; no guarantee of semantic compliance |
+| Caller tracing and required verification | Policy requirements, evaluated against actual task evidence |
+| Token consumption | Depends on model response count and context as well as retrieval output; smaller output or fewer tool actions alone is insufficient |
+
+The experiments are preliminary, use small synthetic fixtures and uncontrolled
+provider caching, and do not establish live Claude performance. Exact native
+action-to-response attribution and interactive approval/retry counts were not
+available. No further policy revisions or benchmark expansion are recommended
+without a new, evidenced mechanism. Retain the diagnostics and evaluate real
+engineering tasks. See [RETRIEVAL-RESEARCH.md](RETRIEVAL-RESEARCH.md) for the
+historical study and audit details.
 
 ## 15. What to measure
 
-Per task: model input/output tokens; shell output bytes; full-file reads; smart-read searches/outlines; official-documentation lookups and whether they changed decisions; diff LOC; files changed; dependencies added; latency; test pass/fail; reruns caused by missing context.
+Per task, measure correct work and required verification together with efficiency:
+
+| Category | Measures |
+|---|---|
+| Model usage | Total input, cached input, uncached input and output tokens; completed model responses and mean input per response |
+| Native execution | Completed native actions separately from wrapper calls; observed command failures and retries where available |
+| Retrieval | Visible output bytes and lines; source ranges where identifiable; unnecessary full-file reads; smart-read searches/outlines; overlapping searches/ranges and inventories |
+| Execution boundaries | Earliest sufficient evidence, later task discovery, legitimate confirmations and avoidable exploration assessed against the task; not an inferred count of avoidable model responses |
+| External evidence | Official-documentation lookups and whether they resolve a material gap |
+| Change scope | Diff LOC, changed files, dependencies and unrelated changes |
+| Quality | Independent correctness, relevant regression coverage, required check success and order after the final edit |
+| Performance | CLI process latency, end-to-end task time where measured, reruns caused by missing context |
+
+Report unavailable metrics as unknown, not zero. Use matched fixtures and
+permissions for comparisons, inspect task-level variation, distinguish provider
+usage from retrieved-text estimates, and keep cached and uncached metrics separate.
+Do not infer causal action-to-response attribution or treat every post-sufficiency
+confirmation as waste.
 
 Same-thread quota-reset experiment, one row per pause: context just before and after `/compact`; pause duration; first resumed call's total, cached and fresh input; fresh input across the first ten resumed calls; provider-cache warmth. Compare against a similar uncompacted cycle; keep cache reuse distinct from output size.
 
