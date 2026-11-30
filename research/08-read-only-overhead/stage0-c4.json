@@ -1,0 +1,51 @@
+{
+  "fixture": {
+    "commit": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "rebuilt_and_verified": true
+  },
+  "independent_oracle_shape": "fixture unchanged (verify_fixture) + expected names as whole words in the answer",
+  "tasks": {
+    "identifier": {
+      "oracle": "73597ac5d3ed21c46f1b75c297708168bcdc9f10:ai/hooks/benchmark.py TASKS['identifier'] + verify_fixture",
+      "expected": "queueing.py",
+      "true_on_4ccf11e": true,
+      "ready": true
+    },
+    "behavior": {
+      "oracle": "73597ac5d3ed21c46f1b75c297708168bcdc9f10:ai/hooks/benchmark.py TASKS['behavior'] + verify_fixture",
+      "expected": [
+        "worker.py",
+        "retry_backoff"
+      ],
+      "true_on_4ccf11e": true,
+      "ready": true
+    },
+    "alias": {
+      "oracle": "73597ac5d3ed21c46f1b75c297708168bcdc9f10:ai/hooks/benchmark.py TASKS['alias'] (\\bworker.retry_backoff\\b); 6d2941b3be48019f84a200cd51774832fd3d1024 live_pilot.py.patch alias regex (looser) - pick one before Stage 2",
+      "expected": "worker.retry_backoff",
+      "true_on_4ccf11e": true,
+      "r7_manifest_fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+      "ready": true
+    },
+    "ordinary": {
+      "oracle": "6d2941b3be48019f84a200cd51774832fd3d1024 live_pilot.py.patch only (not in TASKS)",
+      "expected": [
+        "$HOME/.config/dotfiles/ai-install.sh",
+        "__codex_answer",
+        "??",
+        "ai/install.sh:6"
+      ],
+      "in_frozen_TASKS": false,
+      "oracle_in_r7_patch": true,
+      "r7_manifest_fixture": "f8389b099d399555a964f140c212cab44ebe2ef4",
+      "true_on_4ccf11e": false,
+      "own_fixture_in_repo": false,
+      "ready": false
+    }
+  },
+  "missing": [
+    "ordinary"
+  ],
+  "stop": true
+}

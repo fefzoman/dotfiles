@@ -1,0 +1,338 @@
+{
+  "stage": "20261130T210057Z",
+  "tokenizer": "tiktoken 0.14.0 o200k_base (local-estimate)",
+  "image": "mcr.microsoft.com/playwright/python:v1.49.1-noble",
+  "prompt_sha256": "9378fa99f0be7b968df135ba7433ec1238d57545ea73ec1784d522a2ef1258d3",
+  "baseline_repeat_diff": {},
+  "arms": {
+    "baseline": {
+      "argv_delta": [],
+      "body_bytes": 58962,
+      "posts": 1,
+      "total_tokens": 12192,
+      "components": {
+        "tool:functions": {
+          "tokens": 13,
+          "sha256": "20c458f12d6ae533"
+        },
+        "tool:functions/exec": {
+          "tokens": 3515,
+          "sha256": "e323a0151762d421"
+        },
+        "tool:functions/wait": {
+          "tokens": 315,
+          "sha256": "c77b58997b78d5f9"
+        },
+        "tool:functions/request_user_input": {
+          "tokens": 287,
+          "sha256": "7c87e1abf8df3981"
+        },
+        "tool:functions/request_user_input_async": {
+          "tokens": 295,
+          "sha256": "0e498212c71f8f72"
+        },
+        "tool:clock": {
+          "tokens": 20,
+          "sha256": "a004b5e53661e0cf"
+        },
+        "tool:clock/sleep": {
+          "tokens": 90,
+          "sha256": "563966da73175a83"
+        },
+        "tool:collaboration": {
+          "tokens": 22,
+          "sha256": "42bdc57a8f2e0705"
+        },
+        "tool:collaboration/followup_task": {
+          "tokens": 132,
+          "sha256": "160de6f651f6528c"
+        },
+        "tool:collaboration/interrupt_agent": {
+          "tokens": 84,
+          "sha256": "18adedc158e08fbc"
+        },
+        "tool:collaboration/list_agents": {
+          "tokens": 75,
+          "sha256": "e4cc142d9417c774"
+        },
+        "tool:collaboration/send_message": {
+          "tokens": 101,
+          "sha256": "52dfd36284beb43e"
+        },
+        "tool:collaboration/spawn_agent": {
+          "tokens": 907,
+          "sha256": "7dbc227e13e347a1"
+        },
+        "tool:collaboration/wait_agent": {
+          "tokens": 135,
+          "sha256": "4e878d9893d00c93"
+        },
+        "base_instructions": {
+          "tokens": 3631,
+          "sha256": "a8567d97e0fb03f1"
+        },
+        "skills_instructions": {
+          "tokens": 527,
+          "sha256": "0daf34b6fcf85ccf"
+        },
+        "permissions instructions": {
+          "tokens": 64,
+          "sha256": "29dad5ed6993c5e7"
+        },
+        "collaboration_mode": {
+          "tokens": 179,
+          "sha256": "bec8e7b5358a20b4"
+        },
+        "multi_agent_role": {
+          "tokens": 530,
+          "sha256": "3edd51083129388f"
+        },
+        "multi_agent_mode": {
+          "tokens": 52,
+          "sha256": "6ded806e3cdbb355"
+        },
+        "agents_md": {
+          "tokens": 1035,
+          "sha256": "545af6ccac1fc510"
+        },
+        "environment_context": {
+          "tokens": 107,
+          "sha256": "0a269496b30f48a4"
+        },
+        "user_text": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "request_params": {
+          "tokens": 58,
+          "sha256": "9aba7cc1d91a7970"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "baseline-repeat": {
+      "argv_delta": [],
+      "body_bytes": 58962,
+      "posts": 1,
+      "total_tokens": 12192,
+      "components": {
+        "tool:functions": {
+          "tokens": 13,
+          "sha256": "20c458f12d6ae533"
+        },
+        "tool:functions/exec": {
+          "tokens": 3515,
+          "sha256": "e323a0151762d421"
+        },
+        "tool:functions/wait": {
+          "tokens": 315,
+          "sha256": "c77b58997b78d5f9"
+        },
+        "tool:functions/request_user_input": {
+          "tokens": 287,
+          "sha256": "7c87e1abf8df3981"
+        },
+        "tool:functions/request_user_input_async": {
+          "tokens": 295,
+          "sha256": "0e498212c71f8f72"
+        },
+        "tool:clock": {
+          "tokens": 20,
+          "sha256": "a004b5e53661e0cf"
+        },
+        "tool:clock/sleep": {
+          "tokens": 90,
+          "sha256": "563966da73175a83"
+        },
+        "tool:collaboration": {
+          "tokens": 22,
+          "sha256": "42bdc57a8f2e0705"
+        },
+        "tool:collaboration/followup_task": {
+          "tokens": 132,
+          "sha256": "160de6f651f6528c"
+        },
+        "tool:collaboration/interrupt_agent": {
+          "tokens": 84,
+          "sha256": "18adedc158e08fbc"
+        },
+        "tool:collaboration/list_agents": {
+          "tokens": 75,
+          "sha256": "e4cc142d9417c774"
+        },
+        "tool:collaboration/send_message": {
+          "tokens": 101,
+          "sha256": "52dfd36284beb43e"
+        },
+        "tool:collaboration/spawn_agent": {
+          "tokens": 907,
+          "sha256": "7dbc227e13e347a1"
+        },
+        "tool:collaboration/wait_agent": {
+          "tokens": 135,
+          "sha256": "4e878d9893d00c93"
+        },
+        "base_instructions": {
+          "tokens": 3631,
+          "sha256": "a8567d97e0fb03f1"
+        },
+        "skills_instructions": {
+          "tokens": 527,
+          "sha256": "0daf34b6fcf85ccf"
+        },
+        "permissions instructions": {
+          "tokens": 64,
+          "sha256": "29dad5ed6993c5e7"
+        },
+        "collaboration_mode": {
+          "tokens": 179,
+          "sha256": "bec8e7b5358a20b4"
+        },
+        "multi_agent_role": {
+          "tokens": 530,
+          "sha256": "3edd51083129388f"
+        },
+        "multi_agent_mode": {
+          "tokens": 52,
+          "sha256": "6ded806e3cdbb355"
+        },
+        "agents_md": {
+          "tokens": 1035,
+          "sha256": "545af6ccac1fc510"
+        },
+        "environment_context": {
+          "tokens": 107,
+          "sha256": "0a269496b30f48a4"
+        },
+        "user_text": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "request_params": {
+          "tokens": 58,
+          "sha256": "9aba7cc1d91a7970"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "B": {
+      "argv_delta": [
+        "-c",
+        "agents.enabled=false",
+        "--disable",
+        "goals",
+        "--disable",
+        "apps"
+      ],
+      "body_bytes": 46632,
+      "posts": 1,
+      "total_tokens": 9490,
+      "components": {
+        "tool:functions": {
+          "tokens": 13,
+          "sha256": "20c458f12d6ae533"
+        },
+        "tool:functions/exec": {
+          "tokens": 2851,
+          "sha256": "80bd5a2c5fa5f5e9"
+        },
+        "tool:functions/wait": {
+          "tokens": 315,
+          "sha256": "c77b58997b78d5f9"
+        },
+        "tool:functions/request_user_input": {
+          "tokens": 287,
+          "sha256": "7c87e1abf8df3981"
+        },
+        "tool:functions/request_user_input_async": {
+          "tokens": 295,
+          "sha256": "0e498212c71f8f72"
+        },
+        "tool:clock": {
+          "tokens": 20,
+          "sha256": "a004b5e53661e0cf"
+        },
+        "tool:clock/sleep": {
+          "tokens": 90,
+          "sha256": "563966da73175a83"
+        },
+        "base_instructions": {
+          "tokens": 3631,
+          "sha256": "a8567d97e0fb03f1"
+        },
+        "skills_instructions": {
+          "tokens": 527,
+          "sha256": "0daf34b6fcf85ccf"
+        },
+        "permissions instructions": {
+          "tokens": 64,
+          "sha256": "29dad5ed6993c5e7"
+        },
+        "collaboration_mode": {
+          "tokens": 179,
+          "sha256": "bec8e7b5358a20b4"
+        },
+        "agents_md": {
+          "tokens": 1035,
+          "sha256": "545af6ccac1fc510"
+        },
+        "environment_context": {
+          "tokens": 107,
+          "sha256": "0a269496b30f48a4"
+        },
+        "user_text": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "request_params": {
+          "tokens": 58,
+          "sha256": "9aba7cc1d91a7970"
+        }
+      },
+      "delta_tokens": -2702,
+      "removed": {
+        "tool:collaboration/followup_task": 132,
+        "multi_agent_role": 530,
+        "tool:collaboration/send_message": 101,
+        "tool:collaboration/list_agents": 75,
+        "tool:collaboration/wait_agent": 135,
+        "tool:collaboration/spawn_agent": 907,
+        "tool:collaboration/interrupt_agent": 84,
+        "tool:collaboration": 22,
+        "multi_agent_mode": 52
+      },
+      "added": {},
+      "changed": {
+        "tool:functions/exec": -664
+      }
+    }
+  },
+  "c3": {
+    "diff_excluding_time_drift": {
+      "removed tool:collaboration/followup_task": 132,
+      "removed multi_agent_role": 530,
+      "removed tool:collaboration/send_message": 101,
+      "removed tool:collaboration/list_agents": 75,
+      "removed tool:collaboration/wait_agent": 135,
+      "removed tool:collaboration/spawn_agent": 907,
+      "removed tool:collaboration/interrupt_agent": 84,
+      "removed tool:collaboration": 22,
+      "removed multi_agent_mode": 52,
+      "changed tool:functions/exec": -664
+    },
+    "unexpected_components": [],
+    "S_B_local": 2702,
+    "apps_share_local": 0,
+    "time_drift_components": [
+      "environment_context"
+    ],
+    "stop": false,
+    "limitation": "custom-provider path; apps and catalog-driven tool mode for gpt-6-sol may differ on the ChatGPT backend"
+  }
+}

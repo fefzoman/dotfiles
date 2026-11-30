@@ -1,0 +1,82 @@
+{
+  "source": "private Phase 3 records (provider usage; times from run-file metadata)",
+  "stage": "20261130T144353Z",
+  "calls": [
+    {
+      "order": 1,
+      "arm": "baseline",
+      "start_utc": "14:43:54",
+      "duration_s": 9.7,
+      "gap_since_previous_s": null,
+      "first_response_input": 17375,
+      "first_response_cached": 13952,
+      "first_response_uncached": 3423,
+      "cached_share": 0.803
+    },
+    {
+      "order": 2,
+      "arm": "candidate",
+      "start_utc": "14:44:04",
+      "duration_s": 11.0,
+      "gap_since_previous_s": 0.4,
+      "first_response_input": 15034,
+      "first_response_cached": 0,
+      "first_response_uncached": 15034,
+      "cached_share": 0.0
+    },
+    {
+      "order": 3,
+      "arm": "candidate-plus",
+      "start_utc": "14:44:15",
+      "duration_s": 7.7,
+      "gap_since_previous_s": 0.4,
+      "first_response_input": 11613,
+      "first_response_cached": 0,
+      "first_response_uncached": 11613,
+      "cached_share": 0.0
+    },
+    {
+      "order": 4,
+      "arm": "candidate-plus",
+      "start_utc": "14:44:23",
+      "duration_s": 7.3,
+      "gap_since_previous_s": 0.4,
+      "first_response_input": 11611,
+      "first_response_cached": 0,
+      "first_response_uncached": 11611,
+      "cached_share": 0.0
+    },
+    {
+      "order": 5,
+      "arm": "candidate",
+      "start_utc": "14:44:31",
+      "duration_s": 8.6,
+      "gap_since_previous_s": 0.4,
+      "first_response_input": 15035,
+      "first_response_cached": 0,
+      "first_response_uncached": 15035,
+      "cached_share": 0.0
+    },
+    {
+      "order": 6,
+      "arm": "baseline",
+      "start_utc": "14:44:40",
+      "duration_s": 9.5,
+      "gap_since_previous_s": 0.3,
+      "first_response_input": 17376,
+      "first_response_cached": 13952,
+      "first_response_uncached": 3424,
+      "cached_share": 0.8029
+    }
+  ],
+  "outcome": "Cold",
+  "toggled_second_repeats_cached": [
+    0,
+    0
+  ],
+  "baseline_cached_across_sessions": [
+    13952,
+    13952
+  ],
+  "default_prefix_warm_across_sessions": true
+}

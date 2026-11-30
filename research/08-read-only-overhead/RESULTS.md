@@ -95,6 +95,32 @@ rollouts, so this is not observable on this host.
 | Observability | Transcripts record only total usage; the system context isn't recorded | Container monotonic clock | perf_counter | Enums only |
 | Verdict | NOT WORTH THE COMPLEXITY (measured controls) | NOT WORTH THE COMPLEXITY | NOT WORTH THE COMPLEXITY | INSUFFICIENT EVIDENCE |
 
+## L1 pilot, Stage 0 (proposal Revision 2; no model calls)
+
+C1 (production prevalence) wasn't run; it needs the other computer.
+
+| Check | Result | Outcome |
+|---|---|---|
+| C2 cache sequence ([stage0-c2.json](stage0-c2.json)) | Every toggled first response had 0 cached tokens, including an identical repeat 0.4 s later. Baseline had 13,952 cached (80%) in both of its sessions (`provider`) | **Cold, so the proposal stops** |
+| C3 `??` offline A/B ([stage0-c3-inventory.json](stage0-c3-inventory.json)) | A totals 12,192, B 9,490, so `S_B,local` = 2,702 (`local-estimate`). The diff holds only multi-agent tools and guidance (2,038) and goals text (664). Apps measured 0 through the custom provider | Passes |
+| C4 oracles ([stage0-c4.json](stage0-c4.json)) | Identifier, behavior and alias have frozen oracles at `73597ac` that are true on rebuilt `4ccf11e`. `ordinary`'s only oracle (Research 7's patch) targets fixture `f8389b0`, which isn't in this repo. Alias has two frozen oracles to choose between | **`ordinary` missing, so the proposal stops** |
+
+**Verdict for L1 in `??` scope: NOT WORTH THE COMPLEXITY (cold prefix), per
+proposal §9.** No inference was spent.
+
+**The cache finding:** the default Codex prefix is served warm across
+sessions, even on this login's first call. A toggled prefix got no
+cross-session hits at all, even when repeated immediately. On every new
+session, B's first response therefore carries about 11.6k more uncached
+input than A's.
+
+**What would reopen it:**
+
+- a written decision, made before Stage 1, that accepts the uncached
+  increase (proposal §4 C2);
+- **and** either an oracle for `ordinary` on `4ccf11e`, or a predeclared
+  task set with oracles, decided before approval.
+
 ## Instrumentation findings (separate from engineering results)
 
 - **The analytics wait affects benchmark timing.** Any pinned-Codex harness
