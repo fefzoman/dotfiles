@@ -312,9 +312,10 @@ profile from a backup if it has newer unrelated edits.
 
 ### Retrieval benchmarks
 
-The [research closeout](RETRIEVAL-RESEARCH.md) keeps A–F, frozen Strict M3
-and the bound validation separate. This runbook documents the retained
-non-Strict harness, not permission to start sessions. The iteration is closed.
+Use these retained credential-free checks to verify the benchmark harness.
+They do not start model sessions. The [research closeout](RETRIEVAL-RESEARCH.md)
+keeps the A–F comparisons, Strict milestones and four follow-up experiments
+separate. The research cycle is closed.
 
 ```bash
 python ai/hooks/benchmark.py
@@ -330,101 +331,14 @@ query without vectors, and separately measures implicit lexical clipping and
 hook startup. Neither replay nor the loopback native checks run a model.
 See [the final retrieval research report](RETRIEVAL-RESEARCH.md) for measurements and gates.
 
-#### Archived containerized Codex A/B/C pilot
-
-These commands document the historical procedure. They are not routine
-checks or authorization to build an image, create a login, or run a batch.
-
-Build from a separate checkout so untracked files stay out of the build
-context and the pinned baseline remains available. The ARM64 image uses the
-Linux release of Codex 0.172.0 and does not install anything into the host
-agent profiles. If the pinned Codex archive is not already available, obtain
-it with `npm pack
-@openai/codex@0.172.0-linux-arm64 --pack-destination "$stage"` instead of the
-`cp` below.
-
-```bash
-stage=$(mktemp -d /tmp/codex-retrieval-build.XXXXXX)
-git clone --no-local --no-tags --single-branch . "$stage/repo"
-git -C "$stage/repo" cat-file -e 'e384ecc21cfa82babe0773d4302992799e6032f5^{commit}'
-git -C "$stage/repo" remote remove origin
-cp codex-npm-linux-arm64-0.172.0.tgz "$stage/"
-docker build -f ai/hooks/benchmark.Dockerfile -t codex-retrieval-benchmark:0.172.0 "$stage"
-docker run --rm codex-retrieval-benchmark:0.172.0 codex --version
-docker run --rm codex-retrieval-benchmark:0.172.0 codex sandbox -P :workspace -C /home/benchmark -- /bin/true
-```
-
-Stop if the sandbox check fails. Some Docker runtimes do not allow the nested
-user namespace required by the native Linux sandbox (Bubblewrap). Do not use
-elevated containers, disable the native Codex sandbox, or relax native approval
-settings to get a trial to run. The historical disposable ARM64 studies used a
-separately authorized exception to Docker's outer syscall filter because it
-blocked Bubblewrap; native workspace-write behavior was checked. The example
-above does not reproduce that exception automatically. If it fails, stop and
-review the environment rather than weakening isolation silently. Once the sandbox works, use [Codex device login](https://developers.openai.com/codex/auth#login-on-headless-devices)
-with the existing ChatGPT subscription. Enable device login in the account or
-workspace security settings if required, and complete the one-time prompt in
-your browser. Do not paste the code or the login cache into chat or results.
-
-```bash
-auth_volume=codex-retrieval-auth
-docker volume create "$auth_volume"
-docker run --rm -it --mount "type=volume,source=$auth_volume,target=/home/benchmark/.codex" \
-  codex-retrieval-benchmark:0.172.0 codex -c 'forced_login_method="chatgpt"' \
-  -c 'cli_auth_credentials_store="file"' login --device-auth
-```
-
-The batch uses that isolated login cache, not the host home or API keys. It
-copies the cache into private, disposable per-arm profiles and verifies
-ChatGPT sign-in before running `codex exec --json --sandbox workspace-write`.
-The historical A/B/C runner exported JSONL results, native events and fixture diffs; the later C/F study retained sanitized allowlisted per-response usage and native action projections before teardown. Keep workspaces, credentials and full rollouts private in the disposable container. Review the actual runner export path before use; avoid retaining unnecessary raw source or credentials. The seed chooses the trial order and the session limit
-caps attempts. A native failure or timeout stops the Codex batch.
-
-```bash
-results=$(mktemp -d /tmp/codex-retrieval-results.XXXXXX)
-docker run --rm --init \
-  --mount "type=volume,source=$auth_volume,target=/home/benchmark/.codex,readonly" \
-  --mount "type=bind,source=$results,target=/results" \
-  codex-retrieval-benchmark:0.172.0 bash -ec '
-    python -B ai/hooks/benchmark.py --prepare /home/benchmark/trials --agent codex --arm A --arm B --arm C >&2
-    exec python -B ai/hooks/benchmark.py --live /home/benchmark/trials --agent codex \
-      --allow-model-calls --chatgpt-auth-home /home/benchmark/.codex --results /results/pilot \
-      --model gpt-6.2-sol --effort high --seed 20261129 \
-      --arm A --arm B --arm C --task behavior --repeats 1 --max-sessions 3
-  ' > "$results/pilot.jsonl" 2> "$results/pilot.stderr"
-```
-
-The three-session pilot was a historical live smoke, not a routine check.
-The original comparison repeated `behavior`, `syntax`, `shared` and
-`verification` across A/B/C three times each (`--max-sessions 36`). Model,
-effort, seed and permissions are part of those archived procedures. Do not
-start another batch or prepare a login as part of this closeout.
-
-#### Archived policy variants
-
-E was rejected; its policy is archived in Git at `6ddc478`.
-F was inconclusive; its one-sentence diff and disposable launch procedure
-are archived with the evidence. Neither is a selectable benchmark arm.
-The optional `syntax-ambiguous` and `alias-ambiguous` tasks add decoys;
-the original tasks keep their fixtures.
-
-#### Archived Claude runner interface
-
-The historical harness exposes a separate Claude path with a native batch
-ceiling. This documents its interface, not a completed comparison or a
-Strict implementation for Claude:
-
-```bash
-python ai/hooks/benchmark.py --prepare /absolute/new-claude-trial --agent claude
-python ai/hooks/benchmark.py --live /absolute/new-claude-trial --agent claude --allow-model-calls --max-budget-usd APPROVED_AMOUNT --model PINNED_MODEL --effort PINNED_EFFORT --seed 20261129 --repeats 1 --task behavior --max-sessions 4 > /absolute/new-claude-trial/results.jsonl
-```
-
-Claude's batch budget is divided into native per-session limits. Verify that
-both the budget and attempt limit match the authorization. Claude uses at
-most 18 turns per session; each native process is allowed 180 seconds. Use an
-isolated account or provider project as needed to enforce the spend cap. Run
-from a clean terminal, not inside another agent session. Do not grant trust or
-change native permissions just to complete a benchmark.
+Historical live procedures are archived in Git
+(`git show 6c0b004:ai/TOOLCHAIN.md`) and the research archive, not part of
+routine operation. For the pinned Codex container, synthetic
+credential-denial checks and scoped seccomp provenance, see the
+[benchmark-only isolation record](RETRIEVAL-RESEARCH.md#benchmark-only-credential-isolation).
+Do not apply those settings to everyday profiles.
+The optional `syntax-ambiguous` and `alias-ambiguous` tasks add decoys; the
+original tasks keep their fixtures.
 
 #### Scoring
 
@@ -749,13 +663,12 @@ the 15% tool-call target, missed the 20% input-token target, and did not
 establish policy compliance. E was rejected; F was inconclusive. Neither
 belongs in an active profile.
 
-M0 passed in the pinned environment; M1–M2 were implemented and
-mechanically verified. The M3 native calibration passed, but the matched
-M3 acceptance failed. The later two-session contract-bound structural
-validation passed without reversing that decision. **M4 remains blocked
-and Strict deployment is not approved.** The experimental implementation is
-archived in Git history. The [research closeout](RETRIEVAL-RESEARCH.md#strict-milestones-and-measured-results)
-retains the measurements, acceptance matrix and deferred work.
+Launch Evidence failed its matched efficiency gates. Bounded discovery,
+Python dependency evidence and evidence serialization stopped at their
+offline gates. None is part of C. Strict editing and verification enforcement
+was not established; M4 remains blocked and Strict deployment was not approved.
+The [research closeout](RETRIEVAL-RESEARCH.md#follow-up-optimization-experiments)
+records the decisions, archived commits and measurements.
 
 ### Enforcement boundaries
 

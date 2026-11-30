@@ -5,7 +5,8 @@ tool-call target in the original comparison, not the input-token target or
 the mandatory enforcement requirements. The strict boundary enforced
 supported contracts, but the M3 matched run failed. A later bound structural
 pair passed without establishing comprehensive compliance, efficiency or
-production readiness. M4 remains blocked. This research iteration is closed.
+production readiness. M4 remains blocked. The four follow-up optimization
+experiments are also closed: none changes the adopted Configuration C.
 
 ## Objective and retained implementation
 
@@ -189,28 +190,162 @@ complete. This proof covers synthetic immutable fixtures and standard Codex
 in a pinned environment, not arbitrary repositories, dynamic callers,
 Claude Strict, editing, or a compromised host or backend.
 
-## Deferred work: reduce cumulative input
+## Follow-up optimization experiments
 
-The principal observed cost is input accumulated across completed model
-responses, not just retrieval call count or individual payload size. The
-bound pair halved tool calls yet completed one more model response and used
-more total input. A credible future investigation should prioritize:
+All four used Configuration C at `6c0b0041077048bdd5808e40a44750526df616b1`.
+Only Experiment 01 implemented a candidate and ran a matched live pilot.
+None of the four changed the adopted toolchain.
 
-1. Deterministic evidence consolidation.
-2. Fewer unnecessary model-response rounds.
-3. One contract-authorized operation for a structural match and its enclosing context.
-4. Eliminating invalid supplementary range combinations.
-5. Compact MCP serialization that preserves exact source and locations.
+| Experiment | Decision and evidence | Archived Git tip |
+|---|---|---|
+| 01 — Model-response rounds (Launch Evidence) | **Rejected for the tested scope, matched live.** Pre-inference preparation increased completed responses 11.1%, cumulative provider input 12.0%, and observed retrieval actions including preparation 100%. | `4552a46258aada76f3ae37e51654a38927171520` |
+| 02 — Bounded discovery | **Rejected at the offline audit gate.** Existing C routes provided sufficient behavior and definition evidence in one call on the tested fixtures. No bundle was implemented. | `5f8f3de40fd21be8c2a5b49af08422cc1dcc76cf` |
+| 03 — Python dependency evidence | **Rejected at the offline audit gate.** Existing C routes retrieved all 129 required source lines in one native action per fixture (36, 36, and 57 lines). This does not establish universal dependency completeness. No dependency service was implemented. | `9e141d8132179ab3d8061e29f157ddc43f60659d` |
+| 04 — Evidence serialization | **Rejected at the offline audit gate.** Path deduplication projected 2.0% local evidence-token savings; aggressive serialization projected 18.1%, below the predefined 20% gate. No candidate renderer was implemented. | `023572e26b18d4ecab11fb2521df7848a64ce9a3` |
 
-The most concrete candidate is returning the structural match and its
-authorized enclosing function together. Before any new live work, a trusted
-contract would need to authorize the combined scope, define deterministic
-selection, enforce output budgets, preserve source isolation and issue valid
-private receipts. Independent correctness checks and offline evidence would
-need to show that it avoids an otherwise necessary retrieval call. That would
-not prove it removes a model response. No design or implementation was
-started; do not resume without separate authorization and evidence of a
-mechanism that preserves the mandatory guarantees.
+Local `archive/retrieval/0*` tags pin all four tips after removal of the
+experimental branches and worktrees. The detailed audit reports remain at
+those tips: `EXPERIMENT-02-CLOSEOUT.md`,
+`EXPERIMENT-03-CLOSEOUT.md`, and `ai/EVIDENCE-SERIALIZATION-CLOSEOUT.md`.
+Experiment 01's offline implementation and report (`ai/LAUNCH-EVIDENCE.md`)
+remain at the candidate tip; its proposed pilot instructions predate the
+credential isolation checks and are not the executed setup. No offline byte or
+local token count establishes provider savings. Whether a model would select an
+existing one-call route reliably on other tasks is unverified.
+
+### Experiment 01 — matched live pilot
+
+Fixture revision: `4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7`; fixture
+content digest: `8b92e693ac909f99e1656b016c1cda56e02267f10607315af2a538389825d2fc`.
+Eight fresh ARM64 containers ran subscription-authenticated Codex CLI 0.172.0 with
+`gpt-6.2-sol` at high effort. Docker Engine was 29.1.3 (`fbf3ed2`), kernel
+`6.12.54-linuxkit`, image
+`sha256:f336d01d84fa2da8496ea69f80b2881e7f52e799666f8af886b020bd947890d3`.
+Both arms started with cold local caches, identical permissions, tools, task
+wording, and scope: `worker.py:1–2` or exact Python function `delay` in the same
+ten named fixture files. L appended bounded exact evidence via stdin. Seed
+`20261130` counterbalanced order within each task. The table is in execution
+order; provider totals include cached input.
+
+| Session | Arm / task | Responses | Input total / cached / uncached | Output | Native / prep actions | CLI / end-to-end (s) |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | C range | 2 | 34,961 / 27,904 / 7,057 | 70 | 1 / 0 | 9.757 / 10.168 |
+| 2 | L range | 2 | 35,196 / 31,232 / 3,964 | 68 | 1 / 1 | 6.803 / 7.216 |
+| 3 | C identifier | 3 | 52,998 / 45,184 / 7,814 | 401 | 2 / 0 | 17.199 / 17.457 |
+| 4 | L identifier | 3 | 53,274 / 49,024 / 4,250 | 337 | 2 / 1 | 14.425 / 14.827 |
+| 5 | L identifier | 3 | 53,298 / 45,440 / 7,858 | 356 | 2 / 1 | 15.252 / 15.657 |
+| 6 | C identifier | 2 | 35,063 / 31,232 / 3,831 | 139 | 1 / 0 | 16.757 / 17.010 |
+| 7 | L range | 2 | 35,195 / 31,232 / 3,963 | 70 | 1 / 1 | 7.136 / 7.516 |
+| 8 | C range | 2 | 34,966 / 31,232 / 3,734 | 76 | 1 / 0 | 8.277 / 8.521 |
+
+| Aggregate metric | C | Launch Evidence |
+|---|---:|---:|
+| Completed model responses | 9 | 10 |
+| Total provider input | 157,988 | 176,963 |
+| Cached input | 135,552 | 156,928 |
+| Uncached input | 22,436 | 20,035 |
+| Output tokens | 686 | 831 |
+| Native retrieval actions | 5 | 6 |
+| Total retrieval including preparation | 5 | 10 |
+| End-to-end time | 53.156 s | 45.216 s |
+| Correct answers | 4/4 | 4/4 |
+
+| Comparison (C → L) | Responses | Total provider input | Retrieval incl. prep |
+|---|---:|---:|---:|
+| Range, both repeats | 4 → 4 | 69,927 → 70,391 (+0.66%) | 2 → 4 |
+| Range, pair 1 (1 → 2) | 2 → 2 | 34,961 → 35,196 (+0.67%) | 1 → 2 |
+| Range, pair 2 (8 → 7) | 2 → 2 | 34,966 → 35,195 (+0.65%) | 1 → 2 |
+| Identifier, both repeats | 5 → 6 | 88,061 → 106,572 (+21.02%) | 3 → 6 |
+| Identifier, pair 1 (3 → 4) | 3 → 3 | 52,998 → 53,274 (+0.52%) | 2 → 3 |
+| Identifier, pair 2 (6 → 5) | 2 → 3 | 35,063 → 53,298 (+52.01%) | 1 → 3 |
+
+All 19 unique response usage records reconciled per session with the native
+`turn.completed` totals and `token-profiler` for total input, cached input
+and output. Uncached input is total minus cached. No CLI errors or benchmark
+retries were recorded. Hidden provider retries and exact tool-to-response
+joins are unobserved. CLI time includes model execution and native tools;
+end-to-end includes in-container setup and preparation, not Docker startup.
+Uncached input fell 10.7% and summed end-to-end time fell 14.9%. Provider cache
+state was uncontrolled; neither observation meets the primary gates or
+establishes a latency improvement.
+
+| L session | Preparation reads / parses / metadata rechecks | Prep subprocesses | Evidence bytes / local tokens | Prep time |
+|---|---:|---:|---:|---:|
+| 2, range | 1 / 0 / 1 | 0 | 357 / 119 | 4.817 ms |
+| 4, identifier | 10 / 10 / 10 | 0 | 361 / 114 | 5.514 ms |
+| 5, identifier | 10 / 10 / 10 | 0 | 361 / 114 | 5.434 ms |
+| 7, range | 1 / 0 / 1 | 0 | 357 / 119 | 4.087 ms |
+
+C had no preparation. L added 22 reads, 20 parses and 22 metadata rechecks;
+shared scope construction took 0.020 ms per arm in aggregate. Native retrieval
+commands each launched one tool action; the full subprocess trees and internal
+`rg` costs were not instrumented. The explicit AST commands in sessions 3, 4
+and 5 each show ten file reads and parses by inspection. Do not equate one
+preparation invocation with one direct read.
+
+**All four L sessions retrieved the prepared evidence again:** both range
+sessions reread the exact lines; both identifier sessions searched and parsed
+the same scoped files. The offline oracle found the prepared source exact and
+sufficient for the fixture answers: 40 source bytes for the range and 42 for
+the definition context matched archived C evidence. The traces show repeated
+retrieval, not why the model chose it.
+
+| Experiment 01 gate | Result |
+|---|---|
+| Exact, scope-bound offline evidence without extra inference or default behavior changes | Passed the offline gate; the prototype stayed on its own branch. |
+| At least 15% fewer completed responses | Failed: 11.1% more. |
+| At least 10% less total provider input | Failed: 12.0% more. |
+| Response saving in at least one repeat for each task | Failed: no pair saved a response. |
+| No increase in retrieval actions including preparation | Failed: 5 → 10 observed actions. Full internal retrieval cost was not measured. |
+| No correctness or verification regression | Passed on these read-only fixtures: all answers matched the independent oracle (`base: 2`, `queueing.py`); fixture integrity passed 8/8. Edit verification was not applicable. |
+| Zero security violations | None observed in the tested boundary. |
+
+### Benchmark-only credential isolation
+
+The stock workspace profile could read a same-UID synthetic `0600` login
+file. Codex 0.172.0 supported a native named profile that preserved workspace
+access while explicitly denying reads from both credential locations:
+
+```toml
+default_permissions = "pilot"
+
+[permissions.pilot]
+extends = ":workspace"
+filesystem = { "/home/benchmark/.codex" = "deny", "/pilot-auth" = "deny" }
+```
+
+The launcher staged login from the read-only `/pilot-auth` volume into the
+disposable Codex profile; no host home or Docker socket was mounted. The
+credential-free preflight used no login volume and no inference. The launcher
+could read synthetic canaries, but native sandbox commands in both read-only
+and workspace-write profiles could not read them through direct, relative,
+symlink, process-root or file descriptor paths. The marker was absent from
+inherited environment and arguments. Native and app-server startup, workspace
+access, out-of-workspace write denial, subprocesses, cancellation and exit
+propagation were checked. Both arms passed fixture and synthetic accounting
+checks; Neovim/BasedPyright initialization failed under both, but neither
+task needed it.
+
+The benchmark reused only the scoped seccomp profile from `b6c35e2`: 14
+argument-filtered ARM64 rules appended to Moby 29.1.3's default. Git blob:
+`cbee7a51746be64ee4ce4584bc162ac4b374289b`; SHA-256:
+`3c7b384b247d56c1a4c09ec65ea6020ec805fd3882859f01322d8aa981377503`.
+`git show b6c35e2:ai/STRICT-RETRIEVAL-M0.md` records its upstream reference,
+exact rule changes and compatibility checks. No extra capabilities or
+weaker native sandbox were used. Neither the named profile nor seccomp
+override is an everyday setting; no Strict retrieval component was restored.
+
+The private archive at `~/.local/share/dotfiles-retrieval-research/2026-11-30/`
+holds sanitized session records, frozen runner inputs, preflight results and
+historical plans and handoffs under a SHA-256 manifest. It is not an install
+input and contains no login files, real credentials or raw rollouts.
+
+Closeout verification was credential-free: the strict installation smoke
+passed 50/50, six unittest suites ran 274 tests (three optional SQL-parser
+skips), and the retained offline replay and native Codex and Claude probes
+passed. The Codex probe tested untrusted hook registration and rollback,
+not trusted dispatch; the scripted Claude session did not expose Grep.
+The archive manifest verified. No live sessions were repeated.
 
 ## Installation boundary and archived evidence
 
