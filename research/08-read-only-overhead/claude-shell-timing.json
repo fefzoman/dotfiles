@@ -1,0 +1,73 @@
+{
+  "clock": "timing (perf_counter around subprocess.run, ms)",
+  "shell": "bash",
+  "shell_version": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin25.6.0)",
+  "warmup_runs_discarded_per_mode": 1,
+  "modes": {
+    "non_login": {
+      "n": 30,
+      "median_ms": 10.95,
+      "p90_ms": 21.13
+    },
+    "login": {
+      "n": 30,
+      "median_ms": 20.68,
+      "p90_ms": 20.99
+    },
+    "claude_call": {
+      "n": 30,
+      "median_ms": 20.81,
+      "p90_ms": 21.07
+    }
+  },
+  "login_minus_non_login_ms": 9.73,
+  "claude_call_minus_non_login_ms": 9.86,
+  "resolution": {
+    "smart-read": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "claude_call"
+      ],
+      "same_path_everywhere": true
+    },
+    "rg": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "claude_call"
+      ],
+      "same_path_everywhere": true
+    },
+    "ast-grep": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "claude_call"
+      ],
+      "same_path_everywhere": true
+    },
+    "nvim": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "claude_call"
+      ],
+      "same_path_everywhere": true
+    },
+    "token-profiler": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "claude_call"
+      ],
+      "same_path_everywhere": true
+    }
+  },
+  "rule": {
+    "threshold_ms": 100,
+    "per_call_path": "claude_call",
+    "proceeds": false,
+    "login_cost_applies": "once per session (snapshot creation), see C4"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "source": "token-profiler claude (repository copy) + transcript permissionMode/entrypoint enums",
+  "sessions": 171,
+  "by_initial_mode_and_entrypoint": {
+    "auto | claude-vscode": {
+      "sessions": 7,
+      "responses_median": 125,
+      "input_per_response_median": 130691,
+      "share_of_total_input": 0.112
+    },
+    "auto | cli": {
+      "sessions": 18,
+      "responses_median": 42.0,
+      "input_per_response_median": 57747,
+      "share_of_total_input": 0.3095
+    },
+    "bypassPermissions | cli": {
+      "sessions": 113,
+      "responses_median": 35,
+      "input_per_response_median": 50180,
+      "share_of_total_input": 0.5366
+    },
+    "default | sdk-cli": {
+      "sessions": 1,
+      "responses_median": 1,
+      "input_per_response_median": 18466,
+      "share_of_total_input": 0.0
+    },
+    "dontAsk | cli": {
+      "sessions": 27,
+      "responses_median": 18,
+      "input_per_response_median": 43148,
+      "share_of_total_input": 0.0417
+    },
+    "dontAsk | sdk-cli": {
+      "sessions": 2,
+      "responses_median": 1.0,
+      "input_per_response_median": 17253,
+      "share_of_total_input": 0.0
+    },
+    "unrecorded | cli": {
+      "sessions": 1,
+      "responses_median": 5,
+      "input_per_response_median": 29888,
+      "share_of_total_input": 0.0001
+    },
+    "unrecorded | sdk-cli": {
+      "sessions": 2,
+      "responses_median": 1.0,
+      "input_per_response_median": 20704,
+      "share_of_total_input": 0.0
+    }
+  },
+  "initial_modes": {
+    "bypassPermissions": 113,
+    "auto": 25,
+    "dontAsk": 29,
+    "unrecorded": 3,
+    "default": 1
+  },
+  "read_only_candidates": {
+    "plan_mode_start": null,
+    "allowed_tool_restrictions": "not observable (not recorded in transcripts)",
+    "dedicated_read_only_helper": "none exists for Claude (no ?? equivalent)"
+  }
+}
