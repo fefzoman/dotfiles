@@ -6,7 +6,8 @@ the mandatory enforcement requirements. The strict boundary enforced
 supported contracts, but the M3 matched run failed. A later bound structural
 pair passed without establishing comprehensive compliance, efficiency or
 production readiness. M4 remains blocked. The four follow-up optimization
-experiments are also closed: none changes the adopted Configuration C.
+experiments and the [three decision-layer experiments](#decision-layer-optimization-closeout)
+are closed. None changes the adopted Configuration C.
 
 ## Objective and retained implementation
 
@@ -346,6 +347,81 @@ skips), and the retained offline replay and native Codex and Claude probes
 passed. The Codex probe tested untrusted hook registration and rollback,
 not trusted dispatch; the scripted Claude session did not expose Grep.
 The archive manifest verified. No live sessions were repeated.
+
+## Decision-layer optimization closeout
+
+These three experiments are separate from the four follow-ups above. Each
+froze repository C at `f57a3b5632d20d51aa23258be1573de23c0bae0d`. The diff
+from historical C `6c0b0041077048bdd5808e40a44750526df616b1` was documentation
+only. That establishes repository parity, not the effective configuration of
+any individual historical turn. No decision-layer candidate was deployed.
+
+| Experiment | Final decision | Evidence and acceptance boundary |
+|---|---|---|
+| 01 — Evidence sufficiency recognition | **INCONCLUSIVE** | Zero qualifying production turns; the minimum ten turns, reliable coverage and 15% independently adjudicated avoidability across two task classes were not established. Zero eligible turns does not mean zero redundant retrieval. No demonstrated decision-time mechanism independently removes a model-response round while preserving legitimate retrieval. |
+| 02 — Deterministic tool routing | **REJECTED** | Thirteen parent turns, one repository, 679 native command items. The 10% wrong or unnecessarily expensive route screen across two task classes was inconclusive. The separate native capability audit did not establish non-bypassable, operation-bound routing while preserving C's legitimate coding capabilities. Path and tool restrictions are not exact operation binding. The formal guarantee remains unmet. |
+| 03 — Efficient query construction | **INCONCLUSIVE** | Twenty completed turns, two repositories, 906 native command items. No screened sequence qualified. The optimistic ceiling for the screened groups was nine removals (0.99% of native command items), not a whole-cohort bound or measured saving. Six conditional offline comparisons preserved 682/682 required rows and reduced commands 13 → 6 and local output tokens 15,493 → 9,251. The alternatives used existing C commands; no new query-selection mechanism was demonstrated and no live savings were established. |
+
+The sanitized reports and original experiment tips are pinned by local Git
+tags. The tag plus report path can be used with `git show <tag>:<path>`.
+
+| Experiment | Archive tag | Report path | Original tip |
+|---|---|---|---|
+| 01 | `archive/decision-layer/01-evidence-sufficiency` | `EVIDENCE-COVERAGE-CLOSEOUT.md` | `ee13990b78a24db5237cd6598b36d1f79db2818c` |
+| 02 | `archive/decision-layer/02-deterministic-routing` | [`ai/NATIVE-INTENT-ROUTING.md`](NATIVE-INTENT-ROUTING.md) | `c58547b6bb6189edd13fe061f29d1a9fcec23906` |
+| 03 | `archive/decision-layer/03-query-construction` | `EFFICIENT-QUERY-ARGS-CLOSEOUT.md` | `a53bfa9044fe2ca24d6f34f879438ac6eb791000` |
+
+### Why the cohorts cannot be combined
+
+| Experiment | Eligibility and sampling rule | Resulting scope |
+|---|---|---|
+| 01 | Default local Codex sessions and archives and Claude projects; a frozen 30-day window ending Nov 30 at 06:34 UTC, with a Nov 29 C-availability floor. Required ordinary completed production engineering and contemporaneous evidence of effective C: an adoption/configuration record, or matching policy and CLI behavior. Excluded experimental work, including host-side benchmark work and synthetic child sessions. | No eligible production cohort. Excluded records are not measurements of production C. |
+| 02 | November primary transcripts through Nov 29 UTC. Required the delivered C routing policy and completed parent engineering turns; included real harness setup, implementation and debugging. Excluded synthetic children, coordination-only and unfinished turns, and unverified adoption transitions. | Thirteen Codex turns in one repository for route judgments, not production prevalence; native capability probes are separate. |
+| 03 | Default and configured override Codex stores, from the Nov 29 C-availability floor to Nov 30 at 06:34:15 UTC. Required the exact saved C policy and user-triggered, completed Git-workspace turns; selected round-robin by recency across repositories. Included research and maintenance work, without requiring proof of each turn's effective CLI configuration. | Twenty turns in two repositories, all from the override store. This was a query screen, not a production control arm. |
+
+Do not pool these samples or reuse the broader screens to fill the empty
+production cohort. Future comparative research must use one shared,
+read-only production manifest frozen before scoring. Predeclare the stores,
+time window, evidence of effective C, task classes, selection and exclusions;
+exclude experimental and synthetic work; deduplicate by native IDs and keep
+parent and child records distinct. Record source state, client versions and
+coverage gaps. Keep the same membership across studies, publish each study's
+own action denominators and acceptance gates, and report supplemental
+capability probes separately.
+
+### Output, delivery and later decisions
+
+Native command stdout is what the process emits on its stdout stream. A
+native execution-trace item is the client's record of the execution; its
+captured or aggregated output may already be capped or transformed. The
+execution-wrapper response payload is the result of a wrapper call, which may
+batch, omit, truncate or annotate native results. Evidence actually delivered
+to the model is the source material demonstrably included in its request
+context, not everything stored in either record. Evidence still available at
+a subsequent decision is a separate question: intervening calls, context
+limits, compaction or a different agent can make earlier delivery insufficient
+to establish later availability.
+
+Experiment 03 reproduced exact stdout in replay, but that did not establish
+that the earlier wrapper responses delivered the source needed for the repeat
+reads. Do not label a repeat unnecessary just because an earlier command
+emitted the same bytes. Check scope, revision or freshness, coverage, delivery
+and availability at the later decision; leave unknowns unadjudicated. Likewise,
+judge argument consolidation only against paths, predicates, bounds and other
+parameters available before the first decision. A replay that uses later
+discoveries does not demonstrate a selectable improvement.
+
+### Separate research opportunity, not started
+
+Execution-wrapper overhead and evidence delivery may explain repeat retrieval
+independently of tool or argument selection. A separately authorized study
+could compare native stdout and trace captures with model-facing responses,
+identify where truncation or aggregation changes evidence completeness, and
+separate source bytes from wrapper metadata overhead. It could then test
+whether follow-up retrieval follows incomplete delivery and report completed
+model-response rounds separately. Do not infer causation, context retention,
+or provider-token savings from local byte counts or event proximity. This
+closeout neither implements nor executes that investigation.
 
 ## Installation boundary and archived evidence
 

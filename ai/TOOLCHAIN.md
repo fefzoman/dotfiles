@@ -314,8 +314,8 @@ profile from a backup if it has newer unrelated edits.
 
 Use these retained credential-free checks to verify the benchmark harness.
 They do not start model sessions. The [research closeout](RETRIEVAL-RESEARCH.md)
-keeps the A–F comparisons, Strict milestones and four follow-up experiments
-separate. The research cycle is closed.
+keeps the A–F comparisons, Strict milestones, four follow-up experiments and
+three decision-layer experiments separate. Both optimization cycles are closed.
 
 ```bash
 python ai/hooks/benchmark.py
@@ -402,6 +402,9 @@ The managed stack runs native commands directly. Use selectors and concise
 reporting to avoid collecting irrelevant output. Keep exact evidence and
 material diagnostics; if you can't know which parts of a large result you'll
 need, capture it privately on the first run instead of rerunning the command.
+Captured stdout or a trace entry does not prove that the same evidence was
+delivered in a tool response or is still available at a later decision. See
+[output, delivery and later decisions](RETRIEVAL-RESEARCH.md#output-delivery-and-later-decisions).
 
 ## 7. Context safeguards
 
@@ -670,6 +673,11 @@ was not established; M4 remains blocked and Strict deployment was not approved.
 The [research closeout](RETRIEVAL-RESEARCH.md#follow-up-optimization-experiments)
 records the decisions, archived commits and measurements.
 
+The [decision-layer cycle](RETRIEVAL-RESEARCH.md#decision-layer-optimization-closeout)
+closed with evidence sufficiency and query construction inconclusive, and
+deterministic native routing rejected. No new selector, command or enforcement
+mechanism was adopted. The reports are not installation instructions.
+
 ### Enforcement boundaries
 
 | Behavior | Control and limitation |
@@ -704,11 +712,13 @@ Per task, measure correct work and required verification together with efficienc
 | Quality | Independent correctness, relevant regression coverage, required check success and order after the final edit |
 | Performance | CLI process latency, end-to-end task time where measured, reruns caused by missing context |
 
-Report unavailable metrics as unknown, not zero. Use matched fixtures and
-permissions for comparisons, inspect task-level variation, distinguish provider
-usage from retrieved-text estimates, and keep cached and uncached metrics separate.
-Do not infer causal action-to-response attribution or treat every post-sufficiency
-confirmation as waste.
+Report unavailable metrics as unknown, not zero. Use a shared frozen production
+cohort for future comparative trace studies and keep separate fixture and
+capability evidence out of that cohort. Use matched fixtures and permissions
+for fixture comparisons. Inspect task-level variation, distinguish provider
+usage from retrieved-text estimates, and keep cached and uncached metrics
+separate. Do not infer causal action-to-response attribution or treat every
+post-sufficiency confirmation as waste.
 
 Same-thread quota-reset experiment, one row per pause: context just before and after `/compact`; pause duration; first resumed call's total, cached and fresh input; fresh input across the first ten resumed calls; provider-cache warmth. Compare against a similar uncompacted cycle; keep cache reuse distinct from output size.
 
