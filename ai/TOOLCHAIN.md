@@ -4,16 +4,9 @@ Codex and Claude Code run natively. The repository installs shared policy,
 local tools and a few lifecycle integrations. It does not mediate all
 agent operations or require a retrieval service.
 
-| Component | Responsibility |
-|---|---|
-| [Shared policy](__AGENTS.md) | Installed as Codex `AGENTS.md` and Claude `CLAUDE.md` |
-| [Navigation reference](skills/navigation-retrieval/SKILL.md) | Optional guidance for unfamiliar cases |
-| [Smart Read](smart-read/README.md) | Local bounded code discovery and outlines |
-| ripgrep, ast-grep, Neovim/LSP | Text, syntax and symbol resolution |
-| [Token Profiler](token-profiler/README.md) | Local reports from saved Codex and Claude usage records |
-| [Agent Feedback](agent-feedback/README.md) | Local transcript and saved-exec diagnostics; opt-in worktree collection |
-| Ponytail | Defaults to full; use `@ponytail` in Codex and `/ponytail` in Claude |
-| [Idle and context safeguards](#context-safeguards) | Checkpoints and warnings, separate from retrieval |
+See the [component inventory](INVENTORY.md) for installed versions, profile
+differences and the cross-client capability matrix. Ponytail defaults to
+full; use `@ponytail` in Codex and `/ponytail` in Claude.
 
 ## Everyday retrieval: Configuration C
 
@@ -102,7 +95,7 @@ Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its
 [installation guide](smart-read/README.md#installation). The full installer
 sets Medium effort in the default profiles; that is not a report of the
-current installed setting. The [last installed-state check](RETRIEVAL-RESEARCH.md#b-adopted-configuration)
+current installed setting. The [installed-state inventory](INVENTORY.md#agent-runtimes)
 records the distinction. `??` sets its own Medium override and read-only
 sandbox. Set any different intent at session start, rather than invalidating
 a warm prompt prefix through a mid-thread settings change.

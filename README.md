@@ -63,6 +63,8 @@ tool-specific commands, see the operational guide.
 ## Documentation
 
 - [AI toolchain](ai/TOOLCHAIN.md): configuration, operation and permissions.
+- [AI toolchain inventory](ai/INVENTORY.md): components, inspected profiles,
+  dependencies, and Codex/Claude capability comparison.
 - [Optimization principles](ai/OPTIMIZATION-PRINCIPLES.md): how to assess
   opportunities and decide whether to adopt a candidate.
 - [Retrieval research record](ai/RETRIEVAL-RESEARCH.md): results, decisions
