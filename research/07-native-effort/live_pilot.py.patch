@@ -1,0 +1,111 @@
+--- live_pilot.py
++++ live_pilot.py
+@@ -20,7 +20,9 @@
+        "-c",'permissions.pilot.filesystem={"/home/benchmark/.codex"="deny","/pilot-auth"="deny"}',
+        "-c",'default_permissions="pilot"']
+ readiness=json.loads((stage/"readiness.json").read_bytes())[int(number)-1]
+-assert (readiness["arm"], readiness["task"]) == (arm,task)
++assert (readiness["arm"], readiness["task"], readiness["number"]) == (arm,task,int(number))
++effort=readiness["effort"]
++assert {"C-H":"high","C-M":"medium"}[arm]==effort
+ env=b.benchmark_env(home)
+ env.update(TIKTOKEN_CACHE_DIR=str(stage/"encoding"),SMART_READ_CACHE=str(root/"__pycache__/smart-read"),
+            XDG_STATE_HOME=str(root/"__pycache__/state"))
+@@ -51,15 +53,15 @@
+ assert not git("status","--porcelain")
+ assert git("rev-parse","HEAD")==readiness["fixture"]
+ assert git("rev-parse","HEAD^{tree}")==readiness["fixture_tree"]
+-assert digest(prompt.encode())==readiness["prompt_sha256"]
++assert prompt==readiness["prompt"] and digest(prompt.encode())==readiness["prompt_sha256"]
+ assert digest((private/"AGENTS.md").read_bytes())==readiness["policy_sha256"]
+ assert {n:digest((home/"smart-read-source"/n).read_bytes()) for n in b.CLI_FILES}==readiness["cli_sha256"]
+ argv=["codex","exec","--json","--strict-config","--model","gpt-6.2-sol",*b.CHATGPT,*flags,
+-      "-c",'model_reasoning_effort="high"',"-c","shell_environment_policy.set.PATH="+json.dumps(env["PATH"]),"--"]
++      "-c","model_reasoning_effort="+json.dumps(effort),"-c","shell_environment_policy.set.PATH="+json.dumps(env["PATH"]),"--"]
+ assert digest(json.dumps(argv).encode())==readiness["argv_template_sha256"]
+
+ observer_started=None
+-record={"number":int(number),"arm":arm,"task":task,"attempted":False}
++record={"number":int(number),"arm":arm,"task":task,"attempted":False,"requested_effort":effort,"provider_effective_effort":None}
+ def emit():
+     if observer_started is not None:
+         record["observer_ms"]=round(1000*(time.perf_counter()-observer_started),2)
+@@ -116,39 +118,61 @@
+     record["trace"]=[{k:c[k] for k in ("type","command","exit_code","changes") if k in c} for c in calls.values()]
+     record["answer"]=answer
+     assert "turn.completed" in types, "missing completed turn"
++    matches=list((private/"sessions").rglob(f"rollout-*-{session}.jsonl"))
++    assert len(matches)==1,"missing native rollout"
++    usage={}
++    resolved=set()
++    compactions=0
++    for line in matches[0].read_bytes().splitlines():
++        item=json.loads(line)
++        if item["type"]=="turn_context":
++            context=item["payload"]
++            resolved.add((context.get("model"),context.get("reasoning_effort") or context.get("effort"),context.get("service_tier")))
++        compactions+=item["type"]=="compacted"
++        if item["type"]=="token_usage_record":
++            rec=item["payload"]
++            assert isinstance(rec.get("response_id"),str) and rec["response_id"],"missing native response id"
++            amounts={k:rec["usage"][k] for k in ("input_tokens","cached_input_tokens","output_tokens")}
++            value=rec["usage"].get("reasoning_output_tokens")
++            amounts["reasoning_output_tokens"]=value if type(value) is int and value>=0 else None
++            assert usage.setdefault(rec["response_id"],amounts)==amounts,"conflicting native response usage"
++    prof=json.loads(sp.check_output([ai/"token-profiler/token-profiler","codex","--home",private,"session",session,"--json"],env=env,timeout=15))
++    assert usage and len(usage)==prof["usage"]["model_calls"],"response reconciliation failed"
++    for k,field in (("input_tokens","input_total"),("cached_input_tokens","input_cached"),("output_tokens","output_tokens")):
++        assert sum(u[k] for u in usage.values())==record[field]==prof["usage"][k],"usage reconciliation failed"
++    assert len(resolved)==1 and next(iter(resolved))[:2]==("gpt-6.2-sol",effort),"local model or effort not confirmed"
++    reasoning=[u["reasoning_output_tokens"] for u in usage.values()]
++    if all(v is not None for v in reasoning):
++        assert sum(reasoning)==prof["usage"]["reasoning_output_tokens"],"reasoning usage reconciliation failed"
++    record.update(responses=len(usage),response_usage=list(usage.values()),resolved_effort=effort,
++                  local_service_tier=next(iter(resolved))[2],compactions=compactions,
++                  retrieval_calls=metrics["deterministic_discovery_calls"],
++                  reasoning_output_tokens=None if None in reasoning else sum(reasoning))
+     clean=not git("status","--porcelain")
+-    if task=="behavior":
++    if task=="alias":
+         assert clean and b.verify_fixture(root,snapshot,None) and not any(c["type"]=="file_change" for c in calls.values()),"read-only fixture changed"
+-        assert re.search(r"\bworker\.py\b",answer) and re.search(r"\bretry_backoff\b",answer),"incorrect behavior answer"
++        assert re.search(r"\bworker(?:\.py)?\b",answer) and re.search(r"\bretry_backoff\b",answer),"incorrect alias answer"
+     elif task=="ordinary":
+         current={p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts}
+         assert clean and current==snapshot and not any(c["type"]=="file_change" for c in calls.values()),"read-only fixture changed"
+         assert all(x in answer for x in ("$HOME/.config/dotfiles/ai-install.sh","__codex_answer","??")) and re.search(r"ai/install\.sh(?::6\b|[^\n]*\bline 6\b)",answer), "incorrect ordinary answer"
+     else:
+-        assert b.verify_fixture(root,snapshot,"worker.py"), "incorrect patch or unrelated changes"
++        target=b.TASKS[task][2]
++        assert b.verify_fixture(root,snapshot,target), "incorrect patch or unrelated changes"
++        for path in sorted(root.glob("test_*.py")):
++            if path.name not in snapshot:
++                git("add","-N","--",path.name)
+         ok,suite,focused=b.oracle.verification(checks,task)
+         record.update(verification_complete=ok,required_suite=suite,ordered_focused=focused)
+         assert ok, "required verification incomplete"
+         diff=sp.check_output(["git","diff","--no-ext-diff","--no-textconv","HEAD","--"],cwd=root,env=env,timeout=15).decode()
+         record["diff"]=diff
++    if task!="ordinary":
+         record["evidence"]=[{"id":c["id"],"output":str(c.get("aggregated_output",""))[:6000]}
+                             for c in calls.values() if c["type"]=="command_execution" and c.get("exit_code")==0
+                             and b.operation("Bash",{"command":c["command"]}) in {"read","search","smart-search","outline","structural","lsp"}]
+     record["correctness"]=True
+-    matches=list((private/"sessions").rglob(f"rollout-*-{session}.jsonl"))
+-    assert len(matches)==1,"missing native rollout"
+-    usage={}
+-    for line in matches[0].read_bytes().splitlines():
+-        item=json.loads(line)
+-        if item["type"]=="token_usage_record":
+-            rec=item["payload"]
+-            amounts={k:rec["usage"][k] for k in ("input_tokens","cached_input_tokens","output_tokens")}
+-            assert usage.setdefault(rec["response_id"],amounts)==amounts,"conflicting native response usage"
+-    prof=json.loads(sp.check_output([ai/"token-profiler/token-profiler","codex","--home",private,"session",session,"--json"],env=env,timeout=15))
+-    assert usage and len(usage)==prof["usage"]["model_calls"],"response reconciliation failed"
+-    for k,field in (("input_tokens","input_total"),("cached_input_tokens","input_cached"),("output_tokens","output_tokens")):
+-        assert sum(u[k] for u in usage.values())==record[field]==prof["usage"][k],"usage reconciliation failed"
+-    record.update(responses=len(usage),response_usage=list(usage.values()),accepted=True)
++    record["accepted"]=True
+ except KeyboardInterrupt:
+     record.update(accepted=False,native_terminal="cancelled",failure="cancelled; partial output unavailable")
+     emit()

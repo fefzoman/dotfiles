@@ -1,0 +1,138 @@
+{
+  "cached_catalog": {
+    "client": "0.172.0",
+    "fetched_at": "2026-11-30T11:17:32.277422Z",
+    "model": "gpt-6.2-sol",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ]
+  },
+  "pairs": [
+    {
+      "task": "ordinary",
+      "run_numbers": [
+        1,
+        2
+      ],
+      "argv_differences": [
+        [
+          "model_reasoning_effort=\"high\"",
+          "model_reasoning_effort=\"medium\""
+        ]
+      ],
+      "config_read_differences": [
+        "model_reasoning_effort"
+      ],
+      "thread_start_differences": [
+        "reasoningEffort"
+      ],
+      "thread_model": "gpt-6.2-sol",
+      "thread_efforts": [
+        "high",
+        "medium"
+      ],
+      "permission_profile": {
+        "extends": ":workspace",
+        "id": "pilot"
+      },
+      "service_tier": null
+    },
+    {
+      "task": "alias",
+      "run_numbers": [
+        3,
+        4
+      ],
+      "argv_differences": [
+        [
+          "model_reasoning_effort=\"medium\"",
+          "model_reasoning_effort=\"high\""
+        ]
+      ],
+      "config_read_differences": [
+        "model_reasoning_effort"
+      ],
+      "thread_start_differences": [
+        "reasoningEffort"
+      ],
+      "thread_model": "gpt-6.2-sol",
+      "thread_efforts": [
+        "medium",
+        "high"
+      ],
+      "permission_profile": {
+        "extends": ":workspace",
+        "id": "pilot"
+      },
+      "service_tier": null
+    },
+    {
+      "task": "wiring",
+      "run_numbers": [
+        5,
+        6
+      ],
+      "argv_differences": [
+        [
+          "model_reasoning_effort=\"high\"",
+          "model_reasoning_effort=\"medium\""
+        ]
+      ],
+      "config_read_differences": [
+        "model_reasoning_effort"
+      ],
+      "thread_start_differences": [
+        "reasoningEffort"
+      ],
+      "thread_model": "gpt-6.2-sol",
+      "thread_efforts": [
+        "high",
+        "medium"
+      ],
+      "permission_profile": {
+        "extends": ":workspace",
+        "id": "pilot"
+      },
+      "service_tier": null
+    },
+    {
+      "task": "verification",
+      "run_numbers": [
+        7,
+        8
+      ],
+      "argv_differences": [
+        [
+          "model_reasoning_effort=\"medium\"",
+          "model_reasoning_effort=\"high\""
+        ]
+      ],
+      "config_read_differences": [
+        "model_reasoning_effort"
+      ],
+      "thread_start_differences": [
+        "reasoningEffort"
+      ],
+      "thread_model": "gpt-6.2-sol",
+      "thread_efforts": [
+        "medium",
+        "high"
+      ],
+      "permission_profile": {
+        "extends": ":workspace",
+        "id": "pilot"
+      },
+      "service_tier": null
+    }
+  ],
+  "exact_staged_launcher_without_login": {
+    "checks": 8,
+    "expected_rejection": "isolated login missing",
+    "native_sessions_attempted": 0
+  }
+}

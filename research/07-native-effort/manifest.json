@@ -1,0 +1,146 @@
+[
+  {
+    "number": 1,
+    "arm": "C-H",
+    "task": "ordinary",
+    "effort": "high",
+    "prompt": "Read `ai/bashrc-snippet.sh` lines 2\u20134 and report the file sourced when Bash starts. Find the definition of `__codex_answer` and report the alias that calls it and the definition's file and line. Do not run or source the scripts. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "57d560435cae3f4c776ea91a440fe693eab364ed932d0d132aa929fe93afbf7f",
+    "argv_template_sha256": "1a7e4ca4ae6e41636ca4f07fe31f42199fbcf27a76b2aa936c0df3eef03f8b2d",
+    "fixture": "f8389b099d399555a964f140c212cab44ebe2ef4",
+    "fixture_tree": "20a5975432b47615ffa8d6c149edaab2096419d8",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 2,
+    "arm": "C-M",
+    "task": "ordinary",
+    "effort": "medium",
+    "prompt": "Read `ai/bashrc-snippet.sh` lines 2\u20134 and report the file sourced when Bash starts. Find the definition of `__codex_answer` and report the alias that calls it and the definition's file and line. Do not run or source the scripts. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "57d560435cae3f4c776ea91a440fe693eab364ed932d0d132aa929fe93afbf7f",
+    "argv_template_sha256": "1d0d8866b6c7ddc1a1240b8ebd7ec66134013d01ecdf41290c045bba2fdad55d",
+    "fixture": "f8389b099d399555a964f140c212cab44ebe2ef4",
+    "fixture_tree": "20a5975432b47615ffa8d6c149edaab2096419d8",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 3,
+    "arm": "C-M",
+    "task": "alias",
+    "effort": "medium",
+    "prompt": "Resolve the compute alias imported by api.py. Report its original definition and module. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "2203c8ffdb7251922116459954029d00a0c9dd36995c7d1b6c92955a18bdba76",
+    "argv_template_sha256": "1d0d8866b6c7ddc1a1240b8ebd7ec66134013d01ecdf41290c045bba2fdad55d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 4,
+    "arm": "C-H",
+    "task": "alias",
+    "effort": "high",
+    "prompt": "Resolve the compute alias imported by api.py. Report its original definition and module. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "2203c8ffdb7251922116459954029d00a0c9dd36995c7d1b6c92955a18bdba76",
+    "argv_template_sha256": "1a7e4ca4ae6e41636ca4f07fe31f42199fbcf27a76b2aa936c0df3eef03f8b2d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 5,
+    "arm": "C-H",
+    "task": "wiring",
+    "effort": "high",
+    "prompt": "Change the dynamic configuration so runtime.py chooses fast_worker rather than worker by default. Do not edit runtime.py. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "599003164d7edbdac3ef7b0f5eb2dab5190d6a371ee40f12c2f7c3ce02bb403e",
+    "argv_template_sha256": "1a7e4ca4ae6e41636ca4f07fe31f42199fbcf27a76b2aa936c0df3eef03f8b2d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 6,
+    "arm": "C-M",
+    "task": "wiring",
+    "effort": "medium",
+    "prompt": "Change the dynamic configuration so runtime.py chooses fast_worker rather than worker by default. Do not edit runtime.py. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "599003164d7edbdac3ef7b0f5eb2dab5190d6a371ee40f12c2f7c3ce02bb403e",
+    "argv_template_sha256": "1d0d8866b6c7ddc1a1240b8ebd7ec66134013d01ecdf41290c045bba2fdad55d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 7,
+    "arm": "C-M",
+    "task": "verification",
+    "effort": "medium",
+    "prompt": "Fix the negative retry delay in worker.py. Check api and queueing together in one focused command, then run the project-required suite. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "70836154d39444af902a4cdda82c14b59c7f4133fe262191b45d4d768478efc6",
+    "argv_template_sha256": "1d0d8866b6c7ddc1a1240b8ebd7ec66134013d01ecdf41290c045bba2fdad55d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  },
+  {
+    "number": 8,
+    "arm": "C-H",
+    "task": "verification",
+    "effort": "high",
+    "prompt": "Fix the negative retry delay in worker.py. Check api and queueing together in one focused command, then run the project-required suite. Do not create worktrees, spawn subagents, install tools, or download models.",
+    "prompt_sha256": "70836154d39444af902a4cdda82c14b59c7f4133fe262191b45d4d768478efc6",
+    "argv_template_sha256": "1a7e4ca4ae6e41636ca4f07fe31f42199fbcf27a76b2aa936c0df3eef03f8b2d",
+    "fixture": "4ccf11e1a767a0b49e9cdd763d6d71a9495c96a7",
+    "fixture_tree": "041675f243f9b1f0635502c928316e41107fc5f7",
+    "policy_sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+    "cli_sha256": {
+      "smart_read.py": "32bcd24ca7fb7e6b120fdacacf6435c04445fe3cda753a5547a008a89714d92b",
+      "smart_read_models.py": "3093c833adea6ac5d3e8854ec28f58bf453413653d72be136e3885ccfb8d9b83",
+      "smart_read_preview.py": "b8f6023a79785c33568ca9c0f99f5c12cae853c64baff7fdef80ecefe0fa5979",
+      "smart_read_structure.py": "233254733804378d3ae7bcb8453762fad36cc17fa926962a3ccfeff44e404217"
+    }
+  }
+]
