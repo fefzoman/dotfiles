@@ -318,3 +318,158 @@ Stop, report and wait for the user if any of these occur:
 - A phase's kill rule closes its lead. Record the result and do not
   continue that lead.
 - Any result would require changing a shared default.
+
+## 9. Claude track (amendment, 2026-11-30)
+
+The Codex track found and confirmed a fixed-context cost. Turning off
+multi-agent tools, goals, apps and web search cut first-response input
+by 5,764 provider tokens (Phase 3), and read-only work may not need
+those tools. Claude Code has the same kinds of fixed
+content, so this track tests the same leads (CL1–CL4) on Claude.
+
+**Results don't transfer between clients.** A Codex result says nothing
+about Claude, and the two tracks are never pooled.
+
+### What differs from the Codex track
+
+- **Baseline.** There is no archived Claude benchmark. The baseline is
+  the installed production profile, as configured by `ai/install.sh` and
+  `ai/agent_config.py`. That profile is already trimmed:
+  - bare-name deny rules for 18 built-in tools (`CLAUDE_DENIED_TOOLS`);
+  - deny rules for claude.ai connectors that aren't used;
+  - `ENABLE_TOOL_SEARCH=true` and `CLAUDE_CODE_DISABLE_ARTIFACT=1`;
+  - bundled skills turned off or limited to user invocation
+    (`CONTEXT_TRIM_SKILLS`);
+  - `SLASH_COMMAND_TOOL_CHAR_BUDGET=8000`;
+  - the wrapper's `--system-prompt-file`.
+  
+  A candidate counts only beyond these existing controls.
+- **Read-only surface.** Claude has no `??` helper. CL4 first asks
+  whether a read-only Claude invocation exists or would have to be
+  defined. It must not invent one in production.
+- **Config keys.** Constraint 8 applies to Claude. Take every setting,
+  flag and environment variable name from:
+  - pinned `claude --help`;
+  - the official Claude Code settings reference matching the pinned
+    version;
+  - or the published settings JSON schema.
+  
+  Record the source of each name. Never guess one.
+- **Authentication.** The Codex `r8-pilot-auth` volume doesn't apply.
+  Phase C3 needs its own isolated Claude login:
+  - a separate Docker volume that the user logs in to interactively;
+  - a disposable `CLAUDE_CONFIG_DIR`;
+  - native denial of the credential paths, verified before any call.
+  
+  The agent never opens the credential file.
+
+All constraints in section 3 apply unchanged, including no changes to
+`~/.claude` or `CLAUDE_CONFIG_DIR` targets.
+
+### Phase C0: preflight (read-only)
+
+1. Record the local `claude --version` (the pin is 2.1.332 unless the
+   user changes it) and the installed profile's managed settings. Report
+   names and hashes only; never print `settings.json` values beyond the
+   managed keys listed above.
+2. Locate a Linux build of the pinned version and its official integrity
+   reference. Ask before downloading it into
+   `research-8/client-claude/`.
+3. Write `claude-preflight.json`.
+
+### Phase C1: production first-response baseline (no inference, aggregates only)
+
+1. Use `token-profiler claude` (sessions and JSON reports) to compute,
+   per session, the first model call's total input: uncached input plus
+   cache creation plus cache reads. Emit aggregates only: session count,
+   median and p90 first-call input, and median responses per session.
+   Never output prompts, paths or session IDs.
+2. Split by client version where recorded, so profile changes don't
+   blend together.
+3. Write `claude-attribution.{json,md}`.
+4. Kill rule: close CL1 if no Claude first-call input is observable.
+
+### Phase C2: Claude request capture (no inference)
+
+1. Add a Messages-endpoint mode to `scripts/recorder.py`:
+   - `capture` replies with a non-retryable 400;
+   - `complete` replies with a minimal valid stream, derived from the
+     pinned client's documented or observed stream format.
+   
+   It stays loopback-only.
+2. In a `--network none` container, run the pinned Linux Claude Code:
+   - a disposable `CLAUDE_CONFIG_DIR` rebuilt from the managed production
+     settings, with no credentials;
+   - the endpoint pointed at the recorder through a documented base-URL
+     variable and a dummy key.
+   
+   Disable non-essential startup traffic only through documented
+   settings. Record any outbound attempt.
+3. Use the Phase 2 fixture and the same neutral read-only prompt, in
+   print mode (`-p`).
+4. Matrix, one request per arm:
+   - production baseline;
+   - a read-only permission mode, if documented;
+   - each documented control alone, among:
+     - denying the subagent tool;
+     - denying web search and web fetch;
+     - denying edit and write tools under read-only use;
+     - strict empty MCP configuration;
+     - disabling plugins;
+     - a smaller skill or command listing budget;
+   - all supported controls together.
+5. Extend `scripts/inventory.py` to split Messages bodies (system blocks,
+   each tool schema by name, each message block) and count tokens with
+   tiktoken `o200k_base`, labeled `local-estimate`. Anthropic's tokenizer
+   differs, so these are relative sizes only.
+6. Write `claude-prefix-inventory.{json,md}` and apply the Phase 2 rule
+   (≥ 2,000 `local-estimate` tokens unused in read-only scope and
+   removable by documented config).
+
+### Phase C3: Claude provider confirmation (tiny inference, approval required)
+
+Do not start without explicit user approval that names the number of
+calls (at most 8) and confirms the Claude login route. Use the same
+design as Phase 3:
+
+- interleaved arms, a one-response prompt with no tools, and the pinned
+  Linux client in the disposable profile;
+- an offline dry run against the recorder before any call;
+- a call ledger, stopping at the first failed gate with no retry.
+
+Record provider-reported input, cache creation and cache reads for the
+first response. Report cache creation separately, because a changed
+prefix can miss a warm cache, as the Codex candidates did. Apply the
+Phase 3 rule (≥ 1,500 drop, repeats within 1%). Write
+`claude-provider-confirmation.json`.
+
+### Phase C4: Claude startup (no inference)
+
+Use the Messages recorder in `complete` mode with outbound network
+blocked. Time Claude from process start to first request byte and from
+response end to exit (n ≥ 10). Compare the baseline with documented
+startup-traffic and update controls. Claude has no documented analogue
+of `codex exec --remote`; if the pinned docs show none, record "no warm
+control". Apply the L2 rule.
+
+### Phase C5: Claude shell semantics (no inference)
+
+From the pinned docs or observed behavior, determine how the Bash tool
+starts shells: login semantics, environment snapshot, and whether
+dotfiles are sourced per call or once per session. Time only the path
+Claude actually uses (n ≥ 30) and compare command resolution. Apply the
+L3 rule.
+
+### Phase C6: Claude read-only prevalence (no inference, aggregates only)
+
+Look for launch markers that distinguish read-only Claude sessions, such
+as permission mode, print mode or allowed-tool restrictions, in
+`token-profiler claude` data. Report aggregates only. If no such sessions
+can be told apart, report "not observable". This phase is descriptive.
+
+### Claude outputs and closeout
+
+Public files go in `research/08-read-only-overhead/` with a `claude-`
+prefix. Private raw data goes in `research-8/claude/`. Phase 7 reports
+the Codex and Claude verdicts separately. A pilot proposal for either
+client needs its own passing evidence.
