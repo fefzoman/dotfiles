@@ -1,0 +1,832 @@
+{
+  "stage": "20261130T201136Z",
+  "tokenizer": "tiktoken 0.14.0 o200k_base (local-estimate)",
+  "image": "mcr.microsoft.com/playwright/python:v1.49.1-noble",
+  "prompt_sha256": "9378fa99f0be7b968df135ba7433ec1238d57545ea73ec1784d522a2ef1258d3",
+  "baseline_repeat_diff": {},
+  "arms": {
+    "baseline": {
+      "argv_delta": [],
+      "body_bytes": 32247,
+      "posts": 6,
+      "total_tokens": 7013,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1715,
+          "sha256": "ba0d7d97d8c461a2"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "baseline-repeat": {
+      "argv_delta": [],
+      "body_bytes": 32247,
+      "posts": 6,
+      "total_tokens": 7013,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1715,
+          "sha256": "ba0d7d97d8c461a2"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "plan-mode": {
+      "argv_delta": [
+        "--permission-mode",
+        "plan"
+      ],
+      "body_bytes": 39366,
+      "posts": 8,
+      "total_tokens": 8527,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 870,
+          "sha256": "aa5e15bb5ad6c026"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 2724,
+          "sha256": "e7447e90a7a7f0d9"
+        },
+        "request_params": {
+          "tokens": 638,
+          "sha256": "c6f291d1d77f1dee"
+        }
+      },
+      "delta_tokens": 1514,
+      "removed": {},
+      "added": {},
+      "changed": {
+        "msg1.system[0]": 1009,
+        "request_params": 572,
+        "tool:Bash": -67
+      }
+    },
+    "no-subagent": {
+      "argv_delta": [
+        "--disallowedTools",
+        "Agent"
+      ],
+      "body_bytes": 25323,
+      "posts": 6,
+      "total_tokens": 5505,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1383,
+          "sha256": "eeffdb5e6d42af7b"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": -1508,
+      "removed": {
+        "tool:Agent": 1176
+      },
+      "added": {},
+      "changed": {
+        "msg1.system[0]": -332
+      }
+    },
+    "no-web": {
+      "argv_delta": [
+        "--disallowedTools",
+        "WebSearch",
+        "WebFetch"
+      ],
+      "body_bytes": 32226,
+      "posts": 6,
+      "total_tokens": 7007,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1709,
+          "sha256": "a003407d66718416"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": -6,
+      "removed": {},
+      "added": {},
+      "changed": {
+        "msg1.system[0]": -6
+      }
+    },
+    "no-edit": {
+      "argv_delta": [
+        "--disallowedTools",
+        "Edit",
+        "Write"
+      ],
+      "body_bytes": 30640,
+      "posts": 6,
+      "total_tokens": 6654,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1715,
+          "sha256": "ba0d7d97d8c461a2"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": -359,
+      "removed": {
+        "tool:Edit": 217,
+        "tool:Write": 142
+      },
+      "added": {},
+      "changed": {}
+    },
+    "strict-mcp": {
+      "argv_delta": [
+        "--strict-mcp-config"
+      ],
+      "body_bytes": 32247,
+      "posts": 6,
+      "total_tokens": 7013,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1715,
+          "sha256": "ba0d7d97d8c461a2"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "no-plugin": {
+      "argv_delta": [
+        "@drop-plugin"
+      ],
+      "body_bytes": 30457,
+      "posts": 6,
+      "total_tokens": 6562,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1264,
+          "sha256": "e7f5fd262d910828"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": -451,
+      "removed": {},
+      "added": {},
+      "changed": {
+        "msg1.system[0]": -451
+      }
+    },
+    "no-slash-commands": {
+      "argv_delta": [
+        "--disable-slash-commands"
+      ],
+      "body_bytes": 25707,
+      "posts": 6,
+      "total_tokens": 5510,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 622,
+          "sha256": "1d0f77b52bedf074"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": -1503,
+      "removed": {
+        "tool:Skill": 410
+      },
+      "added": {},
+      "changed": {
+        "msg1.system[0]": -1093
+      }
+    },
+    "skill-budget-2000": {
+      "argv_delta": [
+        "@env",
+        "SLASH_COMMAND_TOOL_CHAR_BUDGET=2000"
+      ],
+      "body_bytes": 32247,
+      "posts": 6,
+      "total_tokens": 7013,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Agent": {
+          "tokens": 1176,
+          "sha256": "753a4e8ef75db8e2"
+        },
+        "tool:Bash": {
+          "tokens": 937,
+          "sha256": "076e5f59e38faa76"
+        },
+        "tool:Edit": {
+          "tokens": 217,
+          "sha256": "02e8ff2e2f7e80f2"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:Skill": {
+          "tokens": 410,
+          "sha256": "0381652aa5bee00d"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:Write": {
+          "tokens": 142,
+          "sha256": "416c9b17ff1f7d9b"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1715,
+          "sha256": "ba0d7d97d8c461a2"
+        },
+        "request_params": {
+          "tokens": 66,
+          "sha256": "9f261fc94ea4c0cd"
+        }
+      },
+      "delta_tokens": 0,
+      "removed": {},
+      "added": {},
+      "changed": {}
+    },
+    "all": {
+      "argv_delta": [
+        "--permission-mode",
+        "plan",
+        "--disallowedTools",
+        "Agent",
+        "WebSearch",
+        "WebFetch",
+        "Edit",
+        "Write",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "@drop-plugin"
+      ],
+      "body_bytes": 24448,
+      "posts": 8,
+      "total_tokens": 5195,
+      "components": {
+        "system[0]": {
+          "tokens": 26,
+          "sha256": "b9787f43ebe06b57"
+        },
+        "system[1]": {
+          "tokens": 15,
+          "sha256": "0d7062851dd7bd7e"
+        },
+        "system[2]": {
+          "tokens": 334,
+          "sha256": "1c80eecb4ddedde4"
+        },
+        "tool:Bash": {
+          "tokens": 870,
+          "sha256": "aa5e15bb5ad6c026"
+        },
+        "tool:Read": {
+          "tokens": 472,
+          "sha256": "9adeea820f791a42"
+        },
+        "tool:DeferredToolPlaceholder": {
+          "tokens": 41,
+          "sha256": "8a1d4180a3eb06e2"
+        },
+        "tool:ToolSearch": {
+          "tokens": 343,
+          "sha256": "13aafb50229caef4"
+        },
+        "msg0.user[0]<system-reminder>": {
+          "tokens": 1101,
+          "sha256": "bb19a87ce1e371b5"
+        },
+        "msg0.user[1]": {
+          "tokens": 18,
+          "sha256": "9378fa99f0be7b96"
+        },
+        "msg1.system[0]": {
+          "tokens": 1290,
+          "sha256": "e34ee2ebb292f0d5"
+        },
+        "request_params": {
+          "tokens": 685,
+          "sha256": "0beb3dc8c8a5658e"
+        }
+      },
+      "delta_tokens": -1818,
+      "removed": {
+        "tool:Agent": 1176,
+        "tool:Skill": 410,
+        "tool:Edit": 217,
+        "tool:Write": 142
+      },
+      "added": {},
+      "changed": {
+        "msg1.system[0]": -425,
+        "request_params": 619,
+        "tool:Bash": -67
+      }
+    }
+  }
+}

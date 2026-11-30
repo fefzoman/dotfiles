@@ -1,0 +1,248 @@
+{
+  "production_first_call": {
+    "source": "token-profiler claude (repository copy), in-process; labels: provider (transcript usage)",
+    "sessions_with_calls": 171,
+    "unreadable": 0,
+    "all": {
+      "sessions": 171,
+      "first_call_input": {
+        "min": 13110,
+        "p10": 18114,
+        "median": 20761,
+        "p90": 27563
+      },
+      "first_call_cache_read_median": 8062,
+      "first_call_cache_creation_median": 12739,
+      "responses_median": 33,
+      "input_per_response_median": 51362
+    },
+    "pinned_2_1_332": {
+      "sessions": 20,
+      "first_call_input": {
+        "min": 19852,
+        "p10": 20109,
+        "median": 20805.0,
+        "p90": 22604
+      },
+      "first_call_cache_read_median": 8057.0,
+      "first_call_cache_creation_median": 13853.0,
+      "responses_median": 68.0,
+      "input_per_response_median": 84388
+    },
+    "groups_min3": [
+      {
+        "cli_version": "2.1.319",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 24,
+        "first_call_input": {
+          "min": 19901,
+          "p10": 20108,
+          "median": 27081.0,
+          "p90": 29160
+        },
+        "first_call_cache_read_median": 15258.0,
+        "first_call_cache_creation_median": 11934.0,
+        "responses_median": 42.0,
+        "input_per_response_median": 52834
+      },
+      {
+        "cli_version": "2.1.331",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 21,
+        "first_call_input": {
+          "min": 19965,
+          "p10": 20147,
+          "median": 20758,
+          "p90": 20872
+        },
+        "first_call_cache_read_median": 8062,
+        "first_call_cache_creation_median": 12740,
+        "responses_median": 28,
+        "input_per_response_median": 47007
+      },
+      {
+        "cli_version": "2.1.332",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 20,
+        "first_call_input": {
+          "min": 19852,
+          "p10": 20109,
+          "median": 20805.0,
+          "p90": 22604
+        },
+        "first_call_cache_read_median": 8057.0,
+        "first_call_cache_creation_median": 13853.0,
+        "responses_median": 68.0,
+        "input_per_response_median": 84388
+      },
+      {
+        "cli_version": "2.1.329",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 16,
+        "first_call_input": {
+          "min": 19611,
+          "p10": 19735,
+          "median": 20762.5,
+          "p90": 21059
+        },
+        "first_call_cache_read_median": 8062.0,
+        "first_call_cache_creation_median": 12708.0,
+        "responses_median": 31.0,
+        "input_per_response_median": 48576
+      },
+      {
+        "cli_version": "2.1.330",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 15,
+        "first_call_input": {
+          "min": 16651,
+          "p10": 19568,
+          "median": 20407,
+          "p90": 20770
+        },
+        "first_call_cache_read_median": 8062,
+        "first_call_cache_creation_median": 12374,
+        "responses_median": 30,
+        "input_per_response_median": 45690
+      },
+      {
+        "cli_version": "2.1.326",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 13,
+        "first_call_input": {
+          "min": 17650,
+          "p10": 17778,
+          "median": 18411,
+          "p90": 24797
+        },
+        "first_call_cache_read_median": 6238,
+        "first_call_cache_creation_median": 12171,
+        "responses_median": 30,
+        "input_per_response_median": 33684
+      },
+      {
+        "cli_version": "2.1.328",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 12,
+        "first_call_input": {
+          "min": 18549,
+          "p10": 19524,
+          "median": 20541.0,
+          "p90": 21659
+        },
+        "first_call_cache_read_median": 8062.0,
+        "first_call_cache_creation_median": 12948.0,
+        "responses_median": 36.5,
+        "input_per_response_median": 65647
+      },
+      {
+        "cli_version": "2.1.325",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 10,
+        "first_call_input": {
+          "min": 17226,
+          "p10": 17403,
+          "median": 17996.5,
+          "p90": 18555
+        },
+        "first_call_cache_read_median": 0.0,
+        "first_call_cache_creation_median": 17529.0,
+        "responses_median": 39.0,
+        "input_per_response_median": 41245
+      },
+      {
+        "cli_version": "2.1.322",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 10,
+        "first_call_input": {
+          "min": 18052,
+          "p10": 19056,
+          "median": 25930.0,
+          "p90": 26540
+        },
+        "first_call_cache_read_median": 0.0,
+        "first_call_cache_creation_median": 18552.0,
+        "responses_median": 31.0,
+        "input_per_response_median": 51430
+      },
+      {
+        "cli_version": "2.1.323",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 6,
+        "first_call_input": {
+          "min": 18354,
+          "p10": 18414,
+          "median": 18511.0,
+          "p90": 19208
+        },
+        "first_call_cache_read_median": 3699.0,
+        "first_call_cache_creation_median": 14735.5,
+        "responses_median": 19.0,
+        "input_per_response_median": 29878
+      },
+      {
+        "cli_version": "2.1.318",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 6,
+        "first_call_input": {
+          "min": 24691,
+          "p10": 24702,
+          "median": 24813.5,
+          "p90": 25346
+        },
+        "first_call_cache_read_median": 17068.0,
+        "first_call_cache_creation_median": 8027.5,
+        "responses_median": 16.5,
+        "input_per_response_median": 38295
+      },
+      {
+        "cli_version": "2.1.327",
+        "entrypoint": "cli",
+        "model": "claude-opus-5-5",
+        "sessions": 5,
+        "first_call_input": {
+          "min": 17184,
+          "p10": 17184,
+          "median": 18515,
+          "p90": 19227
+        },
+        "first_call_cache_read_median": 0,
+        "first_call_cache_creation_median": 17182,
+        "responses_median": 25,
+        "input_per_response_median": 42314
+      },
+      {
+        "cli_version": "2.1.312",
+        "entrypoint": "claude-vscode",
+        "model": "claude-opus-5-5",
+        "sessions": 5,
+        "first_call_input": {
+          "min": 28860,
+          "p10": 28860,
+          "median": 29856,
+          "p90": 32959
+        },
+        "first_call_cache_read_median": 13294,
+        "first_call_cache_creation_median": 16560,
+        "responses_median": 103,
+        "input_per_response_median": 127609
+      }
+    ],
+    "entrypoints": {
+      "claude-vscode": 7,
+      "cli": 159,
+      "sdk-cli": 5
+    }
+  }
+}

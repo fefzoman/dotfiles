@@ -57,20 +57,46 @@ def components(body):
     return found
 
 
+def messages_components(body):
+    """Anthropic Messages body: system blocks by position, tools by name, message blocks by role/position/tag."""
+    found = {}
+
+    def add(name, text):
+        found[name] = {"tokens": tokens(text), "sha256": hashlib.sha256(text.encode()).hexdigest()[:16]}
+
+    system = body.get("system") or []
+    for i, block in enumerate([{"text": system}] if isinstance(system, str) else system):
+        add(f"system[{i}]", block.get("text", ""))
+    for tool in body.get("tools") or []:
+        add("tool:" + str(tool.get("name") or tool.get("type")), json.dumps(tool, separators=(",", ":")))
+    for i, message in enumerate(body.get("messages") or []):
+        blocks = message["content"] if isinstance(message["content"], list) else [{"type": "text", "text": message["content"]}]
+        for j, block in enumerate(blocks):
+            text = block.get("text", "") if block.get("type") == "text" else json.dumps(block, separators=(",", ":"))
+            tag = re.match(r"\s*<([\w-]+)>", text)
+            add(f"msg{i}.{message['role']}[{j}]" + (f"<{tag.group(1)}>" if tag else ""), text)
+    params = {k: v for k, v in body.items() if k not in {"system", "tools", "messages", "metadata"}}
+    add("request_params", json.dumps(params, separators=(",", ":")))
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", help="capture stage directory name under research-8/captures")
+    parser.add_argument("stage", help="capture stage directory name under --root")
+    parser.add_argument("--root", type=Path, default=PRIVATE)
+    parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
-    root = PRIVATE / args.stage / "captures"
-    matrix = json.loads((PRIVATE / args.stage / "matrix.json").read_text())
+    root = args.root / args.stage / "captures"
+    matrix = json.loads((args.root / args.stage / "matrix.json").read_text())
     arms = {}
     for arm in matrix["arms"]:
         run = json.loads((root / arm / "run.json").read_text())
         posts = [r for r in run["requests"] if r["method"] == "POST"]
-        assert len(posts) == 1, f"{arm}: expected one request, got {len(posts)}"
+        assert posts, f"{arm}: no request captured"
+        # The first request is the production shape; later ones are client fallbacks after the capture 400.
         body = json.loads((root / arm / f"{posts[0]['index']:03d}.body").read_bytes())
-        parts = components(body)
-        arms[arm] = {"argv_delta": matrix["arms"][arm], "body_bytes": posts[0]["bytes"],
+        parts = messages_components(body) if "messages" in body else components(body)
+        arms[arm] = {"argv_delta": matrix["arms"][arm], "body_bytes": posts[0]["bytes"], "posts": len(posts),
                      "total_tokens": sum(p["tokens"] for p in parts.values()), "components": parts}
     base = arms["baseline"]["components"]
     for arm, data in arms.items():
@@ -85,7 +111,7 @@ def main():
               "image": matrix["image"], "prompt_sha256": matrix["prompt_sha256"],
               "baseline_repeat_diff": {**repeat["removed"], **repeat["added"], **repeat["changed"]},
               "arms": arms}
-    OUT.write_text(json.dumps(report, indent=2) + "\n")
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
     print(f"baseline total {arms['baseline']['total_tokens']}; repeat diff: {report['baseline_repeat_diff']}")
     for name, part in sorted(base.items(), key=lambda kv: -kv[1]["tokens"]):
         print(f"  {part['tokens']:>6}  {name}")
