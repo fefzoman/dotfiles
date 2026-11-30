@@ -1,368 +1,69 @@
 # Dotfiles
 
-Terminal setup for macOS, Debian, and Ubuntu with Bash, Alacritty,
-tmux, Neovim, Python, Terraform, Kubernetes, and common CLI tools. Linux
-installations support x86-64 and ARM64.
+A terminal and coding setup for macOS, Debian and Ubuntu (Linux x86-64 and
+ARM64). It configures Bash, Alacritty, tmux and Neovim, installs common
+development tools, and supplies a shared local toolchain for Codex and
+Claude Code.
 
 ## Install
+
+Review [the AI profile permissions](ai/TOOLCHAIN.md#permissions) before a
+full install. Close running coding agents before changing their profiles.
 
 ```bash
 chmod +x ./activate.sh
 ./activate.sh
 ```
 
-Run without confirmation prompts:
-
-```bash
-./activate.sh auto-approve
-```
-
-`auto-approve` makes package managers non-interactive. It cannot bypass
-password authentication; privileged `sudo` or `chsh` steps are skipped with a
-clear error if non-interactive administrator access is unavailable. Run
-`sudo -v` immediately before activation when administrator access is required.
-
-Run the base installer or AI setup separately when debugging:
-
-```bash
-bash ./base-macos.sh   # or ./base-linux.sh on Debian/Ubuntu
-bash ./ai/install.sh
-```
-
-Only `activate.sh` switches your login shell and backs up existing shell configs.
-
-Run the read-only LLM toolchain smoke test separately:
-
-```bash
-bash ./ai/smoke-test.sh          # all required profile integrations
-bash ./ai/smoke-test.sh --strict # warnings also fail the test
-```
-
-The smoke test makes no model or API requests. `ai/install.sh` runs the
-non-strict test automatically after installation.
-
-`base-macos.sh` / `base-linux.sh` (sharing `base-common.sh`) own general machine tooling, while `ai/install.sh` owns
-Codex, Claude Code, Ponytail, the token
-profiler, and AI profile shell commands. It configures every applicable tool
-in the default Codex and Claude homes and installs the shared `ai/__AGENTS.md`
-as `AGENTS.md` for Codex and `CLAUDE.md` for Claude.
-When executed it installs the tools; when sourced it only loads the AI
-environment, functions, and aliases. `activate.sh` runs the base installer,
-resets the shell to Bash, then installs the AI tooling.
-
-The former `~/.codex-work` and `~/.claude-work` homes are no longer managed
-or read by token-profiler. The installer does not delete them. If the old
-installer disabled a plugin such as DLM, enable it in the default client if
-you still need it.
-
-Restart Alacritty after installation. Existing tmux shells may also need to be
-restarted before they load the new Bash configuration.
-
-The installer reads the account login shell from macOS Directory Service or
-the Linux passwd database. It verifies the result after `chsh` and stops before
-resetting existing shell files when the switch to Bash fails. Log out and back
-in after a successful shell change; `$SHELL` is not refreshed in the current
-login session. Alacritty's tmux panes use the installed Bash even if `$SHELL`
-is stale.
-
-## Installed Tools
-
-The commands below are installed or configured by this repository. AWS CLI,
-Helm, and Minikube receive shell completions when already present, but this
-repository does not install them.
-
-### Shell and Terminal
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| Bash | Login shell and command interpreter; macOS uses the latest Homebrew Bash | `bash --version`, `source ~/.bashrc`, `history`, `type COMMAND` |
-| bash-completion | Command-aware tab completion without a shell framework | `git switch <Tab>` suggests branches |
-| Alacritty | GPU-accelerated terminal that automatically attaches to tmux session `main` | `alacritty`, `alacritty --version`; aliases: `term`, `terminal`, `alac` |
-| tmux | Persistent terminal sessions, windows, and panes | `tmux new -s NAME`, `tmux ls`, `tmux attach -t NAME`, `tmux kill-session -t NAME` |
-| JetBrainsMono Nerd Font | Terminal text and icons used by the prompt, tmux, and Neovim | Select `JetBrainsMono Nerd Font`; Alacritty is configured automatically |
-
-See [keybindings.md](./keybindings.md) for configured shortcuts and useful
-defaults across the installed interactive tools.
-
-### Core CLI
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| Git | Source control | `git status`, `git diff`, `git log --oneline`, `git add FILE`, `git commit`, `git pull --rebase`, `git push` |
-| curl | HTTP requests and downloads | `curl -I URL`, `curl -fsSL URL`, `curl -o FILE URL` |
-| yq (Mike Farah) | Query and edit YAML and JSON | `yq '.name' FILE.yaml`, `yq -i '.enabled = true' FILE.yaml`, `yq -o=json FILE.yaml` |
-| wget | Recursive or resumable downloads; installed directly on Linux and by the shell reset where available | `wget URL`, `wget -c URL`, `wget -O FILE URL` |
-| btop | Interactive CPU, memory, process, disk, and network monitor | `btop`; press `q` to quit and `?` for help |
-| LazyGit | Interactive Git interface | `lazygit`; in Neovim use `Space lg` |
-| ripgrep (`rg`) | Fast recursive text search that respects `.gitignore` | `rg PATTERN`, `rg PATTERN PATH`, `rg -g '*.py' PATTERN`, `rg --files` |
-| ast-grep | Structural search for code patterns; Linux uses the npm CLI | `ast-grep scan --rule RULE.yml --files-with-matches PATH` |
-| fd | Fast file and directory finder | `fd NAME`, `fd -e py`, `fd -t d NAME`; Linux maps `fd` to `fdfind` |
-| tree | Display directory contents as a tree | `tree`, `tree -L 2`, `tree -a` |
-| pstree | Display running processes as a tree; Linux installs it via psmisc | `pstree` |
-| ldd (Linux, via libc-bin) | List shared library dependencies | `ldd /usr/bin/ls` |
-| ranger | Terminal file manager with Vim-style navigation | `ranger`, `ranger PATH`; press `q` to quit |
-| fzf | Fuzzy selection from files, history, or piped text | `fzf`, `fd -t f \| fzf`, `git branch --format='%(refname:short)' \| fzf` |
-| TLDR | Short, example-oriented command documentation | `tldr tar`, `tldr kubectl`, `tldr --update` |
-
-### Infrastructure
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| kubectl | Inspect and manage Kubernetes clusters | `kubectl config current-context`, `kubectl get pods -A`, `kubectl describe pod POD`, `kubectl logs -f POD`, `kubectl apply -f FILE`; alias: `k` |
-| Terraform | Provision and manage infrastructure as code | `terraform fmt -recursive`, `terraform init`, `terraform validate`, `terraform plan`, `terraform apply`, `terraform output`; alias: `tf` |
-
-### Runtimes and Build Tools
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| Homebrew | Package manager bootstrapped and updated on macOS | `brew update`, `brew search NAME`, `brew install FORMULA`, `brew upgrade`, `brew list` |
-| Python 3.13 | Default Python runtime exposed as both `python` and `python3` | `python --version`, `python SCRIPT.py`, `python -m venv .venv`, `python -m unittest` |
-| pip | Global Python package installer for the managed Python 3.13 runtime | `pip list`, `pip show PACKAGE`, `pip install PACKAGE`, `pip install -U PACKAGE` |
-| uv | Python runtime and isolated tool manager used by the installer | `uv python list`, `uv python install 3.13`, `uv tool list`, `uv tool run TOOL` |
-| Node.js | JavaScript runtime; Linux installs current Node 22 LTS | `node --version`, `node FILE.js`, `node -e 'console.log("hello")'` |
-| npm / npx / Corepack | JavaScript packages, one-off package execution, and package-manager shims | `npm install`, `npm run SCRIPT`, `npx PACKAGE`, `corepack enable` |
-| LLVM/Clang | C and C++ compiler toolchain on macOS | `clang main.c -Wall -Wextra -o app`, `clang++ main.cpp -Wall -Wextra -std=c++20 -o app` |
-| build-essential | GCC, G++, Make, and standard build files on Debian/Ubuntu | `gcc main.c -Wall -Wextra -o app`, `g++ main.cpp -Wall -Wextra -std=c++20 -o app`, `make` |
-| tree-sitter CLI | Parse and inspect syntax trees; also supports Neovim parser development | `tree-sitter --version`, `tree-sitter parse FILE`, `tree-sitter highlight FILE` |
-
-Compile and run a single source file with:
-
-```bash
-clang main.c -Wall -Wextra -o main && ./main
-clang++ main.cpp -Wall -Wextra -std=c++20 -o main && ./main
-```
-
-On Debian or Ubuntu, use `gcc` and `g++` in place of `clang` and `clang++`.
-
-### Editor and Language Intelligence
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| Neovim | Terminal editor configured for navigation, Git, completion, syntax parsing, and LSP | `nvim FILE`, `nvim .`; alias: `v`; inside Neovim: `:checkhealth`, `:PlugUpdate`, `:TSUpdate` |
-| vim-plug | Neovim plugin manager | `:PlugInstall`, `:PlugUpdate`, `:PlugClean`, `:PlugStatus` |
-| BasedPyright | Python type checker and language server | `basedpyright .`, `basedpyright FILE.py`; starts automatically for Python buffers |
-| clangd | C and C++ language server with background indexing and clang-tidy | `clangd --version`, `clangd --check=FILE`; starts automatically for C/C++ buffers |
-
-#### Neovim Plugins
-
-| Plugin | Purpose | Common command, key, or behavior |
-|---|---|---|
-| vim-devicons | File icons for Vim-style plugins | Enabled automatically; requires the Nerd Font |
-| plenary.nvim | Shared Lua utilities required by Telescope and other plugins | Support dependency; no direct command |
-| nvim-lspconfig | Connects BasedPyright and clangd to Neovim's LSP client | `:checkhealth vim.lsp`; use `gd`, `gr`, `K`, `Space rn`, `Space ca` |
-| Telescope | Fuzzy file, text, buffer, and help search | `Space ff`, `Space fg`, `Space fb`, `Space fh`; command: `:Telescope` |
-| lazygit.nvim | Opens LazyGit inside Neovim | `Space lg` or `:LazyGit` |
-| nui.nvim | UI components required by Neo-tree | Support dependency; no direct command |
-| nvim-web-devicons | File icons for Lua plugins | Enabled automatically; requires the Nerd Font |
-| Neo-tree | File explorer | `Space e`, `:Neotree reveal`, `:Neotree close` |
-| vim-yaml | YAML syntax and indentation support | Opens `*.yaml` and `*.yml` automatically |
-| vim-kubernetes | Kubernetes resource syntax support | Opens Kubernetes YAML automatically |
-| vim-helm | Helm template syntax support | Opens Helm templates automatically |
-| vim-terraform | Terraform/HCL syntax, alignment, and format-on-save | `:TerraformFmt`; `*.tf`, `*.tfvars`, and `*.hcl` are detected automatically |
-| mini.pairs | Inserts matching brackets and quotes | Type `(`, `[`, `{`, `"`, or `'` in insert mode |
-| mini.surround | Adds, removes, and replaces surrounding characters | `sa`, `sd`, `sr`; use `:help MiniSurround` |
-| nvim-treesitter | Syntax-aware parsing and highlighting for configured languages | `:TSUpdate`, `:checkhealth nvim-treesitter` |
-
-Treesitter parsers are installed for Bash, C, C++, HCL/Terraform, Lua,
-Python, Vim, Vimdoc, and YAML.
-
-### AI Tooling
-
-| Tool | Purpose | Common commands and examples |
-|---|---|---|
-| Codex | Coding agent with shell, repository, MCP, plugin, and current-environment access | `codex`, `codex exec 'PROMPT'`, `codex resume`; `?? 'QUESTION'` uses `gpt-6-sol` with medium reasoning |
-| Claude Code | Coding agent configured with the same optimization stack | `claude`, `claude -p 'PROMPT'`, `claude --version` |
-| Ponytail | Guides agents toward the smallest correct implementation | Codex: `@ponytail`, `@ponytail-review`; Claude: `/ponytail`, `/ponytail-review` |
-| token-profiler | Local usage, inner-session, context, and optimization reports for Codex and Claude | `token-profiler codex`, `token-profiler codex short`, `token-profiler claude current`, `token-profiler codex top --by command` |
-| tiktoken | Tokenizer used by token-profiler for diagnostic attribution estimates | `python -c 'import tiktoken; print(tiktoken.get_encoding("o200k_base"))'` |
-| token-count | Counts tokens in a UTF-8 file; defaults to `o200k_base`, with optional OpenAI model selection | `token-count FILE`, `token-count FILE --model gpt-4o`, `token-count --help` |
-| LLM smoke test | Verifies commands, shell setup, policies, skills, hooks, and Ponytail settings without model calls | `bash ./ai/smoke-test.sh`, `bash ./ai/smoke-test.sh --strict` |
-
-### Linux Support Packages
-
-These Debian/Ubuntu packages support installation and desktop integration but
-are not primary interactive tools.
-
-| Package | Purpose | Useful command |
-|---|---|---|
-| ca-certificates | Validates HTTPS certificates used by download tools | `update-ca-certificates` |
-| dconf-cli | Desktop configuration support | `dconf dump /`, `dconf read KEY` |
-| fontconfig | Discovers and caches installed fonts | `fc-list`, `fc-cache -f` |
-| unzip / xz-utils | Extracts ZIP and XZ archives used by installers | `unzip FILE.zip`, `tar -xJf FILE.tar.xz` |
-| xclip | X11 clipboard provider used by the `pbcopy` compatibility alias | `printf text \| xclip -selection clipboard` |
-
-Homebrew tap trust stays enabled; setup trusts only
-`hashicorp/tap/terraform`, the one non-official formula it installs.
-
-On macOS, Alacritty is installed from its pinned official DMG because Homebrew
-disabled the unnotarized cask on September 1, 2026. The installer verifies the
-release SHA-256 and signature, and refuses to remove Gatekeeper quarantine
-attributes. Override both `ALACRITTY_VERSION` and `ALACRITTY_SHA256` together
-to install another release.
-
-On Debian and Ubuntu, system dependencies and Alacritty come from APT. Current
-Neovim, Node 22 LTS, kubectl, yq, Terraform, LazyGit, Codex, Claude Code,
-Treesitter CLI, Python 3.13, and the JetBrainsMono Nerd Font are
-installed under `~/.local`, so no Linuxbrew is required.
-
-## Command output
-
-Run native commands directly and select only the output you need, without
-changing exact evidence or hiding diagnostics.
-
-## Ponytail
-
-[Ponytail](https://github.com/DietrichGebert/ponytail) is installed as a plugin
-in both clients and enabled by default. Node.js is installed because Ponytail's hooks require it.
-
-Codex requires review of new or changed hooks in `/hooks`.
-Claude user and enabled plugin hooks run by default; project hooks require trusting the folder.
-Ponytail defaults to `full`; Codex uses `@ponytail` commands and Claude uses
-`/ponytail` commands.
-
-## Retrieval and policy refresh
-
-Use [configuration C](ai/TOOLCHAIN.md#4-local-code-retrieval) for everyday
-retrieval: compact mandatory instructions, bounded Smart Read defaults,
-native tools and the optional navigation skill. Tool selection remains
-instruction-dependent; C does not guarantee retrieval-policy compliance.
-Strict retrieval and the four follow-up experiments are not part of C.
-See the [research closeout](ai/RETRIEVAL-RESEARCH.md) for the archived results
-and acceptance decisions.
-
-The `navigation-retrieval` skill uses direct reads for known files and bounded `rg`
-for text matches. Use ast-grep when syntax matters, such as finding calls or
-nesting, and smart-read to find code by behavior or outline a file. For symbol
-definitions and references, the skill uses [local language servers](ai/skills/navigation-retrieval/references/language-servers.md)
-for Bash, Python, C/C++, and SQL. Unresolved API contracts use the pinned version,
-installed source/help, then matching official documentation. No documentation MCP
-or separate documentation CLI is required.
-
-To refresh retrieval policies and skills without upgrading unrelated tools, close
-Codex/Claude clients and run from this repository:
-
-```bash
-bash ai/install.sh --retrieval-only
-```
-
-This refreshes the global policies, `navigation-retrieval` and `ui-engineering`
-skills, and the sourced AI shell configuration. It puts `~/.local/bin` first
-in the saved Codex command PATH, removes the managed whole-file hint, and
-installs the optional [retrieval guard](ai/TOOLCHAIN.md#retrieval-guard). Custom
-`CODEX_HOME` and `CLAUDE_CONFIG_DIR` are honored by this refresh. Existing
-model, effort, permissions, and unrelated hooks are preserved.
-Restart the clients. Fresh installs register no retrieval hooks. This refresh
-does not reinstall smart-read; see its [installation commands](ai/smart-read/README.md#installation)
-for the new CLI defaults.
-
-To refresh the global policies and all four shared skills in both default
-agent homes without changing hooks or runtime settings:
-
-```bash
-bash ai/install.sh --docs-only
-```
-
-If an older setup still loads retired hooks, plugins, or skills, review your
-profiles and disable or move those entries manually. The installer no longer
-cleans up retired tools.
-
-## Token Profiler
-
-`token-profiler` is installed from `ai/token-profiler/` into `~/.local/bin`.
-The first subcommand selects the agent and uses its default home:
-
-```bash
-token-profiler codex                       # ~/.codex, latest full report
-token-profiler codex short                 # compact report
-token-profiler claude                      # ~/.claude, latest full report
-token-profiler claude current --json       # JSON report
-token-profiler codex sessions
-token-profiler claude session SESSION_ID
-token-profiler codex top --by command --sessions 100
-```
-
-Codex sessions come from `sessions/` and `archived_sessions/`; Claude Code
-transcripts come from `projects/` inside the selected profile, including
-companion subagent transcripts in the parent session totals.
-
-Exact telemetry includes input, cache reads, cache creation when available,
-output, reasoning when available, model calls, and compactions. Reports also
-show exact usage for the latest inner session, where a gap greater than 30
-minutes starts a new work period.
-
-Optimization reporting keeps scopes separate: exact cache reuse, historical
-retrieval-MCP activity, and Ponytail activation status. The profiler does not
-invent a Ponytail savings number. Exact token totals remain authoritative.
-
-It is local and read-only: it does not modify sessions, call OpenAI or
-Anthropic APIs, upload session contents, or execute recorded commands. JSON
-reports can contain local paths and command strings and should be treated as
-sensitive.
-
-## Python
-
-The installer targets Python 3.13 and creates these commands in `~/.local/bin`:
-
-```text
-python  python3  pip  pip3
-```
-
-`pip` installs globally into the selected Python 3.13 runtime with
-`break-system-packages = true`. On macOS, other pyenv Python versions and
-Homebrew Python formulae are removed when safe; Homebrew versions required by
-installed packages are retained. Set `FORCE_REMOVE_PYTHON=1` to force their
-removal despite dependencies. A broken Homebrew Python falls back to a
-uv-managed Python. Linux uses a uv-managed Python and does not
-remove distribution-managed Python packages.
-
-Each run records the top-level packages of the active non-system Python in
-`~/.local/state/dotfiles/python-packages.txt` before touching Python, then
-reinstalls them with `pip install --upgrade` into the target version, so
-changing `PY_VERSION` carries packages over. Global npm packages live in
-`~/.local` and are updated with `npm update --global` on every run.
-
-## Generated Configuration
-
-| Path | Purpose |
+Use `./activate.sh auto-approve` for non-interactive package installation.
+It does not bypass passwords: privileged steps are skipped with an error if
+non-interactive administrator access is unavailable. Run `sudo -v` first if
+those steps are needed.
+
+Only activation switches the login shell to Bash and backs up old shell
+files. It verifies the switch before resetting shell configuration.
+Backups are under `~/.shell-reset-backup/`; existing Alacritty, Neovim and
+tmux configurations get timestamped backups. Restart Alacritty and any
+affected tmux shells; log out and back in after a login-shell change.
+
+The base installer targets Python 3.13, updates user-level CLI packages,
+and migrates top-level Python packages to the selected runtime. On macOS
+it may remove unused older Python versions; review the base installer
+before running it on a machine with other Python workflows.
+
+For a targeted install, run `bash ./base-macos.sh` or `bash ./base-linux.sh`
+for system tooling, or `bash ./ai/install.sh` for the default AI profiles.
+The AI installer runs a read-only smoke check; run
+`bash ./ai/smoke-test.sh --strict` separately to make warnings fail. It does
+not make model or API requests.
+
+## Installed tools
+
+The base setup supplies familiar CLI tools such as Git, ripgrep, ast-grep,
+Python, Terraform and kubectl. AWS CLI, Helm and Minikube get completions if
+already installed. See [keybindings](keybindings.md) for the terminal,
+editor and agent shortcuts.
+
+| Command | Use |
 |---|---|
-| `~/.bashrc` | Two-line Bash prompt, history, aliases, completions, terminal variables, and word navigation |
-| `~/.config/dotfiles/ai-install.sh` | Sourced Claude wrapper, Codex `??` helper, and AI telemetry settings |
-| `~/.codex/AGENTS.md` | Global Codex policy installed from `ai/__AGENTS.md` |
-| `~/.codex/hooks.json` | Idle checkpoint, context-warning, and feedback hooks; the optional retrieval guard is off by default |
-| `~/.claude/CLAUDE.md` | Global Claude policy installed from `ai/__AGENTS.md` |
-| `~/.bash_profile` | Loads `~/.bashrc` for login shells |
-| `~/.config/alacritty/alacritty.toml` | Gruvbox theme, Thin output, Medium command input, narrow beam cursor, automatic tmux session |
-| `~/.config/nvim/init.vim` | Plugins, keybindings, narrow insert cursor, file types, and language servers |
-| `~/.tmux.conf` | Top status bar, mouse support, pane/window/session bindings |
-| `~/.codex/config.toml` | Codex profile settings, MCP servers, and Ponytail registration |
-| `~/.claude/settings.json` | Claude hooks and profile settings |
-| `~/.claude.json` | Claude user-level MCP registration |
+| `term` | Open Alacritty, which attaches to tmux |
+| `v`, `tf`, `k` | Neovim, Terraform and kubectl |
+| `codex`, `claude` | Native clients with shared policy and opt-in skills |
+| `?? QUESTION` | Short read-only Codex answer with its own model and effort override |
+| `smart-read search QUERY --lexical` | Bounded local code discovery in a Git repository |
+| `token-profiler codex short` / `token-profiler claude short` | Summarize recorded usage locally |
+| `agent-feedback scan` | Diagnose recurring failures from saved local transcripts |
 
-Existing Alacritty, Neovim, and tmux files receive timestamped `.bak.*` copies.
-The Bash reset moves previous shell files and frameworks, including Oh My Bash,
-into a backup instead of deleting them:
+Everyday retrieval uses **Configuration C**: native direct reads, scoped
+ripgrep, structural search and local language servers, plus bounded lexical
+Smart Read. The shared policy advises the agent which route to use; the
+optional retrieval guard is off by default. For profile refreshes and
+tool-specific commands, see the operational guide.
 
-```text
-~/.shell-reset-backup/<timestamp>.<suffix>/
-```
+## Documentation
 
-## Shell Shortcuts
-
-| Shortcut | Command |
-|---|---|
-| `k` | `kubectl` |
-| `tf` | `terraform` |
-| `v` | `nvim` |
-| `ll`, `gst` | Detailed file listing and `git status` |
-| `term`, `terminal`, `alac` | Open Alacritty |
-| `codex [ARGS]` | Ponytail-enabled Codex with `~/.codex` |
-| `claude [ARGS]` | Ponytail-enabled Claude with `~/.claude` |
-| `?? [QUESTION]` | Answer through Codex using `gpt-6-sol` with medium reasoning |
-
-Bash loads `bash-completion` directly. It also registers completions from
-Terraform, kubectl, Helm, Minikube, uv, and AWS CLI when present and not already
-registered. On Linux, `pbcopy` maps to `wl-copy`, `xclip`, or `xsel` when available.
-
-Run `tldr <command>` for community examples
-
-See [keybindings.md](./keybindings.md) for terminal, editor, and AI client controls.
+- [AI toolchain](ai/TOOLCHAIN.md): configuration, operation and permissions.
+- [Optimization principles](ai/OPTIMIZATION-PRINCIPLES.md): how to assess
+  opportunities and decide whether to adopt a candidate.
+- [Retrieval research record](ai/RETRIEVAL-RESEARCH.md): results, decisions
+  and archived evidence for the closed research cycle.
