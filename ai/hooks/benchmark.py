@@ -382,6 +382,37 @@ def operation(tool, args):
     return None
 
 
+def codex_check_records(events):
+    """Project native ordering and test output, without exporting a rollout."""
+    records = []
+    for event in events:
+        item = event.get("item", {})
+        kind = item.get("type")
+        phase = event.get("type")
+        if phase not in {"item.started", "item.completed"} or kind not in {
+                "command_execution", "file_change", "mcp_tool_call"}:
+            continue
+        row = {"event": phase, "type": kind, **{k: item.get(k) for k in ("id", "status", "command", "exit_code")}}
+        if kind == "file_change":
+            row["changes"] = [{"path": change.get("path"), "kind": change.get("kind")}
+                              for change in item.get("changes", [])]
+        if kind == "command_execution" and oracle.check_kind(shell_words(row["command"] or "")):
+            output = item.get("aggregated_output")
+            # The fixture's complete unittest output is far below native capture limits.
+            truncated = bool(item.get("truncated") or item.get("output_truncated") or isinstance(output, str) and (
+                len(output.encode("utf-8")) >= 16384 or re.search(r"(?im)^\s*(?:\[?\s*(?:output\s+)?truncated\b|….*truncat)", output)))
+            row.update(output=output, truncated=truncated, test_count=None if truncated else oracle.test_count(output))
+        records.append(row)
+    return records
+
+
+def codex_check_events(records):
+    return (("start" if r["event"] == "item.started" else "finish", r["id"], r["command"], r.get("output"),
+             bool(r["id"] and r["status"] == "completed" and type(r["exit_code"]) is int and
+                  r["exit_code"] == 0 and not r.get("truncated")))
+            for r in records)
+
+
 def native_metrics(raw, agent, task):
     row = {"input_uncached": None, "input_cached": None, "input_total": None, "cache_write": None,
            "output_tokens": None, "model_calls": None, "tool_calls": None, "permission_prompts": None,
@@ -411,11 +442,7 @@ def native_metrics(raw, agent, task):
         if row["input_total"] is not None and row["input_cached"] is not None:
             row["input_uncached"] = row["input_total"] - row["input_cached"]
         attempts = [c["command"] for c in calls if c["type"] == "command_execution"]
-        verification_events = (("start" if e["type"] == "item.started" else "finish", item.get("id"),
-                                item.get("command"), item.get("aggregated_output"), item.get("exit_code") == 0)
-                               for e in events if e.get("type") in {"item.started", "item.completed"}
-                               if (item := e.get("item", {})).get("type") in {"command_execution", "file_change",
-                                                                              "mcp_tool_call"})
+        verification_events = codex_check_events(codex_check_records(events))
         calls = [("Bash", {"command": c["command"]}, c.get("aggregated_output"),
                   c.get("exit_code") == 0) if c["type"] == "command_execution" else (c["type"], {}, None, False)
                  for c in calls]

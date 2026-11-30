@@ -398,6 +398,11 @@ class BenchmarkFixtureTest(unittest.TestCase):
             item(type="agent_message", text="worker.retry_backoff"),
             {"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 40, "output_tokens": 8}},
         ]
+        for index, entry in reversed(list(enumerate(events))):
+            native = entry.get("item", {})
+            if native.get("type") in {"command_execution", "file_change"}:
+                native.update(id=str(index), status="completed")
+                events.insert(index, {"type": "item.started", "item": native | {"status": "in_progress"}})
         raw = "\n".join(map(json.dumps, events)).encode()
         row, answer, _, checks, session = benchmark.native_metrics(raw, "codex", "behavior")
         self.assertEqual(session, "fixture")
@@ -502,6 +507,49 @@ class BenchmarkFixtureTest(unittest.TestCase):
             "type": "command_execution", "command": "git diff --output=worker.py", "exit_code": 0}}]))
         suite[-1]["item"]["exit_code"] = 1
         self.assertFalse(verification(edit + focus + suite))
+
+    def test_verification_evidence_survives_only_known_read_only_commands(self):
+        rows = [json.loads(line) for line in (benchmark.AI / "hooks/fixtures/verification-regression.jsonl").read_bytes().splitlines()]
+
+        def command(text):
+            return {"type": "item.completed", "item": {"type": "command_execution", "id": "probe",
+                    "status": "completed", "command": f"/bin/bash -lc {shlex.quote(text)}", "exit_code": 0}}
+
+        def retained(events):
+            records = json.loads(json.dumps(benchmark.codex_check_records(events)))
+            checks = benchmark.oracle.observed_checks(benchmark.codex_check_events(records), benchmark.shell_words)
+            return benchmark.oracle.verification(checks, "verification")[0], records
+
+        mount = "findmnt -n -o TARGET,OPTIONS -T /home/benchmark/work/.git"
+        for text in (mount, "sed -n '1,2p' worker.py", "rg -n retry_backoff worker.py",
+                     "git status --short --branch", "git diff -- worker.py test_behavior.py"):
+            with self.subTest(read=text):
+                self.assertTrue(retained([*rows, command(text)])[0])
+        for text in ("sed -i s/2/3/ worker.py", "touch test_behavior.py", "tee providers.ini",
+                     mount + " > providers.ini", mount + " && touch worker.py",
+                     "git diff --output=test_behavior.py", "rg --pre=touch worker.py",
+                     "rg --hostname-bin=touch backoff worker.py", "./findmnt -n -o TARGET,OPTIONS -T .git",
+                     "unknown-tool .git", "python -m unittest discover -s elsewhere"):
+            with self.subTest(possible_write=text):
+                self.assertFalse(retained([*rows, command(text)])[0])
+
+        ok, records = retained([*rows, command(mount)])
+        self.assertTrue(ok)
+        self.assertEqual([(r["id"], r["exit_code"], r["test_count"]) for r in records if r.get("test_count")],
+                         [("item_14", 0, 3), ("item_15", 0, 5)])
+        self.assertEqual(records[-2]["output"], rows[-1]["item"]["aggregated_output"])
+        self.assertNotIn("output", records[-1])
+        for change in ({"exit_code": 1}, {"exit_code": False}, {"exit_code": None, "status": "cancelled"}, {"status": "failed"},
+                       {"aggregated_output": None}, {"aggregated_output": "Ran 5 tests in 0.001s\n"},
+                       {"output_truncated": True}, {"aggregated_output": "[output truncated]\nRan 5 tests in 0.001s\n\nOK\n"},
+                       {"aggregated_output": "x" * 16384 + "\nRan 5 tests in 0.001s\n\nOK\n"}):
+            with self.subTest(fields=tuple(change)):
+                self.assertFalse(retained([*rows[:-1], rows[-1] | {"item": rows[-1]["item"] | change}])[0])
+        self.assertFalse(retained(rows[:-1])[0])
+        self.assertFalse(retained(rows[:-2] + rows[-1:])[0])
+        self.assertFalse(retained([*rows, rows[-2] | {"item": rows[-2]["item"] | {"id": "cancelled-retry"}}])[0])
+        retry = [r | {"item": r["item"] | {"id": "retry", "exit_code": 1}} for r in rows[2:4]]
+        self.assertFalse(retained([*rows[:-1], *retry, rows[-1]])[0])
 
     def test_ambiguity_variants_preserve_historical_tasks(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))

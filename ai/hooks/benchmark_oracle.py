@@ -1,6 +1,5 @@
 """Fixture-specific scoring; neither imports the fixture nor runs its tests."""
 import ast
-from pathlib import Path
 import re
 
 
@@ -130,7 +129,7 @@ def regression_tests(before, after, target):
 
 
 def check_kind(words):
-    if not words or not re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(words[0]).name):
+    if not words or not re.fullmatch(r"python(?:3(?:\.\d+)?)?", words[0]):
         return None
     args = words[1:]
     if args[:1] == ["-B"]:
@@ -140,17 +139,17 @@ def check_kind(words):
     targets = [arg.removesuffix(".py") for arg in args[2:] if arg not in {"-q", "-v", "-f", "-b"}]
     if targets == ["discover"]:
         return "suite"
-    if {"test_api", "test_queueing"} <= set(targets) and all(
-            re.fullmatch(r"test_\w+(?:\.\w+)*", that) for that in targets):
-        return "focused"
-    return "other"
+    if targets and all(re.fullmatch(r"test_\w+(?:\.\w+)*", that) for that in targets):
+        return "focused" if {"test_api", "test_queueing"} <= set(targets) else "other"
 
 
 def read_only(words):
     if not words:
         return False
     cmd, *args = words
-    cmd = Path(cmd).name
+    if cmd == "findmnt":
+        return (args[:4] == ["-n", "-o", "TARGET,OPTIONS", "-T"] and
+                args[4:] in (["."], [".git"], ["/home/benchmark/work/.git"]))
     if cmd == "git":
         if any(arg.split("=", 1)[0] in {"--output", "--ext-diff", "--textconv"} for arg in args):
             return False
@@ -159,9 +158,15 @@ def read_only(words):
     if cmd == "sed":
         return len(args) >= 3 and args[0] == "-n" and bool(re.fullmatch(r"[\d,pq;]+", args[1]))
     if cmd == "rg":
-        return not any(arg == "--pre" or arg.startswith("--pre=") for arg in args)
+        return not any(arg.split("=", 1)[0] in {"--pre", "--hostname-bin"} for arg in args)
     return cmd in {"cat", "nl", "head", "tail", "ls", "pwd", "which", "grep"} or (
         cmd == "command" and args[:1] == ["-v"])
+
+
+def test_count(output):
+    match = re.search(r"(?m)^Ran ([1-9]\d{0,4}) tests? in \d+(?:\.\d+)?s\s*\nOK\s*\Z",
+                      output if isinstance(output, str) else "")
+    return int(match[1]) if match else None
 
 
 def observed_checks(events, shell_words):
@@ -180,16 +185,15 @@ def observed_checks(events, shell_words):
                 writes.discard(ident)
         elif kind is not None:
             if phase == "start":
-                pending[ident] = (None if writes else generation, "focused" in checks)
-                continue
-            started, after_focused = pending.pop(ident, (generation, "focused" in checks))
-            if started == generation and not writes:
-                if success and re.search(r"(?m)^Ran [1-9]\d* tests? in ", output or ""):
-                    checks.append("ordered-suite" if kind == "suite" and after_focused else kind)
-                elif kind == "suite":
-                    checks = [check for check in checks if check not in {"suite", "ordered-suite"}]
-                elif kind == "focused":
-                    checks = ["suite" if check == "ordered-suite" else check for check in checks if check != "focused"]
+                pending[ident] = (words, None if writes else generation, "focused" in checks)
+            if kind == "suite":
+                checks = [check for check in checks if check not in {"suite", "ordered-suite"}]
+            elif kind == "focused":
+                checks = ["suite" if check == "ordered-suite" else check for check in checks if check != "focused"]
+            if phase == "finish":
+                expected, started, after_focused = pending.pop(ident, (None, None, False))
+                if words == expected and started == generation and not writes and success and test_count(output):
+                    checks.append("ordered-suite" if kind == "suite" and after_focused and "focused" in checks else kind)
     return checks
 
 

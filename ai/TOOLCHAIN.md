@@ -666,6 +666,11 @@ the 15% tool-call target, missed the 20% input-token target, and did not
 establish policy compliance. E was rejected; F was inconclusive. Neither
 belongs in an active profile.
 
+Integrated C+ was rejected after the V2 pilot. The isolated C.1 renderer
+reduces local output but is not deployed: the trace reader expects the old
+padded labels. The benchmark observer remains offline. See the
+[final dispositions](RETRIEVAL-RESEARCH.md#final-c-and-c1-disposition).
+
 Launch Evidence failed its matched efficiency gates. Bounded discovery,
 Python dependency evidence and evidence serialization stopped at their
 offline gates. None is part of C. Strict editing and verification enforcement

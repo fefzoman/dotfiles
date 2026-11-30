@@ -1,8 +1,9 @@
 # Retrieval optimization and strict enforcement: research closeout
 
-**Keep C for everyday retrieval. Strict is archived, not approved for deployment.** C met the
-tool-call target in the original comparison, not the input-token target or
-the mandatory enforcement requirements. The strict boundary enforced
+**Keep C for everyday retrieval. Integrated C+ is rejected; C.1 remains experimental.**
+Optimization research is closed. C met the tool-call target in the original
+comparison, not the input-token target or mandatory enforcement requirements.
+Strict is archived, not approved for deployment. Its boundary enforced
 supported contracts, but the M3 matched run failed. A later bound structural
 pair passed without establishing comprehensive compliance, efficiency or
 production readiness. M4 remains blocked. The four follow-up optimization
@@ -46,6 +47,85 @@ preserved the exact explicit hybrid replay on cold and warm lexical caches
 without vectors. These checks establish output behavior, not model savings.
 Keep the [corrected scorer](hooks/benchmark_oracle.py), optional structural
 and alias ambiguity fixtures, and [container harness](hooks/benchmark.py).
+
+## Final C+ and C.1 disposition
+
+The integrated C+ candidate at `28ad8a713d7355b3e1ab65cc439cb8782d0043aa`
+combined execution and read-only guidance with compact Smart Read output.
+It is **rejected for integrated adoption**. V2 passed all eight correctness,
+caller-tracing, required verification and security gates, but input rose
+**25.42%**, uncached input **52.75%**, completed responses **23.81%**, and
+native calls **40.00%**. Container elapsed time fell **3.99%**. V1 stopped
+after five sessions because the shared-edit verification evidence was
+incomplete. Its two read-only pairs used 15.78% less input and 44.44% fewer
+native calls; V2's read-only pairs used 0.46% less input and 12.50% more
+calls, with more uncached input in both pairs. Keep the protocols, results,
+and descriptive historical A comparisons separate. Do not resume or rescore V1.
+
+The V2 shared edit accounts for **83,460 of the 104,078 extra provider input
+tokens (80.19%)**. The retained items are session 5 for C+ and session 6 for
+C. One like-for-like grouping of the **20 vs 12 completed native items**
+accounts for the eight-item difference without treating every extra item as waste:
+
+| Net extra items | What the record supports |
+|---:|---|
+| +2 | Four separate C+ source reads versus two grouped C reads. Both covered instructions, both callers, runtime loader and selected provider, alternate re-export, and affected tests. The extra invocations split required evidence; they do not show that the evidence was unnecessary or fully delivered. |
+| +1 | C+ made separate test and worker changes (items 13, 15); C changed both in one native item. The worker change was necessary and both arms added regression coverage. |
+| +1 | C+ ran the new regression before changing the worker (item 14). It intentionally failed with `0.5 != 1`; the later suite passed five tests in both arms. This was extra validation, not a tooling failure or a retry of the required suite. |
+| +2 | A second pre-edit status check (item 2, relative to the matching branch/status probe at 12) and an extra post-suite status check (item 20). These partly repeat state inspection; their necessity is not established. |
+| +1 | A second history read (item 10) used the full commit message after a subject-only read. Same commit, different fields; no finding depends on assuming the second read was redundant. |
+| +1 | `which smart-read` (item 3) checked tool availability; no Smart Read search followed in this shared-edit session. Its value to the later route choice is unknown. |
+
+Both arms ran the final required suite. Native usage reconciled **10 vs 6**
+completed responses, four more for C+, but the saved records have no exact
+response-to-tool or request-context join. Neither the red regression, the
+extra retrieval, nor any instruction can be assigned those four responses.
+The gains and regressions across V1/V2 and across tasks show execution
+variability, not a reliable causal estimate from one match per task.
+
+**C.1** (`f695660e2c1796a894927f5138655a42916835af`, branch
+`experiment/configuration-c1`) recovers only the renderer and its test and
+documentation from C+. The shared C policy, both base prompts and the
+navigation tree are byte-identical. Nothing new is invoked: zero added static
+instruction tokens, inference calls, retrieval operations, dependencies or
+runtime components. The renderer applies the existing budget first and then
+shortens numbered source labels. The five-fixture replay preserved all
+**239/239** source rows and reproduced **4,773 → 4,260 local tokens (−10.75%)**
+and **21,489 → 20,505 visible bytes (−4.58%)**. Recorded renderer overhead
+was about **5–48 µs** per fixture. Source bytes, paths, line numbers, ranking,
+clipping, expansion and status/diagnostic semantics are preserved. Range-only
+headers and explicit `-k` labels are unchanged; the retained hybrid, semantic
+and invalid-budget controls matched C. Smart Read checks: 54 passed, 3 optional
+SQL-parser skips, 27 subtests passed.
+
+The default lexical text format is nevertheless incompatible with a real
+repository consumer: `agent-feedback scan --exec-trace` parsed **61 padded
+rows and zero compact rows** from the same retained fixture. Its source-overlap
+diagnostics would lose those rows. Other padded-label parsers may also break.
+Keep C.1 isolated; do not change the reader or install C.1 as part of this
+closeout. Smaller human-readable output is a deterministic mechanical result,
+not evidence of lower provider input. Tool selection, stopping, batching and
+response count remain model-dependent.
+
+The benchmark-only correction at `c0a4f64089559701f05f3f9749151c046d88ec5b`
+is retained on the closeout branch without importing the C+ policy or renderer.
+It preserves mutation-aware test validity, native command/start/completion,
+counts, exit status and truncation, and independent patch and verification
+gates. All 21 benchmark/guard tests passed. V2 reconciled incremental provider
+usage by native response ID in all eight sessions. The frozen protocol and
+credential-isolation preflight are benchmark-only; nothing registers them in
+everyday execution. Read the design, V2 supplement and report at
+`archive/retrieval/configuration-c-plus` (`cf8b027`, files under `ai/`), using
+`git show archive/retrieval/configuration-c-plus:ai/CONFIGURATION-C-PLUS-LIVE-RESULTS-V2.md`
+for the complete matched results. The checksum-verified private archive
+`~/.local/share/dotfiles-retrieval-research/configuration-c-plus/` keeps V1
+under `original-pilot/` and V2 under `corrected-pilot/`, including preflight,
+retained usage and test evidence, and the independent reviews.
+
+The original provider-input target and deterministic tool-selection and
+retrieval-policy enforcement requirements remain unmet. No further optimization
+or benchmark is active. Reasoning-effort optimization is an unexplored,
+independent direction and would require separate future authorization.
 
 ## Live comparisons
 
@@ -476,6 +556,15 @@ inputs. This closeout left the worktrees and original files in place.
 Keep private trace evidence and any unverified or uncommitted files; do
 not force removal or merge rejected work.
 
+The final closeout verified both tags against the worktree heads and removed
+the two disposable runtime worktrees without force (only generated bytecode
+was ignored). It also removed the five ignored planning copies after comparing
+each byte-for-byte with the checksum-verified archive. Branches, tags,
+protected cohort data, authentication, and temporary scripts or records without
+a verified disposable duplicate were left intact. In particular, the temporary
+V1 `launch.py`, `live_pilot.py`, and preflight orchestration are historical
+evidence, not operational entry points.
+
 ### Manual production enrollment
 
 Enrollment is optional bookkeeping for subsequent **normal** engineering.
@@ -643,3 +732,9 @@ output budgets; installed `token-profiler` matched the checkout, and
 installed `agent-feedback scan` now exposes `--exec-trace`. These checks
 do not attest to every project override or to what a running session
 already loaded.
+
+**Final closeout, checked read-only:** the default Codex and Claude homes and
+the selected Codex override all matched C's policy and navigation reference.
+All four installed Smart Read modules matched maintained C. The guard remained
+off, with telemetry off and no registration in those profiles. Neither C+ nor
+C.1 was installed; these checks do not reload or attest to an existing session.
