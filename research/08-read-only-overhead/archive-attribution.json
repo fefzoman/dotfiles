@@ -1,0 +1,597 @@
+{
+  "first_response": {
+    "rows": [
+      {
+        "harness": "strict-bound",
+        "task": "syntax-ambiguous",
+        "arm": "C",
+        "responses": 3,
+        "first_response_input": 12254,
+        "total_input": 37584,
+        "cached_input": 34432,
+        "per_response_input": [
+          12254,
+          12534,
+          12796
+        ],
+        "client_version": "0.172.0",
+        "source": "5d9dbf7:ai/STRICT-RETRIEVAL-M3-BOUND.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "provider",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 12528,
+          "P_at_g271": 12257,
+          "P_at_g600": 11928
+        }
+      },
+      {
+        "harness": "strict-m3",
+        "task": "range",
+        "arm": "C",
+        "responses": 2,
+        "first_response_input": null,
+        "total_input": 24616,
+        "cached_input": 16640,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "4d4bf27:ai/STRICT-RETRIEVAL-M3.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 12308,
+          "P_at_g271": 12172,
+          "P_at_g600": 12008
+        }
+      },
+      {
+        "harness": "strict-m3",
+        "task": "harder structural",
+        "arm": "C",
+        "responses": 3,
+        "first_response_input": null,
+        "total_input": 37535,
+        "cached_input": 29056,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "4d4bf27:ai/STRICT-RETRIEVAL-M3.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 12512,
+          "P_at_g271": 12241,
+          "P_at_g600": 11912
+        }
+      },
+      {
+        "harness": "launch",
+        "task": "range (session 1)",
+        "arm": "C",
+        "responses": 2,
+        "first_response_input": null,
+        "total_input": 34961,
+        "cached_input": 27904,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "9f8c51a8858896513e0bef7bf36866d998e86a18:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17480,
+          "P_at_g271": 17345,
+          "P_at_g600": 17180
+        }
+      },
+      {
+        "harness": "launch",
+        "task": "identifier (session 3)",
+        "arm": "C",
+        "responses": 3,
+        "first_response_input": null,
+        "total_input": 52998,
+        "cached_input": 45184,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "9f8c51a8858896513e0bef7bf36866d998e86a18:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17666,
+          "P_at_g271": 17395,
+          "P_at_g600": 17066
+        }
+      },
+      {
+        "harness": "launch",
+        "task": "identifier (session 6)",
+        "arm": "C",
+        "responses": 2,
+        "first_response_input": null,
+        "total_input": 35063,
+        "cached_input": 31232,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "9f8c51a8858896513e0bef7bf36866d998e86a18:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17532,
+          "P_at_g271": 17396,
+          "P_at_g600": 17232
+        }
+      },
+      {
+        "harness": "launch",
+        "task": "range (session 8)",
+        "arm": "C",
+        "responses": 2,
+        "first_response_input": null,
+        "total_input": 34966,
+        "cached_input": 31232,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "9f8c51a8858896513e0bef7bf36866d998e86a18:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17483,
+          "P_at_g271": 17348,
+          "P_at_g600": 17183
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "ordinary",
+        "arm": "C-H",
+        "responses": 3,
+        "first_response_input": null,
+        "total_input": 53548,
+        "cached_input": 45440,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17849,
+          "P_at_g271": 17578,
+          "P_at_g600": 17249
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "ordinary",
+        "arm": "C-M",
+        "responses": 2,
+        "first_response_input": null,
+        "total_input": 35085,
+        "cached_input": 27904,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 17542,
+          "P_at_g271": 17407,
+          "P_at_g600": 17242
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "alias",
+        "arm": "C-H",
+        "responses": 5,
+        "first_response_input": null,
+        "total_input": 91917,
+        "cached_input": 80256,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 18383,
+          "P_at_g271": 17841,
+          "P_at_g600": 17183
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "alias",
+        "arm": "C-M",
+        "responses": 5,
+        "first_response_input": null,
+        "total_input": 92177,
+        "cached_input": 80768,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 18435,
+          "P_at_g271": 17893,
+          "P_at_g600": 17235
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "wiring",
+        "arm": "C-H",
+        "responses": 6,
+        "first_response_input": null,
+        "total_input": 116494,
+        "cached_input": 103168,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 19416,
+          "P_at_g271": 18738,
+          "P_at_g600": 17916
+        }
+      },
+      {
+        "harness": "research-7",
+        "task": "wiring",
+        "arm": "C-M",
+        "responses": 8,
+        "first_response_input": null,
+        "total_input": 155381,
+        "cached_input": 147200,
+        "per_response_input": null,
+        "client_version": "0.172.0",
+        "source": "898bd0fa11f08074bc81a4036cb42fd22df4addf:ai/RETRIEVAL-RESEARCH.md",
+        "labels": {
+          "responses": "provider",
+          "first_response_input": "unavailable",
+          "total_input": "provider",
+          "cached_input": "provider",
+          "client_version": "config"
+        },
+        "fit": {
+          "mean_input_per_response": 19423,
+          "P_at_g271": 18474,
+          "P_at_g600": 17323
+        }
+      }
+    ],
+    "g_measured_bound_c": 271,
+    "g_plan_fit": 600,
+    "labels_note": "fit = arithmetic on provider totals; not observation"
+  },
+  "launch_inputs": {
+    "tokenizer": "tiktoken 0.14.0 o200k_base (local-estimate)",
+    "harnesses": {
+      "strict-m3-C": {
+        "env_names": [
+          "CODEX_HOME",
+          "HF_HUB_OFFLINE",
+          "HOME",
+          "HTTPS_PROXY",
+          "HTTP_PROXY",
+          "LANG",
+          "NO_PROXY",
+          "PATH",
+          "SMART_READ_CACHE",
+          "TIKTOKEN_CACHE_DIR",
+          "TRANSFORMERS_OFFLINE"
+        ],
+        "prompts": {
+          "range": {
+            "sha256": "0283103f604e8d7628a7f57fda59a18492e599d3c3b41da246d9aff6c0a0c7b5",
+            "bytes": 104,
+            "o200k_tokens": 27
+          },
+          "syntax-ambiguous": {
+            "sha256": "4a99e04359aa5217098c82207c82f4fd7977249abb6cd065c521f81b47ce4f87",
+            "bytes": 172,
+            "o200k_tokens": 37
+          }
+        },
+        "rev": "04059b4",
+        "policy": {
+          "sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+          "bytes": 5182,
+          "o200k_tokens": 1000
+        },
+        "policy_install": "$CODEX_HOME/AGENTS.md via assets() (benchmark.policy('C'))",
+        "skill": {
+          "skill_md": {
+            "sha256": "e055560fd75884b2cd2ea7fddfd63922d5d60a68fc1d91b84b0fb9f0795aa7e3",
+            "bytes": 4209,
+            "o200k_tokens": 856
+          },
+          "front_matter": {
+            "sha256": "6ed75ebc057d575baee38863a83a780b626027646b80fcc45d8f5f8697a373df",
+            "bytes": 144,
+            "o200k_tokens": 27
+          }
+        },
+        "skill_install": "$HOME/.agents/skills/navigation-retrieval (assets())",
+        "image": "codex-retrieval-benchmark:0.172.0 (strict_m0_smoke.IMAGE)",
+        "dockerfile_blob": "369bbe05a408587486c0f87385a060e7f2a4d2e8",
+        "project_agents_md": {
+          "sha256": "29b23608a5f702d0d55cd61b6684d6847754d56e4b79e7db59d7620a1deb80e3",
+          "bytes": 47,
+          "o200k_tokens": 10
+        },
+        "flags": [
+          "--json",
+          "--strict-config",
+          "--skip-git-repo-check"
+        ],
+        "config": {
+          "model": "gpt-6.2-sol",
+          "forced_login_method": "\"chatgpt\"",
+          "cli_auth_credentials_store": "\"file\"",
+          "permissions.pilot.extends": "\":workspace\"",
+          "permissions.pilot.filesystem": "{\"/home/benchmark/.codex\"=\"deny\",\"/pilot-auth\"=\"deny\"}",
+          "default_permissions": "\"pilot\"",
+          "model_reasoning_effort": "\"high\"",
+          "features.apps": "false",
+          "agents.enabled": "false",
+          "web_search": "\"disabled\""
+        }
+      },
+      "strict-bound-C": {
+        "env_names": [
+          "CODEX_HOME",
+          "HF_HUB_OFFLINE",
+          "HOME",
+          "HTTPS_PROXY",
+          "HTTP_PROXY",
+          "LANG",
+          "NO_PROXY",
+          "PATH",
+          "SMART_READ_CACHE",
+          "TIKTOKEN_CACHE_DIR",
+          "TRANSFORMERS_OFFLINE"
+        ],
+        "prompts": {
+          "range": {
+            "sha256": "0283103f604e8d7628a7f57fda59a18492e599d3c3b41da246d9aff6c0a0c7b5",
+            "bytes": 104,
+            "o200k_tokens": 27
+          },
+          "syntax-ambiguous": {
+            "sha256": "4a99e04359aa5217098c82207c82f4fd7977249abb6cd065c521f81b47ce4f87",
+            "bytes": 172,
+            "o200k_tokens": 37
+          }
+        },
+        "rev": "5ce1d8d",
+        "policy": {
+          "sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+          "bytes": 5182,
+          "o200k_tokens": 1000
+        },
+        "policy_install": "$CODEX_HOME/AGENTS.md via assets() (benchmark.policy('C'))",
+        "skill": {
+          "skill_md": {
+            "sha256": "e055560fd75884b2cd2ea7fddfd63922d5d60a68fc1d91b84b0fb9f0795aa7e3",
+            "bytes": 4209,
+            "o200k_tokens": 856
+          },
+          "front_matter": {
+            "sha256": "6ed75ebc057d575baee38863a83a780b626027646b80fcc45d8f5f8697a373df",
+            "bytes": 144,
+            "o200k_tokens": 27
+          }
+        },
+        "skill_install": "$HOME/.agents/skills/navigation-retrieval (assets())",
+        "image": "codex-retrieval-benchmark:0.172.0 (strict_m0_smoke.IMAGE)",
+        "dockerfile_blob": "369bbe05a408587486c0f87385a060e7f2a4d2e8",
+        "project_agents_md": {
+          "sha256": "29b23608a5f702d0d55cd61b6684d6847754d56e4b79e7db59d7620a1deb80e3",
+          "bytes": 47,
+          "o200k_tokens": 10
+        },
+        "flags": [
+          "--json",
+          "--strict-config",
+          "--skip-git-repo-check"
+        ],
+        "config": {
+          "model": "gpt-6.2-sol",
+          "forced_login_method": "\"chatgpt\"",
+          "cli_auth_credentials_store": "\"file\"",
+          "permissions.pilot.extends": "\":workspace\"",
+          "permissions.pilot.filesystem": "{\"/home/benchmark/.codex\"=\"deny\",\"/pilot-auth\"=\"deny\"}",
+          "default_permissions": "\"pilot\"",
+          "model_reasoning_effort": "\"high\"",
+          "features.apps": "false",
+          "agents.enabled": "false",
+          "web_search": "\"disabled\""
+        }
+      },
+      "research-7-C": {
+        "argv_template_verified": true,
+        "env_names": [
+          "CLAUDE_CONFIG_DIR",
+          "CODEX_HOME",
+          "DISABLE_AUTOUPDATER",
+          "DISABLE_NON_ESSENTIAL_MODEL_CALLS",
+          "DISABLE_TELEMETRY",
+          "HF_HUB_OFFLINE",
+          "HOME",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "SMART_READ_CACHE",
+          "TIKTOKEN_CACHE_DIR",
+          "TRANSFORMERS_OFFLINE",
+          "XDG_STATE_HOME"
+        ],
+        "env_note": "benchmark_env from 73597ac; launcher imports it from the unavailable c0a4f64 observer copy",
+        "prompts": {
+          "ordinary": {
+            "sha256": "57d560435cae3f4c776ea91a440fe693eab364ed932d0d132aa929fe93afbf7f",
+            "bytes": 307,
+            "o200k_tokens": 73
+          },
+          "alias": {
+            "sha256": "2203c8ffdb7251922116459954029d00a0c9dd36995c7d1b6c92955a18bdba76",
+            "bytes": 165,
+            "o200k_tokens": 33
+          },
+          "wiring": {
+            "sha256": "599003164d7edbdac3ef7b0f5eb2dab5190d6a371ee40f12c2f7c3ce02bb403e",
+            "bytes": 198,
+            "o200k_tokens": 39
+          },
+          "verification": {
+            "sha256": "70836154d39444af902a4cdda82c14b59c7f4133fe262191b45d4d768478efc6",
+            "bytes": 212,
+            "o200k_tokens": 44
+          }
+        },
+        "policy": {
+          "sha256": "64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750",
+          "bytes": 5182,
+          "o200k_tokens": 1000
+        },
+        "policy_install": "$CODEX_HOME/AGENTS.md (live_pilot assertion)",
+        "skill": {
+          "skill_md": {
+            "sha256": "e055560fd75884b2cd2ea7fddfd63922d5d60a68fc1d91b84b0fb9f0795aa7e3",
+            "bytes": 4209,
+            "o200k_tokens": 856
+          },
+          "front_matter": {
+            "sha256": "6ed75ebc057d575baee38863a83a780b626027646b80fcc45d8f5f8697a373df",
+            "bytes": 144,
+            "o200k_tokens": 27
+          }
+        },
+        "skill_install": "unavailable (V2 launch.py is private)",
+        "image": "sha256:f336d01d84fa2da8496ea69f80b2881e7f52e799666f8af886b020bd947890d3 (README)",
+        "dockerfile_blob": "369bbe05a408587486c0f87385a060e7f2a4d2e8",
+        "project_agents_md": {
+          "sha256": "29b23608a5f702d0d55cd61b6684d6847754d56e4b79e7db59d7620a1deb80e3",
+          "bytes": 47,
+          "o200k_tokens": 10
+        },
+        "service_tier": "unset (offline-evidence.json)",
+        "flags": [
+          "--json",
+          "--strict-config"
+        ],
+        "config": {
+          "model": "gpt-6.2-sol",
+          "forced_login_method": "\"chatgpt\"",
+          "cli_auth_credentials_store": "\"file\"",
+          "permissions.pilot.extends": "\":workspace\"",
+          "permissions.pilot.filesystem": "{\"/home/benchmark/.codex\"=\"deny\",\"/pilot-auth\"=\"deny\"}",
+          "default_permissions": "\"pilot\"",
+          "model_reasoning_effort": "\"high\"",
+          "shell_environment_policy.set.PATH": "\"/home/benchmark/.local/bin:/opt/codex/package/vendor/aarch64-unknown-linux-musl/bin:/opt/nvim-linux-arm64/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\""
+        }
+      },
+      "launch-C": {
+        "unavailable": "launcher not in public Git (4552a46 missing; 2026-11-30/ absent)",
+        "known": {
+          "client": "0.172.0",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "image": "sha256:f336d01d84fa2da8496ea69f80b2881e7f52e799666f8af886b020bd947890d3",
+          "source": "9f8c51a:ai/RETRIEVAL-RESEARCH.md"
+        }
+      }
+    },
+    "strict_vs_research_7": {
+      "flags_only_strict": [
+        "--skip-git-repo-check"
+      ],
+      "flags_only_research_7": [],
+      "config_only_strict": {
+        "agents.enabled": "false",
+        "features.apps": "false",
+        "web_search": "\"disabled\""
+      },
+      "config_only_research_7": {
+        "shell_environment_policy.set.PATH": "\"/home/benchmark/.local/bin:/opt/codex/package/vendor/aarch64-unknown-linux-musl/bin:/opt/nvim-linux-arm64/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\""
+      },
+      "config_changed": {},
+      "policy_same": true,
+      "skill_md_same": true,
+      "project_agents_md_same": true,
+      "dockerfile_same": true,
+      "env_only_strict": [
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "LANG",
+        "NO_PROXY"
+      ],
+      "env_only_research_7": [
+        "CLAUDE_CONFIG_DIR",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_NON_ESSENTIAL_MODEL_CALLS",
+        "DISABLE_TELEMETRY",
+        "PYTHONDONTWRITEBYTECODE",
+        "XDG_STATE_HOME"
+      ]
+    }
+  }
+}
