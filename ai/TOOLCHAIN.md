@@ -676,7 +676,11 @@ records the decisions, archived commits and measurements.
 The [decision-layer cycle](RETRIEVAL-RESEARCH.md#decision-layer-optimization-closeout)
 closed with evidence sufficiency and query construction inconclusive, and
 deterministic native routing rejected. No new selector, command or enforcement
-mechanism was adopted. The reports are not installation instructions.
+mechanism was adopted. The [runtime research cycle](RETRIEVAL-RESEARCH.md#runtime-optimization-closeout)
+is also closed. Ordinary use does not require enrollment. The optional
+[manual enrollment procedure](RETRIEVAL-RESEARCH.md#manual-production-enrollment)
+is for prospective observation only; the reports are not installation
+instructions.
 
 ### Enforcement boundaries
 

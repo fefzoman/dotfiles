@@ -7,7 +7,8 @@ supported contracts, but the M3 matched run failed. A later bound structural
 pair passed without establishing comprehensive compliance, efficiency or
 production readiness. M4 remains blocked. The four follow-up optimization
 experiments and the [three decision-layer experiments](#decision-layer-optimization-closeout)
-are closed. None changes the adopted Configuration C.
+are closed, as is the [runtime cycle](#runtime-optimization-closeout). None
+changes the adopted Configuration C.
 
 ## Objective and retained implementation
 
@@ -411,17 +412,170 @@ judge argument consolidation only against paths, predicates, bounds and other
 parameters available before the first decision. A replay that uses later
 discoveries does not demonstrate a selectable improvement.
 
-### Separate research opportunity, not started
+## Runtime optimization closeout
 
-Execution-wrapper overhead and evidence delivery may explain repeat retrieval
-independently of tool or argument selection. A separately authorized study
-could compare native stdout and trace captures with model-facing responses,
-identify where truncation or aggregation changes evidence completeness, and
-separate source bytes from wrapper metadata overhead. It could then test
-whether follow-up retrieval follows incomplete delivery and report completed
-model-response rounds separately. Do not infer causation, context retention,
-or provider-token savings from local byte counts or event proximity. This
-closeout neither implements nor executes that investigation.
+**Closed.** Keep [Configuration C](TOOLCHAIN.md#everyday-retrieval-configuration-c)
+for ordinary engineering. Its compact routing policy, optional navigation
+reference, native tools and bounded lexical Smart Read defaults remain in place.
+The experimental guard stays off and unregistered. The final runtime work
+started at C revision `758e4d0c72e1b8e49c36a19b9e148ceae22045f2`;
+the difference from historical C `6c0b0041077048bdd5808e40a44750526df616b1`
+was documentation only. No package changed the installed implementation.
+
+| Package | Final decision | Evidence and limit |
+|---|---|---|
+| 00 — Shared cohort | **COMPLETE, SEALED** | Manifest schema 1, SHA-256 `0e9d2d2961d6654d87aa5b5f853e19fd35568669efc61972fb15bb1c7831cc17`. Zero primary turns; 20 secondary turns in one repository and nine Codex sessions. Four ordinary engineering turns had saved C policy but lacked contemporaneous tool-configuration provenance. |
+| 01 — Evidence delivery | **INCONCLUSIVE FOR PRODUCTION; NO-GO** | 1,371 native items and 531 logged results. Seven logged results reported clipping, but no missing required evidence was established. The standalone Codex control showed that a cap flag can be true with no bytes missing. No runtime correction or pilot. |
+| 02 — Response accounting | **RECONCILED; INCONCLUSIVE FOR PRODUCTION REDUCTION** | 551 unique recorded model responses; native turn and thread counter checks agreed on all 20 secondary turns. No accounting defect demonstrated. No rate of avoidable responses or estimated production savings. |
+| 03 — Architecture | **REJECTED UNDER CURRENT CONSTRAINTS** | The tested native control points did not establish immutable, exact operation authority and complete mediation without losing capabilities needed for ordinary C work. |
+| 03 — Semantic evaluation | **DEFERRED** | The shared manifest now exists, but its primary population is empty; pre-decision evidence and independent judgments were not established. No semantic production scoring or reopening of the ADR. |
+
+The recorded secondary totals were **54,298,504 input tokens**
+(**53,079,040 cached**, **1,219,464 uncached**) and **225,153 output
+tokens**. The incremental records reconciled with native cumulative
+counters; legacy snapshots were cross-checks, not additional consumption.
+This distinguishes recorded responses from attempts, retries and waits.
+There were **0/1,371 exact native-item-to-wrapper links** and **0/531 exact
+wrapper-to-response links**. Exact call/result IDs and turn usage do not
+attest submitted request content or effective context. None of these
+secondary statistics measures production savings.
+
+The original matched sample still stands: C reduced native tool calls by
+**17.22%**, meeting the 15% target in that sample, but reduced total input
+by only **4.19%**, short of 20%. Guaranteed retrieval-policy compliance,
+deterministic operation and tool selection, and enforcement of required
+editing and verification remain unmet in C. Results from isolated formal
+contracts do not satisfy those requirements across ordinary work.
+
+### Artifacts and cleanup
+
+The sanitized reports are pinned by local Git tags. Read them with
+`git show <tag>:<report>`; the tags retain the experiment tips without
+merging their branches.
+
+| Package | Archive tag | Report at that tag | Commit |
+|---|---|---|---|
+| 01 | `archive/runtime/01-evidence-delivery` | `EVIDENCE-DELIVERY-AUDIT.md` | `131af97d6be1275067dcd6da9d5c542328bda17f` |
+| 02 | `archive/runtime/02-response-accounting` | `RESPONSE-ROUND-AUDIT.md` | `f3794a45a87af5a66d5fb1a0e39836e44d09aff7` |
+| 03 | `archive/runtime/03-routing-feasibility` | `RUNTIME-ROUTING-FEASIBILITY.md` and `semantic-routing-evaluation.md` | `17bbc8b813149ad0226f6036385f0449b01dfd23` |
+
+The older benchmark reports, acceptance criteria and archive references
+above and below remain intact. The now-obsolete handover README and
+plans 00–03 under ignored `tmp/` were copied byte-for-byte into the
+owner-only archive at
+`~/.local/share/dotfiles-retrieval-research/2026-11-30-runtime-closeout/`
+with `SHA256SUMS`. The local locator there points to the separate,
+unchanged sealed manifest, private ID dictionary and delivery labels.
+Neither native records nor protected cohort files belong in Git.
+
+The two linked worktrees for Packages 01 and 02 are disposable after
+their report tags are verified; the Package 03 branch used the main
+checkout, not a disposable directory. The ignored plan originals,
+Python bytecode and disposable schema/probe outputs are not operational
+inputs. This closeout left the worktrees and original files in place.
+Keep private trace evidence and any unverified or uncommitted files; do
+not force removal or merge rejected work.
+
+### Manual production enrollment
+
+Enrollment is optional bookkeeping for subsequent **normal** engineering.
+Run it from a separate human terminal, not an agent shell. Use the same
+launcher and effective profile as the ordinary sessions to be enrolled.
+Do not enable capture, install anything, change settings, inspect
+credentials or start a model session for verification.
+
+1. **Create a private enrollment record.** Use `umask 077` and an
+   owner-only directory outside Git (for example, a private directory under
+   the local research archive, mode 0700; record mode 0600). Record UTC
+   enrollment time (`date -u +%Y-%m-%dT%H:%M:%SZ`), C revision
+   (`git rev-parse HEAD`), and relevant working-tree differences
+   (`git status --short`, `git diff --name-only 758e4d0 HEAD`).
+   A documentation-only revision can retain C parity; unverified runtime
+   changes cannot. Save only the selected facts and verification outcomes,
+   not raw settings, environment dumps, auth material or native transcripts.
+   Do not attach the record, its contents or its location to model context.
+2. **Verify the launcher, binaries and installed content.** Record the
+   actual launch surface, active home/profile (including any
+   `CODEX_HOME` or `CLAUDE_CONFIG_DIR` override), launcher flags and
+   shell resolution (`type -t` and `type -P` in Bash, and `realpath`
+   on the selected files). Trace any alias, function or shim to the
+   executable it invokes; check IDE/desktop launchers separately rather
+   than assuming terminal `PATH` or profile inheritance. Record
+   `codex --version`, `claude --version` as applicable, `rg --version`,
+   `ast-grep --version`, `uv tool list` and versions of any other route
+   actually used, such as Neovim and its local language server. Call the
+   resolved executable if a wrapper makes a version check ambiguous.
+   Use `shasum -a 256` for the resolved client and retrieval binaries,
+   the Smart Read entry point **and installed module** (resolve its
+   environment with `uv tool dir` where applicable), applicable launcher
+   files, the installed policy and navigation skill files. Compare the
+   active home's Codex `AGENTS.md` or Claude `CLAUDE.md` with
+   [the tracked policy](__AGENTS.md) using `cmp`, and compare the whole
+   installed navigation skill to the tracked directory with
+   `diff -qr -x __pycache__`. Hash the skill files, not just its entry
+   page. Record any project instructions and auxiliary tool files that
+   affect routing. Record a missing fallback or unknown resolution as
+   such rather than silently treating it as installed.
+3. **Check effective retrieval settings without changing them.** Read
+   only relevant values in user, project, managed and launcher settings:
+   selected tool routes and overrides, tool allow/deny or permission
+   mode, applicable hooks/plugins, provider route, model/effort and
+   relevant output/context or compaction limits. Record non-sensitive
+   values or a match/unknown flag; do not copy endpoint URLs or secrets.
+   `smart-read search --help` checks lexical default and the advertised
+   snippet budget without running a search. Run
+   `python ai/hooks/install_guard.py doctor` with the actual profile
+   homes selected, and record guard off, telemetry/post-tool off and
+   intentionally unregistered. Inspect effective project/launcher
+   overrides separately. A missing or stale guard check is not a pass:
+   establish no registration at any effective layer or leave provenance
+   unknown. Do not resolve a failed check by running the installer.
+4. **Associate actual sessions and stop on drift.** After checking,
+   use the verified launcher for ordinary work. In the private record,
+   link each new session's native ID and start timestamp to this
+   enrollment generation and its repository identity. Use native local
+   session metadata or the existing `token-profiler codex sessions` /
+   `token-profiler claude sessions` listing (pass `--home` after the
+   client selector for an override). Keep that lookup out of agent
+   prompts and tool calls. Corroborate the session's client, launch
+   profile, resolved tools and effective context/settings with
+   contemporaneous native or local launch evidence where available.
+   Installation parity alone does not prove delivery, historical
+   configuration, or what a running session loaded. A pre-enrollment
+   session, unexplained resume/fork, or an unresolved effective override
+   stays ineligible. If a relevant binary, hash, profile, launcher,
+   project override or retrieval setting changes, end that generation
+   at the last verified boundary; leave the uncertain interval out and
+   re-enroll before enrolling another session. Reuse checks for the
+   same unchanged generation rather than rerunning the baseline per turn.
+
+### Research resumption gates
+
+Normal engineering can continue without scoring or instrumentation.
+Resume research only under separate authorization, after at least
+**10 verified primary engineering turns across two task classes**,
+preferably **20 turns across five repositories**, with independently
+corroborated effective C provenance. Freeze one cohort before scoring;
+do not fill it with benchmark or secondary turns, and do not pool
+incompatible client or accounting scopes.
+
+Require enough observability for the specific claim, independent evidence
+of a material opportunity, and a credible supported mechanism that does
+not reproduce a rejected experiment. The archived thresholds are unchanged:
+Package 01 requires at least 95% exact linkage in the claimed trace category
+and either at least 10% confirmed delivery-recovery actions or at least
+20% proven removable result tokens in the applicable sample. Package 02
+requires exact cumulative accounting on usage-complete turns, at least 80%
+defensible response classification, and a plausible path to 15% fewer
+responses and 10% less cumulative input before advancing. The full
+package-specific offline and live acceptance criteria remain in the plans.
+Neither secondary coverage nor shorter local output establishes an
+inference reduction. Semantic evaluation requires pre-decision evidence
+and independent task judgments. Reopen the architecture decision only
+if a **materially different, supported enforcement capability** can
+credibly bind exact operations and mediate alternate paths while
+retaining C's legitimate work. The original correctness, verification
+and security requirements and the archived acceptance criteria still apply.
 
 ## Installation boundary and archived evidence
 
