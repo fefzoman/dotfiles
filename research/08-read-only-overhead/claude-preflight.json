@@ -142,6 +142,6 @@
       "size": 385475840
     },
     "local_darwin_binary_matches_manifest": true,
-    "downloaded": false
+    "downloaded": true
   }
 }
