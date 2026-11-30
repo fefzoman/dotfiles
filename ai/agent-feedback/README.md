@@ -183,7 +183,8 @@ they are replaced atomically. The installer requires strict JSON objects and
 refuses duplicate keys, symlinks and hardlinks. It checks both configs first,
 but replacement is atomic per file, not across clients, so close config
 editors during installation. Reinstalling is idempotent for that worktree.
-The installer writes a 10-second deadline per collector hook. After upgrading
+The installer writes a 10-second deadline per collector hook, except Codex
+`SessionEnd`, which has a 3-second limit. After upgrading
 the package, rerun the hook installer in each opted-in profile to update
 existing hook definitions.
 

@@ -677,6 +677,8 @@ class InstallerTests(RepositoryTestCase):
             self.assertEqual(config["hooks"]["PostToolUse"][0]["hooks"][0]["command"], "my-existing-hook")
             self.assertEqual(config["hooks"]["PostToolUse"][0]["matcher"], "Bash")
             self.assertEqual(config["hooks"]["PostToolUse"][1]["hooks"][0]["timeout"], 10)
+            self.assertEqual(config["hooks"]["SessionEnd"][0]["hooks"][0]["timeout"],
+                             3 if path.name == "hooks.json" else 10)
             backups = list(path.parent.glob(path.name + ".agent-feedback-backup-*"))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), self.original)
