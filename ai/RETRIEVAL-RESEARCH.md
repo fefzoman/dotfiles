@@ -449,7 +449,7 @@ tags. The tag plus report path can be used with `git show <tag>:<path>`.
 | Experiment | Archive tag | Report path | Original tip |
 |---|---|---|---|
 | 01 | `archive/decision-layer/01-evidence-sufficiency` | `EVIDENCE-COVERAGE-CLOSEOUT.md` | `ee13990b78a24db5237cd6598b36d1f79db2818c` |
-| 02 | `archive/decision-layer/02-deterministic-routing` | [`ai/NATIVE-INTENT-ROUTING.md`](NATIVE-INTENT-ROUTING.md) | `c58547b6bb6189edd13fe061f29d1a9fcec23906` |
+| 02 ([findings](#why-native-deterministic-routing-was-rejected)) | `archive/decision-layer/02-deterministic-routing` | `ai/NATIVE-INTENT-ROUTING.md` | `c58547b6bb6189edd13fe061f29d1a9fcec23906` |
 | 03 | `archive/decision-layer/03-query-construction` | `EFFICIENT-QUERY-ARGS-CLOSEOUT.md` | `a53bfa9044fe2ca24d6f34f879438ac6eb791000` |
 
 ### Why the cohorts cannot be combined
@@ -469,6 +469,28 @@ parent and child records distinct. Record source state, client versions and
 coverage gaps. Keep the same membership across studies, publish each study's
 own action denominators and acceptance gates, and report supplemental
 capability probes separately.
+
+### Why native deterministic routing was rejected
+
+A trusted caller can map an explicitly authorized retrieval operation to a
+fixed backend and exact arguments. That does not prove the operation matches
+the user's intent or prevent the agent from using another route. Codex CLI
+0.172.0 could restrict readable paths and evaluate command prefixes, but a
+prefix match accepted an extra operand in the standalone evaluator. The
+separate sandbox probe denied out-of-scope reads, including through a symlink
+and a child process, while four alternative readers could still read in-scope
+source. The sandbox and prefix rules were not tested together.
+
+Claude Code 2.1.332 could restrict which tools were available, but a Read-only
+session neither bound the exact path and range nor retained C's Smart Read,
+ast-grep and local LSP routes. The audit did not run new Claude permission
+probes. Neither client demonstrated a native control that bound the authorized
+operation and excluded alternate readers while preserving C's legitimate
+retrieval, editing and verification capabilities. The archived
+[Strict boundary](#strict-milestones-and-measured-results) enforced selected
+contracts through isolation, not arbitrary intent, and failed matched live
+acceptance. No native candidate advanced to acceptance testing; C's routing
+remains advisory.
 
 ### Output, delivery and later decisions
 
