@@ -2,7 +2,7 @@
 
 Configuration C is fixed. This pilot asks whether asking Codex for Medium instead of High changes how much work reaches the provider, without losing the evidence or verification needed to trust the result. Less reasoning output alone would not answer that question.
 
-**Phase 0 only.** Eight sessions are prepared; none ran. The pilot is ready to request authorization to collect observations at the two **requested and locally resolved** settings. It is not ready to claim a provider-confirmed effort comparison: no provider echo or attestation of effective effort has been established. Confirm that precondition if the claim requires it; otherwise label the approved pilot a requested-effort comparison and leave provider-effective effort unknown. A historical control is not a substitute for a fresh run.
+**Archived Phase 0 protocol.** See the [final closeout](RESULTS.md): six sessions were attempted, session 6 was rejected, and sessions 7–8 were not attempted. The protocol and commands below document the original authorization boundary; do not execute them. Provider-effective effort remains unknown.
 
 ## What the pinned client supports
 
@@ -57,9 +57,9 @@ Report average input per completed response `A=I/R` for each task and for totals
 
 ## Eight approved-only commands
 
-The private staging directory is `~/.local/share/dotfiles-retrieval-research/research-7`. [SHA256SUMS](SHA256SUMS) pins its inputs; `readiness.json` there is byte-identical to the checked-in manifest. The launcher checks the hashes, image/daemon settings, seccomp hash, task row, and prior gates. The patches apply to the archived V2 `launch.py` and `live_pilot.py` in `configuration-c-plus/corrected-pilot`; use that archive read-only. No previous result, lock, arm overlay, or review marker is staged.
+The private staging directory is `~/.local/share/dotfiles-retrieval-research/research-7`. [SHA256SUMS](SHA256SUMS) pins its inputs; `readiness.json` there is byte-identical to the checked-in manifest. The launcher checks the hashes, image/daemon settings, seccomp hash, task row, and prior gates. The patches apply to the archived V2 `launch.py` and `live_pilot.py` in `configuration-c-plus/corrected-pilot`. The stage started with no previous result, lock, arm overlay, or review marker.
 
-Run **one line at a time only after separate authorization**. Review each private result, then and only then record an evidence-bearing `review-N.passed` marker in the stage before the next command. If a launch fails, times out, is interrupted, or has missing evidence, preserve the original outcome and stop; an attempt lock prevents retry. Do not run in parallel, skip entries, substitute tasks or reuse an earlier result. Any replication or restart needs separate authorization.
+These commands are retained as evidence, not instructions to resume. The authorized protocol ran one entry at a time, required an evidence-bearing `review-N.passed` before the next entry, and stopped at the first failed or missing gate without retries or substitutions.
 
 ```bash
 stage="$HOME/.local/share/dotfiles-retrieval-research/research-7"

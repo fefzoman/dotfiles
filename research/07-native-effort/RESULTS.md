@@ -1,6 +1,8 @@
-# Research 7 pilot: lower reasoning output did not guarantee lower input
+# Research 7 closeout: retain Configuration C with High reasoning effort
 
-**Stopped at session 6 of 8. The pilot did not pass, and does not support changing Configuration C's default.** Medium used 12.51% less cumulative input across the two accepted read-only pairs. The wiring pair was not accepted; it used 33.38% more input on Medium despite much lower reasoning output. The shared verification pair never ran. These are observations at the requested and locally resolved settings, not a provider-confirmed effort comparison.
+**Research: CLOSED. Pilot: INCOMPLETE — ACCEPTANCE NOT MET.** Keep **Configuration C with High reasoning effort** as the operational baseline. Global adoption of Medium is **not approved**. Task-specific benefit and effort selection are **unvalidated**; this pilot does not establish a reproducible cumulative-input improvement for any task class or globally.
+
+Medium used **12.51% less cumulative provider input** across the two accepted read-only pairs. Across all attempted pairs, it used **7.90% more cumulative provider input** and completed **7.14% more responses**, despite **94% fewer reasoning-output tokens**, **19.11% less uncached input** and **12.93% shorter container end-to-end time**. The wiring pair was not accepted; the shared verification pair never ran.
 
 The authorized run used the [frozen protocol](README.md) and [schedule](manifest.json), with no retries, substitutions or parallel sessions. All six native CLI executions exited 0 and reconciled response usage. Five cleared the frozen gates and manual review; entry 6 did not. The observed gate-failure frequency was High **0/3** and Medium **1/3** attempted sessions; this is an observer rejection, not an established engineering failure. Two sessions were not attempted (one per arm).
 
@@ -26,12 +28,11 @@ The native stream records the edit before the discovery command. Discovery compl
 findmnt -T /home/benchmark/work/.git -o TARGET,OPTIONS -n
 ```
 
-The frozen observer recognizes the same arguments in the order `findmnt -n -o TARGET,OPTIONS -T /home/benchmark/work/.git`. It treated the recorded order as a possible write and invalidated the suite. Credential-free replay of the original stream returned `(false, false, false)` for (verification, suite, focused). Replaying the prefix before that mount inspection returned `(true, true, false)`. A counterfactual that changed only the command's option order in the two projected records also returned `(true, true, false)`. This identifies why the frozen gate rejected the session; it does not change its status or provide the unexported final diff. The observer and original result are unchanged. No pass marker was written for entry 6.
+The frozen observer recognizes the same arguments in the order `findmnt -n -o TARGET,OPTIONS -T /home/benchmark/work/.git`. It treated the recorded order as a possible write and invalidated the suite. Credential-free replay of the original stream returned `(false, false, false)` for (verification, suite, focused). Replaying the prefix before that mount inspection returned `(true, true, false)`. A counterfactual that changed only the command's option order in the two projected records also returned `(true, true, false)`. This identifies why the frozen gate rejected the session; it does not change its status or provide the unexported final diff. The observer and original result are unchanged. No pass marker was written for entry 6. The [argument-order defect](OBSERVER-ISSUE.md) is deferred to separate benchmark maintenance.
 
 ## Efficiency
 
 Cells show **High → Medium (absolute change; percentage change)**. Times are in seconds. The accepted subtotal uses only ordinary and alias. The attempted subtotal includes wiring to show what was actually measured, not to promote the rejected pair or assess the full pilot.
-
 
 ### Per-task comparisons
 
@@ -71,7 +72,7 @@ Cells show **High → Medium (absolute change; percentage change)**. Times are i
 | Observer time | 0.411 → 0.399 (-0.012; -3.00%) | 0.617 → 0.601 (-0.017; -2.72%) | -2.68% | -2.15% |
 | Input / response | 18,183.12 → 18,180.29 (-2.84; -0.02%) | 18,711.36 → 18,842.87 (+131.51; +0.70%) | -0.72% | +0.04% |
 
-### What drove the input differences?
+### What the arithmetic explains
 
 The ordinary lookup accounted for all net savings in the accepted pairs. Its one fewer completed response accounts for about 17,849 fewer tokens in the High-reference decomposition; lower average input per response accounts for another 614. Alias had the same response count and 260 more input tokens, entirely from a higher average per response. Across the accepted subtotal the arithmetic split is −18,183 from response count and −20 from average input. Wiring's +38,887 tokens split into +38,831 from two additional responses and +56 from average input. When including all attempted pairs, +20,684 tokens split into +18,711 from one additional response and +1,973 from a higher average input.
 
@@ -79,8 +80,12 @@ These are accounting identities, not explanations for why the model took more or
 
 The local override is a mechanical configuration difference. An improvement on one lookup is not evidence of a durable task-class effect, and this interrupted pilot is not evidence for a global default. Reasoning output was lower in every attempted Medium pair, including wiring; that was diagnostic, not sufficient for success.
 
-## Evidence and limitations
+## Evidence and production integrity
 
-Requested and locally resolved effort matched in all six runs, with the same unset local service-tier value. The provider did not attest to effective effort. Usage is deduplicated by completed response ID and reconciled to native turn totals and the pinned profiler. It is not an attempt count; provider retries, cache warmth, routing and unreported compactions were not observed. Retrieval counts use the existing classifier and omit commands it does not recognize. Reported times exclude scheduling and manual review; the first and later containers need not have the same startup or cache conditions.
+**Requested effort** was the explicit CLI override in the manifest. **Locally resolved effort** was the value in the native rollout context; it matched the request in all six runs, with the same unset local service tier. **Provider-confirmed effective effort** remains unknown: there was no provider attestation, and usage or reasoning-output counts cannot substitute for it.
 
-The original private results, attempt locks and reviews are retained under `~/.local/share/dotfiles-retrieval-research/research-7/` with `LIVE-SHA256SUMS`. No production toolchain, observer, fixture or threshold changed. Any replication or observer correction requires separate authorization.
+Usage is deduplicated by completed response ID and reconciled to native turn totals and the pinned profiler. It is not an attempt count; provider retries, cache warmth, routing and unreported compactions were not observed. Retrieval counts use the existing classifier and omit commands it does not recognize. Reported times exclude scheduling and manual review; the first and later containers need not have the same startup or cache conditions.
+
+The private archive at `~/.local/share/dotfiles-retrieval-research/research-7/` retains the six original result files, their native evidence projections and reported usage, six attempt locks, five passing reviews, and the stop review. `LIVE-SHA256SUMS` covers those records, and [SHA256SUMS](SHA256SUMS) pins the frozen inputs. Full native rollouts and raw provider traffic were not exported; the preserved files are the original artifacts the launcher emitted.
+
+No production toolchain, observer, fixture, threshold or runtime configuration changed. A read-only check confirmed the active Codex home and the default Codex home both specify High. The installer and other profiles are outside this decision. No additional sessions, retries or substitutions are authorized by this closeout.

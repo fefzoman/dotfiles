@@ -8,8 +8,9 @@ supported contracts, but the M3 matched run failed. A later bound structural
 pair passed without establishing comprehensive compliance, efficiency or
 production readiness. M4 remains blocked. The four follow-up optimization
 experiments and the [three decision-layer experiments](#decision-layer-optimization-closeout)
-are closed, as is the [runtime cycle](#runtime-optimization-closeout). None
-changes the adopted Configuration C.
+are closed, as are the [runtime cycle](#runtime-optimization-closeout) and
+[Research 7: native reasoning effort](#research-7-native-reasoning-effort).
+None changes the adopted Configuration C.
 
 ## Objective and retained implementation
 
@@ -124,8 +125,7 @@ retained usage and test evidence, and the independent reviews.
 
 The original provider-input target and deterministic tool-selection and
 retrieval-policy enforcement requirements remain unmet. No further optimization
-or benchmark is active. Reasoning-effort optimization is an unexplored,
-independent direction and would require separate future authorization.
+or benchmark is active.
 
 ## Live comparisons
 
@@ -665,6 +665,34 @@ if a **materially different, supported enforcement capability** can
 credibly bind exact operations and mediate alternate paths while
 retaining C's legitimate work. The original correctness, verification
 and security requirements and the archived acceptance criteria still apply.
+
+## Research 7: native reasoning effort
+
+**Closed. Retain Configuration C with High reasoning effort.** The [final
+report](../research/07-native-effort/RESULTS.md) records an incomplete pilot
+that did not meet acceptance. Medium is not approved globally, and
+task-specific effort selection is unvalidated. Six of eight sessions ran.
+Session 6 remains rejected by the frozen observer; sessions 7 and 8 were
+not attempted. The [argument-order defect](../research/07-native-effort/OBSERVER-ISSUE.md)
+is deferred to separate benchmark maintenance, not recorded as an established
+engineering failure.
+
+### Final lessons learned
+
+Distinguish a deterministic change in a local setting or output format from
+its effect on model behavior. The native effort override resolved locally
+as requested, but the provider did not confirm effective effort. Accepted
+read-only pairs used 12.51% less cumulative input on Medium; all attempted
+pairs used 7.90% more despite 94% less reasoning output. Response-count
+changes dominate the arithmetic decomposition; that does not establish why
+the model made more or fewer responses.
+
+Measure cumulative provider input alongside completed responses and engineering
+quality. Smaller outputs and faster runs can coexist with more input, and
+an accepted subset cannot establish a reproducible task-class or global gain.
+Preserve native verification evidence separately from the observer's verdict so
+a classification defect neither erases the original evidence nor grants a
+retroactive pass.
 
 ## Installation boundary and archived evidence
 
