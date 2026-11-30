@@ -1,0 +1,12 @@
+{
+  "source": "token-profiler codex (repository copy, sessions + archived) + rollout enums",
+  "sessions": 0,
+  "unreadable": 0,
+  "originators": {},
+  "sandboxes": {},
+  "qq_markers": "originator codex_exec + sandbox read-only + model gpt-6-sol + effort medium",
+  "qq": null,
+  "exec_read_only_any_model": null,
+  "all": null,
+  "observable": false
+}

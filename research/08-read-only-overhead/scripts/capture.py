@@ -94,8 +94,9 @@ def build_home(home):
     (home / "tmp").rmdir()
 
 
-def run(stage, arm, mode, argv):
-    extra = ARMS[arm]
+def run(stage, arm, mode, argv, label=None, extra=None, prelude="", quiet=False):
+    label = label or arm
+    extra = ARMS[arm] if extra is None else extra
     cmd = [*argv[:-1], *extra, "--", PROMPT]
     docker = ["docker", "run", "--rm", "--network", "none", "--user", "1000:1000",
               "--security-opt", f"seccomp={stage / 'seccomp.json'}",
@@ -106,15 +107,30 @@ def run(stage, arm, mode, argv):
               "-e", "SHELL=/bin/bash", "-e", "PATH=/opt/codex/package/vendor/aarch64-unknown-linux-musl/bin:/usr/bin:/bin",
               "-w", "/home/benchmark", IMAGE, "sh", "-c",
               'mode=$1 out=$2; shift 2; cp -a /skeleton/. /home/benchmark/ && cp -a /fixture /home/benchmark/work'
-              ' && cd /home/benchmark/work && exec python3 -I /r8/recorder.py --mode "$mode" --out "$out" -- "$@"',
-              "sh", mode, f"/captures/{arm}", *cmd]
+              f' && cd /home/benchmark/work && {prelude}'
+              'exec python3 -I /r8/recorder.py --mode "$mode" --out "$out" -- "$@"',
+              "sh", mode, f"/captures/{label}", *cmd]
     res = sp.run(docker, capture_output=True, text=True, timeout=180)
     summary = res.stdout.strip().splitlines()[-1] if res.stdout.strip() else ""
-    print(f"{arm}: docker={res.returncode} {summary}")
-    run_json = stage / "captures" / arm / "run.json"
+    if not quiet:
+        print(f"{label}: docker={res.returncode} {summary}")
+    run_json = stage / "captures" / label / "run.json"
     if res.returncode or not run_json.exists() or not json.loads(run_json.read_text())["requests"]:
-        print("  stderr tail:", (stage / "captures" / arm / "stderr").read_text()[-600:]
-              if (stage / "captures" / arm / "stderr").exists() else res.stderr[-600:])
+        print(f"  {label} stderr tail:", (stage / "captures" / label / "stderr").read_text()[-600:]
+              if (stage / "captures" / label / "stderr").exists() else res.stderr[-600:])
+    return run_json
+
+
+def prepare(kind):
+    stage = PRIVATE / kind / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    stage.mkdir(parents=True)
+    build_fixture(stage / "fixture")
+    build_home(stage / "home")
+    seccomp = git("show", SECCOMP[0])
+    assert hashlib.sha256(seccomp).hexdigest() == SECCOMP[1]
+    (stage / "seccomp.json").write_bytes(seccomp)
+    (stage / "captures").mkdir()
+    return stage
 
 
 def main():
@@ -125,14 +141,7 @@ def main():
     unknown = set(args.arms) - ARMS.keys()
     if unknown:
         parser.error(f"unknown arms: {sorted(unknown)}")
-    stage = PRIVATE / "captures" / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    stage.mkdir(parents=True)
-    build_fixture(stage / "fixture")
-    build_home(stage / "home")
-    seccomp = git("show", SECCOMP[0])
-    assert hashlib.sha256(seccomp).hexdigest() == SECCOMP[1]
-    (stage / "seccomp.json").write_bytes(seccomp)
-    (stage / "captures").mkdir()
+    stage = prepare("captures")
     argv = baseline_argv()
     (stage / "matrix.json").write_text(json.dumps({"image": IMAGE, "prompt_sha256": hashlib.sha256(
         PROMPT.encode()).hexdigest(), "baseline_argv": argv, "arms": {a: ARMS[a] for a in args.arms},

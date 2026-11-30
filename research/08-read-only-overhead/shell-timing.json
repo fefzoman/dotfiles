@@ -1,0 +1,108 @@
+{
+  "tool": "hyperfine 2.0.0 (-N, 30 runs, 3 warm-ups); labels: timing (ms)",
+  "shell": "bash",
+  "shell_version": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin25.6.0)",
+  "codex_semantics": {
+    "source": "rust-v0.172.0 codex-rs/core/src/tools/runtimes/mod.rs; config.schema.json allow_login_shell",
+    "default_login": true,
+    "snapshot_rewrite": "user_shell -c '. SNAPSHOT; exec shell -c S'",
+    "fallback": "shell -lc S when no snapshot or cwd differs from the snapshot cwd",
+    "snapshot_cost_proxy": "current Claude snapshot of the same account (Codex deletes its own)"
+  },
+  "host_real_home": {
+    "non_login": {
+      "n": 30,
+      "median_ms": 8.26,
+      "p90_ms": 8.86,
+      "mean_ms": 8.33,
+      "stddev_ms": 0.44
+    },
+    "login": {
+      "n": 30,
+      "median_ms": 12.9,
+      "p90_ms": 13.88,
+      "mean_ms": 13.11,
+      "stddev_ms": 0.8
+    },
+    "snapshot_path": {
+      "n": 30,
+      "median_ms": 18.88,
+      "p90_ms": 20.35,
+      "mean_ms": 19.02,
+      "stddev_ms": 0.92
+    }
+  },
+  "benchmark_container_empty_home": {
+    "non_login": {
+      "n": 30,
+      "median_ms": 0.54,
+      "p90_ms": 0.68,
+      "mean_ms": 0.57,
+      "stddev_ms": 0.09
+    },
+    "login": {
+      "n": 30,
+      "median_ms": 1.09,
+      "p90_ms": 1.49,
+      "mean_ms": 1.14,
+      "stddev_ms": 0.16
+    },
+    "double_shell_hop": {
+      "n": 30,
+      "median_ms": 1.01,
+      "p90_ms": 1.16,
+      "mean_ms": 1.03,
+      "stddev_ms": 0.13
+    }
+  },
+  "host_login_minus_non_login_ms": 4.64,
+  "host_snapshot_path_minus_non_login_ms": 10.62,
+  "container_login_minus_non_login_ms": 0.55,
+  "resolution": {
+    "smart-read": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "snapshot_path"
+      ],
+      "same_path_everywhere": true
+    },
+    "rg": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "snapshot_path"
+      ],
+      "same_path_everywhere": true
+    },
+    "ast-grep": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "snapshot_path"
+      ],
+      "same_path_everywhere": true
+    },
+    "nvim": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "snapshot_path"
+      ],
+      "same_path_everywhere": true
+    },
+    "token-profiler": {
+      "resolved_in": [
+        "non_login",
+        "login",
+        "snapshot_path"
+      ],
+      "same_path_everywhere": true
+    }
+  },
+  "rule": {
+    "threshold_ms": 100,
+    "worst_codex_path_delta_ms": 10.62,
+    "proceeds": false
+  }
+}
