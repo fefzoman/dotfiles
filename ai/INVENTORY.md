@@ -249,11 +249,12 @@ Ponytail policy, not full schemas or provider-input savings.
 | Hook metadata and UI | Agent Feedback stores metadata only (private SQLite, seven days/256 MiB); scan/report are manual and do not upload contents. Retained rows exclude rejected events and are not a dispatch denominator. Status text and the Codex quota warning are distinct from hook-supplied model context. Non-persisted checkpoint forks cannot be reliably costed from parent records alone. Do not publish exports or transcript-derived reports. |
 
 Persistent model context comes from native prompts, discovered instructions
-and enabled startup policy such as Ponytail. Tool schemas and skill descriptions
-may be advertised or deferred; full skill bodies, source and results enter
-context only when loaded. Shell search, Smart Read, ast-grep and LSP execute
-as local processes; only returned evidence is shown, not the search/index
-internals. Pre/post hooks can add processes even when a tool call is otherwise
+and enabled startup policy such as Ponytail. Installed skill files need not
+be discovered, and discovered names need not be advertised to the model.
+Loading a procedure or reference does not run its helper; a recorded result
+does not prove delivery to, or retention by, the provider. Shell search,
+Smart Read, ast-grep and LSP execute as local processes; only returned
+evidence is shown, not the search/index internals. Pre/post hooks can add processes even when a tool call is otherwise
 native. Idle summaries can use additional inference, unlike local diagnostics.
 Benchmarks and manual token/report processing live outside ordinary model
 context unless someone supplies their output. Existing reference measurements:

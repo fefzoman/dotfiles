@@ -883,9 +883,11 @@ investigations.
 
 ### Skill optimization closeout
 
-**Closed at M4: no candidate. Keep Configuration C and the installed skills.**
-This Skill-only audit started from `ceca5e54f82bd38c1f8e5d5dd4206a87e38b2bbb`
-in a clean isolated worktree on 2026-12-01. Codex 0.172.0 and Claude Code
+**NO-GO — closed at M4. No material, controllable optimization was demonstrated.**
+Keep Configuration C and the existing skill architecture. No M5–M7
+implementation or benchmarking followed. The audit started from
+`ceca5e54f82bd38c1f8e5d5dd4206a87e38b2bbb` in a clean isolated worktree on
+2026-12-01. Codex 0.172.0 and Claude Code
 2.1.332 matched the inventory; Orca selected a separate Codex home and no
 Claude override was set. The installer owns four shared trees in both default
 homes and the separate handoff files. Retrieval-only refresh owns navigation
@@ -935,6 +937,12 @@ was measured by these diagnostics.
 
 #### Loaded content and mechanical work
 
+The existing design already separates catalog metadata, on-demand
+procedures, task-specific references and executable helpers. Installing or
+discovering a file does not load it; loading a procedure does not execute
+its helper or prove that the content was sent to the provider or retained
+for later decisions.
+
 The 30-day screen ended 2026-12-01 10:29 UTC. It froze the latest completed
 root CLI/exec turn per matching pinned Codex rollout, newest first, capped
 at ten per home and 16 MiB per file. Four default and ten Orca turns matched;
@@ -950,7 +958,9 @@ md-to-html path hits did not establish complete loads. No counted explicit
 syntax marker, exact same-turn reload, or attested mechanical skill-helper
 invocation was found. Result spans exclude terminal whitespace; programmatic
 results don't uniquely identify child operations or join to provider
-requests. Missing matches, including all Claude usage, are not zero use.
+requests. No unnecessary skill-related model-response round was
+independently established. Zero observed repeats and missing Claude
+records do not establish that repeat loading or skill use never occurs.
 
 | Workflow | Existing deterministic boundary and what must stay |
 |---|---|
@@ -959,35 +969,39 @@ requests. Missing matches, including all Claude usage, are not zero use.
 | UI / library lookup | The UI setup and design template are conditional; load the pinned picker only when reuse cannot meet a concrete need. Lookup after selection is already local; deciding compatibility and inspecting rendered UI still require judgment. The project-adapted Playwright/axe starter checks the actual route; it isn't evidence of visual or interaction coverage by itself. |
 | Handoff | Claude pitstop already expands one local helper call using the requested session; Codex documents that same call after the ID is known. Resume enforces project scope and freshness and reports misses. Checkpoint writing and recovery still require a faithful summary; neither guessing an ID nor bypassing stale-state checks is equivalent. |
 
-#### Opportunity gate and verification
+#### Final opportunity-gate decisions
 
-- **Persistent catalog:** fail: 0 removable tokens in maintained Codex
-  rendering; even the positive control misses both the 10% and 100-token
-  thresholds. Claude's actual listing and token delta are unknown.
-- **On-demand content:** inconclusive: exact duplicate files aren't a
-  demonstrated duplicate load. No observed removal meets 15% and 100 tokens
-  while preserving requirements; moving content can add reads.
-- **Mechanical workflow:** inconclusive: no verified repeated procedure or
-  response boundary to remove. No denominator for the 20% operation screen,
-  or matched latency evidence for 20% and 100 ms. Existing scripts already
-  cover their specified inputs; a dispatcher would add work and risk.
-- **Installation hygiene:** no authorized fix: the standalone is unmanaged,
-  and hiding the nested entry globally would remove Orca's only discovered
-  picker path. Neither older unselected caches nor byte-matched cross-client
-  copies establish staleness in a maintained install.
+| Workstream | Verdict and evidence |
+|---|---|
+| Persistent catalog optimization | **Already optimized in inspected Codex profiles.** Zero removable startup catalog tokens; even the catalog-enabled controls missed both the 10% and 100-token thresholds. |
+| Duplicate skill discovery | **No demonstrated material benefit.** Confirmed at discovery, not as material runtime cost or provider input. |
+| On-demand content compression | **No-go under available evidence.** No observed safe removal met both 15% and 100 tokens. |
+| Reference loading | **Inconclusive.** No exact redundant reload observed; moving content can add reads. |
+| Deterministic procedure optimization | **No justified candidate.** Existing scripts cover their specified operations. No verified repeat or avoidable response, denominator for the 20% operation screen, or matched evidence for the 20% and 100 ms latency screen. |
+| Installation hygiene | **Maintenance only.** No staleness attributable to a maintained installation was established. |
+| Claude effective exposure | **Unverified.** Loader counts are not a rendered catalog, native activation or provider consumption. |
+| Overall | **Closed at M4.** Reopening requires materially new evidence that passes the [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate). |
 
-The strict install smoke passed 50 checks and `ai.test_llm` passed 56.
-Offline discovery and catalog controls used disposable homes with network
-denied (verified against a local listener). The static checker passed the
-design reference and rejected malformed SVG, a missing page and an edit
-outside figure bodies. The optional browser checker passed syntax only.
-Conversion was blocked by missing `markdown_it`; no dependency was installed.
-Browser, accessibility, native dispatch and provider behavior were not
-exercised. As no mechanism qualified, there was no implementation, timing
-benchmark, live protocol, profile change or inference. The private
-`~/.local/share/dotfiles-skill-optimization/2026-12-01/` manifest retains
-the exact file fingerprints, resource sizes and frozen selection with
-checksums; no native or private transcript was committed.
+#### Maintenance observations and verification limits
+
+The unmanaged standalone picker, unverified ownership of unmanaged skills
+and the default/Orca inventory differences are operational observations,
+not savings. Leave both roots intact: hiding nested entries globally
+would remove Orca's only discovered picker. Missing `markdown_it` blocked
+conversion; effective Claude exposure and browser/accessibility workflows
+were not exercised. None of these observations is an active research item,
+and no cleanup of installed skills or dependency installation was done.
+
+The strict install smoke passed **50 checks** and `ai.test_llm` passed
+**56 tests**. Credential-free discovery and catalog probes passed within
+the exercised scope, using disposable homes with network denial checked
+against a local listener. The static checker passed the design reference
+and rejected malformed SVG, a missing page and an edit outside figure
+bodies. The optional browser checker passed syntax only. These checks do
+not establish native dispatch, full conversion, browser accessibility or
+provider behavior. No active profiles changed and no inference ran. See
+[Preserved evidence](#preserved-evidence) for the frozen plan, measurements
+and archive checksums.
 
 ## E. Architectural and observability conclusions
 
@@ -1104,6 +1118,7 @@ Keep their private contents out of agent context and project docs.
 | Lifecycle: `~/.local/share/dotfiles-lifecycle-optimization/2026-12-01/` and Git tag `archive/lifecycle-optimization` | The private `SHA256SUMS` pins the replay and audit scripts, protocol and frozen plan. Plan SHA-256: `d447cbcff08786a83fd3d7cae3ecae5c7ef3454bff3632e8addc70dd39e7c420`. The tag pins the complete report and commands; no private rollouts or database were added to Git. |
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
+| Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are

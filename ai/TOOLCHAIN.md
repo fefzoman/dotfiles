@@ -110,10 +110,10 @@ a warm prompt prefix through a mid-thread settings change.
 
 Startup settings suppress Codex's automatic skills catalog. Its configured
 2,000-token budget applies to the catalog, not explicit skill bodies. Claude
-has an 8,000-character skill-listing budget.
-Explicit skills and deferred tools remain available. Except for Ponytail,
-the installer leaves plugin selections alone and preserves unmanaged hook
-commands even within a shared group.
+has an 8,000-character skill-listing budget. Discovery does not load a
+procedure or run a helper. Explicit skills and deferred tools remain available.
+Except for Ponytail, the installer leaves plugin selections alone and preserves
+unmanaged hook commands even within a shared group.
 
 ## Permissions
 
