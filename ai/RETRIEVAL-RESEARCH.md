@@ -378,6 +378,137 @@ logged results; seven reported clipping, without demonstrated missing
 required evidence. Exact linkage was **0/1,371 native item → wrapper** and
 **0/531 wrapper → model response**. No production reduction was estimated.
 
+### Configuration C opportunity closeout
+
+**Keep C.** None of these native Codex Standard-speed reviews qualified an
+efficiency treatment. The production screen still has zero turns with
+contemporaneous effective C provenance. The closest whole-task baseline is
+the two accepted Research 7 C-High controls: Codex 0.172.0, `gpt-6.2-sol`,
+locally resolved High, no client tier override, C at `73597ac`, cold lexical
+caches and isolated workspace permissions that denied credential paths.
+Provider-effective effort and routing are unknown. The two C+ V2 C controls
+corroborate fixture accounting, but their live tier was not retained. They
+are not independent repository replication and are not pooled with Research
+7 or the separate Medium-effort, read-only `??` launcher.
+
+| Read-only baseline | Completed native command items | Completed model rounds | Container end-to-end | Provider input | Uncached input |
+|---|---:|---:|---:|---:|---:|
+| Research 7 C-High (exact lookup and alias trace) | 11 | 8 | 41.893 s | 145,465 | 19,769 |
+| C+ V2 C (behavior and exact lookup; corroboration) | 8 | 6 | 36.046 s | 108,551 | 9,479 |
+
+Command items do not enumerate wrappers and nested actions. Wall time
+includes setup and observation, not manual review or queue time. For
+**each** opportunity below, all five treatment effects remain open and
+unknown: completed native calls, completed model rounds, end-to-end
+latency, cumulative provider input, and uncached input. Observed component
+counts and proven-removal counts are not whole-task effects. To reopen,
+require authorized evidence of recurring waste across independent
+repositories and read-only task classes, a supported control, and a credible
+path to at least 10% median paired improvement on the primary metric without
+aggregate regression in the other four or loss of correctness, verification,
+or permissions. Each entry adds its own evidence requirement.
+
+#### Smart Read cache reuse
+
+**Insufficient evidence.** The relevant baseline is the actual native
+`??` launcher (Codex 0.172.0, `gpt-6-sol`, Medium, local Standard,
+read-only, approvals never), with installed Smart Read 0.2.0.dev0 matching
+`322e529`. There were zero eligible whole tasks or searches with cache
+provenance; hits, rebuild frequency, and latency are unknown. A warm lexical
+index still requires a writable lock. Lock denial can trigger an in-memory
+build, but the installed CLI in the launcher probe failed before reaching
+cache selection. In a separate native read-only control, SQLite `mode=ro`
+could not open the observed WAL database without sidecars. Applying
+`immutable=1` to the live cache would bypass change detection, not make it a
+safe snapshot. Reopen on launcher-linked, critical-path timings that show
+repeated builds despite a valid readable snapshot of the same permitted
+source view, plus a cheaper write-free validation path that preserves ranking,
+evidence coverage, and denial and fallback behavior.
+
+#### Verified Smart Read startup fix (not cache reuse)
+
+Under the actual `??` launcher, installed `smart-read search --help` exited
+1: import-time temporary-directory discovery failed before argument parsing.
+The launcher itself exited 0 after returning the diagnostic answer.
+`a2a39cf` defers that discovery to usage logging and `gain`, leaving cache
+selection unchanged. Under the same launcher, a command-only `PYTHONPATH`
+pointing at the fixed source let both help and a scoped lexical search exit
+0; the search returned the `read_current` definition. No database or lock
+was present before or after, and the backend was not observed. This verifies
+startup availability in the tested launcher, not reuse or an efficiency
+gain. The fix remains on `research/smart-read-cache`; the test did not
+replace the installed package or deploy the fix.
+
+#### Terminal polling
+
+**Insufficient evidence.** In the Research 7 baseline, zero jobs could be
+joined from launch and yield through wait and completion to an otherwise
+avoidable response (11 command items, eight responses; V2 has the same
+linkage gap). Zero proven removable calls or rounds does not establish a
+zero rate. The native outer launch default applies only to omitted outer
+yields in Code Mode; outer cell waits and nested terminal launch/polls have
+separate arguments and bounds. Raising the terminal maximum does not raise
+a short poll.
+
+**Correction to the preserved polling report:** the
+[0.172.0 resolver](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/tools/mod.rs#L64-L84)
+uses the model's tool mode before local feature flags. The matching cached
+`gpt-6.2-sol` entry resolves to `code_mode_only` in the inspected profile,
+despite both flags being off. The offline config probe did not establish
+Direct mode or that the outer launch default was inactive there. The
+historical controls' live tool mode is unknown. This correction does not
+make the outer default reach an explicit yield, cell wait or terminal poll.
+Reopen with linked job and response IDs, wait arguments, and readiness
+timings showing recurring avoidable rounds and a bounded control at the
+layer that yielded, with output, exit status, progress and cancellation intact.
+
+#### Startup instructions
+
+**Insufficient evidence.** Five read-only `debug prompt-input` probes on
+0.172.0 across two repositories found zero extra copies among 11 owned body
+occurrences. The selected home's symlink yielded one shared policy; the
+model prompt and the `ai/`-scoped file were distinct. On disk the selected
+profile requested High/Standard; recorded TUI turns showed Medium with no
+tier field. The no-inference probes were not `??` or matched task runs, and
+local assembly does not measure provider input. Research 7 provides scale
+only. Reopen on a contemporaneous exact repeat with credible provider-input
+impact and a single-copy control that preserves ordering, nested overrides,
+and rules for contributors without the global policy.
+
+#### Tool schema deferral
+
+**Insufficient evidence.** The inspected 0.172.0 Standard profile resolved
+`gpt-6.2-sol` to a search-capable `code_mode_only` route. Ordinary
+search-eligible MCP and app tools already defer; omitting `direct` removes
+zero additional schemas on that path and does not remove eager nested
+definitions. Neither Research 7 control nor either V2 control retained
+initial offers or exercised connector-required work. Residual eager payload
+size, prevalence, readiness, and provider cost are unknown. Reopen with
+sanitized, version- and mode-matched offers linked to usage that show a
+material, usually unused direct payload. Prove that only the intended
+payload disappears and that discovery, fallback, access, approvals and
+denials still work at a net provider-input gain.
+
+#### Earlier leads: login shells and ephemeral rollouts
+
+- **Login-shell bypass — insufficient evidence.** In the baselines above,
+  `-lc` appeared in 7/11 Research 7 and 8/8 V2 command items, but zero of
+  19 were proven removable startup events. Shell snapshotting can already
+  execute nominal login requests as non-login. `allow_login_shell=false`
+  defaults omitted login to non-login and rejects explicit login requests;
+  this is not a measurement of time saved. Reopen on material, attributable
+  startup or snapshot time on the critical path, net of recovery, with
+  unchanged executable resolution, source evidence, exit status and
+  permissions.
+- **Ephemeral rollouts — blocked by current constraints.** All four
+  baseline controls depended on saved rollouts. `--ephemeral` omits session
+  persistence, not inference or all writes. Persistence cost was not
+  isolated, and this would break the existing response-ID/Token Profiler
+  reconciliation and native resume. Reopen for genuinely disposable tasks
+  only with material measured critical-path I/O and a supported native way
+  to keep independent verification and per-response usage without
+  equivalent capture overhead.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -476,6 +607,21 @@ Keep their private contents out of agent context and project docs.
 | Research 7: `research-7/` | `SHA256SUMS` pins staged inputs and launchers; `LIVE-SHA256SUMS` pins six original records with projected native evidence and usage, six attempt locks, five passing reviews and the stop review. Full rollouts and raw provider traffic were never exported. |
 | Research 7: Git | All eight former working-tree files are byte-recoverable from `6d2941b3be48019f84a200cd51774832fd3d1024:research/07-native-effort`: `README.md`, `RESULTS.md`, `OBSERVER-ISSUE.md`, `manifest.json`, `offline-evidence.json`, `SHA256SUMS`, and the `launch.py.patch` and `live_pilot.py.patch` overlays against the archived V2 launchers. Prior preparation and result revisions remain at `d1d4df6` and `2a2bb62`. |
 | Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are in Git at `research/08-read-only-overhead/`. |
+| Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
+
+The table maps the original report paths to retained revisions; paths are
+relative to each original checkout. All worktrees are under
+`/Users/odobrynin/`; the primary checkout is `dotfiles` on `main`. Resolve
+relative links in the archived report bodies against their original Git tree.
+The polling report is frozen; use the correction in the closeout above.
+
+| Worktree | Retained branch | Report Git reference |
+|---|---|---|
+| `dotfiles-smart-read-cache` | `research/smart-read-cache` | `be6512e:results-smart-read-cache.md` |
+| `dotfiles-terminal-polling` | `research/terminal-polling` | `0a3bebb:results-terminal-polling.md` |
+| `dotfiles-startup-instructions` | `research/startup-instructions` | `236e878:results-startup-instructions.md` |
+| `dotfiles-tool-schema-deferral` | `research/tool-schema-deferral` | `19b0eba:results-tool-schema-deferral.md` |
+| `dotfiles` (earlier assessment) | `main` | `322e529:results.md` |
 
 The Git report commits in the decision register are retained independently
 of the working tree: local tags under `archive/retrieval/` (R01–04 and C+),
