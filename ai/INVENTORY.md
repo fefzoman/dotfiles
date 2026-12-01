@@ -33,7 +33,7 @@
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
-| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both homes; transport/dispatch unverified |
+| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both homes; remaining workloads scheduled for retirement |
 | Other host plugins and MCPs | Integration | Account/app and optional local services | User/client settings | Both | UNKNOWN, EXTERNAL | Mixed settings; see integrations below |
 | Token-count | Diagnostics | Estimate UTF-8 text tokens | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI |
 | Token-profiler | Diagnostics | Report recorded usage and estimate attribution | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI; no model requests |
@@ -200,8 +200,12 @@ persistent guidance; they are not guard rules.
   names the review invocation. Marketplace updates need network access;
   no separate service credential is managed here.
 - **Codex local MCP:** both homes enable a shell-launched `code_index`
-  entry, not owned or required by the repository. Its effective tool
-  exposure, index state, authentication and latency are unverified.
+  entry, not owned or required by this repository. The [integration audit](RETRIEVAL-RESEARCH.md#integration-optimization-closeout)
+  observed a handshake in each home and deferred exposure in saved Codex
+  traces; index activity, dispatch and startup cost were not verified.
+  The owner uses it only for repositories scheduled for retirement.
+  Leave it enabled until those workloads retire; it is out of scope for
+  optimization, not disabled or removed.
   Both disable `node_repl`, `computer-use`, `code-review-graph`,
   `shadcn` and `playwright`; a locally installed
   `code-review-graph` 2.3.8 is not evidence of activation. GitHub and
@@ -220,8 +224,9 @@ persistent guidance; they are not guard rules.
   They require Node/npm and external packages/network, and Playwright
   needs browser setup. Project or account credentials are not supplied.
 
-Model-facing schema/description cost depends on native discovery and override
-state; no connector startup or schema footprint was measured here.
+Model-facing schema cost depends on native discovery and effective
+overrides. The integration audit measured local deferred namespaces and
+Ponytail policy, not full schemas or provider-input savings.
 
 ## Observability and context footprint
 
