@@ -157,6 +157,12 @@ default across the intended workloads and environments. Evidence at one level
 does not clear the next. A deterministic parameter change is mechanical;
 its resulting agent behavior need not improve deterministically.
 
+The [retrieval mechanics closeout](RETRIEVAL-RESEARCH.md#retrieval-mechanical-efficiency-closeout)
+shows why these levels matter: faster identifier preparation did not
+establish a warm-cache benefit, better latency tails or savings for a
+whole task. Preserve the component evidence without treating it as
+approval to adopt the patch.
+
 ## Fundamental strategies
 
 | Strategy | Mechanism |

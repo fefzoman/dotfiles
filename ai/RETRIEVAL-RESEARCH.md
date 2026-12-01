@@ -96,6 +96,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
+| Retrieval mechanical efficiency | Skip redundant Smart Read identifier splits | Network-denied component replay and matched native CLI runs | Identifier preparation −30%; cold CLI median CPU −16.5 ms | Warm benefit not established; cold wall-clock p95 worsened | **R01–R08 closed.** Verified component improvement; conditional cold CLI benefit; not adopted | [Mechanical closeout](#retrieval-mechanical-efficiency-closeout) |
 
 ## D. Established quantitative findings
 
@@ -1190,6 +1191,180 @@ counts do not establish a material benefit from changing those paths.
 No profile refresh or package installation is needed for the correction.
 Installation research is closed.
 
+### Retrieval mechanical efficiency closeout
+
+**Closed: R01–R08. Keep Configuration C.** Identifier preparation is a
+verified component-level mechanical improvement with conditional cold CLI
+benefit. Retain the candidate in isolation; it was neither merged nor
+deployed. No provider-input, tool-call, model-response or whole-task
+latency improvement was established.
+
+The maintained baseline was `9fb1b6487603f7a4c4286d0ba9f91c2b57d767aa`,
+forked as `experiment/retrieval-mechanical-efficiency`. All four installed
+Smart Read 0.2.0.dev0 modules matched that revision. The offline replay used macOS
+arm64, CPython 3.13.18, SQLite 3.54.1 (FTS5), Apple Git 2.54.0, private
+home and cache directories, network denial and a Git archive of the
+baseline staged as a new fixture. Cold means an empty Smart Read cache,
+not a flushed OS page cache. The two implementations used the same
+snapshot, interpreter, arguments, hash seed and permissions.
+
+#### What the paths actually did
+
+A scoped lexical search still ran `git rev-parse` and `git ls-files`.
+Direct five-run medians for those Git calls were 37.95 and 40.55 ms.
+It enumerated **127** paths and inspected **114** eligible files; only
+**7** were inside `ai/smart-read/`. A cold run made 228 source-path
+stat calls plus 1,331 lstat and 228 fstat calls in the instrumented
+process, validated and read 114 files (1,139,248 bytes), and hashed 551
+chunks. A warm unchanged run made 114 source-path stat calls, no source
+reads, and no re-chunks, hashes or write transaction. The unscoped warm
+control did the same discovery and validation. Narrowing those stages to
+the result path would change global BM25 statistics and leave a partial
+or stale shared cache for subsequent unscoped queries.
+
+| Cache history | Source reads / bytes | Re-chunked files | Traced SQL SELECT / DELETE / INSERT / FTS internals |
+|---|---:|---:|---:|
+| Repository snapshot, cold scoped | 114 / 1,139,248 | 114 | 125 / 228 / 1,767 / 5,224 |
+| Repository snapshot, warm scoped | 0 / 0 | 0 | 13 / 0 / 0 / 205 |
+| Repository snapshot, warm unscoped | 0 / 0 | 0 | 13 / 0 / 0 / 766 |
+| Small fixture, cold / forced memory build | 3 / 67 | 3 | 11 / 6 / 12 / 50 |
+| Small fixture, warm unchanged | 0 / 0 | 0 | 10 / 0 / 0 / 26 |
+| Modify tracked file | 1 / 28 | 1 | 11 / 4 / 4 / 68 |
+| Add relevant untracked file | 1 / 28 | 1 | 12 / 2 / 4 / 76 |
+| Delete tracked file | 0 / 0 | 0 | 11 / 4 / 0 / 96 |
+| Rename relevant untracked file | 1 / 28 | 1 | 12 / 6 / 4 / 140 |
+
+These are per-call Python/SQLite trace counts, excluding database open
+and schema setup. Both versions produced the same counts; every mutating
+row used one refresh transaction. An actual unwritable cache fell back
+without creating artifacts in the denied directory. The small fixture's
+permission-denied replay took 245 ms (two Git launches, exit 0); the
+contended replay took 199 ms (one Git launch, no refresh, exit 1).
+These are single audit samples, not a latency comparison. Separate
+uninstrumented process timings are used for the candidate comparison.
+
+Scoped FTS plans scan postings, look up chunk IDs to filter paths, and
+sort by BM25 plus ID for deterministic ties. The unscoped plan already
+limits before joining, then checks for stale postings and can backfill.
+FTS, boosts, fusion, overlap handling and rendering together took about
+3 ms in an instrumented warm scoped run. The two warm results cannot
+be compared as ranking alternatives: the same query has different
+eligible result sets.
+
+Neovim 0.12.6 started one server per request. These are native median
+latencies (three runs per request) and separate trace samples, in ms.
+The initialization column includes server startup after process spawn,
+protocol negotiation and work the server does before replying; neither
+it nor request execution can attribute the server's internal workspace
+processing separately.
+
+| Server / request | Wall median | Nvim startup | Helper setup | Spawn call | Initialize | Request | Shutdown | Serialize |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| BasedPyright 1.40.2 definition / references | 996 / 980 | 63 / 123 | 11 / 10 | 10 / 8 | 384 / 348 | 1,398 / 1,480 | 1.0 / 0.9 | 0.12 / 0.10 |
+| Bash LS 5.8.1 definition / references | 433 / 428 | 63 / 67 | 10 / 9 | 8 / 8 | 370 / 328 | 14 / 12 | 2.0 / 1.9 | 0.08 / 0.09 |
+| clangd 23.1.6 definition / references | 248 / 250 | 69 / 55 | 10 / 9 | 8 / 8 | 177 / 149 | 25 / 18 | 2.0 / 1.9 | 0.07 / 0.06 |
+| SQLLens 0.5.0 definition / references | 1,205 / 1,196 | 56 / 73 | 10 / 9 | 8 / 8 | 1,089 / 1,095 | 56 / 72 | 2.2 / 2.5 | 0.08 / 0.09 |
+
+Trace runs are not additive with the uninstrumented medians; Python in
+particular varied. Native replies resolved the import alias at a
+multibyte position and reported multiple reference locations.
+No duplicated workspace initialization or material avoidable helper
+cost was demonstrated.
+
+#### Final workstream decisions
+
+| Area | What could change, and why it did or did not pass |
+|---|---|
+| R01 · Discovery (`repo_root`, `repo_files`, `refresh`) | Git launches are visible, but the root identifies the worktree, and enumeration preserves tracked, ignored and relevant untracked semantics. Path filtering before validation would save work only by giving up cache completeness and ranking equivalence. Suffix filtering itself was about 0.6 ms over 127 names in the scoped trace; no material path-only mechanism. **Insufficient material benefit.** |
+| R02 · Refresh (`read_current`, `refresh`, `split_identifiers`) | Cold refresh ran 114 chunk-ID lookups and 228 no-op DELETE statements before inserting absent paths. Skipping cleanup would require preserving orphan-row recovery; the no-op cleanup replay cost only 0.47 ms for 127 paths in memory, excluding Git. Repeated path resolution and file metadata checks serve containment and race validation; no tested equivalent cheaper trust boundary. **Verified component improvement; conditional cold CLI benefit.** Retain only identifier preparation, unmerged. |
+| R03 · Ranking (`fts`, `lexical_boosts`, `rrf`, `unique_hits`) | Do not move the scoped limit ahead of path filtering, assume FTS postings are live, or discard deterministic ties or overlap backfill. No material redundant candidate or evidence materialization found on the measured snapshot. **Insufficient material benefit.** |
+| R04 · Renderer (`render`) | C+ `28ad8a7` measured 4,773 → 4,260 local tokens, 21,489 → 20,505 bytes and 239/239 exact source rows. The renderer-only C.1 commit `f695660e2c1796a894927f5138655a42916835af` remains isolated: Agent Feedback recognized 61 padded fixture rows and zero compact rows. Neither was restored. **Rejected due to regression.** |
+| R05 · LSP (`scripts/lsp.lua`) | Expensive initialization is not evidence of duplication. One process, initialize and request per call; Bash background discovery and clangd background indexing are already disabled, and SQL plugins are blocked. Reusing servers or changing workspace settings would change constraints or coverage. **No-go: no equivalent saving demonstrated.** |
+| R06 · Structural/outline (`ast_grep_outline`, `outline`) | Outline read source for line/decorator checks; ast-grep 0.51.3 reopened the file on its single path invocation. The 32-byte TypeScript fixture rendered 122 bytes in 226 ms median (five runs); the 47,011-byte decorated Python fixture used its built-in parser without a subprocess (183 ms median). These are different inputs, not a speed comparison. `--stdin` requires an explicit language instead of native path inference and would need coverage for language and input-decoding behavior. **Insufficient material benefit.** Direct ast-grep distinguished the multiline call from the identical spelling in comments and strings. |
+| R07 · Dense/preview | Native audit of lexical and outline loaded none of Smart Read's preview/model/structure modules, FastEmbed, NumPy or ONNX Runtime and launched only Git or ast-grep as appropriate. No assets were fetched and no dense, vector or graph indexes were built. **No candidate**; retain the separate dependency audit's findings. |
+| R08 · Native reads/search | Direct ripgrep 16.0.0, BSD sed and ast-grep each executed one command for their exact operations. Five-replay wall medians were 65, 86 and 81 ms respectively, including launch, not interchangeable tool costs. No removable work demonstrated. **No candidate.** |
+
+The sole treatment is in `ai/smart-read/smart_read.py:split_identifiers`
+(commit `606abc8563f9c52eb67952b9c1c91b8b3172c5d4`).
+The regex cannot split all-upper or all-lower ASCII words, and
+underscores separate matches without being matches themselves. The patch
+skips those single-part words and runs the regex once per remaining word.
+It replaces one line with three and adds five regression lines. Cache,
+schema, tokenizer, ranking, validation and output are unchanged. The helper
+also serves lexical query and optional preview metadata preparation; the
+reported saving is for the measured full refresh, not those other callers.
+
+Twenty alternating component pairs over the 1,653 real chunk fields
+(1,215,311 UTF-8 input bytes) preserved every prepared string. A generated
+mixed-identifier fixture matched as well. Median/p95 was
+**65.45/66.54 → 45.75/50.23 ms** (−19.70 ms, −30.1% median). That
+cleared the component gate. Cold-cache frequency is unknown. Earlier
+dependency measurements counted 98 Codex-labelled searches and 53
+outlines in Nov 7–30 UTC, but did not distinguish cache states, search
+modes or missing records; no ordinary-session saving follows.
+
+#### Matched CLI results and correctness
+
+Two alternating blocks of 20 matched baseline/candidate repetitions per
+condition ran `search 'def refresh' --lexical --path ai/smart-read/`.
+The second block addresses the first block's wide tails. Values below
+are median / nearest-rank p95, pooled within each condition only.
+
+| Condition | Wall ms, baseline → candidate | CPU ms, baseline → candidate | Peak RSS MiB, baseline → candidate |
+|---|---:|---:|---:|
+| Cold | 717.63 / 953.24 → 701.81 / 1,104.81 | 586.24 / 626.24 → 569.76 / 615.08 | 46.65 / 47.02 → 46.66 / 47.03 |
+| Warm unchanged | 263.48 / 692.29 → 262.89 / 679.60 | 137.88 / 148.28 → 138.82 / 148.92 | 32.09 / 32.17 → 32.08 / 32.17 |
+
+Cold matched median savings were 20.56 ms wall and 16.09 ms CPU; the
+candidate was faster in 24/40 wall and 33/40 CPU pairs. Warm matched
+median savings were 2.43 ms wall and −0.59 ms CPU. Cold wall p95 worsened
+in pooled results; the p95 moved in opposite directions across blocks.
+This is a conditional cold CPU gain, not a warm, tail or overall CLI
+speed claim. No difference in subprocess, source, metadata, SQL or
+cache-update counts or persisted DB size (9,150,464 bytes). Usage log
+growth was 117 bytes per call. OS counters reported zero input/output
+blocks on both versions and do not establish physical I/O bytes.
+
+Output was **4,061 bytes and 1,041 local o200k tokens** in each replay.
+The byte hash was
+`d2f9c64cfbb5059cb0850adf13701e776b8480bdd57fdc33bdcfe0ef8ed06b31`.
+The independent controls compared exits, stdout and stderr, and sorted
+file, chunk, lexical and trigram rows. They checked 304 numbered source
+row occurrences for exact text and whitespace; absolute, prefix and
+glob scope; unscoped follow-up; expanded ranges; both output budgets;
+negative and invalid input; churn including a same-size, restored-mtime
+edit; ignored and symlinked files; worktree isolation; lock contention;
+permission fallback and SIGINT with lock release and successful retry.
+The candidate also reused the baseline-built cache without output changes.
+The native structural and LSP checks preserve external-tool behavior
+without changing those implementations.
+
+Verification passed: strict installation smoke 50/50, AI integration
+and guard 111/111, Agent Feedback 57/57 and Smart Read 44 passed with
+three optional SQL skips. Nine existing pytest-style preview cases
+also passed via a disposable stdlib fixture adapter; pytest itself was
+unavailable and was not installed. Real model assets, native Linux and
+physical disk I/O were not exercised. No installer ran against an
+active profile. The [archive](#preserved-evidence) retains the available
+samples, fixtures and one-off runners.
+
+#### Adoption and reopening
+
+Do not promote the identifier patch without separate authorization and
+evidence that eligible cold rebuilds occur often enough for the gain to
+matter. Before adoption, require comparable cold and warm results with
+an explicit acceptance criterion for tails, and independent verification
+of exact evidence, compatibility and permissions in the target setting.
+The pooled cold p95 regression is not waived.
+
+Reopen a closed workstream only on new evidence of a recurring material
+cost and a controllable, contract-preserving way to remove it, under the
+[opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
+C.1 specifically requires proof that supported consumers preserve every
+source row. The [read-only startup fix](#verified-smart-read-startup-fix-not-cache-reuse)
+at `a2a39cf20ce2115bda03e16730f4cc4c09018d60` is a separate correctness
+finding, not an optimization or evidence of cache reuse.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -1280,6 +1455,9 @@ visible overlap, not proven waste.
   exact observer correction and its regression; no new infrastructure.
 - **Installation:** [closed](#installation-verification-closeout). Adopt
   only the ownership-aware smoke check; no installer or runtime changes.
+- **Retrieval mechanics:** [R01–R08 closed](#retrieval-mechanical-efficiency-closeout).
+  Retain the identifier preparation patch in isolation. Keep Configuration C,
+  the existing renderer and the separate read-only correctness record.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -1316,6 +1494,7 @@ Keep their private contents out of agent context and project docs.
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
 | Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
 | Installation: Git tag `archive/installation-optimization` and `installation-verification-closeout/` | The tag pins `fbd45a28a8b677a74de94710fc0cb44bec0d1752:INSTALLATION-OPTIMIZATION.md`. The private archive preserves the plan, frozen acceptance, synthetic traces, measurements and check scripts; original `SHA256SUMS` digest: `10af771b1df562c4b34d609f13d3ebf643f12112f017b4e170cb7473310d8e86`. `INTEGRATION-SHA256SUMS` pins the final smoke controls and output. |
+| Retrieval mechanics: Git tag `archive/retrieval/mechanical-efficiency` and `retrieval-mechanical-efficiency-closeout/` | The tag pins experiment closeout `d31e684acddec1f18e2acf3b66bfbc9cd1aff7bd` and its parent implementation. The private archive contains 21 files: 160 CLI timing records, profiling and LSP traces, exact output, fixtures and disposable runners. `SHA256SUMS` digest: `67b2e406c8181168c662e05d5bfb348a213f1d984e4a20b1987bab3f835ac030`. The LSP startup clock correction is in `lsp2.json`; `lsp.json` preserves the initial capture. No caches or credentials were archived. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are
