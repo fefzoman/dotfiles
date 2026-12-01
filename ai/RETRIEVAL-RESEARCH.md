@@ -93,6 +93,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Integration optimization | No treatment; inspect current profiles and saved traces | M0–M3 read-only audit and local namespace projection | Observed MCP handshakes and quantified deferred namespace and Ponytail policy footprints | No startup-time, dispatch-parity or provider-savings comparison | **Closed.** Host index out of scope due to planned workload retirement; no candidate | [Integration closeout](#integration-optimization-closeout) |
 | Policy footprint optimization | No treatment; compare maintained instruction layers | M0–M3 disk audit, disposable native Codex probes and Claude wrapper argv checks | Verified existing Codex base replacement and scoped composition | No demonstrated removable duplicate; production Claude and IDE composition unverified | **NO-GO at M3.** Keep C | [Policy closeout](#policy-footprint-optimization-closeout) |
 | Skill optimization | No treatment; audit installed roots, native discovery, local rendering and saved results | Credential-free native diagnostics and bounded trace screen | Confirmed same-name Codex discovery; Codex catalog already off | No proven redundant loads or mechanical work; Claude rendering unobserved | **NO-GO at M4.** Keep skill entry points | [Skill closeout](#skill-optimization-closeout) |
+| Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -1003,6 +1004,77 @@ provider behavior. No active profiles changed and no inference ran. See
 [Preserved evidence](#preserved-evidence) for the frozen plan, measurements
 and archive checksums.
 
+### Diagnostics optimization closeout
+
+**Closed — keep the current implementation.** No material optimization
+opportunity was demonstrated within the tested scope. The screen stopped
+before implementation: baseline cost is not removable overhead. Nothing
+was compared before and after, and the study establishes no provider-input
+savings or ordinary-agent latency improvement.
+
+The baseline was maintained Configuration C at
+`9823f0cbd56ed89b61d1200f9a0e3ac05f56ab98`: Darwin 25.6.0 arm64, Codex
+0.172.0 (Homebrew), Claude Code 2.1.332 (local install), Python 3.13.18,
+SQLite 3.54.1 and tiktoken 0.14.0. Installed Token Profiler 1.4.0,
+Token Count and Claude formatter scripts matched source, as did the
+Agent Feedback 0.1.0 runtime modules in the uv tool environment. The
+profiler, scanner and reports are manual diagnostics; the retrieval
+benchmark also invokes the profiler separately from ordinary agent work.
+Saved exec and print exports are opt-in inputs; optional Codex rollout
+capture was unset in the inspected shell.
+
+The network-denied replay used fixed accounting and stdin fixtures, a
+saved exec fixture, synthetic export sizes and a disposable 19,000-row
+SQLite database. Three bounded private Codex files (2,630 to 7,784,291
+bytes) supplemented the fixtures; no eligible default Claude transcript
+was found for that sample. The table shows wall time in ms: ten fresh
+processes per workload with a warm filesystem cache, and ten in-process
+runs reusing loaded modules and the in-memory encoding. The archived
+results retain ranges, CPU, peak RSS and logical read counts.
+
+| Workload | Fresh median / p95 | Warm median |
+| --- | ---: | ---: |
+| Python startup control | 47.0 / 70.8 | — |
+| Profiler, mixed/duplicate Codex usage fixture | 193.3 / 213.3 | 0.97 |
+| Profiler, Claude fixture with subagent | 229.5 / 275.9 | 1.19 |
+| Profiler `sessions`, three saved Codex files | 355.4 / 492.6 | 127.39 |
+| Feedback transcript scan, three saved files | 233.4 / 240.2 | 122.81 |
+| Feedback saved export, fixture supplied twice | 73.0 / 100.3 | 1.73 |
+| Feedback report, populated DB | 168.8 / 177.0 | 63.48 |
+| Feedback accepted collector, populated DB | 142.8 / 151.1 | 43.45 |
+| Claude full status and warning | 50.7 / 52.9 | 0.010 |
+| Token Count, 11-byte text | 166.4 / 170.2 | 0.084 |
+
+The manual screen required 100 ms of removable work per representative
+invocation or a demonstrated material I/O or memory bottleneck on a
+regularly used workload. Automatic paths needed 0.5 s per observed typical
+task or at least 5% with material absolute diagnostic CPU or blocking
+cost. Unknown frequency required a clearly material per-dispatch
+opportunity. No workstream cleared the gate.
+
+| Workstream | Decision and evidence |
+| --- | --- |
+| D01 · Token Profiler | **No material contract-preserving opportunity.** Line-by-line analysis already separates modern response-ID accounting from legacy counters and deduplicates Claude assistant usage. The Codex format preflight added 37 lines (0.28 ms profiled) across the three files; the entire instruction-add path took 0.61 ms. Skipping attribution in list/rank modes would have to preserve shared accounting, title/context, subagent and error behavior; no small equivalent change was shown. Initialization dominated the small fixtures. |
+| D02 · Agent Feedback | **No material scan/report opportunity; automatic task impact inconclusive.** The saved scan already shares Git identity lookup by working directory; all 702 synthesized-envelope normalizations cost about 13 ms profiled. The report decodes rows in sequence, and expiry uses the time index. Collection already filters scope before SQLite and deduplicates stable IDs where available; merging expiry and append would change failure behavior. The inspected Codex homes each had ten Feedback registrations and Claude had eleven. The retained snapshot (19,362 Codex rows, eight Claude) is not a dispatch count or a native blocking-time measurement. |
+| D03 · Status line | **No material formatter opportunity; native task impact inconclusive.** Startup dominated the Claude replay. The formatter reads one JSON stdin document and launches no child; no periodic interval was configured, and actual refresh frequency and signed-in workload are unknown. Both inspected Codex homes used six native status fields and a separate quota hook. |
+| D04 · Native records | **No material opportunity in the exercised scope.** The export scanner streams JSONL and stops early on duplicate thread IDs; the twice-supplied fixture produced one session. Generated 1 MiB and 100 MiB exports took 71.3 and 252.4 ms median fresh, with both at 23.2 MiB median RSS. These were sparse synthetic records, not evidence of a regularly used large-export bottleneck. Benchmark observer behavior was not changed. |
+| D05 · Token Count | **No material opportunity for exact counting.** Ten cache-present fresh probes measured 10.07 ms median to import tiktoken and 103.46 ms to build `o200k_base` (102.44–106.04 ms). The build is required for the measured nonempty count; help and empty/error paths did not justify a change. |
+
+**Operational maintenance, not an optimization result.** The installed
+Feedback hook installer predates the maintained Codex `SessionEnd`
+deadline change. Both inspected Codex registrations specified 10 s;
+the maintained installer sets 3 s for that event. This is configuration
+drift, not measured delay or evidence of lost events. Nothing was
+reinstalled or reconfigured.
+
+**Verification.** The offline run recorded **117 passed, one failed**:
+`token-count -m gpt-4` needed the unavailable `cl100k_base` vocabulary
+under network denial. Independent fixture assertions and compilation
+passed. Physical I/O, live dispatch, blocking time and provider
+consumption were not measured. The original report is pinned at
+`632f6528136c35a8695377b72b63f439e8c5c7c6:ai/DIAGNOSTICS-OPTIMIZATION.md`;
+see [Preserved evidence](#preserved-evidence) for its archive and checksums.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -1086,6 +1158,9 @@ visible overlap, not proven waste.
   No candidate; Configuration C and installed profiles unchanged.
 - **Skills:** [NO-GO at M4](#skill-optimization-closeout). Keep the installed
   skill entry points; discovery duplication did not establish removable cost.
+- **Diagnostics:** [closed at the opportunity gate](#diagnostics-optimization-closeout).
+  Keep the current implementation; no material opportunity was demonstrated
+  in the tested scope, and no candidate was built.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -1119,6 +1194,7 @@ Keep their private contents out of agent context and project docs.
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
+| Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are

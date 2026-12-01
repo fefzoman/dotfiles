@@ -308,7 +308,12 @@ Read upgrade or effort reset.
 Guard rollback is `off` plus reinstall or owned-registration removal.
 Agent Feedback installs per-worktree handlers with private config backups;
 remove only matching handlers to stop collection without overwriting later
-settings. Other local copies are not a synchronized fleet. The
+settings. The [diagnostics audit](RETRIEVAL-RESEARCH.md#diagnostics-optimization-closeout)
+found that the installed Feedback hook installer predates the maintained
+3 s Codex `SessionEnd` deadline. Both inspected Codex registrations still
+specified 10 s. This is a maintenance discrepancy, not measured latency;
+neither the installer nor the profiles were updated. Other local copies
+are not a synchronized fleet. The
 [install smoke](smoke-test.sh) checks CLI startup, policy/settings and
 registrations without inference; `--strict` fails warnings. No installer
 or registration was run for this snapshot.

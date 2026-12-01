@@ -170,7 +170,10 @@ metadata-only hooks in the default homes. Additional worktrees opt in with
 `agent-feedback-install-hooks`. The collector starts before checking worktree
 scope; rejected events do not open SQLite. Local scans do not depend on
 collection. Retained events do not show rejected dispatches or how long
-hooks delayed the client; see the [lifecycle closeout](RETRIEVAL-RESEARCH.md#lifecycle-optimization-closeout).
+hooks delayed the client. The [diagnostics closeout](RETRIEVAL-RESEARCH.md#diagnostics-optimization-closeout)
+records local processing costs, not provider usage or end-to-end agent time.
+The [inventory](INVENTORY.md#installation-and-dependencies) notes the installed
+hook-installer discrepancy; it was not changed during the study.
 
 ## Retrieval benchmarks
 
