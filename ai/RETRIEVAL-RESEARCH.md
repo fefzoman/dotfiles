@@ -89,6 +89,8 @@ Git references use `git show REF:PATH`; private archive keys are in
 | 08 L1: fixed context | Disable multi-agent tools and goals (also apps, web search) through documented Codex config | Archive attribution, offline capture, six provider calls, Stage 0 checks without inference | −2,341 to −5,764 provider tokens per first response; explains the R7/Launch vs Strict gap | Trimmed prefix uncached in every new session (+11.6k uncached); no `ordinary` oracle on `4ccf11e`; apps not separable offline | Justified for research at Phase 3; final for `??`: not worth the complexity (cold prefix) | `research/08-read-only-overhead/RESULTS.md`; Research 8 archive |
 | 08 L2: startup and exit | `analytics.enabled=false` or `exec --remote` | 60 offline runs, egress blocked | 5.1 s exit wait removed | Wait appears only with blocked egress; production exit time unmeasured | Insufficient evidence | Same |
 | 08 L3, L4, CL1–CL4 | Codex shell path and `??` prevalence; Claude fixed context, startup, shell, read-only prevalence | hyperfine and timing runs, transcript aggregates, offline Claude capture | None material: shell +10.6 ms (Codex), +9.9 ms (Claude); Claude startup 0.57 s; removable Claude read-only context 1,873 local tokens | No Codex sessions on this host; no read-only Claude surface; Claude account-only context unmeasured | L3, CL1–CL3 not worth the complexity; L4 blocked; CL4 insufficient evidence | Same |
+| Native runtime optimization (R01–R08) | Audit maintained C across Codex default, Orca and Claude | Phases 0–2: read-only provenance, saved traces and credential-free process screen | Seven Codex sessions: 811 responses, 95,757,588 cumulative input; six compactions independently linked | Mixed-purpose accounting, no eligible representative production turns, no demonstrated material removable cost | **Closed, NO-GO.** Keep C and effort defaults; Phases 3–4 not authorized | [Runtime closeout](#native-runtime-optimization-closeout); phase report preserved in Git |
+| Integration optimization | No treatment; inspect current profiles and saved traces | M0–M3 read-only audit and local namespace projection | Observed MCP handshakes and quantified deferred namespace and Ponytail policy footprints | No startup-time, dispatch-parity or provider-savings comparison | **Closed.** Host index out of scope due to planned workload retirement; no candidate | [Integration closeout](#integration-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -378,6 +380,134 @@ logged results; seven reported clipping, without demonstrated missing
 required evidence. Exact linkage was **0/1,371 native item → wrapper** and
 **0/531 wrapper → model response**. No production reduction was estimated.
 
+### Native runtime optimization closeout
+
+**Accepted Phase 0–2 assessment; NO-GO for a runtime candidate under the
+investigated conditions.** No material cost was shown to be removable by a
+supported control that preserves the workflow and its capabilities.
+Phases 3–4 are not authorized. No inference, credential access, profile
+changes or treatment took place in this assessment. C and the Research 7
+effort decision are unchanged; the four installed Smart Read modules
+matched the maintained control, with no C.1 renderer adoption.
+
+#### Operational provenance, not performance work
+
+The baseline was `328c38fa9e521d7d27a3d7396aae76ebf352d1e6`, macOS 26.7.3
+ARM64, Codex 0.172.0 and Claude Code 2.1.332. Disk state is not effective
+runtime state. The [inventory](INVENTORY.md#agent-runtimes) records the
+profiles and saved permissions; the archived phase report retains the
+redacted matrix, content fingerprints and fixture details.
+
+| Observation | Separate operational disposition |
+|---|---|
+| Both Codex homes saved `gpt-6.2-sol` / High / `default` tier; full setup writes Medium in the default home. Default CLI recorded High in 25 sampled turns and Medium in four; Orca CLI recorded Medium in 24. Neither populated a tier field. Two Orca exec turns recorded `gpt-6-sol` / Medium, consistent with but not proven to be `??`. Claude saved Medium with no model pin; the inventory's signed-out finding was not rechecked. | Verify intended launch configuration before any separate maintenance. A disposable Codex `config/read` confirmed CLI-over-file precedence, not the cause of observed differences or provider-effective effort. |
+| Both installed Codex Feedback `SessionEnd` entries specified 10 s; the maintained installer sets 3 s to respect the client cap. The separate idle SessionEnd entry already specified 3 s. | Registration drift for separate maintenance; no measured delay or lost event attributable to it. |
+| Full setup does not own or synchronize Orca's home. Its configured base prompt resolved to the default Codex home's matching file. The original checkout had an explicit trust entry; the experiment did not. | Preserve the ownership and cross-home dependency in maintenance decisions. An absent trust entry does not resolve effective trust. |
+| The sourced Bash wrapper adds Claude's replacement prompt unless explicitly overridden; direct CLI and the IDE do not inherit the Bash injection. A credential-free argv stub confirmed the wrapper/direct distinction. | Intentional launch-mode difference, not a discrepancy to normalize or proof that the modes are interchangeable. |
+
+#### Startup and local process footprint
+
+The disposable Codex prompt diagnostic serialized seven items (48,716 B).
+Each owned body appeared once: global policy 5,182 B, scoped policy 372 B,
+and custom base 1,766 B. A separate skill-catalog toggle exposed the
+fixture description when enabled but never the body; its local tool item
+was 23,135 B in either arm. Automatic skill catalogs were already off in
+both installed Codex homes. This is local assembly, not provider payload or retained
+context. Claude's 7,013-token Research 8 wrapper/print mock is an
+`o200k_base` estimate, not host exposure or Anthropic usage; the 1,873-token
+removal control removed capabilities and did not establish a workload with
+equivalent behavior.
+
+| Disposable host path | Wall median / p95 (ms) | Median CPU (ms) | Median peak RSS (MiB) |
+|---|---:|---:|---:|
+| `true` / Python `-c pass` | 32.4 / 60.5 · 55.3 / 89.3 | 0 · 0 | 1.2 · 12.7 |
+| Codex / Claude `--version` | 42.3 / 44.5 · 43.3 / 68.1 | 0 · 0 | 19.9 · 25.7 |
+| Claude `--help` | 88.3 / 118.0 | 50 | 100.9 |
+| Codex `debug prompt-input` | 151.3 / 164.3 | 70 | 68.8 |
+| Codex app-server RPC initialize / stdin EOF to exit | 53.9 / 60.0 · 3.8 / 3.8 | 10 total | 57.0 |
+| Codex quota handler / Claude status formatter | 64.1 / 123.1 · 61.1 / 92.0 | 10 · 10 | 15.8 · 15.2 |
+| Codex / Claude idle Stop worker, empty transcript | 80.7 / 98.0 · 82.1 / 239.8 | 30 · 20 | 25.5 · 25.5 |
+
+Eight fresh processes per row after a warm-up, warm page cache, CPU
+rounded to 10 ms and nearest-rank p95 equal to the maximum. RPC readiness
+is not TUI, exec, or connector readiness. One first-home RPC probe created
+73 files in the disposable Codex home; zero reported block I/O operations
+did not measure transferred bytes. Wrapper/Orca timing, full child counts,
+cold start and production critical-path cost were not isolated. The prior
+blocked-egress analytics delay remains a fixture result, not a production
+saving. Do not sum hook timings as foreground wall time.
+
+The pinned Codex resolver and matching cached catalog indicate
+`code_mode_only` for the saved model; ordinary search-eligible schemas can
+defer. Neither disk settings nor that catalog establish actual tool
+offers, invocation or eager connector initialization. Claude tool search
+was configured; connector entitlements, eager schemas and initialization
+costs were not measured. Retained Feedback metadata matched three sampled
+sessions, including all six compactions, but did not establish dispatch of
+idle, quota or Ponytail hooks, or connector invocation. No connector was
+activated.
+
+#### Lifecycle and cache accounting
+
+This is **a separate mixed-purpose accounting sample**, not a representative
+production workload or an extension of the earlier sealed 551-response
+cohort. No ordinary turns qualified with attested mode, task class and
+effective settings; the inspected Claude project tree had no usage traces.
+The phase report freezes the bounded selection: eight newest nonempty
+active rollouts considered per Codex home (at most 8 MB each, modified
+before 2026-12-01 UTC), then up to four pinned-version CLI/exec files per
+home with modern usage and balanced completed turns. Three default and
+four Orca sessions qualified for accounting. The Token Profiler rollout
+reader and usage arithmetic reconciled deduplicated response IDs to
+cumulative thread usage in all seven sessions and to native turn totals
+in 50 of 55 completed turns; five had no modern usage record.
+
+| Coverage | Responses | Cumulative input | Cached input | Uncached input | Output |
+|---|---:|---:|---:|---:|---:|
+| Three default CLI sessions | 566 | 65,304,658 | 64,146,304 | 1,158,354 | 351,297 |
+| Two Orca CLI sessions | 240 | 30,391,180 | 29,636,992 | 754,188 | 89,830 |
+| Two Orca exec sessions | 5 | 61,750 | 32,128 | 29,622 | 326 |
+| **Accounting total** | **811** | **95,757,588** | **93,815,424** | **1,942,164** | **441,453** |
+
+These are provider-reported counts; Codex uncached input is total minus
+cache read, not a separate cache-creation or billing measure. Native
+`compaction_response_id` joined six distinct responses in two default
+sessions: **941,692 input** (937,088 cached, 4,604 uncached) and 14,213
+output. They are already included in the table: **0.98%** of accounting
+input and **0.74%** of responses (1.44% and 1.06% in default CLI alone).
+The join does not measure hidden operations, follow-on rewarming or
+rereads, and it does not demonstrate removable compaction.
+
+Nine inter-response gaps exceeded 30 minutes. Following calls used
+**282,544 uncached input** (**14.55%** of sampled uncached input); three
+read less than half their input from cache. Two of seven first responses
+read less than half. Gap timestamps are not verified resumes or cache
+expiry. Prefix identity and settings transitions were not attested, and
+no share of this cost was tied to a supported control. Research 8's warm
+default and cold trimmed prefixes remain separate, stronger evidence about
+that particular prefix change, not a treatment effect for this sample.
+
+#### Final workstream decisions and handoffs
+
+| Workstream | Final decision |
+|---|---|
+| R01 · Provenance | **Audit only.** Disk differences and offline CLI precedence verified; not a treatment baseline or a performance intervention. |
+| R02 · Native startup | **No-go.** No independently removable redundant content with equivalent behavior. Persistent composition transfers to Policy. |
+| R03 · Capability footprint | **Inconclusive; no candidate.** Later [integration audit](#integration-optimization-closeout) observed initialization and deferred namespaces but established no adoption-worthy savings. |
+| R04 · Lifecycle | **No-go for measured compaction; unresolved for idle/fork.** Direct compaction cost was below the screen and not shown avoidable. Transfer idle, detached inference and recovery to Lifecycle. |
+| R05 · Cache | **Inconclusive; no candidate.** Long-gap association is not causal or controllable evidence; no warmup or default change justified. |
+| R06 · Process overhead | **No-go.** No recurring removable foreground cost or production critical-path contribution established. |
+| R07 · Native modes | **No-go.** No faster equivalent mode established for prompt, permissions, capability, persistence and verification. |
+| R08 · Model/effort | **Deferred, unchanged.** Retain [Research 7](#native-reasoning-effort); do not reopen the effort decision. |
+
+These transfers preserve questions, not active work or authorization:
+
+| Category | Carry forward from this assessment |
+|---|---|
+| **Lifecycle** | Use the linked compactions as direct-cost accounting only. The seven-session audit found no attributable checkpoint/pitstop or detached inference. A state-file screen found 57 checkpoint snapshots and 52 end logs but no Claude successful-idle-fork renewal marker in Nov 24–30 UTC; that does not identify triggers or measure inference. Future evidence would have to join parent/child usage without double counting and account for summary generation, restored context, rereads, recovery and handoff with equivalent state and final checks. |
+| **Integration** | The [integration closeout](#integration-optimization-closeout) resolved part of the exposure question. Effective connector offers and authorization, startup cost and attributable provider savings remain unproven. |
+| **Policy** | Reuse the owned-body occurrence counts, wrapper/direct argv test and [startup instructions closeout](#startup-instructions). Effective composition of native base, global/project instructions, startup plugin text, managed inputs and skills is unverified for actual installed launches. Do not add local fixture bytes to provider counts or infer duplicate instructions or retained context. |
+
 ### Configuration C opportunity closeout
 
 **Keep C.** None of these native Codex Standard-speed reviews qualified an
@@ -509,6 +639,102 @@ denials still work at a net provider-input gain.
   to keep independent verification and per-response usage without
   equivalent capture overhead.
 
+### Integration optimization closeout
+
+**Closed at M3; no treatment.** The owner confirmed that host `code_index`
+is used exclusively for repositories scheduled for retirement. Its bounded
+mechanical follow-up is canceled: do not benchmark, optimize or disable it
+ahead of that retirement. This is a scope decision, not a failed experiment.
+Keep Configuration C, existing profiles and model/effort, navigation and
+verification capabilities, and the required Ponytail review.
+
+**Baseline (2026-12-01 UTC).** On macOS ARM64 at revision `328c38f`,
+Codex 0.172.0 resolved through the Homebrew cask and Claude Code 2.1.332
+through its native binary. Default Codex and Orca's `CODEX_HOME` both set
+`gpt-6.2-sol` / High; default Claude set Medium without pinning a model.
+The Bash wrapper applies the repository's Claude system prompt; direct
+launch does not. No named Codex profile files or root project overrides
+were found in the inspected scope. Redacted settings projection digests:
+`6bdad1307b38` for both Codex homes, `5ecd00e2c26f` for Claude.
+[Codex's tagged loader](https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/config/src/loader/README.md)
+and [Claude settings precedence](https://code.claude.com/docs/en/settings)
+allow higher-priority overrides. Hosted tools, account entitlements and
+managed overlays are separate from the inspected settings.
+
+**Observed footprint.** Saved Codex logs recorded one successful `code_index`
+handshake and one `codex_apps` handshake in each home (peers reported 1.30.0
+and 0.1.0, respectively; these aren't package pins). Default Codex logged
+nine uncached index catalog checks across five threads: five omitted it
+while pending and four referenced catalog use while waiting. Orca logged
+one unlinked prewarm check that omitted it while pending. These aren't
+startup counts or timings. Both homes configure the unpinned index via
+`zsh -lc` / `uvx`, with `--project-path "$PWD"` and a 30 s startup
+timeout. Index/watcher work, CPU/I/O/RSS and critical-path latency weren't
+measured. A process-name snapshot did not identify an index process at
+that instant. No live listing, matched startup pair or connector call
+was run; native status queries can initiate connections or health checks.
+
+| Local projection; `token-count` / `o200k_base` | Observed size or delta | Coverage and limits |
+|---|---|---|
+| First full deferred namespace map | 386–438 tokens | Nine saved Codex threads; compact, sorted JSON of the whole map, not full schemas or provider requests |
+| Omit only `code_index` in the saved map | 6 tokens (under 2%) | Present initially in 8/9; zero delta in the other map. The audit session separately registered 14 index tool names; dispatch was not tested. |
+| Omit Apps in the saved map | 370–421 tokens | Nine namespaces in each map; 166 app tools registered separately in the audit session. GitHub accounted for 27 tokens where present (5/6 default, 0/3 Orca), included in the Apps total. No separate GitHub handshake or dispatch route established. |
+| Ponytail full rules block | 2,860 bytes / 639 tokens | Identical in 9/9 Codex developer messages, SHA-256 prefix `93503191224a`, excluding the codebase map and other instructions; no measured hook cost or Claude equivalent. |
+
+The [tagged world-state builder](https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/session/world_state.rs)
+records deferred namespaces, not eager schemas or retained context. Native
+search already defers eligible MCP/App tools. The
+[tagged Codex schema](https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/config.schema.json)
+offers plugin/server/app controls, surface omissions and cached-catalog
+readiness, but none was shown to save provider input or preserve supported
+workflows after a change. Empty-home schema generation with network denied
+confirmed the installed introspection interface, not effective offers.
+Claude user settings enable Tool Search and had no explicit MCP entries or
+MCP denies in the inspected scope. [Claude's native search](https://code.claude.com/docs/en/mcp)
+depends on its model/provider; turning it off can make schemas eager.
+Local server denials or connector opt-out are distinct from account
+disconnect, and bare-name permission denial doesn't prove skipped
+initialization. Actual Claude connector, Atlassian and Tool Search state
+was not observed.
+
+**Use and parity.** In the 30-day window ending 2026-12-01 09:11:10 UTC,
+the audit selected one latest completed root turn per qualifying rollout
+(up to 15 per Codex home), independently of tool outcomes. Of 30 reviewed,
+nine qualified: seven edit/test, one investigation, one specialized.
+No eligible Claude project trace was found. No named completed integration
+or discovery item or matched call/result pair was found in the nine;
+hidden or unrecorded dispatch remains unknown. The 113 unique response IDs
+reported 10,731,407 input (10,530,816 cached; 200,591 uncached) and 37,703
+output tokens, without integration attribution. This is a small sample, not
+proof that a capability is redundant. C's lexical lookup, ast-grep and
+local LSP cover overlapping navigation needs, but index freshness, scope,
+untracked files, symbol identity, negative results and error parity
+weren't established. Local Git is not equivalent to GitHub PR/issue
+operations or Atlassian access. Ponytail's review obligation is distinct
+from overlapping tracing and verification guidance.
+
+| Integration | Final decision |
+|---|---|
+| Host `code_index` | **OUT OF SCOPE — planned workload retirement.** Still enabled in both inspected Codex homes. No benchmark, optimization or premature removal. |
+| Ponytail | **RETAIN.** Version 5.3.3 was cached in all three homes with six skills, including opt-in review. No removable duplication preserving both policy and review was demonstrated. |
+| Codex Apps | **DEFER.** Bundled plugin enabled in both Codex homes (0.1.3 cache); native deferred discovery already limits initial exposure. The local delta did not establish adoption-worthy savings. |
+| GitHub | **RETAIN.** Curated plugin enabled (cache `d416fd5a`); specialized PR/issue work remains relevant. A namespace under Apps does not prove two equivalent callable paths. |
+| Claude account connectors | **DEFER.** Effective offers, authorization and dispatch, including Atlassian, were not verified. |
+| Claude Tool Search | **RETAIN.** No measured discovery overhead justified changing the current deferral setting. |
+| Disabled integrations | **CLOSED.** No matching startup events or initial namespaces for the five disabled stdio integrations: shadcn, Playwright, code-review-graph, node_repl and computer-use. Sites and document control still appeared through Apps, not proof that their disabled local plugins ran. Preserve explicit UI workflows. |
+
+The local screen was at least 500 tokens or 5% of a comparable observed
+catalog or policy footprint, or at least 100 ms and 10% matched startup
+improvement, or measured recurring waste against a preset resource budget.
+The footprints that cleared a local threshold showed neither safe removal
+nor net workflow benefit. Reopen only for a continuing workload with
+version- and mode-matched evidence of material, attributable waste, a
+supported control, and independent checks that preserve permissions,
+discovery and explicit workflows. Provider savings need matched provider
+evidence, not extrapolation from local tokens. These are evidence
+conditions, not authorization. No M4–M6 work, inference, credential access,
+configuration changes or new tooling followed.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -579,6 +805,12 @@ visible overlap, not proven waste.
   new instrumentation is required. Research 8 defers the production exit
   wait (L2), `??` prevalence on the production computer (L4) and Claude's
   account-only context (CL1).
+- **Native runtime:** [Phase 0–2 closed NO-GO](#native-runtime-optimization-closeout).
+  Lifecycle and Policy evidence gaps are not active investigations. No
+  runtime treatment or Phase 3–4 work is authorized.
+- **Integration:** [M0–M3 closed](#integration-optimization-closeout).
+  No candidate; host index follow-up canceled because its workloads are
+  scheduled for retirement. No integration changes.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -607,6 +839,8 @@ Keep their private contents out of agent context and project docs.
 | Research 7: `research-7/` | `SHA256SUMS` pins staged inputs and launchers; `LIVE-SHA256SUMS` pins six original records with projected native evidence and usage, six attempt locks, five passing reviews and the stop review. Full rollouts and raw provider traffic were never exported. |
 | Research 7: Git | All eight former working-tree files are byte-recoverable from `6d2941b3be48019f84a200cd51774832fd3d1024:research/07-native-effort`: `README.md`, `RESULTS.md`, `OBSERVER-ISSUE.md`, `manifest.json`, `offline-evidence.json`, `SHA256SUMS`, and the `launch.py.patch` and `live_pilot.py.patch` overlays against the archived V2 launchers. Prior preparation and result revisions remain at `d1d4df6` and `2a2bb62`. |
 | Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are in Git at `research/08-read-only-overhead/`. |
+| Native runtime Phase 0–2: Git | `99dfab646d47eacc8005bebafa611c23eca0d5f1:ai/RUNTIME-OPTIMIZATION.md` retains the full sanitized assessment, settings/source fingerprints, probes, per-session accounting, selection and screening gates. The duplicate working-tree report was retired after consolidation; no private logs were added. |
+| Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are

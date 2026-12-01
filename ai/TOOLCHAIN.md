@@ -82,6 +82,10 @@ ui-engineering), installs Smart Read and Agent Feedback through `uv tool`,
 and puts Token Profiler in `~/.local/bin`. `~/.config/dotfiles/ai-install.sh`
 is sourced by Bash for the Claude wrapper and Codex `??` helper. It does not
 manage the former work homes or Orca-managed account homes during full setup.
+The inspected Orca profile points to the default Codex home's base prompt;
+a separate account home does not imply a separate prompt file. Direct Claude
+CLI and IDE launches do not inherit the sourced Bash wrapper's replacement
+prompt.
 
 Close clients before applying updates, then restart them.
 
