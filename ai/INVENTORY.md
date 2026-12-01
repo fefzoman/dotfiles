@@ -83,7 +83,7 @@ EXTERNAL as an ownership qualifier.
 | Authentication | Native ChatGPT sign-in reported in both homes; native API-key alternative, not provisioned by ordinary setup | Native account/OAuth or provider credentials; local CLI reports first-party, signed out. No live authentication attempted |
 | Permissions | Both homes set `:danger-full-access` / `danger-full-access`, approval `never`; the original checkout has an explicit trust entry in both homes. Native narrower sandboxes exist | `dontAsk`, shell sandbox off, outside-working-directory file writes not blocked; explicit allows and bare-name denies in settings. This is not a read-only profile |
 | Native modes | Interactive TUI, headless `exec`/JSONL, resume/fork/review, app-server interface | Interactive CLI, print (`-p`) text/JSON/stream-JSON, resume/fork, background and bare modes; bare mode omits normal hook and policy discovery |
-| Repository wiring | Base prompt file, shared policy, skills, lifecycle hooks, feedback and local CLIs | Same local CLIs/policy; shell wrapper supplies replacement system prompt unless explicitly overridden. Direct native invocation and VS Code extension do not acquire that wrapper prompt |
+| Repository wiring | Base prompt file, shared policy, skills, lifecycle hooks, feedback and local CLIs | Same local CLIs/policy; Bash wrapper conditionally supplies a replacement system prompt. Direct native invocation and VS Code extension do not acquire that wrapper prompt |
 
 Orca selects a home; the full installer does not synchronize it. See
 [Operational permissions](TOOLCHAIN.md#permissions) before using these settings.
@@ -157,12 +157,13 @@ skill and only its needed references. Standalone local skills
 were found outside installer ownership; their provenance, client loading and
 versions were not established. Their presence does not make them maintained.
 
-| Canonical source | Destination and loading scope | Static tokens¹ |
+| Canonical source | Destination and loading scope | Local tokens¹ |
 |---|---|---:|
-| [Shared policy](__AGENTS.md) | Byte-matched `$CODEX_HOME/AGENTS.md` and `~/.claude/CLAUDE.md`; global client discovery. Full/docs-only/retrieval-only copy, not merge. | 1,000 |
-| [Codex base](codex-model-instructions.md) | Both `model_instructions_file` settings resolved to the same byte-matched default-home file; no separate Orca copy was found. | 301 |
-| [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; injected by sourced Bash wrapper unless overridden. | 334 |
+| [Shared policy](__AGENTS.md) | Byte-matched `AGENTS.md` in each Codex home and `~/.claude/CLAUDE.md`; global client discovery. Orca's entry is a symlink to `~/.codex/AGENTS.md`. Installer copies, not merges. | 1,000 |
+| [Codex base](codex-model-instructions.md) | Both `model_instructions_file` settings resolve to the same byte-matched default-home file. It replaces, not supplements, the native base in the inspected Codex probes. | 301 |
+| [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; conditionally injected by the [sourced Bash wrapper](TOOLCHAIN.md#configuration-and-refresh). | 334 |
 | [Project AGENTS](AGENTS.md) / [project CLAUDE](CLAUDE.md) | Tracked `ai/` mirrors; scoped by native project discovery, not installer output. | 73 each |
+| Ponytail full startup rules (5.3.3) | Conditional startup hook text. Count excludes the codebase map and other additions; the [Integration audit](RETRIEVAL-RESEARCH.md#integration-optimization-closeout) observed the block in saved Codex messages, not Claude. | 639 |
 | [Navigation skill](skills/navigation-retrieval/SKILL.md) | On-demand skill body; reference pages load separately. | 856 |
 
 ¹ Local `token-count` (`o200k_base`), not provider usage or a combined prompt
@@ -172,6 +173,12 @@ shared policy and navigation guidance require bounded retrieval, complete
 affected contracts/callers and all required checks on the final state.
 They are advisory, not enforcement. No instruction or skill auto-loads
 this inventory.
+
+The [Policy audit](RETRIEVAL-RESEARCH.md#policy-footprint-optimization-closeout)
+matched the installed copies and verified local assembly for both disposable
+Codex profile shapes: one custom base and one global policy at startup,
+plus one project policy when launched in `ai/`. This is not an audit of
+production Claude or IDE composition, managed overlays, or provider usage.
 
 ## Lifecycle extensions
 

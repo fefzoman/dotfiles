@@ -85,7 +85,11 @@ manage the former work homes or Orca-managed account homes during full setup.
 The inspected Orca profile points to the default Codex home's base prompt;
 a separate account home does not imply a separate prompt file. Direct Claude
 CLI and IDE launches do not inherit the sourced Bash wrapper's replacement
-prompt.
+prompt. The wrapper omits its replacement when an argument starts with
+`--system-prompt`, so `--system-prompt-snapshot off` also suppresses the
+injection even though it controls prompt reuse, not replacement text.
+This was verified at the argument level; practical prevalence and impact
+were not established.
 
 Close clients before applying updates, then restart them.
 

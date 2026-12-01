@@ -91,6 +91,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | 08 L3, L4, CL1–CL4 | Codex shell path and `??` prevalence; Claude fixed context, startup, shell, read-only prevalence | hyperfine and timing runs, transcript aggregates, offline Claude capture | None material: shell +10.6 ms (Codex), +9.9 ms (Claude); Claude startup 0.57 s; removable Claude read-only context 1,873 local tokens | No Codex sessions on this host; no read-only Claude surface; Claude account-only context unmeasured | L3, CL1–CL3 not worth the complexity; L4 blocked; CL4 insufficient evidence | Same |
 | Native runtime optimization (R01–R08) | Audit maintained C across Codex default, Orca and Claude | Phases 0–2: read-only provenance, saved traces and credential-free process screen | Seven Codex sessions: 811 responses, 95,757,588 cumulative input; six compactions independently linked | Mixed-purpose accounting, no eligible representative production turns, no demonstrated material removable cost | **Closed, NO-GO.** Keep C and effort defaults; Phases 3–4 not authorized | [Runtime closeout](#native-runtime-optimization-closeout); phase report preserved in Git |
 | Integration optimization | No treatment; inspect current profiles and saved traces | M0–M3 read-only audit and local namespace projection | Observed MCP handshakes and quantified deferred namespace and Ponytail policy footprints | No startup-time, dispatch-parity or provider-savings comparison | **Closed.** Host index out of scope due to planned workload retirement; no candidate | [Integration closeout](#integration-optimization-closeout) |
+| Policy footprint optimization | No treatment; compare maintained instruction layers | M0–M3 disk audit, disposable native Codex probes and Claude wrapper argv checks | Verified existing Codex base replacement and scoped composition | No demonstrated removable duplicate; production Claude and IDE composition unverified | **NO-GO at M3.** Keep C | [Policy closeout](#policy-footprint-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -403,7 +404,7 @@ redacted matrix, content fingerprints and fixture details.
 | Both Codex homes saved `gpt-6.2-sol` / High / `default` tier; full setup writes Medium in the default home. Default CLI recorded High in 25 sampled turns and Medium in four; Orca CLI recorded Medium in 24. Neither populated a tier field. Two Orca exec turns recorded `gpt-6-sol` / Medium, consistent with but not proven to be `??`. Claude saved Medium with no model pin; the inventory's signed-out finding was not rechecked. | Verify intended launch configuration before any separate maintenance. A disposable Codex `config/read` confirmed CLI-over-file precedence, not the cause of observed differences or provider-effective effort. |
 | Both installed Codex Feedback `SessionEnd` entries specified 10 s; the maintained installer sets 3 s to respect the client cap. The separate idle SessionEnd entry already specified 3 s. | Registration drift for separate maintenance; no measured delay or lost event attributable to it. |
 | Full setup does not own or synchronize Orca's home. Its configured base prompt resolved to the default Codex home's matching file. The original checkout had an explicit trust entry; the experiment did not. | Preserve the ownership and cross-home dependency in maintenance decisions. An absent trust entry does not resolve effective trust. |
-| The sourced Bash wrapper adds Claude's replacement prompt unless explicitly overridden; direct CLI and the IDE do not inherit the Bash injection. A credential-free argv stub confirmed the wrapper/direct distinction. | Intentional launch-mode difference, not a discrepancy to normalize or proof that the modes are interchangeable. |
+| The sourced Bash wrapper conditionally adds Claude's replacement prompt; direct CLI and the IDE do not inherit the Bash injection. A credential-free argv stub confirmed the wrapper/direct distinction. | Intentional launch-mode difference, not proof that the modes are interchangeable. The [installation notes](TOOLCHAIN.md#configuration-and-refresh) describe the snapshot-flag edge case. |
 
 #### Startup and local process footprint
 
@@ -506,7 +507,7 @@ These transfers preserve questions, not active work or authorization:
 |---|---|
 | **Lifecycle** | Use the linked compactions as direct-cost accounting only. The seven-session audit found no attributable checkpoint/pitstop or detached inference. A state-file screen found 57 checkpoint snapshots and 52 end logs but no Claude successful-idle-fork renewal marker in Nov 24–30 UTC; that does not identify triggers or measure inference. Future evidence would have to join parent/child usage without double counting and account for summary generation, restored context, rereads, recovery and handoff with equivalent state and final checks. |
 | **Integration** | The [integration closeout](#integration-optimization-closeout) resolved part of the exposure question. Effective connector offers and authorization, startup cost and attributable provider savings remain unproven. |
-| **Policy** | Reuse the owned-body occurrence counts, wrapper/direct argv test and [startup instructions closeout](#startup-instructions). Effective composition of native base, global/project instructions, startup plugin text, managed inputs and skills is unverified for actual installed launches. Do not add local fixture bytes to provider counts or infer duplicate instructions or retained context. |
+| **Policy** | The [Policy closeout](#policy-footprint-optimization-closeout) verified base replacement, owned instruction composition and precedence in disposable default and Orca-shaped Codex launches. This does not establish effective production composition, retention or provider usage. |
 
 ### Lifecycle optimization closeout
 
@@ -803,8 +804,9 @@ proof that a capability is redundant. C's lexical lookup, ast-grep and
 local LSP cover overlapping navigation needs, but index freshness, scope,
 untracked files, symbol identity, negative results and error parity
 weren't established. Local Git is not equivalent to GitHub PR/issue
-operations or Atlassian access. Ponytail's review obligation is distinct
-from overlapping tracing and verification guidance.
+operations or Atlassian access. As the [Policy closeout](#policy-footprint-optimization-closeout)
+confirms, Ponytail's startup rules add design-order and regression/self-check
+guidance beyond shared tracing and verification; opt-in review is separate.
 
 | Integration | Final decision |
 |---|---|
@@ -827,6 +829,56 @@ discovery and explicit workflows. Provider savings need matched provider
 evidence, not extrapolation from local tokens. These are evidence
 conditions, not authorization. No M4–M6 work, inference, credential access,
 configuration changes or new tooling followed.
+
+### Policy footprint optimization closeout
+
+**NO-GO at M3 under the current configuration and available evidence.**
+No material, controllable reduction preserved Configuration C's obligations.
+The audit used Codex 0.172.0 and Claude Code 2.1.332 on macOS arm64, starting
+from maintained revision `fa44d25191a3806966be840caf0c3c2b79300041`.
+No treatment, benchmark or installation followed.
+
+| Component | Local tokens | Loading scope |
+|---|---:|---|
+| Shared policy | 1,000 | Global discovery in the selected client home |
+| Codex custom base | 301 | Configured replacement for the native base |
+| Claude custom base | 334 | Conditional replacement by the sourced Bash wrapper; not injected by direct CLI or IDE launch |
+| Project policy | 73 per mirror | Native project discovery in the applicable directory scope |
+| Ponytail startup rules | 639 | Conditional startup contribution; excludes the map and other additions |
+| Navigation skill | 856 | On demand, not part of the startup policy |
+
+In disposable default and Orca-shaped Codex probes, the custom developer
+base and global user policy appeared once each at the repo root. Launching
+in `ai/` appended one project policy after the global text; Orca's symlink
+did not add another copy. A CLI base-path override replaced the configured
+base; a scoped `AGENTS.override.md` shadowed that directory's `AGENTS.md`
+without removing the global policy. No accidental duplicate injection was
+demonstrated in the inspected Codex paths. Claude wrapper arguments were
+verified, but production Claude and IDE composition and occurrence counts
+were not; the Codex results do not apply to them.
+
+**Existing mechanical optimization, not a new implementation.** In the
+Codex fixture, the custom base replaced the native base: **5,059 → 301**
+local tokens (**94.05%** less). Joining the base and framed global-policy
+text items gave **6,073 → 1,315** (**78.35%** less). These are local
+`o200k_base` counts for selected text, not total context or demonstrated
+provider-input reductions. Neither semantic nor engineering-quality
+equivalence to the native base was established.
+
+| Rejected opportunity | Finding |
+|---|---|
+| Accidental duplicate loading | Zero demonstrated removable tokens. |
+| Project instruction mirrors | Distinct scope and cross-client parity obligations; hypothetical duplicate loading was unverified. |
+| Base-prompt deduplication | The 85–90-token cuts tested in local projections would lose distinct obligations, including safe shell quoting and secret handling. |
+| Ponytail startup removal | Material footprint, but would lose distinct engineering guidance; see the [Integration closeout](#integration-optimization-closeout). |
+| Further shared-policy compression | No material safe reduction established. The global policy retains bounded routing, runtime and untracked caller coverage, authorization and final-state required checks. |
+
+No candidate met both **200 tokens and 10%** of the comparable local
+footprint while preserving obligations. Wording overlap did not establish
+equivalent authority, scope or behavior. The Runtime and Integration
+findings above and the [Installation wrapper finding](TOOLCHAIN.md#configuration-and-refresh)
+are evidence handovers, not authorization to change settings or reopen
+investigations.
 
 ## E. Architectural and observability conclusions
 
@@ -907,6 +959,8 @@ visible overlap, not proven waste.
 - **Integration:** [M0–M3 closed](#integration-optimization-closeout).
   No candidate; host index follow-up canceled because its workloads are
   scheduled for retirement. No integration changes.
+- **Policy:** [NO-GO at M3](#policy-footprint-optimization-closeout).
+  No candidate; Configuration C and installed profiles unchanged.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -938,6 +992,7 @@ Keep their private contents out of agent context and project docs.
 | Native runtime Phase 0–2: Git | `99dfab646d47eacc8005bebafa611c23eca0d5f1:ai/RUNTIME-OPTIMIZATION.md` retains the full sanitized assessment, settings/source fingerprints, probes, per-session accounting, selection and screening gates. The duplicate working-tree report was retired after consolidation; no private logs were added. |
 | Lifecycle: `~/.local/share/dotfiles-lifecycle-optimization/2026-12-01/` and Git tag `archive/lifecycle-optimization` | The private `SHA256SUMS` pins the replay and audit scripts, protocol and frozen plan. Plan SHA-256: `d447cbcff08786a83fd3d7cae3ecae5c7ef3454bff3632e8addc70dd39e7c420`. The tag pins the complete report and commands; no private rollouts or database were added to Git. |
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
+| Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are
