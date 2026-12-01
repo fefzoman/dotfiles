@@ -101,10 +101,12 @@ or removing the functionality.
 
 | Gate | Required evidence |
 |---|---|
+| Novelty | Check prior verdicts; name the new evidence, supported control or changed constraint that warrants revisiting a closed question |
 | Demonstrated inefficiency | Concrete evidence of unnecessary or disproportionate resource consumption |
 | Material opportunity | A meaningful potential saving relative to the complete workflow |
 | Controllable mechanism | A supported mechanism capable of addressing the identified inefficiency |
 | Positive expected net benefit | Credible evidence that implementation and execution overhead will not outweigh the benefit |
+| Evidence availability | Confirm the baseline, matched inputs, independent oracle and required observations are available before building a treatment or requesting live execution |
 | Independent verification | Reliable measurement and independent correctness criteria |
 | Reproducibility | A credible evaluation design capable of distinguishing improvement from normal execution variability |
 
@@ -117,6 +119,25 @@ before adoption**, rather than assuming it before experimentation.
 
 Stop at preliminary assessment if the inefficiency is not both material and
 controllable. An unexamined area is not a reason to start research.
+
+### Research cost and break-even
+
+Separate investigation (discovery through review and closeout) from benchmark
+consumption (including calibration, failed and incomplete attempts). Reconcile
+each native response once against recorded totals; do not sum overlapping
+cohorts, count reasoning again as output, or attribute usage to phases the
+records cannot distinguish. Keep provider usage, setup, local execution,
+observer overhead and measured engineering time separate. Note nested timings
+before adding them. Token Profiler can reconcile supported native usage; Agent
+Feedback flags possible repeats but does not establish avoidable cost.
+
+Over a declared horizon, compare the eligible workflow count times the
+credible net saving per workflow, after added runtime and verification cost,
+with investigation, implementation, evaluation, rollout and maintenance.
+Use like units or justify conversions; subscription usage is not API billing.
+Without measured prevalence or a credible bound on benefit, break-even is
+unknown. See the [research infrastructure closeout](RETRIEVAL-RESEARCH.md#research-infrastructure-closeout)
+for the evidence limits in practice.
 
 ### Adoption gate
 

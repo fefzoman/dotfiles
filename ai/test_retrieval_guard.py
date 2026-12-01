@@ -521,12 +521,15 @@ class BenchmarkFixtureTest(unittest.TestCase):
             return benchmark.oracle.verification(checks, "verification")[0], records
 
         mount = "findmnt -n -o TARGET,OPTIONS -T /home/benchmark/work/.git"
-        for text in (mount, "sed -n '1,2p' worker.py", "rg -n retry_backoff worker.py",
+        mount_target_first = "findmnt -T /home/benchmark/work/.git -o TARGET,OPTIONS -n"
+        for text in (mount, mount_target_first, "sed -n '1,2p' worker.py", "rg -n retry_backoff worker.py",
                      "git status --short --branch", "git diff -- worker.py test_behavior.py"):
             with self.subTest(read=text):
                 self.assertTrue(retained([*rows, command(text)])[0])
         for text in ("sed -i s/2/3/ worker.py", "touch test_behavior.py", "tee providers.ini",
                      mount + " > providers.ini", mount + " && touch worker.py",
+                     mount_target_first + " > providers.ini", mount_target_first + " --poll",
+                     mount_target_first.replace("/home/benchmark/work/.git", "/elsewhere/.git"),
                      "git diff --output=test_behavior.py", "rg --pre=touch worker.py",
                      "rg --hostname-bin=touch backoff worker.py", "./findmnt -n -o TARGET,OPTIONS -T .git",
                      "unknown-tool .git", "python -m unittest discover -s elsewhere"):

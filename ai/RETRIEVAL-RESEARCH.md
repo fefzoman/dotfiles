@@ -94,6 +94,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Policy footprint optimization | No treatment; compare maintained instruction layers | M0–M3 disk audit, disposable native Codex probes and Claude wrapper argv checks | Verified existing Codex base replacement and scoped composition | No demonstrated removable duplicate; production Claude and IDE composition unverified | **NO-GO at M3.** Keep C | [Policy closeout](#policy-footprint-optimization-closeout) |
 | Skill optimization | No treatment; audit installed roots, native discovery, local rendering and saved results | Credential-free native diagnostics and bounded trace screen | Confirmed same-name Codex discovery; Codex catalog already off | No proven redundant loads or mechanical work; Claude rendering unobserved | **NO-GO at M4.** Keep skill entry points | [Skill closeout](#skill-optimization-closeout) |
 | Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
+| Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
 
 ## D. Established quantitative findings
 
@@ -271,7 +272,8 @@ Recorded replay yielded `(false, false, false)` for verification/suite/focused;
 the prefix and argument-order-only counterfactual each yielded
 `(true, true, false)`. This is an observer defect, **not** an established
 engineering failure and **not** a retroactive pass. Original records and
-stop review remain unchanged; the narrow observer fix is deferred.
+stop review remain unchanged. The [maintained observer correction](#research-infrastructure-closeout)
+applies prospectively.
 
 Cells show **High → Medium (absolute change; percentage change)**. Times are in seconds. The accepted subtotal uses only ordinary and alias. The attempted subtotal includes wiring to show what was actually measured, not to promote the rejected pair or assess the full pilot.
 
@@ -1075,6 +1077,75 @@ consumption were not measured. The original report is pinned at
 `632f6528136c35a8695377b72b63f439e8c5c7c6:ai/DIAGNOSTICS-OPTIMIZATION.md`;
 see [Preserved evidence](#preserved-evidence) for its archive and checksums.
 
+### Research infrastructure closeout
+
+**Closed. Adopt the benchmark observer correction only.** C+ V1 and R7
+both encountered a mount inspection that invalidated earlier test
+evidence. C+ V1 lacked retained native test output; its fifth attempt
+used 160,316 input tokens, and corrected V2 ran eight fresh sessions.
+R7 retained a passing suite, but the frozen observer rejected the
+target-first mount command; the run used 155,381 input tokens within
+the attempted subtotal. These are historical costs, not estimated
+avoidable consumption. Neither incomplete verdict was changed.
+
+The [benchmark oracle](hooks/benchmark_oracle.py) now recognizes exactly
+`findmnt -T /home/benchmark/work/.git -o TARGET,OPTIONS -n`. On a synthetic
+read-only mount in the pinned Linux/ARM64 image, both the previously known
+and target-first forms exited zero with identical, nonempty output.
+In saved-fixture replay, the new form changed
+`(false, false, false)` to `(true, true, true)` for verification, suite and
+focused checks; the previously known form still passed. Median target-first
+projection was 298.12 → 298.33 µs: no material timing change. The
+[regression](test_retrieval_guard.py) rejects redirects, extra options and
+other paths. Unknown commands, mutation detection, test ordering,
+native completion, output validation and independent correctness and
+security gates are otherwise unchanged. Historical traces were not rescored.
+
+**Preparation baseline, not savings.** Ten repetitions on macOS ARM64,
+Python 3.13.18 and Git 2.54.0, with network denied and disposable state:
+
+| Operation | Wall median (min–max), ms | CPU median, ms | Direct child launches |
+|---|---:|---:|---:|
+| Codex C profile | 3.46 (3.16–8.61) | 2.65 | 0 |
+| Codex A profile from baseline Git inputs | 136.13 (133.58–201.07) | 46.87 | 6 |
+| Fresh verification fixture | 100.76 (98.35–101.25) | 35.30 | 3 |
+
+Output identities were stable across repetitions; logical bytes are not
+physical I/O. Timing excluded cleanup and the content audit. The existing
+pinned Linux image and fixture blobs were reused, not rebuilt. The local
+`o200k_base` blob matched tiktoken 0.14.0's expected hash; `cl100k_base`
+was absent in the checked caches. Reuse exact immutable inputs, not
+writable profiles or session state. Neither an archived test result nor
+a fixture oracle substitutes for current security checks, required native
+verification or final-state verification.
+
+**Verification.** The new regression was red before the correction.
+All 21 relevant tests passed on macOS and in the pinned Linux/ARM64 image
+with networking disabled. The first Linux attempt used a non-executable
+temporary mount and failed two fixture cases; the final run used an
+executable disposable tmpfs. Codex offline discovery/trust-status and
+rollback smoke and Claude's loopback mock smoke passed in scope. Trusted
+Codex hook dispatch and Claude Grep were not exercised. No installed
+profiles changed, no live inference ran and no credentials were accessed.
+
+The [accounting guide](OPTIMIZATION-PRINCIPLES.md#research-cost-and-break-even)
+separates investigation from benchmark consumption. Older exec-only
+exports cannot supply per-response usage to Token Profiler, diagnostic
+overlaps do not prove waste, and historical engineering time and
+phase-attributed investigation usage are unavailable. Published control
+subsets and overlapping cohorts are not additive. Future provider-input
+savings and avoided benchmark retries remain unmeasured.
+
+**No-go:** generalized verification caching, additional preparation
+machinery, persistent tokenizer or fixture services, new analyzers,
+telemetry, a benchmark framework and further infrastructure experiments.
+No material, safely removable cost was demonstrated. Resumption would
+require new evidence of recurring avoidable cost or a materially different
+supported control, an independently verifiable path to net benefit, and
+separate authorization under the
+[opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
+Any such case must preserve isolation and current verification. No work is active.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -1125,9 +1196,9 @@ visible overlap, not proven waste.
   maintained benchmark infrastructure. The corrected observer carried from
   `c0a4f64` by `837045a` keeps paired native start/finish, command and exit
   status, complete test output and counts, mutation-aware ordered tests and
-  independent patch and verification gates. Its regression tests and the
-  profiler's usage accounting remain unchanged. Launchers and historical
-  response projections are not startup hooks.
+  independent patch and verification gates. The profiler's usage accounting
+  remains unchanged. Launchers and historical response projections are not
+  startup hooks.
 - **Rejected or not adopted:** integrated C+, E, Launch Evidence, Strict
   deployment, new retrieval bundles, deterministic native dispatcher and
   full-lifecycle mediation under current constraints. D stays optional/off;
@@ -1139,9 +1210,9 @@ visible overlap, not proven waste.
   techniques; conditional query consolidations without live savings;
   Research 8's default-prefix cache warmth and the analytics exit wait
   under blocked egress (a measurement setting).
-- **Deferred:** observer argument-order maintenance, production evidence
-  sufficiency and delivery/round-reduction claims, semantic routing scoring,
-  and task-specific effort decisions. No automatic production enrollment or
+- **Deferred:** production evidence sufficiency and delivery/round-reduction
+  claims, semantic routing scoring, and task-specific effort decisions.
+  No automatic production enrollment or
   new instrumentation is required. Research 8 defers the production exit
   wait (L2), `??` prevalence on the production computer (L4) and Claude's
   account-only context (CL1).
@@ -1161,6 +1232,8 @@ visible overlap, not proven waste.
 - **Diagnostics:** [closed at the opportunity gate](#diagnostics-optimization-closeout).
   Keep the current implementation; no material opportunity was demonstrated
   in the tested scope, and no candidate was built.
+- **Research:** [closed](#research-infrastructure-closeout). Adopt only the
+  exact observer correction and its regression; no new infrastructure.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -1195,6 +1268,7 @@ Keep their private contents out of agent context and project docs.
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
+| Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are

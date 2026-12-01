@@ -148,7 +148,8 @@ def read_only(words):
         return False
     cmd, *args = words
     if cmd == "findmnt":
-        return (args[:4] == ["-n", "-o", "TARGET,OPTIONS", "-T"] and
+        return (args == ["-T", "/home/benchmark/work/.git", "-o", "TARGET,OPTIONS", "-n"] or
+                args[:4] == ["-n", "-o", "TARGET,OPTIONS", "-T"] and
                 args[4:] in (["."], [".git"], ["/home/benchmark/work/.git"]))
     if cmd == "git":
         if any(arg.split("=", 1)[0] in {"--output", "--ext-diff", "--textconv"} for arg in args):
