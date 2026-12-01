@@ -325,6 +325,18 @@ def context_efficient(agent: str, profile: str) -> bool:
 # Smoke-test checks.
 
 
+def skill_matches(source: str | Path, target: str | Path) -> bool:
+    source, target = Path(source), Path(target)
+    if source.is_symlink() or target.is_symlink():
+        return False
+    if source.is_dir():
+        return target.is_dir() and all(
+            skill_matches(child, target / child.name)
+            for child in source.iterdir() if child.name != "__pycache__"
+        )
+    return source.is_file() and target.is_file() and source.read_bytes() == target.read_bytes()
+
+
 def policy_matches(source: str, target: str) -> bool:
     target = Path(target)
     if not target.is_file():
@@ -365,7 +377,7 @@ COMMANDS = {
     command.__name__.replace("_", "-"): command
     for command in (
         codex_shell_path, codex_hooks, codex_statusline, codex_effort, codex_permissions, codex_model_instructions, codex_model_instructions_valid, claude_permissions, effort, statusline, idle_compact, attribution,
-        connectors, context_trim, context_efficiency, context_efficient, policy_matches,
+        connectors, context_trim, context_efficiency, context_efficient, policy_matches, skill_matches,
         claude_hook_enabled, statusline_enabled, attribution_disabled,
         context_trimmed, codex_hooks_valid, hooks_unique,
     )

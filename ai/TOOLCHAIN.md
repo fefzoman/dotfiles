@@ -97,7 +97,7 @@ Close clients before applying updates, then restart them.
 |---|---|
 | `bash ai/install.sh --docs-only` | Refresh global policy and four shared skills in the default homes; no hook or runtime setting changes |
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
-| `bash ai/smoke-test.sh --strict` | Check required integrations without model or API calls; warnings fail |
+| `bash ai/smoke-test.sh --strict` | Verify the default homes, including repository-owned shared skill paths; ignore local skill additions. Warnings fail; no model or API calls |
 
 Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its

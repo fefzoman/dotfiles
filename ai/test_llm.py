@@ -144,11 +144,28 @@ class AgentInstallationTests(unittest.TestCase):
             result = subprocess.run(["bash", SCRIPT_DIR / "install.sh"], env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertFalse((home / "unused-custom").exists())
+            for agent in ("codex", "claude"):
+                (home / f".{agent}/skills/navigation-retrieval/references/local.md").write_text("Local reference\n")
             checked = subprocess.run(["bash", SCRIPT_DIR / "smoke-test.sh", "--strict"], env=env,
                                      capture_output=True, text=True, timeout=30)
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
             self.assertIn("0 warnings, 0 failed", checked.stdout)
             self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
+
+    def test_skill_smoke_checks_owned_paths_not_local_additions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = SCRIPT_DIR / "skills/navigation-retrieval"
+            target = Path(directory) / "installed skill"
+            shutil.copytree(source, target)
+            owned = target / "references/structural-search.md"
+            (owned.parent / "local.md").write_text("Local reference\n")
+            self.assertTrue(agent_config.skill_matches(source, target))
+            owned.write_text("stale")
+            self.assertFalse(agent_config.skill_matches(source, target))
+            owned.unlink()
+            self.assertFalse(agent_config.skill_matches(source, target))
+            owned.symlink_to(source / owned.relative_to(target))
+            self.assertFalse(agent_config.skill_matches(source, target))
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -314,9 +314,10 @@ found that the installed Feedback hook installer predates the maintained
 specified 10 s. This is a maintenance discrepancy, not measured latency;
 neither the installer nor the profiles were updated. Other local copies
 are not a synchronized fleet. The
-[install smoke](smoke-test.sh) checks CLI startup, policy/settings and
-registrations without inference; `--strict` fails warnings. No installer
-or registration was run for this snapshot.
+[install smoke](smoke-test.sh) checks CLI startup and the default homes'
+policy, settings and registrations without inference; `--strict` fails on warnings.
+Shared skill checks verify repository-owned paths without treating local
+additions as drift. No installer or registration was run for this snapshot.
 
 | Tier | Dependencies and versions |
 |---|---|

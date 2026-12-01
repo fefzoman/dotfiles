@@ -88,7 +88,7 @@ check "Codex checkpoint skill matches the repository" "Codex checkpoint skill is
 for profile in "$HOME/.codex" "$HOME/.claude"; do
   for skill in natural-article navigation-retrieval md-to-html ui-engineering; do
     check "$skill skill matches the repository in $profile" "$skill skill is missing or stale in $profile" \
-      diff -qr -x __pycache__ "$SCRIPT_DIR/skills/$skill" "$profile/skills/$skill"
+      agent_config skill-matches "$SCRIPT_DIR/skills/$skill" "$profile/skills/$skill"
   done
 done
 

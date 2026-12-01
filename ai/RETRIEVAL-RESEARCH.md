@@ -95,6 +95,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Skill optimization | No treatment; audit installed roots, native discovery, local rendering and saved results | Credential-free native diagnostics and bounded trace screen | Confirmed same-name Codex discovery; Codex catalog already off | No proven redundant loads or mechanical work; Claude rendering unobserved | **NO-GO at M4.** Keep skill entry points | [Skill closeout](#skill-optimization-closeout) |
 | Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
+| Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
 
 ## D. Established quantitative findings
 
@@ -1146,6 +1147,49 @@ separate authorization under the
 [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
 Any such case must preserve isolation and current verification. No work is active.
 
+### Installation verification closeout
+
+**Accepted — installation verification improvement only.** At baseline
+`3e0977b`, add a local reference under each installed navigation skill and
+run strict smoke after a docs refresh. The installer preserves the local
+references, but the whole-directory comparison reported both skills stale
+even though the shipped files matched. In the disposable fixture, the
+ownership-aware check improved strict smoke from **48/50 to 50/50**. A
+separate fixture with one stale and one missing owned file still failed
+both checks.
+
+The existing config helper now walks the source tree and checks the
+corresponding installed paths. It ignores local extras and the existing
+`__pycache__` exclusion, but rejects missing, modified, wrong-type and
+symlinked owned entries. The experiment added 14 implementation lines and
+removed two, plus focused tests. Other strict checks and their exit
+semantics are unchanged. Ten alternating, cache-warm macOS pairs for the
+eight skill checks measured **278 ms → 842 ms** median. The extra
+verification time applies only when smoke runs, not during ordinary agent
+execution. No installation-performance or provider-token benefit was measured.
+Integration smoke passed 50/50 with pristine and local-reference fixtures;
+each missing, modified, wrong-type or symlinked owned-file control failed
+only its expected check. No installer was run for the integration check.
+
+Installer operations were unchanged. In matched credential-free fixtures,
+full repeat touched **88** files and repeated package-manager operations;
+docs-only repeat touched **72** unchanged payloads, and docs-only repair
+still touched **72** files when only **two** needed repair. Retrieval-only
+repeat touched **36** files. These are distinct file observations, not
+write syscall counts. Native Linux setup and real external package
+operations were not verified.
+
+Full setup applies Medium even over explicit High effort in both default
+profiles; that is the current overwrite behavior, not an adopted runtime
+effort change. Full setup intentionally does not synchronize Orca-managed
+homes; retrieval-only supports explicit overrides. Strict smoke verifies
+the default homes, not arbitrary selected overrides. Neither scope
+boundary caused the false failure. Content-aware copying, incremental
+repair and package-operation minimization remain deferred: the operation
+counts do not establish a material benefit from changing those paths.
+No profile refresh or package installation is needed for the correction.
+Installation research is closed.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -1234,6 +1278,8 @@ visible overlap, not proven waste.
   in the tested scope, and no candidate was built.
 - **Research:** [closed](#research-infrastructure-closeout). Adopt only the
   exact observer correction and its regression; no new infrastructure.
+- **Installation:** [closed](#installation-verification-closeout). Adopt
+  only the ownership-aware smoke check; no installer or runtime changes.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -1269,6 +1315,7 @@ Keep their private contents out of agent context and project docs.
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
 | Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
+| Installation: Git tag `archive/installation-optimization` and `installation-verification-closeout/` | The tag pins `fbd45a28a8b677a74de94710fc0cb44bec0d1752:INSTALLATION-OPTIMIZATION.md`. The private archive preserves the plan, frozen acceptance, synthetic traces, measurements and check scripts; original `SHA256SUMS` digest: `10af771b1df562c4b34d609f13d3ebf643f12112f017b4e170cb7473310d8e86`. `INTEGRATION-SHA256SUMS` pins the final smoke controls and output. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are
