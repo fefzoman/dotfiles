@@ -16,10 +16,11 @@ workloads; they are reasons to measure, not predictions for new workloads.
    behavioral optimizations.** A tool can reliably trim its own formatting;
    a prompt can only ask the agent to do less. Prefer a bounded change with
    a testable output contract when both approaches address the same waste.
-2. **Mechanical component improvements do not guarantee end-to-end
-   improvements.** Smaller results can coexist with more retrieval or
-   inference. Verify the component independently, then measure the complete
-   workflow before claiming a session saving.
+2. **Account for the complete lifecycle.** A cheaper stage can shift work
+   downstream. For checkpoints, count generation, cache effects, recovery,
+   rereads and subsequent inference through continuation. Verify the
+   component independently, then measure the complete workflow before
+   claiming a session saving.
 3. **Completed model-response count was a dominant contributor to cumulative
    provider input in the observed workloads.** Each recorded response can
    carry substantial input. Report both response count and average input
@@ -41,16 +42,18 @@ workloads; they are reasons to measure, not predictions for new workloads.
    maintenance, instrumentation and experiments all consume resources.
    Compare their cost and burden against a credible workflow saving.
 8. **Optimize demonstrated bottlenecks, not hypothetical inefficiencies.**
-   A plausible mechanism or unexplored area does not establish demand.
-   Measure frequency, cost and affected tasks before proposing a treatment.
+   Measure frequency, cost and affected tasks. Distinguish the intrinsic
+   cost of required functionality from work an equivalent alternative
+   can avoid. An expensive operation alone does not establish waste.
 9. **Spend less controlling the agent than the behavior costs.** A control
    adds startup, context, runtime or maintenance overhead even when it has
    nothing to correct. Include that overhead and its actual coverage in the
    net comparison.
-10. **Eliminate unnecessary work before making it cheaper.** A verified
-    removal saves the operation and its overhead; compression saves only
-    its payload. Remove work only when freshness, coverage and correctness
-    do not depend on it.
+10. **Evaluate necessity and activation frequency before invocation cost.**
+    Eliminating unnecessary calls can save more than speeding up each call.
+    First ask whether the optional feature needs to run at all, or in every
+    situation where it runs now. Explicitly assess what narrowing or removing
+    it would sacrifice, including freshness, coverage and recovery.
 11. **Do not confuse deterministic execution with deterministic agent
     behavior.** Identical arguments can produce identical mechanical
     results without fixing the agent's next choice. Treat selection,
@@ -58,6 +61,10 @@ workloads; they are reasons to measure, not predictions for new workloads.
 12. **Target a resource or operation that can actually be controlled.**
     Visibility is not authority. Name the supported control point and
     separate what it guarantees from what remains advisory or unobserved.
+    Optimize the right layer: if process startup dominates, an inner-loop
+    speedup has limited reach. Prefer an equivalent native capability;
+    do not add a more complex runtime just to avoid startup without
+    demonstrating a positive net benefit.
 13. **Preserve independently verified component gains when a bundle fails.**
     Keep the evidence or isolate the component as a candidate. Do not deploy
     it automatically: downstream compatibility and net benefit still need
@@ -70,9 +77,27 @@ workloads; they are reasons to measure, not predictions for new workloads.
     research cycle can be better than pursuing smaller, less controllable
     gains. Record what's unmet and what new evidence would justify reopening.
 
+These are decision rules, not claims of savings. In the
+[lifecycle study](RETRIEVAL-RESEARCH.md#lifecycle-optimization-closeout),
+startup dominated the Claude formatter replay, but ordinary refresh
+frequency and checkpoint cost through continuation were not established.
+
 ## Optimization opportunity gate
 
 Apply this preliminary assessment before implementing a candidate.
+
+- Is the functionality necessary, and is its current activation frequency
+  justified?
+- Is the measured cost intrinsic to required behavior or mechanically avoidable?
+- Can an existing native capability replace it with equivalent required behavior?
+- Does the change eliminate cost, or transfer it elsewhere in the lifecycle?
+
+Use **implementation optimization** to preserve equivalent functionality
+while lowering execution cost. Use **activation optimization** to reduce the
+frequency or scope of optional functionality through an explicit operational
+decision. For the latter, name the coverage or capability that would be lost
+and who is affected. An implementation no-go does not authorize narrowing
+or removing the functionality.
 
 | Gate | Required evidence |
 |---|---|

@@ -138,12 +138,16 @@ A newer ordinary prompt can make a checkpoint stale. Checkpoints are private
 local files under `~/.local/state/idle-compact/`; inspect the relevant record
 rather than resuming an unrelated or stale task.
 
-The Codex quota warning and Claude status line recommend same-thread
-compaction near quota limits on large contexts. They do not inject
-`/compact`. Claude's native auto-compaction stays on; the installer disables
-native idle compaction in favor of the repository idle checkpoint
-integration. Idle checkpoints may use a native headless fork; unlike the
-diagnostics below, they are not purely local reporting.
+The Codex prompt hook and Claude status line recommend same-thread
+compaction near quota limits on large contexts. Codex emits a UI warning,
+while Claude formats the status line from stdin without opening the
+transcript. Neither injects `/compact`. The installer disables Claude's native
+idle compaction, not ordinary auto-compaction. When an armed idle checkpoint
+reaches its deadline without intervening activity, it may use a native
+headless fork, which can consume inference. If the fork fails or the host
+sleeps past cache expiry, checkpointing falls back to local excerpts.
+SessionEnd can save excerpts without a fork; a saved checkpoint alone is
+not evidence of child inference.
 
 ## Local diagnostics
 
@@ -158,7 +162,10 @@ Use `agent-feedback scan --since DATE` to compare local findings, or
 Overlap flags require review; they cannot prove delivery, sufficiency or
 that a repeat was unnecessary. The installer registers this repository for
 metadata-only hooks in the default homes. Additional worktrees opt in with
-`agent-feedback-install-hooks`; local scans do not depend on collection.
+`agent-feedback-install-hooks`. The collector starts before checking worktree
+scope; rejected events do not open SQLite. Local scans do not depend on
+collection. Retained events do not show rejected dispatches or how long
+hooks delayed the client; see the [lifecycle closeout](RETRIEVAL-RESEARCH.md#lifecycle-optimization-closeout).
 
 ## Retrieval benchmarks
 

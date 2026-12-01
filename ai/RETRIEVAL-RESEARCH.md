@@ -493,7 +493,7 @@ that particular prefix change, not a treatment effect for this sample.
 | R01 · Provenance | **Audit only.** Disk differences and offline CLI precedence verified; not a treatment baseline or a performance intervention. |
 | R02 · Native startup | **No-go.** No independently removable redundant content with equivalent behavior. Persistent composition transfers to Policy. |
 | R03 · Capability footprint | **Inconclusive; no candidate.** Actual exposure and initialization remain unpriced. Transfer to Integration. |
-| R04 · Lifecycle | **No-go for measured compaction; unresolved for idle/fork.** Direct compaction cost was below the screen and not shown avoidable. Transfer idle, detached inference and recovery to Lifecycle. |
+| R04 · Lifecycle | **No-go for measured compaction; unresolved for idle/fork.** Direct compaction cost was below the screen and not shown avoidable. See the separate [lifecycle closeout](#lifecycle-optimization-closeout) for idle, detached inference and recovery. |
 | R05 · Cache | **Inconclusive; no candidate.** Long-gap association is not causal or controllable evidence; no warmup or default change justified. |
 | R06 · Process overhead | **No-go.** No recurring removable foreground cost or production critical-path contribution established. |
 | R07 · Native modes | **No-go.** No faster equivalent mode established for prompt, permissions, capability, persistence and verification. |
@@ -506,6 +506,99 @@ These transfers preserve questions, not active work or authorization:
 | **Lifecycle** | Use the linked compactions as direct-cost accounting only. The seven-session audit found no attributable checkpoint/pitstop or detached inference. A state-file screen found 57 checkpoint snapshots and 52 end logs but no Claude successful-idle-fork renewal marker in Nov 24–30 UTC; that does not identify triggers or measure inference. Future evidence would have to join parent/child usage without double counting and account for summary generation, restored context, rereads, recovery and handoff with equivalent state and final checks. |
 | **Integration** | Reuse the pinned resolver, local tool item, Research 8 mock and the [schema deferral closeout](#tool-schema-deferral). The next question is actual offers and connector initialization by launch mode, including eager versus deferred schemas and what is invoked. Registration, catalog entries and retained Feedback alone cannot answer it. |
 | **Policy** | Reuse the owned-body occurrence counts, wrapper/direct argv test and [startup instructions closeout](#startup-instructions). Effective composition of native base, global/project instructions, startup plugin text, managed inputs and skills is unverified for actual installed launches. Do not add local fixture bytes to provider counts or infer duplicate instructions or retained context. |
+
+### Lifecycle optimization closeout
+
+**Closed — no adoption.** The study screened owned lifecycle hooks and the
+Claude formatter for mechanically avoidable work without losing recovery,
+warning freshness or diagnostics. Baseline:
+`328c38fa9e521d7d27a3d7396aae76ebf352d1e6`; macOS arm64, Codex 0.172.0,
+Claude Code 2.1.332 and Python 3.13.18. Configuration C and installed
+profiles remain unchanged. The retrieval guard remains disabled and
+unregistered. No runtime candidate passed; nothing was installed and no
+live inference ran.
+
+The [inventory](INVENTORY.md#lifecycle-extensions) maps the registrations.
+Idle Stop runs asynchronously in both clients, with a detached worker in
+Claude; Codex SessionEnd also detaches a worker. Stop can arm at ≥45k
+Codex / ≥85k Claude, poll for intervening activity, and fork a headless
+summary near cache expiry. Failure or host oversleep can yield local excerpts
+instead; SessionEnd can also save excerpts without a fork. Prompt guards
+and post-edit hooks run synchronously. Feedback launches Python before scope
+filtering; eligible paths need Git root validation before SQLite retention
+and append. Codex scans the rollout tail backward for quota warnings, while
+Claude starts one Python formatter that uses only stdin. Its output is UI text.
+
+**Synthetic replay, not native critical-path overhead.** Thirty alternating
+pairs per path compared direct subprocess execution against Python startup
+with synthetic inputs, warm filesystem caches and egress denied. Elapsed
+time includes process launch and pipe I/O, not native hook scheduling or
+model work. Configured timeouts are not timings.
+
+| Direct replay path | Median elapsed (ms) | p95 elapsed (ms) |
+|---|---:|---:|
+| Idle Codex prompt guard, small fixture | 65.03 | 67.78 |
+| Idle Codex Stop below threshold | 65.71 | 74.45 |
+| Feedback, accepted event | 123.46 | 193.59 |
+| Feedback, discarded out-of-scope event | 70.24 | 106.61 |
+| Feedback, imposed exclusive SQLite lock | 422.16 | 660.55 |
+| Codex quota warning below threshold | 55.35 | 75.88 |
+| Claude status line, unchanged input | 54.32 | 72.06 |
+
+Fake time on a successful idle Stop produced 27/54 polling wakeups and
+29/56 transcript tail reads for Codex/Claude respectively (Claude's 1 h
+case), plus one full read per client. Those counts do not measure CPU time
+or native fork frequency.
+
+**Historical metadata, not production timing.** In the bounded seven-day
+screen the local Feedback database retained **18,798 Codex events across
+96 session IDs** (including 9,074 tool starts and 9,090 tool completions);
+it also retained eight Claude SessionEnd rows. Rows are not dispatch counts:
+they omit rejected events and do not establish retries or coverage. Saved
+checkpoint and version artifacts confirm some idle activity, but do not
+identify its causes or prove a child was launched. Codex clone discovery
+listed hooks without dispatch or trust transfer. A disposable Claude
+loopback control recorded SessionStart, UserPromptSubmit and SessionEnd;
+it did not establish interactive Stop or status refresh behavior. There
+was no representative ordinary-session denominator or attributable native
+critical-path cost. Sampled Codex response IDs reconciled to parent-profile
+totals, not lifecycle charges. Actual child launches, completions and
+consumption are unknown, not zero; no child usage could be joined by native
+identity, and no net cost through continuation was established. Retained
+event counts were not extrapolated into latency savings.
+
+| Work package | Decision and reason |
+|---|---|
+| Idle checkpoints | **INCONCLUSIVE.** Replayed duplicate Stops could launch twice, but actual redundant frequency, equivalent recovery state and child cost were not established. Removing the second Codex prompt scan could miss a setting change; a between-scan update produced a block the first snapshot alone would miss. |
+| Feedback collection | **REJECTED.** Import ablation showed no repeatable reduction. Early rejection already avoids SQLite; lexical containment cannot replace Git root validation. Combining expiry and append changes failure atomicity. No removable bottleneck preserving equivalent behavior was demonstrated. |
+| Codex quota warning | **REJECTED in the measured scope.** The latest usable snapshot was usually near the end (observed final suffix median 1,129 bytes, max 7,211; not at dispatch). Marker-based skipping or caching could miss quota reset, rotation or context changes. |
+| Claude status line | **REJECTED.** Startup dominated replay; unchanged input added a paired median 6.85 ms over the startup control. A cache would not avoid launch, and no equivalent native replacement was justified. |
+
+**Verification.** The baseline lifecycle, configuration and Feedback suite
+passed **146 tests**. The extended suite ran **174 tests with one failure**:
+the `gpt-4` token-count case needed an uncached tokenizer vocabulary with
+network access denied. Offline controls checked idle cancellation and
+fallback, settings changes between scans, quota reset and rollout rotation,
+status output and collector retention/lock diagnostics. They did not verify
+live fork summary quality, actual dispatch prevalence or production savings.
+
+**Deferred observations, not a backlog.** Actual checkpoint child usage,
+proven redundant native checkpoints and net cost through idle and
+continuation remain unmeasured. The necessity and activation scope of
+continuous Feedback, and native ways to avoid process startup with equivalent
+behavior, are separate open questions. Reopen only on materially new evidence
+that passes the [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate):
+for example, attributable ordinary-session costs with equivalent recovery,
+or a supported native replacement that preserves functionality. This does
+not authorize new instrumentation or changes to activation.
+
+The full report and exact reproduction commands are preserved at
+`4ffb767d2f767a2906d9afd4519db9daa447bdc7:ai/LIFECYCLE-OPTIMIZATION.md`
+under `archive/lifecycle-optimization`. To read the commands without
+running them, use
+`git show archive/lifecycle-optimization:ai/LIFECYCLE-OPTIMIZATION.md`.
+The [preserved evidence](#preserved-evidence) lists the private replay archive
+and frozen plan checksum; retained source records can age out.
 
 ### Configuration C opportunity closeout
 
@@ -709,8 +802,11 @@ visible overlap, not proven waste.
   wait (L2), `??` prevalence on the production computer (L4) and Claude's
   account-only context (CL1).
 - **Native runtime:** [Phase 0–2 closed NO-GO](#native-runtime-optimization-closeout).
-  Lifecycle, Integration and Policy retain the named evidence gaps, not
-  active investigations. No runtime treatment or Phase 3–4 work is authorized.
+  Integration and Policy retain evidence gaps, not active investigations.
+  No runtime treatment or Phase 3–4 work is authorized.
+- **Lifecycle:** [closed, no adoption](#lifecycle-optimization-closeout).
+  Idle inference remains inconclusive; Feedback, quota and status-line
+  candidates were rejected in their measured scope. No activation changed.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -740,6 +836,7 @@ Keep their private contents out of agent context and project docs.
 | Research 7: Git | All eight former working-tree files are byte-recoverable from `6d2941b3be48019f84a200cd51774832fd3d1024:research/07-native-effort`: `README.md`, `RESULTS.md`, `OBSERVER-ISSUE.md`, `manifest.json`, `offline-evidence.json`, `SHA256SUMS`, and the `launch.py.patch` and `live_pilot.py.patch` overlays against the archived V2 launchers. Prior preparation and result revisions remain at `d1d4df6` and `2a2bb62`. |
 | Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are in Git at `research/08-read-only-overhead/`. |
 | Native runtime Phase 0–2: Git | `99dfab646d47eacc8005bebafa611c23eca0d5f1:ai/RUNTIME-OPTIMIZATION.md` retains the full sanitized assessment, settings/source fingerprints, probes, per-session accounting, selection and screening gates. The duplicate working-tree report was retired after consolidation; no private logs were added. |
+| Lifecycle: `~/.local/share/dotfiles-lifecycle-optimization/2026-12-01/` and Git tag `archive/lifecycle-optimization` | The private `SHA256SUMS` pins the replay and audit scripts, protocol and frozen plan. Plan SHA-256: `d447cbcff08786a83fd3d7cae3ecae5c7ef3454bff3632e8addc70dd39e7c420`. The tag pins the complete report and commands; no private rollouts or database were added to Git. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are
@@ -764,4 +861,6 @@ the experiment tips. The prior routing consolidation is also recoverable from
 record is at `9f8c51a8858896513e0bef7bf36866d998e86a18:ai/RETRIEVAL-RESEARCH.md`.
 The same revision's `ai/TOOLCHAIN.md` preserves the longer benchmark runbook
 and earlier operational measurements (whole-file rereads and idle resumes).
-No archive, branch, worktree or authentication data was deleted.
+The lifecycle report is retained by its archive tag rather than an
+experimental branch. Earlier research archives and authentication data
+are unaffected.
