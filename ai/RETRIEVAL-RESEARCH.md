@@ -86,6 +86,9 @@ Git references use `git show REF:PATH`; private archive keys are in
 | C+ V2 | Same bundle; corrected native test evidence and mutation order | Live, 8 accepted sessions | −3.99% sampled container time; verified both edit pairs | +25.42% input, +23.81% responses, +40% calls | Reject bundle; retain observer correction | `c0a4f64`; `cf8b027:ai/CONFIGURATION-C-PLUS-LIVE-RESULTS-V2.md` |
 | C.1 | Isolate only renderer, test and documentation from C+ | Offline, including consumer check | Same output savings; no new policy or runtime component | Agent Feedback parses 61 padded rows, zero compact rows | Keep isolated; not installed | `f695660e2c1796a894927f5138655a42916835af`; pre-consolidation closeout |
 | 07: native effort | Fixed C; per-invocation High vs Medium | Interface, offline configuration comparison, six completed live sessions | Accepted read-only −12.51% input; attempted subtotal −94% reasoning output | Attempted input +7.90%; observer rejects wiring Medium; verification pair not attempted | Incomplete; keep C/High, no task-specific or global adoption | `d1d4df6`, `2a2bb62`, `6d2941b`; Research 7 archive |
+| 08 L1: fixed context | Disable multi-agent tools and goals (also apps, web search) through documented Codex config | Archive attribution, offline capture, six provider calls, Stage 0 checks without inference | −2,341 to −5,764 provider tokens per first response; explains the R7/Launch vs Strict gap | Trimmed prefix uncached in every new session (+11.6k uncached); no `ordinary` oracle on `4ccf11e`; apps not separable offline | Justified for research at Phase 3; final for `??`: not worth the complexity (cold prefix) | `research/08-read-only-overhead/RESULTS.md`; Research 8 archive |
+| 08 L2: startup and exit | `analytics.enabled=false` or `exec --remote` | 60 offline runs, egress blocked | 5.1 s exit wait removed | Wait appears only with blocked egress; production exit time unmeasured | Insufficient evidence | Same |
+| 08 L3, L4, CL1–CL4 | Codex shell path and `??` prevalence; Claude fixed context, startup, shell, read-only prevalence | hyperfine and timing runs, transcript aggregates, offline Claude capture | None material: shell +10.6 ms (Codex), +9.9 ms (Claude); Claude startup 0.57 s; removable Claude read-only context 1,873 local tokens | No Codex sessions on this host; no read-only Claude surface; Claude account-only context unmeasured | L3, CL1–CL3 not worth the complexity; L4 blocked; CL4 insufficient evidence | Same |
 
 ## D. Established quantitative findings
 
@@ -323,6 +326,36 @@ causal explanations. Timings exclude manual review and idle gaps; retrieval
 counts cover recognized native items, and zero recorded compactions does
 not establish zero hidden compactions.
 
+Instrumentation note (Research 8): the ordinary pair supplied all of the
+accepted input saving, and its only oracle is tied to fixture `f8389b0`,
+which is not in this repository. That result cannot be rerun here. Alias
+has two frozen oracles: the runner's `TASKS` table expects exactly
+`worker.retry_backoff`, while the Research 7 patch accepts the two parts
+separately. The Research 7 verdict is unchanged.
+
+### Research 8: read-only fixed overhead
+
+Research 8 assessed the fixed costs of read-only sessions without changing
+any default; only six Codex provider calls ran. In archived read-only
+sessions, the fixed starting context was about 94–98% of input per
+response (fit at g = 600; 97–99% at the measured g = 271).
+
+On pinned Codex 0.172.0 with the Research 7 configuration, first-response
+input fell 17,375.5 → 15,034.5 (−2,341) with multi-agent tools and goals
+off, and to 11,612 (−5,764) with apps and web search also off. Repeats
+agreed within 0.02%. But the default prefix arrived 13,952 cached (80%) in
+every new session, while each trimmed variant arrived uncached, including
+an identical repeat 0.4 s later. That is about +11.6k uncached per new
+session, more than the token saving below about five responses. The `??`
+pilot stopped at Stage 0.
+
+With egress blocked, pinned Codex waited 5.1 s at exit for an analytics
+flush; `analytics.enabled=false` removed it (5.095 → 0.048 s). The wait
+appears only with blocked egress; production exit time is unmeasured.
+Shell rounds (+10.6 ms Codex, +9.9 ms Claude), Claude startup (0.57 s) and
+Claude's removable read-only context (1,873 local tokens) stayed below
+their gates.
+
 ### Production eligibility and secondary accounting
 
 The decision-layer screens used different populations. DL01 required
@@ -401,14 +434,20 @@ visible overlap, not proven waste.
 - **Rejected or not adopted:** integrated C+, E, Launch Evidence, Strict
   deployment, new retrieval bundles, deterministic native dispatcher and
   full-lifecycle mediation under current constraints. D stays optional/off;
-  F and Medium effort did not meet adoption gates.
+  F and Medium effort did not meet adoption gates. Research 8's trimmed
+  `??` prefix stopped at Stage 0 (cold prefix); its shell, startup and
+  Claude context controls were below their gates.
 - **Isolated findings:** C.1 compact labels (consumer incompatibility);
   bound Strict's scoped result; exact benchmark observation and usage
-  techniques; conditional query consolidations without live savings.
+  techniques; conditional query consolidations without live savings;
+  Research 8's default-prefix cache warmth and the analytics exit wait
+  under blocked egress (a measurement setting).
 - **Deferred:** observer argument-order maintenance, production evidence
   sufficiency and delivery/round-reduction claims, semantic routing scoring,
   and task-specific effort decisions. No automatic production enrollment or
-  new instrumentation is required.
+  new instrumentation is required. Research 8 defers the production exit
+  wait (L2), `??` prevalence on the production computer (L4) and Claude's
+  account-only context (CL1).
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -436,6 +475,7 @@ Keep their private contents out of agent context and project docs.
 | Runtime: `2026-11-30-runtime-closeout/` | Archived plans, handover and `SEALED-COHORT-LOCATOR.md`, pinned by `SHA256SUMS`. The locator points to the separate sealed manifest (schema 1, SHA-256 `0e9d2d2961d6654d87aa5b5f853e19fd35568669efc61972fb15bb1c7831cc17`), ID dictionary and private delivery labels. |
 | Research 7: `research-7/` | `SHA256SUMS` pins staged inputs and launchers; `LIVE-SHA256SUMS` pins six original records with projected native evidence and usage, six attempt locks, five passing reviews and the stop review. Full rollouts and raw provider traffic were never exported. |
 | Research 7: Git | All eight former working-tree files are byte-recoverable from `6d2941b3be48019f84a200cd51774832fd3d1024:research/07-native-effort`: `README.md`, `RESULTS.md`, `OBSERVER-ISSUE.md`, `manifest.json`, `offline-evidence.json`, `SHA256SUMS`, and the `launch.py.patch` and `live_pilot.py.patch` overlays against the archived V2 launchers. Prior preparation and result revisions remain at `d1d4df6` and `2a2bb62`. |
+| Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are in Git at `research/08-read-only-overhead/`. |
 
 The Git report commits in the decision register are retained independently
 of the working tree: local tags under `archive/retrieval/` (R01–04 and C+),

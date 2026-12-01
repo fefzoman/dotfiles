@@ -131,6 +131,15 @@ an independently checked evidence contract and provider usage measurements
 for an inference claim. Shorter output may break consumers, hide necessary
 evidence or trigger another round.
 
+Changing the client's default static prefix can forfeit provider cache
+warmth that the default has from the first call. In Research 8 the
+default Codex prefix arrived 80% cached in every new session, while
+each trimmed variant arrived uncached, including an immediate repeat.
+Weigh removed tokens at their cached rate and the new cold prefix at
+its uncached rate. Only content after the shared segment (owned
+instructions, environment context, prompt) can shrink without this
+penalty.
+
 ### Reduce inference frequency
 
 Control whether an explicit, known operation needs a separate decision or

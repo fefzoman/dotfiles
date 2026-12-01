@@ -171,4 +171,7 @@ infrastructure, not startup hooks. They retain native verification evidence
 and enforce fixture-specific correctness separately from observed test
 completion. Historical launchers and rejected configurations are not
 operational entry points. See the [research record](RETRIEVAL-RESEARCH.md)
-for their frozen revisions, measurements and archive references.
+for their frozen revisions, measurements and archive references. A
+pinned-Codex harness that blocks or restricts egress waits about 5 s at
+exit unless it sets `analytics.enabled=false`, so record that as a
+measurement setting; no default changes.
