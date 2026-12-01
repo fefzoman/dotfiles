@@ -57,7 +57,9 @@ copies, and guard registration. Profiles: `~/.codex`, the Orca account home
 selected by `CODEX_HOME`, and `~/.claude` (`CLAUDE_CONFIG_DIR` unset). No named
 Codex TOML layers or former `~/.codex-work`/`~/.claude-work` homes were found.
 This is a local snapshot, not proof of what another launcher or an existing
-session loaded. The inventory is not an instruction input.
+session loaded. The [runtime closeout](RETRIEVAL-RESEARCH.md#native-runtime-optimization-closeout)
+rechecked the prompt path and Feedback registration noted below on 2026-12-01.
+The inventory is not an instruction input.
 
 **Status:** ACTIVE means installed and enabled for ordinary use, not observed
 dispatch; hook rows refer to registration. AVAILABLE means on demand; OPTIONAL
@@ -79,7 +81,7 @@ EXTERNAL as an ownership qualifier.
 | Settings | `$CODEX_HOME/config.toml`, or `~/.codex/config.toml`; `--profile` layers a named file and `-c` provides invocation overrides | `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`, plus native project/managed and CLI overrides; no environment-selected or project settings override found here |
 | Model/effort | Both homes set `gpt-6.2-sol` / High. Full installer sets Medium, not a model; `??` explicitly uses `gpt-6-sol` / Medium, read-only and approval `never` | Medium, no model pinned in inspected user settings (client selection unverified). Full installer sets Medium; native `--model` and `--effort` override |
 | Authentication | Native ChatGPT sign-in reported in both homes; native API-key alternative, not provisioned by ordinary setup | Native account/OAuth or provider credentials; local CLI reports first-party, signed out. No live authentication attempted |
-| Permissions | Both homes set `:danger-full-access` / `danger-full-access`, approval `never`; this worktree is trusted on disk. Native narrower sandboxes exist | `dontAsk`, shell sandbox off, outside-working-directory file writes not blocked; explicit allows and bare-name denies in settings. This is not a read-only profile |
+| Permissions | Both homes set `:danger-full-access` / `danger-full-access`, approval `never`; the original checkout has an explicit trust entry in both homes. Native narrower sandboxes exist | `dontAsk`, shell sandbox off, outside-working-directory file writes not blocked; explicit allows and bare-name denies in settings. This is not a read-only profile |
 | Native modes | Interactive TUI, headless `exec`/JSONL, resume/fork/review, app-server interface | Interactive CLI, print (`-p`) text/JSON/stream-JSON, resume/fork, background and bare modes; bare mode omits normal hook and policy discovery |
 | Repository wiring | Base prompt file, shared policy, skills, lifecycle hooks, feedback and local CLIs | Same local CLIs/policy; shell wrapper supplies replacement system prompt unless explicitly overridden. Direct native invocation and VS Code extension do not acquire that wrapper prompt |
 
@@ -158,7 +160,7 @@ versions were not established. Their presence does not make them maintained.
 | Canonical source | Destination and loading scope | Static tokens¹ |
 |---|---|---:|
 | [Shared policy](__AGENTS.md) | Byte-matched `$CODEX_HOME/AGENTS.md` and `~/.claude/CLAUDE.md`; global client discovery. Full/docs-only/retrieval-only copy, not merge. | 1,000 |
-| [Codex base](codex-model-instructions.md) | Byte-matched `model-instructions.md` via `model_instructions_file` in both Codex homes; full setup manages default home only. | 301 |
+| [Codex base](codex-model-instructions.md) | Both `model_instructions_file` settings resolved to the same byte-matched default-home file; no separate Orca copy was found. | 301 |
 | [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; injected by sourced Bash wrapper unless overridden. | 334 |
 | [Project AGENTS](AGENTS.md) / [project CLAUDE](CLAUDE.md) | Tracked `ai/` mirrors; scoped by native project discovery, not installer output. | 73 each |
 | [Navigation skill](skills/navigation-retrieval/SKILL.md) | On-demand skill body; reference pages load separately. | 856 |
@@ -178,7 +180,7 @@ this inventory.
 | **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
 | **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
 | **Retrieval guard:** optional PreToolUse (Bash denial; broader telemetry if selected) and optional PostToolUse. Doctor: off, telemetry off, post-tool off, deliberately unregistered. | R04 only: denies recognized static indexing calls when enforced on supported versions/platforms. No rewrites, grants or verification. Unsupported schemas, alternate tools, dynamic/wrapped commands, native disable/trust settings and timeouts limit coverage. Versions pinned to Codex 0.172.0 and Claude 2.1.332. |
-| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (event sets differ; Claude also has PostToolUseFailure). Installer registers both default homes; matching registrations also observed in Orca. | 10 s deadline per event, not measured overhead. Starts CLI, drops events outside matching worktree, normalizes to metadata and writes private SQLite. Does not allow/deny, change tool results or execute recorded commands. |
+| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (event sets differ; Claude also has PostToolUseFailure). Installer registers both default homes; registrations also observed in Orca. | Maintained timeout is 3 s for Codex SessionEnd and 10 s otherwise; both inspected Codex Feedback SessionEnd entries still specified 10 s. These are settings, not measured overhead. Starts CLI, drops events outside matching worktree, normalizes to metadata and writes private SQLite. Does not allow/deny, change tool results or execute recorded commands. |
 
 Registered is not confirmed running. Codex per-hook trust and dispatch,
 Claude managed overlays/dispatch and third-party hook behavior were not tested.
