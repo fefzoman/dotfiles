@@ -17,7 +17,7 @@
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
 | md-to-html | Skill | Publish styled, verified HTML and diagrams | [Skill](skills/md-to-html/SKILL.md) | Both | AVAILABLE | Explicit request; default homes only in inspected copies |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
-| pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand nested reference; separate default-home copies are unmanaged |
+| pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand UI reference; independently discovered by Codex. Separate default-home copies are unmanaged. |
 | adaptive-context-hierarchy | Skill | Audit and maintain scoped agent documentation | [Skill](skills/adaptive-context-hierarchy/SKILL.md) | Both | INACTIVE | Tracked; not in inspected skill roots or installer |
 | brainstorming | Skill | Explore design and requirements before implementation | [Skill](skills/brainstorming/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
 | writing-plans | Skill | Write implementation plans | [Skill](skills/writing-plans/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
@@ -147,15 +147,18 @@ an optional Playwright/axe starter. Markdown-to-HTML bundles a
 collection-specific Python adapter, design assets, static SVG checks and an
 optional Node/browser check. Neither activates browser tooling automatically.
 
-Codex has `skills.include_instructions=false` and a 2,000-token explicit
-skill cap in both homes; descriptions are not an automatic catalog in this
-configuration. Claude can expose descriptions/command entries subject to an
-8,000-character command budget, with selected native skills off or
-user-invocable-only. Descriptions are not full procedures: read the selected
-skill and only its needed references. Standalone local skills
+Codex has `skills.include_instructions=false` and a 2,000-token
+**catalog** budget in both homes; this is not a cap on explicit skill bodies.
+Claude can expose descriptions or command entries subject to an 8,000-character
+listing budget, with selected native skills off or user-invocable-only.
+Descriptions are not full procedures: read the selected skill and only its
+needed references. Standalone local skills
 `emil-design-eng`, `investigation`, `pick-ui-library` and `orchestration`
-were found outside installer ownership; their provenance, client loading and
-versions were not established. Their presence does not make them maintained.
+were found outside installer ownership. The [skill audit](RETRIEVAL-RESEARCH.md#skill-optimization-closeout)
+confirmed native discovery of unmanaged entries in disposable local profiles.
+Codex discovered both identical picker paths in the default shape and only
+the nested path in Orca; Claude discovered the standalone but not the nested
+copy. Discovery is not activation or evidence of provider context.
 
 | Canonical source | Destination and loading scope | Local tokens¹ |
 |---|---|---:|
@@ -377,9 +380,10 @@ evidence available at the next decision are different layers.
 
 Not verified: live tool/hook dispatch and effective managed/IDE settings,
 unmanaged skills/connector entitlements, dense assets and index coverage,
-browser integrations, LSP query results, and container execution. No private
-session contents or credential files were examined, no benchmarks or
-inference ran, and no runtime settings changed. See the
+browser integrations, LSP query results, and container execution. The original
+inventory did not inspect private session contents. The linked skill audit
+used a bounded projection of saved records, without credential access,
+inference, or runtime setting changes. See the
 [operational guide](TOOLCHAIN.md), [optimization principles](OPTIMIZATION-PRINCIPLES.md)
 and [research record](RETRIEVAL-RESEARCH.md) for operation, adoption gates
 and historical evidence respectively.

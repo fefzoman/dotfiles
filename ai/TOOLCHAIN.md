@@ -108,8 +108,9 @@ records the distinction. `??` sets its own Medium override and read-only
 sandbox. Set any different intent at session start, rather than invalidating
 a warm prompt prefix through a mid-thread settings change.
 
-Startup settings suppress Codex's automatic skills catalog and retain a
-2,000-token explicit skill cap; the Claude command budget is 8,000 characters.
+Startup settings suppress Codex's automatic skills catalog. Its configured
+2,000-token budget applies to the catalog, not explicit skill bodies. Claude
+has an 8,000-character skill-listing budget.
 Explicit skills and deferred tools remain available. Except for Ponytail,
 the installer leaves plugin selections alone and preserves unmanaged hook
 commands even within a shared group.

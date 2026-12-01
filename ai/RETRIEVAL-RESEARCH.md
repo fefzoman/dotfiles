@@ -92,6 +92,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Native runtime optimization (R01–R08) | Audit maintained C across Codex default, Orca and Claude | Phases 0–2: read-only provenance, saved traces and credential-free process screen | Seven Codex sessions: 811 responses, 95,757,588 cumulative input; six compactions independently linked | Mixed-purpose accounting, no eligible representative production turns, no demonstrated material removable cost | **Closed, NO-GO.** Keep C and effort defaults; Phases 3–4 not authorized | [Runtime closeout](#native-runtime-optimization-closeout); phase report preserved in Git |
 | Integration optimization | No treatment; inspect current profiles and saved traces | M0–M3 read-only audit and local namespace projection | Observed MCP handshakes and quantified deferred namespace and Ponytail policy footprints | No startup-time, dispatch-parity or provider-savings comparison | **Closed.** Host index out of scope due to planned workload retirement; no candidate | [Integration closeout](#integration-optimization-closeout) |
 | Policy footprint optimization | No treatment; compare maintained instruction layers | M0–M3 disk audit, disposable native Codex probes and Claude wrapper argv checks | Verified existing Codex base replacement and scoped composition | No demonstrated removable duplicate; production Claude and IDE composition unverified | **NO-GO at M3.** Keep C | [Policy closeout](#policy-footprint-optimization-closeout) |
+| Skill optimization | No treatment; audit installed roots, native discovery, local rendering and saved results | Credential-free native diagnostics and bounded trace screen | Confirmed same-name Codex discovery; Codex catalog already off | No proven redundant loads or mechanical work; Claude rendering unobserved | **NO-GO at M4.** Keep skill entry points | [Skill closeout](#skill-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -880,6 +881,114 @@ findings above and the [Installation wrapper finding](TOOLCHAIN.md#configuration
 are evidence handovers, not authorization to change settings or reopen
 investigations.
 
+### Skill optimization closeout
+
+**Closed at M4: no candidate. Keep Configuration C and the installed skills.**
+This Skill-only audit started from `ceca5e54f82bd38c1f8e5d5dd4206a87e38b2bbb`
+in a clean isolated worktree on 2026-12-01. Codex 0.172.0 and Claude Code
+2.1.332 matched the inventory; Orca selected a separate Codex home and no
+Claude override was set. The installer owns four shared trees in both default
+homes and the separate handoff files. Retrieval-only refresh owns navigation
+and UI in the selected destinations, not the other contents of those homes.
+All inspected managed trees and handoff files matched source.
+
+#### Installed, discovered and advertised are different
+
+Codex `skills/list` used disposable copies of the local and shared roots
+(no plugin/account overlays). Claude's credential-free startup log counted
+eight personal skills and two legacy commands before connectivity blocked
+the UI. The table identifies those files from the roots and differential
+probes; it is not a captured Claude command menu. Sizes are full UTF-8
+instruction files (front matter included), bytes / local tiktoken 0.14.0
+`o200k_base` tokens; hashes are SHA-256 prefixes.
+
+| Entry | Bytes / tokens; hash | Discovery and activation boundary |
+|---|---|---|
+| natural-article | 1,708 / 312; `4aeeb7f4f705` | Both default homes; direct read or selected workflow, no reference tree. |
+| navigation-retrieval | 4,209 / 856; `e055560fd758` | Both Codex homes and Claude; optional when the route is unfamiliar, then read only the relevant reference. |
+| md-to-html | 8,376 / 1,546; `91c80edde19f` | Both default homes; explicit only by Codex agent policy and Claude front matter. |
+| ui-engineering | 6,627 / 1,292; `0615fd244296` | All three homes; same explicit-only controls. |
+| pick-ui-library | 4,699 / 1,159; `db10dc6b2a0c` | Standalone unmanaged copy in both defaults; also a byte-identical nested tree in all three. Codex default listed both paths as enabled user entries, Orca only the nested path. Claude's count dropped when the standalone copy was removed, not when the nested one was removed; the standalone declares user-only activation in Claude. No Codex winner for a bare same-name invocation was attested. |
+| checkpoint / pitstop | Codex 550 / 115, 1,104 / 227; Claude 478 / 101, 270 / 66 | Shared `~/.agents/skills` in both Codex profiles; two Claude legacy entries. User-facing handoffs; native registration does not prove policy enforcement or dispatch. |
+| emil-design-eng / investigation / orchestration | `cdbfe467e6c9` / `aeb04a74d35d` / `0a781637d8c9` | First two: matching unmanaged files in both defaults. Orchestration: shared Codex root and a Claude symlink to the same tree, not three independent bodies. |
+| adaptive-context-hierarchy / brainstorming / writing-plans | Source only | Absent from the inspected roots and probes. |
+| Native and plugin skills | Outside installer tree ownership | Both Codex probes also listed six system skills; Claude logged 32 bundled and one builtin-plugin skill before any model-facing render. Ponytail has six cached 5.3.3 skill trees per home and enabled settings; Claude registers 5.3.3 (five older versions are on disk only). Effective plugin/account and IDE offers were not reproduced. |
+
+Codex listed **17 entries / 16 names** in the default shape and **12 / 12**
+in Orca, including system skills. `debug prompt-input` rendered **0 B /
+0 catalog tokens** in both at `skills.include_instructions=false`. Turning
+the catalog on as a diagnostic control rendered 5,118 B / 1,188 tokens
+(default) and 3,992 B / 944 (Orca), with descriptions/paths, not bodies.
+Removing just the standalone duplicate in that control saved 229 B /
+57 tokens (4.8%); removing just the nested copy saved 255 B / 62 tokens
+(5.2%). A per-path enable flag affected only the selected path in native
+discovery. Plain diagnostic text mentioning a skill did not inject its
+body; this is not the native interactive mention workflow.
+The [pinned Codex schema](https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/config.schema.json)
+defines the saved 2,000-token cap for the **catalog**, not explicit bodies.
+Claude's 8,000-character budget and native off/user-only overrides were on
+disk. [Claude's skill documentation](https://code.claude.com/docs/en/skills)
+distinguishes descriptions from procedure injection and user-only entry
+points. Connectivity blocked rendering or activating them in the offline
+probe. No provider request, effective decision context or provider saving
+was measured by these diagnostics.
+
+#### Loaded content and mechanical work
+
+The 30-day screen ended 2026-12-01 10:29 UTC. It froze the latest completed
+root CLI/exec turn per matching pinned Codex rollout, newest first, capped
+at ten per home and 16 MiB per file. Four default and ten Orca turns matched;
+none established ordinary-task and contemporaneous effective skill-setting
+provenance. The active Claude project tree had no recent matching log.
+This secondary sample is not a replacement production cohort.
+Its 167 usage-recorded Codex responses totaled 15,788,893 input (15,214,208
+cached), with no skill attribution. In the frozen turns, seven native
+call/result pairs mentioned a skill path. Four separate turns returned a
+matching natural-article span (6,828 B / 1,248 local tokens in total);
+one review result matched (5,142 B / 1,265 tokens). Navigation and
+md-to-html path hits did not establish complete loads. No counted explicit
+syntax marker, exact same-turn reload, or attested mechanical skill-helper
+invocation was found. Result spans exclude terminal whitespace; programmatic
+results don't uniquely identify child operations or join to provider
+requests. Missing matches, including all Claude usage, are not zero use.
+
+| Workflow | Existing deterministic boundary and what must stay |
+|---|---|
+| Navigation / writing | Navigation selects among four references (924–6,091 B / 169–1,234 tokens each) and uses existing search/LSP commands once the route and inputs are known. Its overlap with shared policy is not evidence of redundant loads. Natural-article has no second reference; its authoring and verification require judgment. |
+| Markdown to HTML | The adapter maps a trusted approved shell and ordered sibling sources to a fresh bundle, validates preservation and copies assets. The adapter and figure guides are 902 and 1,933 tokens, respectively; neither replaces the other. The static checker takes explicit page/snapshot paths; browser checks need the expected shell and Chromium. Figure meaning, fidelity, screenshots, accessibility and recovery from unsupported inputs cannot be replaced by static validation. |
+| UI / library lookup | The UI setup and design template are conditional; load the pinned picker only when reuse cannot meet a concrete need. Lookup after selection is already local; deciding compatibility and inspecting rendered UI still require judgment. The project-adapted Playwright/axe starter checks the actual route; it isn't evidence of visual or interaction coverage by itself. |
+| Handoff | Claude pitstop already expands one local helper call using the requested session; Codex documents that same call after the ID is known. Resume enforces project scope and freshness and reports misses. Checkpoint writing and recovery still require a faithful summary; neither guessing an ID nor bypassing stale-state checks is equivalent. |
+
+#### Opportunity gate and verification
+
+- **Persistent catalog:** fail: 0 removable tokens in maintained Codex
+  rendering; even the positive control misses both the 10% and 100-token
+  thresholds. Claude's actual listing and token delta are unknown.
+- **On-demand content:** inconclusive: exact duplicate files aren't a
+  demonstrated duplicate load. No observed removal meets 15% and 100 tokens
+  while preserving requirements; moving content can add reads.
+- **Mechanical workflow:** inconclusive: no verified repeated procedure or
+  response boundary to remove. No denominator for the 20% operation screen,
+  or matched latency evidence for 20% and 100 ms. Existing scripts already
+  cover their specified inputs; a dispatcher would add work and risk.
+- **Installation hygiene:** no authorized fix: the standalone is unmanaged,
+  and hiding the nested entry globally would remove Orca's only discovered
+  picker path. Neither older unselected caches nor byte-matched cross-client
+  copies establish staleness in a maintained install.
+
+The strict install smoke passed 50 checks and `ai.test_llm` passed 56.
+Offline discovery and catalog controls used disposable homes with network
+denied (verified against a local listener). The static checker passed the
+design reference and rejected malformed SVG, a missing page and an edit
+outside figure bodies. The optional browser checker passed syntax only.
+Conversion was blocked by missing `markdown_it`; no dependency was installed.
+Browser, accessibility, native dispatch and provider behavior were not
+exercised. As no mechanism qualified, there was no implementation, timing
+benchmark, live protocol, profile change or inference. The private
+`~/.local/share/dotfiles-skill-optimization/2026-12-01/` manifest retains
+the exact file fingerprints, resource sizes and frozen selection with
+checksums; no native or private transcript was committed.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
@@ -961,6 +1070,8 @@ visible overlap, not proven waste.
   scheduled for retirement. No integration changes.
 - **Policy:** [NO-GO at M3](#policy-footprint-optimization-closeout).
   No candidate; Configuration C and installed profiles unchanged.
+- **Skills:** [NO-GO at M4](#skill-optimization-closeout). Keep the installed
+  skill entry points; discovery duplication did not establish removable cost.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
