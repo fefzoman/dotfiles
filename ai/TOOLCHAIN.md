@@ -106,9 +106,11 @@ Close clients before applying updates, then restart them.
 
 Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its
-[installation guide](smart-read/README.md#installation). The full installer
-sets Medium effort in the default profiles; that is not a report of the
-current installed setting. The [installed-state inventory](INVENTORY.md#agent-runtimes)
+[installation guide](smart-read/README.md#installation). The
+[read-only startup correction](OPTIMIZATION-RESEARCH.md#dep-09-packaged-startup-verification)
+is verified in a disposable macOS package, not in the active installation.
+The full installer sets Medium effort in the default profiles; that is not a
+report of the current installed setting. The [installed-state inventory](INVENTORY.md#agent-runtimes)
 records the distinction. `??` sets its own Medium override and read-only
 sandbox. Set any different intent at session start, rather than invalidating
 a warm prompt prefix through a mid-thread settings change.

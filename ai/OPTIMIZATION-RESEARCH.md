@@ -44,11 +44,11 @@ policy is advisory. The optional guard is normally off; explicit opt-ins
 are preserved by updates. C+ and C.1 are **not installed** in the checked
 profiles.
 
-Read-only closeout checks matched the installed policy and complete navigation
-reference (excluding bytecode) in both default homes and the shell-selected
-Codex override. All four installed Smart Read modules matched maintained C;
-the CLI advertised lexical search, five results and the 1,024 estimated-token
-implicit budget. The installed Token Profiler script matched the repository;
+At the Configuration C closeout, read-only checks matched the installed policy
+and complete navigation reference (excluding bytecode) in both default homes
+and the shell-selected Codex override. All four installed Smart Read modules
+matched maintained C; the CLI advertised lexical search, five results and the
+1,024 estimated-token implicit budget. The installed Token Profiler script matched the repository;
 Agent Feedback exposed `scan --exec-trace`. Guard diagnostics reported off,
 telemetry/post-tool off and intentionally unregistered in the inspected homes.
 These are on-disk and CLI checks, not proof of settings loaded by an already
@@ -106,6 +106,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
 | Retrieval mechanical efficiency | Skip redundant Smart Read identifier splits | Network-denied component replay and matched native CLI runs | Identifier preparation −30%; cold CLI median CPU −16.5 ms | Warm benefit not established; cold wall-clock p95 worsened | **R01–R08 closed.** Verified component improvement; conditional cold CLI benefit; not adopted | [Mechanical closeout](#retrieval-mechanical-efficiency-closeout) |
+| Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -675,8 +676,9 @@ pointing at the fixed source let both help and a scoped lexical search exit
 0; the search returned the `read_current` definition. No database or lock
 was present before or after, and the backend was not observed. This verifies
 startup availability in the tested launcher, not reuse or an efficiency
-gain. The fix remains on `research/smart-read-cache`; the test did not
-replace the installed package or deploy the fix.
+gain. This probe used `research/smart-read-cache` and did not replace the
+installed package. See [DEP-09](#dep-09-packaged-startup-verification)
+for the later source integration and artifact verification.
 
 #### Terminal polling
 
@@ -1438,10 +1440,9 @@ experiment verdicts above still apply to their original treatments.
   The maintained tree passed the same Seatbelt control and 46 Smart Read
   tests (three optional SQL skips). The installed CLI still matches the
   pre-P1 source. The original native `??` probe applies only to its historical
-  setting. No workflow efficiency benchmark is needed; verification with
-  the current effective launcher and intended installed build is a release
-  check: confirm help and scoped lexical retrieval under the same read-only
-  permission boundary.
+  setting. [DEP-09](#dep-09-packaged-startup-verification) records later offline
+  artifact verification under the native read-only profile, not deployment
+  or a new `??` inference session.
 - **P2 — C.1 with Feedback compatibility (`6a7ae9c25a460408e3d68500a31d754971891a73`).**
   L1 retains the unchanged renderer's five-fixture result: 4,773 → 4,260
   local tokens (−10.75%), 21,489 → 20,505 bytes (−4.58%), 239/239 exact rows, and
@@ -1504,6 +1505,145 @@ non-regression margins for usage, responses, native actions, repeated
 retrieval and latency tails before seeking authorization; stop on a mandatory
 failure or missing delivery or verification evidence. There is no required
 provider-input reduction for the local evidence-token target.
+
+### Dependency optimization closeout
+
+**NO-GO — no implementation justified.** The experiment froze maintained
+Configuration C at `9fb1b6487603f7a4c4286d0ba9f91c2b57d767aa` on
+`experiment/dependency-optimization`. Ordinary Smart Read lexical
+execution already avoids loading **FastEmbed, NumPy, ONNX Runtime and
+tokenizers**. The tested help, outline, status and hybrid/semantic commands
+without vectors also loaded no dense package. SQLite and hashing native
+extensions did load. Explicit lexical shell scope imported owned preview
+helpers, not the dense stack. Balanced preview without assets, by contrast,
+imported NumPy and ran its native initializers before falling back to lexical
+retrieval. No compatible optimization was established for that path.
+
+The macOS arm64 replay used CPython 3.13.18, disposable fixtures and caches,
+and network denial. Whole-command wall timings included interpreter startup,
+with three warm-ups and 30 fresh process samples per operation (10 for LSP),
+shuffled by round. Import and loader traces were separate. The table reports
+wall median and p95 in ms, and median peak RSS in MiB for the waited process,
+not a process-tree total. The Smart Read rows use the matching installed
+modules and existing bytecode.
+
+| Command | Median / p95 (ms) | Peak RSS (MiB) |
+| --- | ---: | ---: |
+| Python no-op | 79.9 / 193.9 | 12.6 |
+| Smart Read lexical: warm / fresh / unwritable cache | 222.9 / 234.9 · 227.1 / 232.7 · 223.2 / 253.8 | 25.9 · 26.3 · 26.3 |
+| Smart Read outline / Balanced without assets | 209.4 / 275.2 · 320.9 / 534.6 | 24.8 · 36.3 |
+| Agent Feedback saved scan / Token Profiler request comparison | 137.8 / 270.6 · 156.7 / 169.4 | 23.2 · 32.0 |
+| Token Count help / exact count | 111.7 / 133.1 · 335.8 / 469.2 | 18.8 · 100.3 |
+| Python LSP definition / references | 976.8 / 1017.0 · 964.8 / 2604.9 | 14.6 · 14.7 |
+| Bash LSP definition | 386.0 / 430.7 | 14.3 |
+
+The Smart Read uv site-packages tree measured **143.43 MiB apparent /
+151.62 MiB allocated**; FastEmbed 0.9.1, NumPy 2.5.5, ONNX Runtime 1.32.0
+and tokenizers 0.23.3 directories accounted for about **116.5 MiB allocated**.
+Agent Feedback's separate stdlib-only tool environment was **0.30 MiB
+allocated** for site-packages. Homebrew tiktoken 0.14.0 and its dependency
+files were **8.46 MiB allocated**. Counts used inode-deduplicated file
+blocks; no hardlinks were found in the measured sets or shared with the uv
+archive. APFS clone sharing and reclaimable bytes were not observable.
+
+The predeclared thresholds were both **15% and 20 ms** lower median wall
+time for short CLIs, or both **15% and 100 ms** for LSP. The alternative
+gates required both **20% and 25 MiB** less peak RSS, or both **25% and
+100 MiB** less allocated footprint. Acceptance also required exact
+compatibility and no confirmed unrelated regression above both 5% and
+10 ms median wall time or both 10% and 10 MiB peak RSS.
+
+| Area | Decision |
+| --- | --- |
+| DEP-01 · Smart Read lexical isolation | **Already optimized.** No dense loading on the ordinary lexical path. NumPy's cumulative import in the missing-asset Balanced trace was 44.6 ms (about 14% of the 320.9 ms command median). This is measured initialization cost, not a demonstrated saving: moving the import can change diagnostic precedence, and real preview compatibility was not verified. |
+| DEP-02 · Python startup | **Insufficient material benefit.** The lexical trace attributed about 10 ms to `importlib.metadata` and 6 ms to the entire `tempfile` import tree; even crediting both in full is below the wall-time gate. The unused Feedback scan imports cost only a few ms. No redundant Git discovery or scope check was established. |
+| DEP-03 · Optional dependencies | **Capability trade-off unjustified.** Removing the dense stack could reduce allocated footprint but would remove default full-install capability. SQL and preview already have extras. |
+| DEP-04 · LSP startup | **Cost measured; no redundant work or acceptable optimization mechanism established.** Separate phase traces put Python initialize at 240–367 ms and the request at 667–699 ms, including project work that could not be separated. Bash initialize took 375 ms and the request 13 ms. |
+| DEP-05 · Tokenizer initialization | **Insufficient material benefit.** Tokenizer-free request comparison loaded tiktoken (~9 ms cumulative); count help did too (~12 ms), without creating an encoder. Exact count initialized the required local `o200k_base` encoder; neither regex nor requests was imported on the cache hit. |
+| DEP-06 · Duplicate installations | **No demonstrated opportunity.** Five supporting distributions overlap across the measured dependency sets, but no redundant owned install or reclaimable physical copy was shown. |
+| DEP-07 · Development/runtime separation | **No demonstrated opportunity.** The owned uv tool environments did not contain pytest or benchmark-only tooling. |
+| DEP-08 · Resolution consistency | **No demonstrated opportunity.** Two overlapping distributions resolved to different versions, with no measured compatibility or retry cost. |
+
+**Verification and limits.** All 180 warm, fresh and unwritable lexical
+runs returned identical exit status, stdout and stderr, including four
+ranked ranges with 126 exact source lines. The unwritable cache stayed
+empty and usage used the private fallback. Absent-vector hybrid fell back
+to lexical; semantic did not. The Smart Read suite had **53 passes,
+3 skips** and **22 passing subtests**; **10** targeted navigation and
+tokenizer tests passed. The timed LSP probes returned their exact fixture
+locations. Real dense and preview encoders, the SQL grammar extra, other
+tokenizer vocabularies, Linux and a fresh full install were not exercised.
+Some latency tails were wide; LSP p95 is effectively the maximum at
+10 samples. Server descendants were not separately measured. The retained
+November 7–30 UTC log contained 98 Codex searches, 53 Codex outlines and
+150 searches labelled `other`, but it does not establish production modes,
+cache states or critical paths. No treatment, provider-input, model-context
+or end-to-end agent savings were measured. Package declarations, runtime
+behavior and installed profiles were left unchanged.
+
+**Separate correctness records, not optimization findings.** The
+[Agent Feedback hook-installer drift](#diagnostics-optimization-closeout)
+and [Smart Read temporary-directory startup failure](#verified-smart-read-startup-fix-not-cache-reuse)
+remain in their original records and were not fixed here. The archived
+plan, samples and reproduction commands are listed under
+[Preserved evidence](#preserved-evidence).
+
+#### Category-specific reassessment
+
+The new Dependency screens are alternatives: material installed-footprint or
+peak-RSS reduction of at least 20%, or startup reduction of at least 20% and
+50 ms. For reliability, verify the defect correction independently and preserve
+supported capabilities, permissions, failure behavior and acceptable resource
+cost. Provider input and response reduction are not gates for either outcome.
+Package presence, import, native initialization and actual resource use are
+separate observations. No required dependency was proven unused; ordinary
+lexical loading and runtime/dev separation already meet their targets in the
+inspected scope. Linux and fresh full-install reproducibility remain unverified.
+The new screens do not make preview initialization material, demonstrate
+reclaimable space without losing dense support, or make required LSP work
+avoidable. DEP-01–08 retain their verdicts; no new efficiency candidate qualifies.
+
+#### DEP-09 packaged startup verification
+
+**L1 — passed for correctness.** The original `a2a39cf20ce2115bda03e16730f4cc4c09018d60`
+on `research/smart-read-cache` is maintained as `8a2773300cac496459c34755730ab363c6861e19`
+with identical [production code](smart-read/smart_read.py) and stronger
+[regression tests](smart-read/test_smart_read.py). Temp-directory discovery
+now runs only for usage fallback or `gain`, not during import. Cache selection,
+locking and ranked evidence are unchanged.
+
+**L2 — passed for the tested macOS artifact.** One Hatchling wheel from
+`d9496780dbb7ec3cb95c35896d145807ce78bc64`, version `0.2.0.dev0`,
+was installed offline without dependency resolution into a disposable
+CPython 3.13.18 environment with the active tool's dependency files copied
+in. All four wheel and installed modules matched the source byte for byte.
+Wheel SHA-256:
+`1497e24950548ed1ebc96c19c6cf74b4eb06a928df780cf075fe606373f4f471`.
+Checks executed the packaged `smart-read:main` console entry point without
+a source override on macOS 26.7.3 arm64:
+
+| Control | Observed outcome |
+| --- | --- |
+| Native Codex 0.172.0 `:read-only`, disposable home, no inference | Temp discovery and fixture writes denied; a local socket bind was denied. Pre-P1 help exited 1 at import; wheel help, lexical search, outline and empty `gain` exited 0. No cache or usage artifacts were written. |
+| Ordinary entry point and exact evidence | Help and outline succeeded. Scoped search returned the definition at `evidence/auth.py:1-5` before the caller at `evidence/caller.py:1-2`; both bodies matched the fixture exactly. Range-only ordering matched. |
+| Logging and `gain` | Writable primary log worked with no writable temp; denied primary log used writable temp; both denied did not suppress evidence. `gain` merged the fallback, removed it on success, and retained it byte-for-byte on a denied merge (exit 1). |
+| Cache and mode controls | Writable lexical index/status succeeded; denied index/status and a busy lock failed with exit 1 and expected diagnostics. A denied lexical cache returned exact evidence. Hybrid without vectors fell back to lexical; semantic-only did not. |
+| Shell scope and preview | Tracked shell source matched its exact two lines. Balanced and Quality without assets returned lexical results with the missing-Blink diagnostic. Denied preview cache exited 1; incompatible flags exited 2. |
+
+The [active installation](INVENTORY.md#retrieval-tools) was not refreshed.
+The console script, four modules and sourced shell definition were unchanged
+by hash; the installed main module still matches pre-P1 source. No resource
+measurement was warranted by these checks. Linux, real dense/preview encoders,
+optional SQL grammar and fresh full-install coverage were not exercised.
+Missing-asset controls do not establish real-asset compatibility.
+
+**L3 — applicable, not established beyond the historical diagnostic.**
+Successful retrieval changes the evidence an agent can receive and may
+change recovery behavior. The offline result verifies the artifact under
+the tested boundary, not effective active-account `??` delivery, retries,
+provider usage or whole-task savings. No live inference ran. Dependency
+research is closed; any Smart Read-only refresh is a separate operational
+decision, not DEP-01–08 follow-up work.
 
 ## E. Architectural and observability conclusions
 
@@ -1600,6 +1740,9 @@ visible overlap, not proven waste.
 - **Retrieval mechanics:** [R01–R08 closed](#retrieval-mechanical-efficiency-closeout).
   Retain the identifier preparation patch in isolation. Keep Configuration C,
   the existing renderer and the separate read-only correctness record.
+- **Dependencies:** [NO-GO for efficiency; research closed](#dependency-optimization-closeout).
+  Keep the full-install contract and DEP-01–08 verdicts. DEP-09 is maintained
+  in source and verified in a disposable macOS package; it is not deployed.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -1631,7 +1774,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; no exact cross-layer causal joins | Accounting reliability verified for those records, not a new speedup. No justified diagnostic implementation. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | Accepted benchmark-only correctness improvement; no historical rescore or provider savings claim. [Closeout](#research-infrastructure-closeout) |
 | Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median. Docs-only: 72 touches on unchanged refresh and 72 for two required repairs. | [Verification correction retained](#installation-verification-closeout). [Idempotency closed](#installation-idempotency-follow-up): insufficient evidence of material net benefit; no candidate or installer change. |
-| Dependency | Ordinary lexical and outline audit loaded no dense/preview modules or FastEmbed, NumPy or ONNX Runtime | Existing import isolation verified in measured scope. Separate dependency audit referenced, but dedicated results not present in this supplied record; no further conclusion or adoption inferred. [Retrieval audit](#retrieval-mechanical-efficiency-closeout) |
+| Dependency | Existing lexical isolation and runtime/dev separation verified in scope; no material equivalent efficiency candidate | [DEP-01–08 closeout: NO-GO](#dependency-optimization-closeout). [DEP-09](#dep-09-packaged-startup-verification) passes L1 and bounded offline macOS L2, with L3 applicable but unverified beyond the historical diagnostic. Source integrated; not installed. |
 
 These results demonstrate why the primary metric must match the component's
 responsibility. Research and installation verification corrections are legitimate
@@ -1666,6 +1809,7 @@ Keep their private contents out of agent context and project docs.
 | Installation: Git tag `archive/installation-optimization` and `installation-verification-closeout/` | The tag pins `fbd45a28a8b677a74de94710fc0cb44bec0d1752:INSTALLATION-OPTIMIZATION.md`. The private archive preserves the plan, frozen acceptance, synthetic traces, measurements and check scripts; original `SHA256SUMS` digest: `10af771b1df562c4b34d609f13d3ebf643f12112f017b4e170cb7473310d8e86`. `INTEGRATION-SHA256SUMS` pins the final smoke controls and output. |
 | Installation idempotency: Git tag `archive/installation-idempotency` and `installation-verification-closeout/idempotency-follow-up/` | The tag pins the sanitized `fda3d1dccd7e6632ede99a87a09f379d320fe2ac:ai/INSTALLATION-IDEMPOTENCY-CLOSEOUT.md`. The protected probes, raw timings and reporting-failure notes are covered by `SHA256SUMS`, verified against digest `385c55f4fe48afef6205cacf51806b3c7d243e9351840de42f27338ab6b78557`. |
 | Retrieval mechanics: Git tag `archive/retrieval/mechanical-efficiency` and `retrieval-mechanical-efficiency-closeout/` | The tag pins experiment closeout `d31e684acddec1f18e2acf3b66bfbc9cd1aff7bd` and its parent implementation. The private archive contains 21 files: 160 CLI timing records, profiling and LSP traces, exact output, fixtures and disposable runners. `SHA256SUMS` digest: `67b2e406c8181168c662e05d5bfb348a213f1d984e4a20b1987bab3f835ac030`. The LSP startup clock correction is in `lsp2.json`; `lsp.json` preserves the initial capture. No caches or credentials were archived. |
+| Dependencies: Git tag `archive/dependency-optimization` and `dependency-optimization-closeout/` | The tag pins `cdddc200c0945059f040024f06b533a647fbcebb:ai/DEPENDENCY-OPTIMIZATION-CLOSEOUT.md`; prior consolidation is at `f793f86:ai/RETRIEVAL-RESEARCH.md`. The private archive retains the frozen plan, profiling and verification scripts, `REPRODUCE.md`, 910 sanitized timing samples, trace extracts and package accounting. Manifest and listed files verified; `SHA256SUMS` digest: `cb7ef566dfab579b49b1d10b473bb4f33fd781576a2cc6777efa7d622d9bae68`. The original temporary directory is gone; no disposable environments, caches, model assets or raw logs were retained. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
 The table maps the original report paths to retained revisions; paths are

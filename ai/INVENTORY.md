@@ -102,9 +102,12 @@ This inventory does not assert parity for desktop, IDE or hosted variants.
 | Local LSP | Neovim 0.12.6 observed (helper requires 0.11+), clean headless process plus one server per request. File + 1-based line/byte column → up to 20 definition/reference locations. Bash 5.8.1 and SQLLens 0.5.0 via npm; BasedPyright 1.40.2 and clangd 23.1.6 via base tooling. SQLLens is query-local; dynamic Bash sources and cross-TU C++ references can be missed. Empty/timeout is not negative proof. See [LSP contract](skills/navigation-retrieval/references/language-servers.md). |
 
 **Smart Read 0.2.0.dev0.** Installed by `uv tool` in `~/.local/bin`; the
-four installed Python modules match their sources. Both clients use the same
-CLI, not an MCP. `search`, `status` and `index` use the target Git repository;
-`outline FILE` works outside it, with ast-grep or built-in boundaries.
+installed main module still matches pre-P1 source; the other three modules
+match maintained source. The [read-only startup fix](OPTIMIZATION-RESEARCH.md#dep-09-packaged-startup-verification)
+passed disposable macOS package checks and is not installed here. Both clients
+use the same CLI, not an MCP. `search`, `status` and `index` use the target
+Git repository; `outline FILE` works outside it, with ast-grep or built-in
+boundaries.
 `gain` summarizes local usage estimates.
 
 - **Lexical default:** BM25/FTS5, trigrams and code-aware ranking over tracked
@@ -113,6 +116,9 @@ CLI, not an MCP. `search`, `status` and `index` use the target Git repository;
   `~/.cache/smart-read` or `SMART_READ_CACHE`; unwritable lexical cache falls
   back to in-memory. Per-cache locks can contend. `--path` filters results, not
   initial Git discovery; `--shell-scope` opts into tracked shell scripts/Bats.
+  [Offline traces](OPTIMIZATION-RESEARCH.md#dependency-optimization-closeout)
+  confirm that ordinary lexical execution does not load the installed
+  FastEmbed, NumPy, ONNX Runtime or tokenizers packages.
 - **Evidence:** five results by default, at most 40 source lines per hit;
   implicit lexical output budget 4,096 UTF-8 bytes (1,024 estimated tokens),
   including headers/notices. Explicit `--max-tokens N` caps at
