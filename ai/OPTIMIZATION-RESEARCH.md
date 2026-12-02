@@ -95,7 +95,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | C+ V2 | Same bundle; corrected native test evidence and mutation order | Live, 8 accepted sessions | −3.99% sampled container time; verified both edit pairs | +25.42% input, +23.81% responses, +40% calls | Reject bundle; retain observer correction | `c0a4f64`; `cf8b027:ai/CONFIGURATION-C-PLUS-LIVE-RESULTS-V2.md` |
 | C.1 | Isolate only renderer, test and documentation from C+ | Offline, including consumer check | Same output savings; no new policy or runtime component | Agent Feedback parses 61 padded rows, zero compact rows | Keep isolated; not installed | `f695660e2c1796a894927f5138655a42916835af`; pre-consolidation closeout |
 | 07: native effort | Fixed C; per-invocation High vs Medium | Interface, offline configuration comparison, six completed live sessions | Accepted read-only −12.51% input; attempted subtotal −94% reasoning output | Attempted input +7.90%; observer rejects wiring Medium; verification pair not attempted | Incomplete; keep C/High, no task-specific or global adoption | `d1d4df6`, `2a2bb62`, `6d2941b`; Research 7 archive |
-| 08 L1: fixed context | Disable multi-agent tools and goals (also apps, web search) through documented Codex config | Archive attribution, offline capture, six provider calls, Stage 0 checks without inference | −2,341 to −5,764 provider tokens per first response; explains the R7/Launch vs Strict gap | Trimmed prefix uncached in every new session (+11.6k uncached); no `ordinary` oracle on `4ccf11e`; apps not separable offline | Justified for research at Phase 3; final for `??`: not worth the complexity (cold prefix) | `research/08-read-only-overhead/RESULTS.md`; Research 8 archive |
+| 08 L1: fixed context | Disable multi-agent tools and goals (also apps, web search) through documented Codex config | Archive attribution, offline capture, six provider calls, Stage 0 checks without inference | −2,341 to −5,764 provider tokens per first response; explains the R7/Launch vs Strict gap | Trimmed prefix uncached in every new session (+11.6k uncached); no `ordinary` oracle on `4ccf11e`; apps not separable offline | Justified for research at Phase 3; final for `??`: not worth the complexity (cold prefix) | `364c371:research/08-read-only-overhead/RESULTS.md`; Research 8 archive |
 | 08 L2: startup and exit | `analytics.enabled=false` or `exec --remote` | 60 offline runs, egress blocked | 5.1 s exit wait removed | Wait appears only with blocked egress; production exit time unmeasured | Insufficient evidence | Same |
 | 08 L3, L4, CL1–CL4 | Codex shell path and `??` prevalence; Claude fixed context, startup, shell, read-only prevalence | hyperfine and timing runs, transcript aggregates, offline Claude capture | None material: shell +10.6 ms (Codex), +9.9 ms (Claude); Claude startup 0.57 s; removable Claude read-only context 1,873 local tokens | No Codex sessions on this host; no read-only Claude surface; Claude account-only context unmeasured | L3, CL1–CL3 not worth the complexity; L4 blocked; CL4 insufficient evidence | Same |
 | Native runtime optimization (R01–R08) | Audit maintained C across Codex default, Orca and Claude | Phases 0–2: read-only provenance, saved traces and credential-free process screen | Seven Codex sessions: 811 responses, 95,757,588 cumulative input; six compactions independently linked | Mixed-purpose accounting, no eligible representative production turns, no demonstrated material removable cost | **Closed, NO-GO.** Keep C and effort defaults; Phases 3–4 not authorized | [Runtime closeout](#native-runtime-optimization-closeout); phase report preserved in Git |
@@ -907,6 +907,41 @@ discovery and explicit workflows. Provider savings need matched provider
 evidence, not extrapolation from local tokens. These are evidence
 conditions, not authorization. No M4–M6 work, inference, credential access,
 configuration changes or new tooling followed.
+
+#### Prospective category reassessment
+
+**INT-01: closed; no recovery or adoption.** The [Integration targets](OPTIMIZATION-TARGETS.md#integration)
+are alternatives for new candidates: at least 10% or 500 tokens less comparable
+model-facing footprint with material net benefit; at least 10% and 100 ms less
+initialization latency; or a material reduction in unnecessary idle CPU, RSS or
+I/O against predeclared absolute and relative budgets, with measured frequency.
+The M0–M3 screen and verdicts above stand.
+
+**L1 — Component:** Native deferral already covers ordinary eligible tools in the
+[inspected Codex route](#tool-schema-deferral): omitting
+`direct` removes zero additional eligible schemas there. Preserve disabled local
+registrations and explicit UI activation. Recorded footprints and handshakes
+describe the baseline; map omissions are projections. [Research 8](#research-8-read-only-fixed-overhead)
+measured a bundled prefix reduction that lost cache warmth, not an isolated Apps
+gain. No integration implementation was rejected solely for insufficient global
+provider-token savings; there is no verified gain to recover.
+
+**L2 — Integration:** No candidate passes the [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
+The controls above do not establish a safely removable Apps subset, duplicate
+callable GitHub routes, separable Ponytail activation, or effective Claude account
+offers. Tool Search disablement risks eager schemas; disabled local integrations
+showed no removable overhead. Residual eager exposure, continuing-workload
+prevalence, readiness and idle costs are unknown. Expected savings cannot yet
+be weighed against implementation, verification and maintenance costs. Any future
+candidate must preserve required capabilities, discovery, explicit invocation,
+permissions, approvals and denials, cancellation, fallback and engineering correctness.
+
+**L3 — Workflow:** No new workflow gain was established or evaluated. A future
+model-visible or behavioral change needs replicated matched workflow evidence. Independent
+mechanical gains need no global provider-token reduction when unchanged model
+inputs, tool behavior and runtime paths demonstrate that L3 does not apply.
+Keep Configuration C and existing integration settings; `code_index` retirement
+is separate maintenance requiring confirmation and authorization.
 
 ### Policy footprint optimization closeout
 
@@ -1911,7 +1946,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Skill | Zero rendered startup catalog tokens in inspected Codex diagnostic profiles; same-name discovery confirmed | Existing footprint control verified; no material redundant loading or justified helper treatment. [Closeout](#skill-optimization-closeout) |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 L1 and disposable L2 verified, L3 inapplicable; active repair not authorized. LC03 no-go; idle costs and inference unresolved. [V2 closeout](#lifecycle-v2--activation-and-registration-closeout) |
-| Integration | Deferred namespace maps and 639-token Ponytail block measured | No equivalent lower-cost capability set proved; host index follow-up canceled for retirement scope. [Closeout](#integration-optimization-closeout) |
+| Integration | Scoped native deferral already satisfied; deferred namespace maps and 639-token Ponytail block measured | No new L1 gain to recover, L2 candidate or L3 result. Research closed; retain Configuration C and existing settings. [Reassessment](#prospective-category-reassessment) |
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; isolated P2 recovered 61/61 compact rows while retaining padded coverage | Accounting verified in scope, not a speedup; no exact cross-layer causal joins. D01–D05 verdicts unchanged. D06 L1 verified, L2 offline compatibility only, L3 not evaluated; adoption deferred without active demand. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | L1 reliability verified; L2 accepted for the tested benchmark scope. L3 not applicable: both corrections observe native results without changing model inputs, tool behavior or agent execution paths. No historical rescore; provider-input savings, avoided retries and reductions in cost per valid evaluation remain unmeasured. [Closeout](#research-infrastructure-closeout) |
 | Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median. Docs-only: 72 touches on unchanged refresh and 72 for two required repairs. | [Verification correction retained](#installation-verification-closeout). [Idempotency closed](#installation-idempotency-follow-up): insufficient evidence of material net benefit; no candidate or installer change. |
@@ -1939,7 +1974,7 @@ Keep their private contents out of agent context and project docs.
 | Runtime: `2026-11-30-runtime-closeout/` | Archived plans, handover and `SEALED-COHORT-LOCATOR.md`, pinned by `SHA256SUMS`. The locator points to the separate sealed manifest (schema 1, SHA-256 `0e9d2d2961d6654d87aa5b5f853e19fd35568669efc61972fb15bb1c7831cc17`), ID dictionary and private delivery labels. |
 | Research 7: `research-7/` | `SHA256SUMS` pins staged inputs and launchers; `LIVE-SHA256SUMS` pins six original records with projected native evidence and usage, six attempt locks, five passing reviews and the stop review. Full rollouts and raw provider traffic were never exported. |
 | Research 7: Git | All eight former working-tree files are byte-recoverable from `6d2941b3be48019f84a200cd51774832fd3d1024:research/07-native-effort`: `README.md`, `RESULTS.md`, `OBSERVER-ISSUE.md`, `manifest.json`, `offline-evidence.json`, `SHA256SUMS`, and the `launch.py.patch` and `live_pilot.py.patch` overlays against the archived V2 launchers. Prior preparation and result revisions remain at `d1d4df6` and `2a2bb62`. |
-| Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are in Git at `research/08-read-only-overhead/`. |
+| Research 8: `research-8/` | Request captures, timings, usage-only Phase 3 records, Stage 0 inputs, pinned schema and source copies, and the verified client builds (Codex 0.172.0 and Claude 2.1.332 Linux, hyperfine 2.0.0); `SHA256SUMS`. Sanitized reports, scripts and JSON are preserved at `364c371:research/08-read-only-overhead/`. |
 | Native runtime Phase 0–2: Git | `99dfab646d47eacc8005bebafa611c23eca0d5f1:ai/RUNTIME-OPTIMIZATION.md` retains the full sanitized assessment, settings/source fingerprints, probes, per-session accounting, selection and screening gates. The duplicate working-tree report was retired after consolidation; no private logs were added. |
 | Lifecycle: `~/.local/share/dotfiles-lifecycle-optimization/2026-12-01/` and Git tag `archive/lifecycle-optimization` | The private `SHA256SUMS` pins the replay and audit scripts, protocol and frozen plan. Plan SHA-256: `d447cbcff08786a83fd3d7cae3ecae5c7ef3454bff3632e8addc70dd39e7c420`. The tag pins the complete report and commands; no private rollouts or database were added to Git. |
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |

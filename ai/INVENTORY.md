@@ -37,7 +37,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
-| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both homes; transport/dispatch unverified |
+| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both inspected homes; dependent repositories scheduled for retirement |
 | Other host plugins and MCPs | Integration | Account/app and optional local services | User/client settings | Both | UNKNOWN, EXTERNAL | Mixed settings; see integrations below |
 | Token-count | Diagnostics | Estimate UTF-8 text tokens | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI |
 | Token-profiler | Diagnostics | Report recorded usage and estimate attribution | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI; no model requests |
@@ -205,8 +205,12 @@ Ponytail plugin hooks may add persistent guidance; they are not guard rules.
   names the review invocation. Marketplace updates need network access;
   no separate service credential is managed here.
 - **Codex local MCP:** both homes enable a shell-launched `code_index`
-  entry, not owned or required by the repository. Its effective tool
-  exposure, index state, authentication and latency are unverified.
+  entry, not owned or required by this repository. The [integration audit](OPTIMIZATION-RESEARCH.md#integration-optimization-closeout)
+  observed a handshake in each home and deferred exposure in saved Codex
+  traces, but did not verify dispatch, index activity or startup cost. The
+  owner uses it only for repositories scheduled for retirement. It remains
+  enabled and out of scope for optimization; decommissioning requires separate
+  confirmation that those workloads have retired and separate authorization.
   Both disable `node_repl`, `computer-use`, `code-review-graph`,
   `shadcn` and `playwright`; a locally installed
   `code-review-graph` 2.3.8 is not evidence of activation. GitHub and
