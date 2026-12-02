@@ -1200,6 +1200,51 @@ counts do not establish a material benefit from changing those paths.
 No profile refresh or package installation is needed for the correction.
 Installation research is closed.
 
+### Installation idempotency follow-up
+
+**Insufficient evidence of material net benefit — no installer change.**
+At maintained baseline `015e87dd76c0b21bf1e804e2b44f4016fc6f464c`, the
+installer and managed payload sources matched the previous investigation,
+and the accepted ownership-aware smoke correction was intact. The archived
+docs-only fixtures recorded 72 managed payload touches on an unchanged
+refresh and 72 touches when only two payloads needed repair. These are
+file observations, not physical writes.
+
+In a disposable macOS 26.7.3 arm64 fixture, ten alternating warm pairs
+measured two policy installs plus eight recursive copies against 72
+in-process byte comparisons:
+
+| Isolated operation | Median wall time | Median CPU time |
+|---|---:|---:|
+| Existing copy operations | 232.799 ms | 79.254 ms |
+| Byte comparison only | 4.348 ms | 3.053 ms |
+| Optimistic difference | 228.451 ms | 76.201 ms |
+
+The comparison omitted metadata, path safety and failure handling. These
+are isolated operation timings, not measured installer savings; no
+candidate was built or measured in matched installer runs. No equivalent
+native drop-in was established: macOS `install -C` repaired policy mode
+but advanced ctime on matching files in the fixture, and it cannot replace
+the recursive overlay. At the optimistic wall-time difference, recovering
+one hour would take about 15,759 unchanged refreshes. Operational refresh
+frequency is unknown, and no downstream invalidation or other material
+operational cost was demonstrated.
+
+Baseline verification passed all 22 installation/configuration tests,
+including disposable strict smoke with local extras and stubbed full
+installation. The Bash startup regression and all 11 shell syntax checks
+passed. Native Linux and real package operations were not exercised.
+
+- **L1 — Component:** no candidate implemented or evaluated.
+- **L2 — Integration:** candidate compatibility and net benefit not established.
+- **L3 — Workflow:** not evaluated; no candidate and no live inference.
+
+Keep the ownership-aware verifier and current installer. Unchanged-refresh
+idempotency and incremental repair remain unmet targets, not implementation
+commitments. Reopen only with materially new evidence of sufficient
+operational frequency, significant downstream costs, or a substantially
+cheaper contract-preserving mechanism.
+
 ### Retrieval mechanical efficiency closeout
 
 **Closed: R01–R08. Keep Configuration C.** Identifier preparation is a
@@ -1462,8 +1507,10 @@ visible overlap, not proven waste.
   in the tested scope, and no candidate was built.
 - **Research:** [closed](#research-infrastructure-closeout). Adopt only the
   exact observer correction and its regression; no new infrastructure.
-- **Installation:** [closed](#installation-verification-closeout). Adopt
-  only the ownership-aware smoke check; no installer or runtime changes.
+- **Installation:** [closed](#installation-idempotency-follow-up). Retain the
+  [accepted ownership-aware smoke check](#installation-verification-closeout);
+  insufficient evidence of material net benefit for installer idempotency.
+  No installer or runtime changes.
 - **Retrieval mechanics:** [R01–R08 closed](#retrieval-mechanical-efficiency-closeout).
   Retain the identifier preparation patch in isolation. Keep Configuration C,
   the existing renderer and the separate read-only correctness record.
@@ -1497,7 +1544,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Integration | Deferred namespace maps and 639-token Ponytail block measured | No equivalent lower-cost capability set proved; host index follow-up canceled for retirement scope. [Closeout](#integration-optimization-closeout) |
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; no exact cross-layer causal joins | Accounting reliability verified for those records, not a new speedup. No justified diagnostic implementation. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | Accepted benchmark-only correctness improvement; no historical rescore or provider savings claim. [Closeout](#research-infrastructure-closeout) |
-| Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median | Accepted verification improvement, not installation speed; installer unchanged. 72 touches for two required repairs observed, but benefit of changing the installer unresolved. [Closeout](#installation-verification-closeout) |
+| Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median. Docs-only: 72 touches on unchanged refresh and 72 for two required repairs. | [Verification correction retained](#installation-verification-closeout). [Idempotency closed](#installation-idempotency-follow-up): insufficient evidence of material net benefit; no candidate or installer change. |
 | Dependency | Ordinary lexical and outline audit loaded no dense/preview modules or FastEmbed, NumPy or ONNX Runtime | Existing import isolation verified in measured scope. Separate dependency audit referenced, but dedicated results not present in this supplied record; no further conclusion or adoption inferred. [Retrieval audit](#retrieval-mechanical-efficiency-closeout) |
 
 These results demonstrate why the primary metric must match the component's
@@ -1531,6 +1578,7 @@ Keep their private contents out of agent context and project docs.
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
 | Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
 | Installation: Git tag `archive/installation-optimization` and `installation-verification-closeout/` | The tag pins `fbd45a28a8b677a74de94710fc0cb44bec0d1752:INSTALLATION-OPTIMIZATION.md`. The private archive preserves the plan, frozen acceptance, synthetic traces, measurements and check scripts; original `SHA256SUMS` digest: `10af771b1df562c4b34d609f13d3ebf643f12112f017b4e170cb7473310d8e86`. `INTEGRATION-SHA256SUMS` pins the final smoke controls and output. |
+| Installation idempotency: Git tag `archive/installation-idempotency` and `installation-verification-closeout/idempotency-follow-up/` | The tag pins the sanitized `fda3d1dccd7e6632ede99a87a09f379d320fe2ac:ai/INSTALLATION-IDEMPOTENCY-CLOSEOUT.md`. The protected probes, raw timings and reporting-failure notes are covered by `SHA256SUMS`, verified against digest `385c55f4fe48afef6205cacf51806b3c7d243e9351840de42f27338ab6b78557`. |
 | Retrieval mechanics: Git tag `archive/retrieval/mechanical-efficiency` and `retrieval-mechanical-efficiency-closeout/` | The tag pins experiment closeout `d31e684acddec1f18e2acf3b66bfbc9cd1aff7bd` and its parent implementation. The private archive contains 21 files: 160 CLI timing records, profiling and LSP traces, exact output, fixtures and disposable runners. `SHA256SUMS` digest: `67b2e406c8181168c662e05d5bfb348a213f1d984e4a20b1987bab3f835ac030`. The LSP startup clock correction is in `lsp2.json`; `lsp.json` preserves the initial capture. No caches or credentials were archived. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
 
