@@ -17,7 +17,7 @@ style = "Thin"
 
 [font.bold]
 family = "JetBrainsMono Nerd Font"
-style = "Medium"
+style = "Regular"
 
 [cursor]
 style = { shape = "Beam", blinking = "Off" }
