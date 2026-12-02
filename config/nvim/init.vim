@@ -156,6 +156,7 @@ autocmd BufRead,BufNewFile Chart.yaml,values.yaml,*.yaml,*.yml set filetype=yaml
 
 colorscheme habamax
 highlight Normal guifg=NONE ctermfg=NONE
+highlight Identifier guifg=#BAB7AD
 highlight EditorText gui=bold cterm=bold
 set winhighlight+=Normal:EditorText
 lua << EOF
