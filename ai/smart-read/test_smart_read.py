@@ -49,6 +49,22 @@ SQL = "with spend as (\n  select * from raw\n)\nselect * from spend\n\ncreate ta
 
 
 class SmartReadTest(unittest.TestCase):
+    def test_cli_when_no_temporary_directory_is_available(self):
+        script = ("from unittest.mock import patch\n"
+                  "with patch('tempfile.gettempdir', side_effect=FileNotFoundError):\n"
+                  f"    {CLI[2]}")
+        for args, expected in ((["search", "--help"], "usage: smart-read search"),
+                               (["search", "refresh_token", "--path", "auth.py"], "def refresh_token"),
+                               (["outline", "auth.py"], "def refresh_token"),
+                               (["status", "--lexical"], "semantic disabled"),
+                               (["gain"], "total")):
+            with self.subTest(args=args):
+                result = subprocess.run([*CLI[:2], script, *args], cwd=self.root, capture_output=True, text=True)
+                self.assertEqual((result.returncode, result.stderr), (0, ""))
+                self.assertIn(expected, result.stdout)
+        self.assertEqual([json.loads(line)["command"] for line in sr.USAGE.read_text().splitlines()],
+                         ["search", "outline"])
+
     def test_cli_modes_are_exclusive_and_lexical_is_the_default(self):
         def search(*flags):
             return subprocess.run([*CLI, "search", "refresh_token", *flags], cwd=self.root,
@@ -96,6 +112,7 @@ class SmartReadTest(unittest.TestCase):
     def test_lexical_search_works_when_cache_is_not_writable(self):
         with patch.object(sr, "CACHE", Path("/unwritable/cache")), \
                 patch.object(Path, "mkdir", side_effect=PermissionError("sandbox")), \
+                patch.object(sr, "sandbox_usage", side_effect=FileNotFoundError), \
                 patch.object(sys, "argv", ["smart-read", "search", "renew token", "--lexical"]), \
                 patch.object(sr, "repo_root", return_value=self.root), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
@@ -121,8 +138,8 @@ class SmartReadTest(unittest.TestCase):
         work = Path(directory.name).resolve()
         cache = work / "cache"
         cache.mkdir()
-        self.enterContext(patch.multiple(sr, CACHE=cache, USAGE=cache / "usage.jsonl",
-                                         SANDBOX_USAGE=work / "fallback.jsonl"))
+        self.enterContext(patch.multiple(sr, CACHE=cache, USAGE=cache / "usage.jsonl"))
+        self.enterContext(patch.object(sr, "sandbox_usage", return_value=work / "fallback.jsonl"))
         self.enterContext(patch.dict(os.environ, {"SMART_READ_CACHE": str(cache)}))
         self.root = work / "repo"
         self.root.mkdir()
@@ -135,7 +152,7 @@ class SmartReadTest(unittest.TestCase):
     def test_gain_reports_logged_search_and_outline_calls(self):
         logs = Path(tempfile.mkdtemp())
         usage, fallback = logs / "cache" / "usage.jsonl", logs / "fallback.jsonl"
-        with patch.object(sr, "USAGE", usage), patch.object(sr, "SANDBOX_USAGE", fallback), \
+        with patch.object(sr, "USAGE", usage), patch.object(sr, "sandbox_usage", return_value=fallback), \
                 patch.dict(os.environ, {"CLAUDECODE": "1"}), patch.object(sr, "repo_root", return_value=self.root):
             with patch.object(sys, "argv", ["smart-read", "search", "renew token", "--lexical", "-k", "1"]), \
                     contextlib.redirect_stdout(io.StringIO()):
@@ -147,11 +164,27 @@ class SmartReadTest(unittest.TestCase):
             usage.chmod(0o600)
             self.assertTrue(fallback.exists())
             report = sr.gain()
+            with patch.object(sr, "sandbox_usage", side_effect=FileNotFoundError):
+                self.assertEqual(sr.gain(), report)
         self.assertFalse(fallback.exists())
         size = (self.root / "auth.py").stat().st_size
         self.assertEqual([json.loads(line)["baseline"] for line in usage.read_text().splitlines()], [size, size])
         self.assertRegex(report, r"claude\s+search\s+1\s+1\s+1")
         self.assertRegex(report, r"total\s+2\s+2\s+2")
+
+    def test_log_io_failure_is_best_effort_but_gain_leaves_fallback_on_failed_merge(self):
+        fallback = sr.sandbox_usage()
+        sr.USAGE.mkdir()
+        sr.record("outline", 1, 1, 10, "output")
+        saved = fallback.read_text()
+        self.assertEqual(json.loads(saved)["command"], "outline")
+        with self.assertRaises(IsADirectoryError):
+            sr.gain()
+        self.assertEqual(fallback.read_text(), saved)
+        fallback.unlink()
+        fallback.mkdir()
+        sr.record("outline", 1, 1, 10, "output")
+        self.assertEqual(list(fallback.iterdir()), [])
 
     def test_python_chunks_follow_symbols_and_split_large_classes(self):
         chunks = sr.chunk_file("auth.py", PYTHON)

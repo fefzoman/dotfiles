@@ -26,8 +26,6 @@ from pathlib import Path
 EMBED_MODEL = os.environ.get("SMART_READ_EMBED", "jinaai/jina-embeddings-v2-base-code")
 CACHE = Path(os.environ.get("SMART_READ_CACHE") or Path.home() / ".cache" / "smart-read")
 USAGE = CACHE / "usage.jsonl"
-# Sandboxed agents (Codex workspace-write) cannot write ~/.cache; `gain` merges this fallback back.
-SANDBOX_USAGE = Path(tempfile.gettempdir()) / "smart-read-usage.jsonl"
 CHARS_PER_TOKEN = 4
 WINDOW, OVERLAP, MAX_SEGMENT = 60, 10, 80
 MAX_FILE_BYTES = 512_000
@@ -762,14 +760,19 @@ def found(db: sqlite3.Connection, hits: list[Hit], note: str, *,
     return text
 
 
+def sandbox_usage() -> Path:
+    return Path(tempfile.gettempdir()) / "smart-read-usage.jsonl"
+
+
 def record(command: str, hits: int, files: int, baseline: int, output: str) -> None:
     """Log one call; baseline is the size of every file shown, i.e. reading those files whole."""
     agent = "codex" if os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SANDBOX") else \
         "claude" if os.environ.get("CLAUDECODE") else "other"
     entry = {"ts": int(time.time()), "agent": agent, "command": command, "hits": hits, "files": files,
              "baseline": baseline, "output": len(output)}
-    for target in (USAGE, SANDBOX_USAGE):
+    for use_fallback in (False, True):
         try:
+            target = sandbox_usage() if use_fallback else USAGE
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("a") as log:
                 log.write(json.dumps(entry) + "\n")
@@ -780,11 +783,15 @@ def record(command: str, hits: int, files: int, baseline: int, output: str) -> N
 
 def gain() -> str:
     totals: dict[tuple[str, str], list[int]] = {}
-    if SANDBOX_USAGE.exists():
+    try:
+        fallback = sandbox_usage()
+    except FileNotFoundError:
+        fallback = None
+    if fallback is not None and fallback.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         with USAGE.open("a") as log:
-            log.write(SANDBOX_USAGE.read_text())
-        SANDBOX_USAGE.unlink()
+            log.write(fallback.read_text())
+        fallback.unlink()
     try:
         lines = USAGE.read_text().splitlines()
     except FileNotFoundError:
