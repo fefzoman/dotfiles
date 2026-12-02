@@ -1,9 +1,12 @@
-# Retrieval and native execution: consolidated research record
+# AI toolchain optimization: consolidated research record
 
 **Closed. Keep Configuration C.** The current native toolchain has reached
 a practical optimization plateau under its constraints, not a proof of
 global optimality. This record preserves outcomes and evidence; use the
-[optimization principles](OPTIMIZATION-PRINCIPLES.md) to evaluate new proposals.
+[optimization principles](OPTIMIZATION-PRINCIPLES.md) and
+[category-specific targets](OPTIMIZATION-TARGETS.md) to evaluate new proposals.
+This record was formerly named `RETRIEVAL-RESEARCH.md`. Historical Git object
+paths retain their original names for reproducibility.
 
 ## A. Research objectives
 
@@ -24,6 +27,12 @@ subscription access and legitimate read/edit/test capabilities. Disposable
 benchmarks used isolated native clients and frozen fixtures, not substitutes
 for everyday profiles. No custom inference loop, credential reuse by another
 runtime, or production middleware was adopted.
+
+The historical whole-agent targets remain unchanged. Future proposals use the
+category-specific primary metrics and three evaluation levels in
+[OPTIMIZATION-TARGETS.md](OPTIMIZATION-TARGETS.md): component, integration and
+workflow. This is a prospective evaluation method, not a rescore, a new
+optimization result or authorization to reopen prior investigations.
 
 ## B. Adopted configuration
 
@@ -1469,6 +1478,34 @@ Historical acceptance criteria remain attached to the frozen reports; the
 older production enrollment procedure and package-specific thresholds are
 recoverable from `73597ac5d3ed21c46f1b75c297708168bcdc9f10:ai/RETRIEVAL-RESEARCH.md`.
 They are not instructions to collect new data.
+
+### Category-level findings and adoption status
+
+This index classifies existing evidence by component responsibility. It does not
+re-score frozen experiments against newer targets or imply that all category
+work improved the toolchain. Local metrics are not provider savings. Use the
+[category target register](OPTIMIZATION-TARGETS.md#2-target-register) for new
+proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
+
+| Category | Established outcome | Evaluation scope and disposition |
+|---|---|---|
+| Runtime | Research 8 trimmed first-response input by 2,341–5,764 tokens but lost default-prefix cache warmth; direct compaction was 0.98% of a separate accounting sample | Measured footprint and accounting, no net equivalent runtime treatment; keep C and current effort decision. [Closeout](#native-runtime-optimization-closeout) |
+| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
+| Skill | Zero rendered startup catalog tokens in inspected Codex diagnostic profiles; same-name discovery confirmed | Existing footprint control verified; no material redundant loading or justified helper treatment. [Closeout](#skill-optimization-closeout) |
+| Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
+| Lifecycle | Direct replay costs measured; duplicate Stop possible in synthetic controls | No equivalent material runtime saving established; dispatch, child inference and continuation cost unresolved. [Closeout](#lifecycle-optimization-closeout) |
+| Integration | Deferred namespace maps and 639-token Ponytail block measured | No equivalent lower-cost capability set proved; host index follow-up canceled for retirement scope. [Closeout](#integration-optimization-closeout) |
+| Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; no exact cross-layer causal joins | Accounting reliability verified for those records, not a new speedup. No justified diagnostic implementation. [Closeout](#diagnostics-optimization-closeout) |
+| Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | Accepted benchmark-only correctness improvement; no historical rescore or provider savings claim. [Closeout](#research-infrastructure-closeout) |
+| Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median | Accepted verification improvement, not installation speed; installer unchanged. 72 touches for two required repairs observed, but benefit of changing the installer unresolved. [Closeout](#installation-verification-closeout) |
+| Dependency | Ordinary lexical and outline audit loaded no dense/preview modules or FastEmbed, NumPy or ONNX Runtime | Existing import isolation verified in measured scope. Separate dependency audit referenced, but dedicated results not present in this supplied record; no further conclusion or adoption inferred. [Retrieval audit](#retrieval-mechanical-efficiency-closeout) |
+
+These results demonstrate why the primary metric must match the component's
+responsibility. Research and installation verification corrections are legitimate
+improvements without a provider-input reduction. The isolated retrieval gains
+remain useful evidence, not approvals to merge or deploy. None changes the
+unmet overall objectives or authorizes further research. Reopen only with
+materially new evidence and a positive opportunity-gate decision.
 
 ### Preserved evidence
 

@@ -8,6 +8,11 @@ See the [component inventory](INVENTORY.md) for installed versions, profile
 differences and the cross-client capability matrix. Ponytail defaults to
 full; use `@ponytail` in Codex and `/ponytail` in Claude.
 
+For maintainer decisions, see [optimization principles](OPTIMIZATION-PRINCIPLES.md),
+[category-specific targets](OPTIMIZATION-TARGETS.md) and the
+[consolidated research record](OPTIMIZATION-RESEARCH.md). They are not agent
+startup instructions or authorization to change the operational toolchain.
+
 ## Everyday retrieval: Configuration C
 
 The client selects the operation; each tool executes its own arguments.
@@ -170,7 +175,7 @@ metadata-only hooks in the default homes. Additional worktrees opt in with
 `agent-feedback-install-hooks`. The collector starts before checking worktree
 scope; rejected events do not open SQLite. Local scans do not depend on
 collection. Retained events do not show rejected dispatches or how long
-hooks delayed the client. The [diagnostics closeout](RETRIEVAL-RESEARCH.md#diagnostics-optimization-closeout)
+hooks delayed the client. The [diagnostics closeout](OPTIMIZATION-RESEARCH.md#diagnostics-optimization-closeout)
 records local processing costs, not provider usage or end-to-end agent time.
 The [inventory](INVENTORY.md#installation-and-dependencies) notes the installed
 hook-installer discrepancy; it was not changed during the study.
@@ -182,7 +187,7 @@ and [regression tests](test_retrieval_guard.py) are maintained development
 infrastructure, not startup hooks. They retain native verification evidence
 and enforce fixture-specific correctness separately from observed test
 completion. Historical launchers and rejected configurations are not
-operational entry points. See the [research record](RETRIEVAL-RESEARCH.md)
+operational entry points. See the [research record](OPTIMIZATION-RESEARCH.md)
 for their frozen revisions, measurements and archive references. A
 pinned-Codex harness that blocks or restricts egress waits about 5 s at
 exit unless it sets `analytics.enabled=false`, so record that as a

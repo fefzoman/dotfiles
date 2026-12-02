@@ -3,8 +3,9 @@
 A cheaper command does not necessarily make a cheaper engineering session.
 Optimize the complete workflow without losing the evidence needed to trust
 its result. This is a decision guide for maintainers, not agent startup
-policy. The [research record](RETRIEVAL-RESEARCH.md) gives the measured scope
-and limits behind the empirical observations.
+policy. The [research record](OPTIMIZATION-RESEARCH.md) gives the measured scope
+and limits behind the empirical observations. The [category targets](OPTIMIZATION-TARGETS.md)
+define success metrics and appropriate evaluation scope for each component.
 
 ## Principles
 
@@ -76,9 +77,30 @@ workloads; they are reasons to measure, not predictions for new workloads.
 15. **Treat diminishing returns as a legitimate conclusion.** Closing a
     research cycle can be better than pursuing smaller, less controllable
     gains. Record what's unmet and what new evidence would justify reopening.
+16. **Optimize each component against its primary responsibility and directly
+    controllable resources.** An installer converges state; a diagnostic tool
+    reconciles records; a retrieval tool supplies evidence. Choose the category's
+    primary metric and functional contract before designing a treatment.
+17. **Separate component success, integration eligibility and end-to-end
+    improvement.** A measured local gain is not adoption approval. Check
+    downstream compatibility and net cost, then assess the agent workflow
+    when the change can affect model-visible behavior.
+18. **Evaluate reliability, correctness, resource efficiency and operational
+    simplicity as distinct outcomes.** Fixing a false verification rejection
+    can be valuable even when local execution becomes slightly slower. Report
+    the actual outcome and its costs, not a fictitious token saving.
+19. **Match evaluation scope to the change.** Use independent offline controls
+    for mechanical properties that do not depend on the model. Require
+    appropriate replicated native evaluations for agent-behavior or whole-task
+    claims. Do not spend inference on properties already established offline.
+20. **Accept smaller independently verified improvements when they have a
+    positive net benefit.** A component need not independently meet the global
+    token target. Its absolute saving or reliability benefit, frequency,
+    integration cost and maintenance must justify adoption. Do not retroactively
+    relax historical acceptance criteria or waive mandatory safety gates.
 
 These are decision rules, not claims of savings. In the
-[lifecycle study](RETRIEVAL-RESEARCH.md#lifecycle-optimization-closeout),
+[lifecycle study](OPTIMIZATION-RESEARCH.md#lifecycle-optimization-closeout),
 startup dominated the Claude formatter replay, but ordinary refresh
 frequency and checkpoint cost through continuation were not established.
 
@@ -101,9 +123,10 @@ or removing the functionality.
 
 | Gate | Required evidence |
 |---|---|
+| Category and evaluation scope | Declare the primary responsibility, metric, contract, baseline, acceptance threshold and evaluation level from [category targets](OPTIMIZATION-TARGETS.md) |
 | Novelty | Check prior verdicts; name the new evidence, supported control or changed constraint that warrants revisiting a closed question |
 | Demonstrated inefficiency | Concrete evidence of unnecessary or disproportionate resource consumption |
-| Material opportunity | A meaningful potential saving relative to the complete workflow |
+| Material opportunity | A meaningful gain against the declared category target, with measured prevalence and credible net value over the complete affected lifecycle |
 | Controllable mechanism | A supported mechanism capable of addressing the identified inefficiency |
 | Positive expected net benefit | Credible evidence that implementation and execution overhead will not outweigh the benefit |
 | Evidence availability | Confirm the baseline, matched inputs, independent oracle and required observations are available before building a treatment or requesting live execution |
@@ -117,8 +140,16 @@ security implications, evaluation methodology, and explicit acceptance and
 stop criteria. Assess the design up front; **demonstrate reproducibility
 before adoption**, rather than assuming it before experimentation.
 
+Use the category targets to select the primary outcome, its denominator and
+both absolute and relative materiality where relevant. Specify implementation
+versus activation, downstream consumers, secondary limits, and why a live
+workflow evaluation is or is not necessary. Freeze thresholds and stop rules
+before treatment. The original workflow targets remain strategic objectives,
+not mandatory primary metrics for every independent component.
+
 Stop at preliminary assessment if the inefficiency is not both material and
-controllable. An unexamined area is not a reason to start research.
+controllable. An unexamined area or an unmet category target is not a reason
+to start research. New targets do not reopen closed investigations.
 
 ### Research cost and break-even
 
@@ -136,7 +167,7 @@ credible net saving per workflow, after added runtime and verification cost,
 with investigation, implementation, evaluation, rollout and maintenance.
 Use like units or justify conversions; subscription usage is not API billing.
 Without measured prevalence or a credible bound on benefit, break-even is
-unknown. See the [research infrastructure closeout](RETRIEVAL-RESEARCH.md#research-infrastructure-closeout)
+unknown. See the [research infrastructure closeout](OPTIMIZATION-RESEARCH.md#research-infrastructure-closeout)
 for the evidence limits in practice.
 
 ### Adoption gate
@@ -157,7 +188,25 @@ default across the intended workloads and environments. Evidence at one level
 does not clear the next. A deterministic parameter change is mechanical;
 its resulting agent behavior need not improve deterministically.
 
-The [retrieval mechanics closeout](RETRIEVAL-RESEARCH.md#retrieval-mechanical-efficiency-closeout)
+Use three separate evaluation verdicts, detailed in the
+[category targets](OPTIMIZATION-TARGETS.md#1-strategic-objective-and-evaluation-levels):
+
+- **L1 — Component:** measure the chosen category outcome and verify its local
+  contract; preserve isolated gains even if broader validation fails.
+- **L2 — Integration:** verify supported consumers, relevant runtime behavior,
+  functional obligations, security and the net benefit over the intended scope.
+- **L3 — Workflow:** establish replicated end-to-end effects where model-facing
+  changes or workflow claims warrant live evaluation.
+
+An external mechanical change may be adopted at L2 if its net benefit is
+established and unchanged model-facing behavior and relevant runtime paths make
+L3 demonstrably inapplicable. Record that rationale. Model-visible or behavioral
+changes normally require L3 before adopting a shared default. An L1 gain that
+breaks a consumer remains isolated. A failed L3 gate cannot be overridden by
+an unrelated local saving. Keep original historical gates and verdicts intact;
+no new target authorizes a deployment or another experiment.
+
+The [retrieval mechanics closeout](OPTIMIZATION-RESEARCH.md#retrieval-mechanical-efficiency-closeout)
 shows why these levels matter: faster identifier preparation did not
 establish a warm-cache benefit, better latency tails or savings for a
 whole task. Preserve the component evidence without treating it as
@@ -188,9 +237,9 @@ warmth that the default has from the first call. In Research 8 the
 default Codex prefix arrived 80% cached in every new session, while
 each trimmed variant arrived uncached, including an immediate repeat.
 Weigh removed tokens at their cached rate and the new cold prefix at
-its uncached rate. Only content after the shared segment (owned
-instructions, environment context, prompt) can shrink without this
-penalty.
+its uncached rate. Content after an unchanged shared segment (owned instructions, environment
+context, prompt) is a preferable candidate for avoiding this specific prefix
+penalty; cache behavior still needs measurement.
 
 ### Reduce inference frequency
 
@@ -221,7 +270,7 @@ fewer calls or smaller input. Verify client support and local resolution;
 where provider application is unobservable, label it unknown. Require
 replicated end-to-end improvements with independent quality gates. New
 session settings are feasible in the native clients; changing a shared
-default is not justified by the [effort pilot](RETRIEVAL-RESEARCH.md#native-reasoning-effort).
+default is not justified by the [effort pilot](OPTIMIZATION-RESEARCH.md#native-reasoning-effort).
 Consider cache disruption, latency and quality as well as tokens.
 
 ### Change execution architecture

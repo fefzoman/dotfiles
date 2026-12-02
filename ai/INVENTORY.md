@@ -1,5 +1,9 @@
 # AI toolchain inventory
 
+See [optimization targets](OPTIMIZATION-TARGETS.md) for the primary metrics and
+functional contracts of the ten inventory categories. This inventory remains
+a dated snapshot of capabilities, not a current performance assessment.
+
 | Component | Category | Purpose | Source | Client | Status | Activation |
 |---|---|---|---|---|---|---|
 | Codex CLI | Runtime | Native coding agent | [Installer](install.sh) | Codex | ACTIVE, EXTERNAL | User launches CLI; default or Orca account home |
@@ -17,7 +21,7 @@
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
 | md-to-html | Skill | Publish styled, verified HTML and diagrams | [Skill](skills/md-to-html/SKILL.md) | Both | AVAILABLE | Explicit request; default homes only in inspected copies |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
-| pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand UI reference; independently discovered by Codex. Separate default-home copies are unmanaged. |
+| pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand nested reference; separate default-home copies are unmanaged |
 | adaptive-context-hierarchy | Skill | Audit and maintain scoped agent documentation | [Skill](skills/adaptive-context-hierarchy/SKILL.md) | Both | INACTIVE | Tracked; not in inspected skill roots or installer |
 | brainstorming | Skill | Explore design and requirements before implementation | [Skill](skills/brainstorming/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
 | writing-plans | Skill | Write implementation plans | [Skill](skills/writing-plans/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
@@ -33,7 +37,7 @@
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
-| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both homes; remaining workloads scheduled for retirement |
+| Host `code_index` MCP | Integration | External code indexing/navigation | Codex user TOML and host tools | Codex | UNKNOWN, EXTERNAL | Enabled in both homes; transport/dispatch unverified |
 | Other host plugins and MCPs | Integration | Account/app and optional local services | User/client settings | Both | UNKNOWN, EXTERNAL | Mixed settings; see integrations below |
 | Token-count | Diagnostics | Estimate UTF-8 text tokens | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI |
 | Token-profiler | Diagnostics | Report recorded usage and estimate attribution | [Profiler package](token-profiler/README.md) | Both | AVAILABLE | Manual CLI; no model requests |
@@ -45,7 +49,7 @@
 | Retrieval harness and synthetic repositories | Research | Offline replay and gated native comparisons | [Runner](hooks/benchmark.py) | Both | BENCHMARK-ONLY | Explicit invocation with isolated homes |
 | Correctness and verification observers | Research | Score behavior separately from observed tests | [Oracle](hooks/benchmark_oracle.py), [fixtures](hooks/fixtures/) | Both | BENCHMARK-ONLY | Runner and offline regression fixtures |
 | Native schema smoke and benchmark image | Research | Mock local transport checks and reproducible environment | [Smoke](hooks/native_smoke.py), [image](hooks/benchmark.Dockerfile) | Both; image Codex | BENCHMARK-ONLY | Explicit development use, not the install smoke |
-| Research records and archives | Research | Provenance, measurements and decisions | [Research record](RETRIEVAL-RESEARCH.md) | Both | BENCHMARK-ONLY | Read on demand; private archives not required for ordinary use |
+| Research records and archives | Research | Provenance, measurements and decisions | [Research record](OPTIMIZATION-RESEARCH.md) | Both | BENCHMARK-ONLY | Read on demand; private archives not required for ordinary use |
 | Installer and profile helpers | Installation | Copy, generate and verify managed files | [Setup](install.sh), [smoke](smoke-test.sh) | Both | AVAILABLE | Run manually; profile changes take effect on restart |
 | Bash wrapper and `??` | Installation | Claude prompt injection and read-only Codex answers | [Shell snippet](bashrc-snippet.sh), [definitions](install.sh) | Both | AVAILABLE | Installed and sourced by configured Bash; not assumed in non-interactive shells |
 | Runtime and package dependencies | Dependency | Run clients, CLI tools, parsers and diagnostics | [Base setup](../activate.sh), [Smart Read metadata](smart-read/pyproject.toml) | Both | EXTERNAL | Required, optional and research tiers below |
@@ -57,9 +61,7 @@ copies, and guard registration. Profiles: `~/.codex`, the Orca account home
 selected by `CODEX_HOME`, and `~/.claude` (`CLAUDE_CONFIG_DIR` unset). No named
 Codex TOML layers or former `~/.codex-work`/`~/.claude-work` homes were found.
 This is a local snapshot, not proof of what another launcher or an existing
-session loaded. The [runtime closeout](RETRIEVAL-RESEARCH.md#native-runtime-optimization-closeout)
-rechecked the prompt path and Feedback registration noted below on 2026-12-01.
-The inventory is not an instruction input.
+session loaded. The inventory is not an instruction input.
 
 **Status:** ACTIVE means installed and enabled for ordinary use, not observed
 dispatch; hook rows refer to registration. AVAILABLE means on demand; OPTIONAL
@@ -81,9 +83,9 @@ EXTERNAL as an ownership qualifier.
 | Settings | `$CODEX_HOME/config.toml`, or `~/.codex/config.toml`; `--profile` layers a named file and `-c` provides invocation overrides | `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`, plus native project/managed and CLI overrides; no environment-selected or project settings override found here |
 | Model/effort | Both homes set `gpt-6.2-sol` / High. Full installer sets Medium, not a model; `??` explicitly uses `gpt-6-sol` / Medium, read-only and approval `never` | Medium, no model pinned in inspected user settings (client selection unverified). Full installer sets Medium; native `--model` and `--effort` override |
 | Authentication | Native ChatGPT sign-in reported in both homes; native API-key alternative, not provisioned by ordinary setup | Native account/OAuth or provider credentials; local CLI reports first-party, signed out. No live authentication attempted |
-| Permissions | Both homes set `:danger-full-access` / `danger-full-access`, approval `never`; the original checkout has an explicit trust entry in both homes. Native narrower sandboxes exist | `dontAsk`, shell sandbox off, outside-working-directory file writes not blocked; explicit allows and bare-name denies in settings. This is not a read-only profile |
+| Permissions | Both homes set `:danger-full-access` / `danger-full-access`, approval `never`; this worktree is trusted on disk. Native narrower sandboxes exist | `dontAsk`, shell sandbox off, outside-working-directory file writes not blocked; explicit allows and bare-name denies in settings. This is not a read-only profile |
 | Native modes | Interactive TUI, headless `exec`/JSONL, resume/fork/review, app-server interface | Interactive CLI, print (`-p`) text/JSON/stream-JSON, resume/fork, background and bare modes; bare mode omits normal hook and policy discovery |
-| Repository wiring | Base prompt file, shared policy, skills, lifecycle hooks, feedback and local CLIs | Same local CLIs/policy; Bash wrapper conditionally supplies a replacement system prompt. Direct native invocation and VS Code extension do not acquire that wrapper prompt |
+| Repository wiring | Base prompt file, shared policy, skills, lifecycle hooks, feedback and local CLIs | Same local CLIs/policy; shell wrapper supplies replacement system prompt unless explicitly overridden. Direct native invocation and VS Code extension do not acquire that wrapper prompt |
 
 Orca selects a home; the full installer does not synchronize it. See
 [Operational permissions](TOOLCHAIN.md#permissions) before using these settings.
@@ -147,26 +149,23 @@ an optional Playwright/axe starter. Markdown-to-HTML bundles a
 collection-specific Python adapter, design assets, static SVG checks and an
 optional Node/browser check. Neither activates browser tooling automatically.
 
-Codex has `skills.include_instructions=false` and a 2,000-token
-**catalog** budget in both homes; this is not a cap on explicit skill bodies.
-Claude can expose descriptions or command entries subject to an 8,000-character
-listing budget, with selected native skills off or user-invocable-only.
-Descriptions are not full procedures: read the selected skill and only its
-needed references. Standalone local skills
+Codex has `skills.include_instructions=false` and a 2,000-token catalog
+budget in both homes; descriptions are not an automatic catalog in this
+configuration. The budget applies to catalog metadata, not explicit skill
+bodies (see the [later skill audit](OPTIMIZATION-RESEARCH.md#skill-optimization-closeout)). Claude can expose descriptions/command entries subject to an
+8,000-character command budget, with selected native skills off or
+user-invocable-only. Descriptions are not full procedures: read the selected
+skill and only its needed references. Standalone local skills
 `emil-design-eng`, `investigation`, `pick-ui-library` and `orchestration`
-were found outside installer ownership. The [skill audit](RETRIEVAL-RESEARCH.md#skill-optimization-closeout)
-confirmed native discovery of unmanaged entries in disposable local profiles.
-Codex discovered both identical picker paths in the default shape and only
-the nested path in Orca; Claude discovered the standalone but not the nested
-copy. Discovery is not activation or evidence of provider context.
+were found outside installer ownership; their provenance, client loading and
+versions were not established. Their presence does not make them maintained.
 
-| Canonical source | Destination and loading scope | Local tokens¹ |
+| Canonical source | Destination and loading scope | Static tokens¹ |
 |---|---|---:|
-| [Shared policy](__AGENTS.md) | Byte-matched `AGENTS.md` in each Codex home and `~/.claude/CLAUDE.md`; global client discovery. Orca's entry is a symlink to `~/.codex/AGENTS.md`. Installer copies, not merges. | 1,000 |
-| [Codex base](codex-model-instructions.md) | Both `model_instructions_file` settings resolve to the same byte-matched default-home file. It replaces, not supplements, the native base in the inspected Codex probes. | 301 |
-| [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; conditionally injected by the [sourced Bash wrapper](TOOLCHAIN.md#configuration-and-refresh). | 334 |
+| [Shared policy](__AGENTS.md) | Byte-matched `$CODEX_HOME/AGENTS.md` and `~/.claude/CLAUDE.md`; global client discovery. Full/docs-only/retrieval-only copy, not merge. | 1,000 |
+| [Codex base](codex-model-instructions.md) | Byte-matched `model-instructions.md` via `model_instructions_file` in both Codex homes; full setup manages default home only. | 301 |
+| [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; injected by sourced Bash wrapper unless overridden. | 334 |
 | [Project AGENTS](AGENTS.md) / [project CLAUDE](CLAUDE.md) | Tracked `ai/` mirrors; scoped by native project discovery, not installer output. | 73 each |
-| Ponytail full startup rules (5.3.3) | Conditional startup hook text. Count excludes the codebase map and other additions; the [Integration audit](RETRIEVAL-RESEARCH.md#integration-optimization-closeout) observed the block in saved Codex messages, not Claude. | 639 |
 | [Navigation skill](skills/navigation-retrieval/SKILL.md) | On-demand skill body; reference pages load separately. | 856 |
 
 ¹ Local `token-count` (`o200k_base`), not provider usage or a combined prompt
@@ -177,29 +176,18 @@ affected contracts/callers and all required checks on the final state.
 They are advisory, not enforcement. No instruction or skill auto-loads
 this inventory.
 
-The [Policy audit](RETRIEVAL-RESEARCH.md#policy-footprint-optimization-closeout)
-matched the installed copies and verified local assembly for both disposable
-Codex profile shapes: one custom base and one global policy at startup,
-plus one project policy when launched in `ai/`. This is not an audit of
-production Claude or IDE composition, managed overlays, or provider usage.
-
 ## Lifecycle extensions
 
 | Trigger and registration | Runtime behavior and boundary |
 |---|---|
-| **Idle:** both clients register async Stop and synchronous UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Claude Stop and Codex SessionEnd detach a Python worker. | Stop reads a transcript tail and can arm at ≥45k Codex / ≥85k Claude. It checks for activity while waiting, then can make a native headless fork near cache expiry; host oversleep or a failed fork falls back to local excerpts. SessionEnd can save excerpts without a fork. Private state lives under `~/.local/state/idle-compact/`. Manual checkpoint is separate. No forced `/compact`; Claude native idle compaction is off, not ordinary auto-compaction. |
-| **Quota warning:** synchronous Codex UserPromptSubmit, 2 s configured deadline. | Scans backward from the rollout tail for applicable usage and quota. At ≥120k input tokens and ≤15% remaining in an active window it can emit a warning, normally deferring to idle guidance after a long pause. A marker suppresses repeat warnings, not snapshot reads. |
-| **Status lines:** native Codex TUI; external Claude `statusLine` command, no periodic refresh configured in the inspected settings. | Claude starts one Python process per invocation, formats JSON stdin as UI text and warns at ≥120k input tokens and ≥85% quota used. No transcript reads, state writes, subprocesses or model input. |
+| **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
+| **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
 | **Retrieval guard:** optional PreToolUse (Bash denial; broader telemetry if selected) and optional PostToolUse. Doctor: off, telemetry off, post-tool off, deliberately unregistered. | R04 only: denies recognized static indexing calls when enforced on supported versions/platforms. No rewrites, grants or verification. Unsupported schemas, alternate tools, dynamic/wrapped commands, native disable/trust settings and timeouts limit coverage. Versions pinned to Codex 0.172.0 and Claude 2.1.332. |
-| **Feedback:** synchronous lifecycle, prompt, permission, tool, subagent and post-compaction events (Claude also has PostToolUseFailure). Installer registers both default homes; registrations also observed in Orca. | Python launches before worktree filtering. Rejects obvious out-of-scope input before Git or SQLite; verifies the Git root for paths within scope. Accepted events open private SQLite, prune expired rows and append normalized metadata with stable-ID deduplication where available. Does not change permissions or tool results. Maintained deadline: 3 s for Codex SessionEnd (both inspected configurations still said 10 s), 10 s otherwise. Deadlines are not latency. |
+| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (event sets differ; Claude also has PostToolUseFailure). Installer registers both default homes; matching registrations also observed in Orca. | 10 s deadline per event, not measured overhead. Starts CLI, drops events outside matching worktree, normalizes to metadata and writes private SQLite. Does not allow/deny, change tool results or execute recorded commands. |
 
-Registration and saved trust entries do not prove that an installed session
-loaded or dispatched a hook. Codex discovery and isolated Claude dispatch
-were checked separately; actual dispatch frequency, checkpoint child usage,
-native critical-path costs and effective managed/IDE overlays remain
-unverified. See the [lifecycle closeout](RETRIEVAL-RESEARCH.md#lifecycle-optimization-closeout)
-for local cost measurements and scope. Ponytail plugin hooks may add
-persistent guidance; they are not guard rules.
+Registered is not confirmed running. Codex per-hook trust and dispatch,
+Claude managed overlays/dispatch and third-party hook behavior were not tested.
+Ponytail plugin hooks may add persistent guidance; they are not guard rules.
 
 ## MCP services and external integrations
 
@@ -210,12 +198,8 @@ persistent guidance; they are not guard rules.
   names the review invocation. Marketplace updates need network access;
   no separate service credential is managed here.
 - **Codex local MCP:** both homes enable a shell-launched `code_index`
-  entry, not owned or required by this repository. The [integration audit](RETRIEVAL-RESEARCH.md#integration-optimization-closeout)
-  observed a handshake in each home and deferred exposure in saved Codex
-  traces; index activity, dispatch and startup cost were not verified.
-  The owner uses it only for repositories scheduled for retirement.
-  Leave it enabled until those workloads retire; it is out of scope for
-  optimization, not disabled or removed.
+  entry, not owned or required by the repository. Its effective tool
+  exposure, index state, authentication and latency are unverified.
   Both disable `node_repl`, `computer-use`, `code-review-graph`,
   `shadcn` and `playwright`; a locally installed
   `code-review-graph` 2.3.8 is not evidence of activation. GitHub and
@@ -234,9 +218,8 @@ persistent guidance; they are not guard rules.
   They require Node/npm and external packages/network, and Playwright
   needs browser setup. Project or account credentials are not supplied.
 
-Model-facing schema cost depends on native discovery and effective
-overrides. The integration audit measured local deferred namespaces and
-Ponytail policy, not full schemas or provider-input savings.
+Model-facing schema/description cost depends on native discovery and override
+state; no connector startup or schema footprint was measured here.
 
 ## Observability and context footprint
 
@@ -246,19 +229,18 @@ Ponytail policy, not full schemas or provider-input savings.
 | Provider-reported usage | Profiler reads Codex sessions/archives (cumulative native usage, legacy counters as fallback) and Claude project/subagent JSONL (deduped assistant usage, cache read/creation separate). Reports input/output, available reasoning, calls, windows and compactions; can select another home. Reasoning is exact only where recorded. |
 | Attribution | Profiler estimates visible instructions, payload, activity and cache correlations. Codex programmatic batch counts are source call sites, not executed tool counts; dynamic calls and combined output can remain unattributed. Claude has native named tool/result records but estimates use an approximate tokenizer. Request comparison fingerprints captured logical inputs; not wire fidelity or cache eligibility. |
 | Native execution evidence | Codex `exec --json` and Claude print stream JSON are opt-in exports. Agent Feedback scans saved Codex exports or both transcript formats independently of collection; reports failures, overlap, re-reads where recognizable and draft remediation. Native capture is not necessarily what the model received, retained or needed. Claude transcript failures lack general shell exit codes; Codex direct shell reads lack Claude's filename accounting. |
-| Hook metadata and UI | Agent Feedback stores metadata only (private SQLite, seven days/256 MiB); scan/report are manual and do not upload contents. Retained rows exclude rejected events and are not a dispatch denominator. Status text and the Codex quota warning are distinct from hook-supplied model context. Non-persisted checkpoint forks cannot be reliably costed from parent records alone. Do not publish exports or transcript-derived reports. |
+| Hook metadata and UI | Agent Feedback stores metadata only (private SQLite, seven days/256 MiB); scan/report are manual and do not upload contents. Status lines and quota counters are UI/runtime signals; only surfaced hook advice becomes model-facing. Do not publish exports or transcript-derived reports. |
 
 Persistent model context comes from native prompts, discovered instructions
-and enabled startup policy such as Ponytail. Installed skill files need not
-be discovered, and discovered names need not be advertised to the model.
-Loading a procedure or reference does not run its helper; a recorded result
-does not prove delivery to, or retention by, the provider. Shell search,
-Smart Read, ast-grep and LSP execute as local processes; only returned
-evidence is shown, not the search/index internals. Pre/post hooks can add processes even when a tool call is otherwise
+and enabled startup policy such as Ponytail. Tool schemas and skill descriptions
+may be advertised or deferred; full skill bodies, source and results enter
+context only when loaded. Shell search, Smart Read, ast-grep and LSP execute
+as local processes; only returned evidence is shown, not the search/index
+internals. Pre/post hooks can add processes even when a tool call is otherwise
 native. Idle summaries can use additional inference, unlike local diagnostics.
 Benchmarks and manual token/report processing live outside ordinary model
 context unless someone supplies their output. Existing reference measurements:
-inactive guard p95 51.42–90.59 ms in [offline fixture timing](RETRIEVAL-RESEARCH.md#c-experimental-decision-register);
+inactive guard p95 51.42–90.59 ms in [offline fixture timing](OPTIMIZATION-RESEARCH.md#c-experimental-decision-register);
 Smart Read fresh-process warm-index measurements are in its
 [evaluation](smart-read/README.md#evaluation), not universal runtime costs.
 
@@ -286,8 +268,8 @@ separate fixture regressions for [guard/observer](test_retrieval_guard.py),
 uses a mock server; the ARM64 image and pinned fixtures, seeds, revisions,
 tags and archive checksums support reproduction. Historical isolation controls
 and removed/rejected treatments are documented in the
-[decision register](RETRIEVAL-RESEARCH.md#c-experimental-decision-register) and
-[preserved evidence](RETRIEVAL-RESEARCH.md#preserved-evidence), not installed
+[decision register](OPTIMIZATION-RESEARCH.md#c-experimental-decision-register) and
+[preserved evidence](OPTIMIZATION-RESEARCH.md#preserved-evidence), not installed
 capabilities.
 
 ## Installation and dependencies
@@ -308,16 +290,10 @@ Read upgrade or effort reset.
 Guard rollback is `off` plus reinstall or owned-registration removal.
 Agent Feedback installs per-worktree handlers with private config backups;
 remove only matching handlers to stop collection without overwriting later
-settings. The [diagnostics audit](RETRIEVAL-RESEARCH.md#diagnostics-optimization-closeout)
-found that the installed Feedback hook installer predates the maintained
-3 s Codex `SessionEnd` deadline. Both inspected Codex registrations still
-specified 10 s. This is a maintenance discrepancy, not measured latency;
-neither the installer nor the profiles were updated. Other local copies
-are not a synchronized fleet. The
-[install smoke](smoke-test.sh) checks CLI startup and the default homes'
-policy, settings and registrations without inference; `--strict` fails on warnings.
-Shared skill checks verify repository-owned paths without treating local
-additions as drift. No installer or registration was run for this snapshot.
+settings. Other local copies are not a synchronized fleet. The
+[install smoke](smoke-test.sh) checks CLI startup, policy/settings and
+registrations without inference; `--strict` fails warnings. No installer
+or registration was run for this snapshot.
 
 | Tier | Dependencies and versions |
 |---|---|
@@ -387,10 +363,10 @@ evidence available at the next decision are different layers.
 
 Not verified: live tool/hook dispatch and effective managed/IDE settings,
 unmanaged skills/connector entitlements, dense assets and index coverage,
-browser integrations, LSP query results, and container execution. The original
-inventory did not inspect private session contents. The linked skill audit
-used a bounded projection of saved records, without credential access,
-inference, or runtime setting changes. See the
-[operational guide](TOOLCHAIN.md), [optimization principles](OPTIMIZATION-PRINCIPLES.md)
-and [research record](RETRIEVAL-RESEARCH.md) for operation, adoption gates
-and historical evidence respectively.
+browser integrations, LSP query results, and container execution. No private
+session contents or credential files were examined, no benchmarks or
+inference ran, and no runtime settings changed. See the
+[operational guide](TOOLCHAIN.md), [optimization principles](OPTIMIZATION-PRINCIPLES.md),
+[category targets](OPTIMIZATION-TARGETS.md) and
+[research record](OPTIMIZATION-RESEARCH.md) for operation, adoption gates,
+category-specific success criteria and historical evidence respectively.
