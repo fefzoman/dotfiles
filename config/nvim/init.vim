@@ -157,12 +157,12 @@ autocmd BufRead,BufNewFile Chart.yaml,values.yaml,*.yaml,*.yml set filetype=yaml
 colorscheme habamax
 highlight Normal guifg=NONE ctermfg=NONE
 highlight Identifier guifg=#BAB7AD
-highlight Type guifg=#B7D0CC
+highlight Type guifg=#6AB0AF
 highlight EditorText gui=bold cterm=bold
 set winhighlight+=Normal:EditorText
 lua << EOF
 vim.api.nvim_set_hl(0, 'MatchParen', { fg = '#1C1C1C', bg = '#87AFAF', bold = true, underline = false })
-vim.api.nvim_set_hl(0, 'Function', { fg = '#BAB7AD' })
+vim.api.nvim_set_hl(0, 'Function', { fg = '#774D78' })
 vim.api.nvim_set_hl(0, 'Number', { fg = '#F5C46B' })
 vim.api.nvim_set_hl(0, '@type.builtin', { link = 'Type' })
 vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#404040', bg = 'NONE' })
