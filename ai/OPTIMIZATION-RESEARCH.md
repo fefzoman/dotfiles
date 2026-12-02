@@ -1021,11 +1021,13 @@ and archive checksums.
 
 ### Diagnostics optimization closeout
 
-**Closed — keep the current implementation.** No material optimization
-opportunity was demonstrated within the tested scope. The screen stopped
-before implementation: baseline cost is not removable overhead. Nothing
-was compared before and after, and the study establishes no provider-input
-savings or ordinary-agent latency improvement.
+**Closed — keep Configuration C.** Diagnostics has reached a practical
+optimization plateau under the tested conditions. The D01–D05 screen found
+no material contract-preserving performance candidate. It stopped before
+implementation: baseline cost is not removable overhead, and there was no
+before/after comparison, provider-input saving or ordinary-agent latency
+improvement. D06 is a verified isolated coverage improvement, not an
+operational change. Integration is deferred.
 
 The baseline was maintained Configuration C at
 `9823f0cbd56ed89b61d1200f9a0e3ac05f56ab98`: Darwin 25.6.0 arm64, Codex
@@ -1079,8 +1081,8 @@ opportunity. No workstream cleared the gate.
 Feedback hook installer predates the maintained Codex `SessionEnd`
 deadline change. Both inspected Codex registrations specified 10 s;
 the maintained installer sets 3 s for that event. This is configuration
-drift, not measured delay or evidence of lost events. Nothing was
-reinstalled or reconfigured.
+drift for Installation and Lifecycle, not measured delay or evidence of
+lost events. Nothing was reinstalled or reconfigured.
 
 **Verification.** The offline run recorded **117 passed, one failed**:
 `token-count -m gpt-4` needed the unavailable `cl100k_base` vocabulary
@@ -1089,6 +1091,84 @@ passed. Physical I/O, live dispatch, blocking time and provider
 consumption were not measured. The original report is pinned at
 `632f6528136c35a8695377b72b63f439e8c5c7c6:ai/DIAGNOSTICS-OPTIMIZATION.md`;
 see [Preserved evidence](#preserved-evidence) for its archive and checksums.
+
+#### Category-specific reassessment
+
+Diagnostics owns accurate accounting, diagnostic coverage and consumer
+compatibility, with efficient manual processing, low automatic overhead and
+reliable operation. The [category targets](OPTIMIZATION-TARGETS.md#diagnostics)
+are prospective alternatives: at least 20% and 100 ms off representative
+manual processing, at least 0.5 s off observed native blocking per affected
+task, at least 20% lower peak RSS for a material large-trace bottleneck, or
+an independently verified accounting, coverage or reliability gain against
+a declared denominator. No provider-input saving is required for mechanical
+improvements. D01–D05 retain their original thresholds and verdicts. Manual
+frequency, actual dispatch frequency and native blocking cost, physical I/O,
+representative dense traces and effective profile behavior remain unverified.
+
+[RT02](#production-eligibility-and-secondary-accounting) reconciled 551/551
+completed response records and 54,298,504 input tokens on 20 secondary turns,
+not a primary production cohort. Preserve exact accounting for supported
+complete records, zero double counting and explicit unknowns elsewhere.
+There were no exact native-item-to-wrapper or wrapper-to-response joins;
+neither recorded usage nor parser recognition proves model delivery,
+retention, evidence sufficiency or avoidability.
+
+#### D06 — isolated compact-format coverage
+
+The maintained [Agent Feedback parser](agent-feedback/src/agent_feedback/exec_trace.py)
+recognizes padded Smart Read rows but not C.1's unpadded number-and-tab
+labels. Maintained Smart Read still emits padded rows, so this is a gap for
+an experimental input, not a current production defect. In the renderer-only
+C.1 comparison, Agent Feedback recognized 61 padded rows and zero compact
+rows. The renderer savings belong to Retrieval, not Diagnostics.
+
+The isolated P2 commit `6a7ae9c25a460408e3d68500a31d754971891a73` is pinned
+by `archive/diagnostics-p2`. Its regression test uses completed `item_8`
+from [`shared-exec.jsonl`](agent-feedback/tests/fixtures/shared-exec.jsonl),
+blob `8c5b845137760db8d7002037413d2f21deab2128` in maintained C, C+, C.1
+and P2. The fixture contains five hits with 10, 4, 9, 6 and 32 source rows.
+The oracle extracts ordered `(path, line, exact text)` tuples from the padded
+headers and fixed columns without calling `source_rows`. Compact and mixed
+inputs are derived separately from that fixture. The earlier C.1 closeout did
+not name the fixture; separately captured original compact bytes and a
+source-file-backed oracle were not verified. Recovery controls and checksums
+are listed under [Preserved evidence](#preserved-evidence).
+
+| Level | Verdict |
+| --- | --- |
+| L1 · Component | **Verified in isolation.** P2 recognized 61/61 rows in each of the padded, compact and mixed controls. The independent row oracle verified path, line, order and exact text. |
+| L2 · Integration | **Scoped offline compatibility demonstrated.** Equivalent evidence yielded equivalent diagnostic findings and all 59 Feedback regression tests passed in P2. Maintained integration and positive operational net benefit are unproven: [Retrieval found no active integration requirement](#category-specific-recovery-and-integration). |
+| L3 · Workflow | **Not evaluated.** A parser-only change may be exempt only after confirming unchanged effective model inputs, tool behavior and relevant runtime paths, including any diagnostic or benchmark gates. The model-facing renderer has a separate Retrieval decision. |
+| Adoption | **Deferred.** No parser or renderer change was merged, installed or authorized by this closeout. |
+
+**Conditional recovery only.** If Retrieval later establishes a justified
+compact-format requirement, recover only P2's localized dual-format parser
+change and relevant [regression tests](agent-feedback/tests/test_feedback.py)
+under separate authorization. The code is small; the lasting cost is
+maintaining two grammars without broadening false recognition. Freeze the
+padded, compact and mixed controls and independent ordered row oracle before
+treatment. Require 61/61 on each representation of the retained control
+(declare a separate denominator for any replacement fixture). Preserve path,
+line, order, hit/range association, exact payload and the existing stripped
+nonblank comparison identity. Require zero false rows on independent
+negative controls, including orphan labels, malformed lines, and status or
+diagnostic text; also cover indentation, blanks, multiple files/ranges,
+clipping and truncation. Unmarked truncation within valid text is not detectable.
+
+Require equivalent overlap and re-read findings for equivalent evidence;
+preserve legacy/native inputs, duplicate handling, possible-write resets,
+capture bounds, accounting, CLI/report and error interfaces, privacy and
+seven-day/256 MiB retention. Add no dependencies, inference, hooks,
+persistent services, storage growth or material automatic work. Run affected
+Feedback tests, focused controls, compilation and `git diff --check` only
+after authorization. If timing is separately authorized, use at most ten
+interleaved matched fresh-process pairs per representative workload and report
+absolute deltas and ranges. Reject repeatable median or p95 fresh CLI latency
+increases above both 5% and 50 ms, or peak RSS increases above both 5% and
+10 MiB. Stop on an unverified oracle, unexplained regression, expanded scope
+or negative net benefit. This is not an implementation backlog or permission
+to adopt C.1.
 
 ### Research infrastructure closeout
 
@@ -1771,7 +1851,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
 | Lifecycle | Direct replay costs measured; duplicate Stop possible in synthetic controls | No equivalent material runtime saving established; dispatch, child inference and continuation cost unresolved. [Closeout](#lifecycle-optimization-closeout) |
 | Integration | Deferred namespace maps and 639-token Ponytail block measured | No equivalent lower-cost capability set proved; host index follow-up canceled for retirement scope. [Closeout](#integration-optimization-closeout) |
-| Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; no exact cross-layer causal joins | Accounting reliability verified for those records, not a new speedup. No justified diagnostic implementation. [Closeout](#diagnostics-optimization-closeout) |
+| Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; isolated P2 recovered 61/61 compact rows while retaining padded coverage | Accounting verified in scope, not a speedup; no exact cross-layer causal joins. D01–D05 verdicts unchanged. D06 L1 verified, L2 offline compatibility only, L3 not evaluated; adoption deferred without active demand. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | Accepted benchmark-only correctness improvement; no historical rescore or provider savings claim. [Closeout](#research-infrastructure-closeout) |
 | Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median. Docs-only: 72 touches on unchanged refresh and 72 for two required repairs. | [Verification correction retained](#installation-verification-closeout). [Idempotency closed](#installation-idempotency-follow-up): insufficient evidence of material net benefit; no candidate or installer change. |
 | Dependency | Existing lexical isolation and runtime/dev separation verified in scope; no material equivalent efficiency candidate | [DEP-01–08 closeout: NO-GO](#dependency-optimization-closeout). [DEP-09](#dep-09-packaged-startup-verification) passes L1 and bounded offline macOS L2, with L3 applicable but unverified beyond the historical diagnostic. Source integrated; not installed. |
@@ -1805,6 +1885,7 @@ Keep their private contents out of agent context and project docs.
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
+| Diagnostics D06/P2: `archive/diagnostics-p2` and `category-specific-recovery-controls/` | The tag pins the isolated parser, renderer, fixture and tests; renderer-only C.1 remains at `experiment/configuration-c1` (`f695660e2c1796a894927f5138655a42916835af`). The recovery archive's `SHA256SUMS` (SHA-256 `fc91899f2c9bd057bcbb32dd9e8a7fab2d5875b19d9c4086f8fee60c9bc57bf0`) pins `parser-cost.py`, `consumers.py` and `readonly.py`. The retired revised plan is preserved at `2026-12-01-diagnostics/category-reassessment/`, with its own `SHA256SUMS`. |
 | Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
 | Installation: Git tag `archive/installation-optimization` and `installation-verification-closeout/` | The tag pins `fbd45a28a8b677a74de94710fc0cb44bec0d1752:INSTALLATION-OPTIMIZATION.md`. The private archive preserves the plan, frozen acceptance, synthetic traces, measurements and check scripts; original `SHA256SUMS` digest: `10af771b1df562c4b34d609f13d3ebf643f12112f017b4e170cb7473310d8e86`. `INTEGRATION-SHA256SUMS` pins the final smoke controls and output. |
 | Installation idempotency: Git tag `archive/installation-idempotency` and `installation-verification-closeout/idempotency-follow-up/` | The tag pins the sanitized `fda3d1dccd7e6632ede99a87a09f379d320fe2ac:ai/INSTALLATION-IDEMPOTENCY-CLOSEOUT.md`. The protected probes, raw timings and reporting-failure notes are covered by `SHA256SUMS`, verified against digest `385c55f4fe48afef6205cacf51806b3c7d243e9351840de42f27338ab6b78557`. |
