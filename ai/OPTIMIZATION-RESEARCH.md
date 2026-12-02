@@ -618,6 +618,67 @@ running them, use
 The [preserved evidence](#preserved-evidence) lists the private replay archive
 and frozen plan checksum; retained source records can age out.
 
+#### Lifecycle V2 — activation and registration closeout
+
+**No performance adoption.** The reassessment used maintained Configuration C
+at `7112659ce2417b88edc68e21ad8eec8bbd703284` on macOS arm64, Codex
+0.172.0 (default and Orca homes) and Claude Code 2.1.332. A local gain
+does not need provider-token savings, but the Lifecycle targets still need
+attributable cost or demonstrated redundant inference. No material new evidence
+reopens idle transcript reuse, Feedback imports or transaction consolidation,
+quota/status caching, guard restoration or new runtime infrastructure.
+Retain existing scope rejection and deduplication, idle recovery and freshness
+checks, quota suppression and native Codex status fields.
+
+| Candidate | Opportunity verdict | L1 component / L2 integration / L3 workflow |
+|---|---|---|
+| LC01 · Feedback activation | **No-go; retain continuous collection.** The ≥20% material automatic-overhead target has no supported ordinary-task denominator or net-benefit estimate. | Removing a registration removes its launch path; material gain inconclusive / coverage loss not accepted and break-even unknown / not evaluated; no workflow claim. |
+| LC02 · Codex Feedback SessionEnd | **Maintenance only.** Correct the declaration, not the effective deadline. | Drift and correction verified / disposable native equivalence passed; active rollout not authorized / inapplicable: effective deadline, dispatch and collected metadata unchanged in the verified scope. |
+| LC03 · Native pre-dispatch scope | **No-go.** No equivalent control or measured recurring material out-of-scope overhead. | No equivalent mechanism / not eligible / not applicable to the equivalent local-only change proposed. |
+| LC04 · Idle polling and reads | **Deferred** pending evidence of material avoidable work with equivalent freshness and recovery. | Inconclusive / not eligible / not needed for a proven equivalent local change. |
+| LC05 · Redundant idle inference | **Deferred** pending native duplicate evidence and linked usage through continuation. | Inconclusive / not eligible / required for a summary or restored-context change, not evaluated. |
+
+The inspected user-level Feedback handlers were scoped to the original checkout,
+not the experiment worktree. They could still launch in either: Python checks
+the incoming working directory and canonical Git root after dispatch. Opting in
+a research worktree changes which rows are accepted, not which sessions launch
+the registered handlers. Disabling or removing all owned handlers in a profile
+would avoid those launches while off; investigation-only collection would need
+an activation window or isolated profile, and reactivation has setup and trust
+costs. The full installer restores registration for its invoking checkout in
+the default homes; it does not manage Orca. No installed native matcher was
+shown to preserve the existing per-event Git scope across nested and linked
+worktrees.
+
+Manual native-trace scans remain useful for recorded tool activity and failures,
+but do not replace hook-backed `report` or `analyze/propose --hooks`:
+permission requests, collector gaps, session and turn boundaries, subagent and
+compaction events, and supported hook failure and correlation fields would no
+longer be collected in disabled scopes. Existing rows are not deleted by
+removal and remain subject to the seven-day reporting window. Neither retained
+rows nor direct subprocess timings determine native dispatch or task blocking.
+
+**LC02 verification.** Both Codex copies had the owned Feedback handler at
+`session_end:1:0`, declared at 10 s; idle SessionEnd was already 3 s.
+Changing only that field to 3 s left all 24 native discovery entries in each
+copy identical, including ordering, normalized hashes and the 3 s effective
+timeout. It removed the clamp warning; the verified inverse edit restored
+the original bytes, mode and warning. The stale installed installer's merge
+restored 10 s in memory; the maintained installer declares 3 s. Claude's 10 s
+Feedback entry matches its maintained declaration and is out of scope.
+
+With network denied and no credentials or copied trust, a separate Git fixture
+using the installed collector wrote no row before approval. After approving
+only that fixture's freshly discovered native hash, app-server thread start
+and unsubscribe wrote one session-end row each at 10 s, 3 s and rollback to
+10 s, with the same hash. No model turn was requested. This verifies the
+maintenance procedure, not dispatch in active profiles. The
+[operational steps](TOOLCHAIN.md#codex-feedback-sessionend-maintenance)
+still need owner authorization; Orca needs separate approval. The stale
+installer is a separate package-convergence concern. No profile was changed.
+The sanitized verification record is in the annotated Git tag
+`archive/lifecycle-optimization-v2`; the original archive is unchanged.
+
 ### Configuration C opportunity closeout
 
 **Keep C.** None of these native Codex Standard-speed reviews qualified an
@@ -1849,7 +1910,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
 | Skill | Zero rendered startup catalog tokens in inspected Codex diagnostic profiles; same-name discovery confirmed | Existing footprint control verified; no material redundant loading or justified helper treatment. [Closeout](#skill-optimization-closeout) |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
-| Lifecycle | Direct replay costs measured; duplicate Stop possible in synthetic controls | No equivalent material runtime saving established; dispatch, child inference and continuation cost unresolved. [Closeout](#lifecycle-optimization-closeout) |
+| Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 L1 and disposable L2 verified, L3 inapplicable; active repair not authorized. LC03 no-go; idle costs and inference unresolved. [V2 closeout](#lifecycle-v2--activation-and-registration-closeout) |
 | Integration | Deferred namespace maps and 639-token Ponytail block measured | No equivalent lower-cost capability set proved; host index follow-up canceled for retirement scope. [Closeout](#integration-optimization-closeout) |
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; isolated P2 recovered 61/61 compact rows while retaining padded coverage | Accounting verified in scope, not a speedup; no exact cross-layer causal joins. D01–D05 verdicts unchanged. D06 L1 verified, L2 offline compatibility only, L3 not evaluated; adoption deferred without active demand. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | L1 reliability verified; L2 accepted for the tested benchmark scope. L3 not applicable: both corrections observe native results without changing model inputs, tool behavior or agent execution paths. No historical rescore; provider-input savings, avoided retries and reductions in cost per valid evaluation remain unmeasured. [Closeout](#research-infrastructure-closeout) |

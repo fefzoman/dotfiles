@@ -189,9 +189,10 @@ this inventory.
 | **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
 | **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
 | **Retrieval guard:** optional PreToolUse (Bash denial; broader telemetry if selected) and optional PostToolUse. Doctor: off, telemetry off, post-tool off, deliberately unregistered. | R04 only: denies recognized static indexing calls when enforced on supported versions/platforms. No rewrites, grants or verification. Unsupported schemas, alternate tools, dynamic/wrapped commands, native disable/trust settings and timeouts limit coverage. Versions pinned to Codex 0.172.0 and Claude 2.1.332. |
-| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (event sets differ; Claude also has PostToolUseFailure). Installer registers both default homes; matching registrations also observed in Orca. | 10 s deadline per event, not measured overhead. Starts CLI, drops events outside matching worktree, normalizes to metadata and writes private SQLite. Does not allow/deny, change tool results or execute recorded commands. |
+| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (Claude also has PostToolUseFailure). User-level registrations were observed in both default homes and Orca; all point to the original dotfiles worktree. | When dispatched, starts the CLI before checking Git worktree scope, then stores accepted metadata in private SQLite. The inspected entries declare 10 s; Codex 0.172.0 caps SessionEnd at 3 s. A deadline is not measured overhead. Feedback does not allow/deny, change tool results or execute recorded commands. |
 
-Registered is not confirmed running. Codex per-hook trust and dispatch,
+Registered is not confirmed running. V2 verified Codex Feedback SessionEnd
+discovery and collection only in disposable configs; active trust and dispatch,
 Claude managed overlays/dispatch and third-party hook behavior were not tested.
 Ponytail plugin hooks may add persistent guidance; they are not guard rules.
 
@@ -294,9 +295,12 @@ shell copy, adjusts Codex PATH and applies guard preferences, not a Smart
 Read upgrade or effort reset.
 
 Guard rollback is `off` plus reinstall or owned-registration removal.
-Agent Feedback installs per-worktree handlers with private config backups;
-remove only matching handlers to stop collection without overwriting later
-settings. Other local copies are not a synchronized fleet. The
+Agent Feedback installs user-level handlers with per-worktree collection scope
+and private config backups. Remove only matching handlers to stop those launches
+without overwriting later settings. The maintained installer declares 3 s for
+Codex Feedback SessionEnd; the inspected installed installer still writes 10 s.
+Orca is not synchronized by full setup. See the
+[maintenance procedure](TOOLCHAIN.md#codex-feedback-sessionend-maintenance). The
 [install smoke](smoke-test.sh) checks CLI startup, policy/settings and
 registrations without inference; `--strict` fails warnings. No installer
 or registration was run for this snapshot.

@@ -174,13 +174,40 @@ Use `agent-feedback scan --since DATE` to compare local findings, or
 Overlap flags require review; they cannot prove delivery, sufficiency or
 that a repeat was unnecessary. The installer registers this repository for
 metadata-only hooks in the default homes. Additional worktrees opt in with
-`agent-feedback-install-hooks`. The collector starts before checking worktree
-scope; rejected events do not open SQLite. Local scans do not depend on
-collection. Retained events do not show rejected dispatches or how long
-hooks delayed the client. The [diagnostics closeout](OPTIMIZATION-RESEARCH.md#diagnostics-optimization-closeout)
-records local processing costs, not provider usage or end-to-end agent time.
-The [inventory](INVENTORY.md#installation-and-dependencies) notes the installed
-hook-installer discrepancy; it was not changed during the study.
+`agent-feedback-install-hooks`. This scopes accepted rows, not native process
+launches: registered hooks may dispatch outside the opted-in worktree, and the
+collector rejects those events before opening SQLite. Registration alone is not
+proof of dispatch. Local scans do not depend on collection, but do not replace
+hook-specific permission, failure, lifecycle and gap evidence used by
+`report` and `analyze/propose --hooks`. Retained events do not show rejected
+dispatches or blocking time. Keep continuous collection unless the owner
+explicitly accepts reduced coverage.
+
+### Codex Feedback SessionEnd maintenance
+
+The maintained installer declares 3 s for the owned Feedback SessionEnd
+handler. The inspected installed installer can reintroduce 10 s; Codex 0.172.0
+already caps it at 3 s. Correcting the declaration removes the clamp warning,
+not measured latency. The
+[V2 closeout](OPTIMIZATION-RESEARCH.md#lifecycle-v2--activation-and-registration-closeout)
+records the disposable verification.
+
+With owner approval, close the affected Codex clients and config editors.
+In the selected home's `hooks.json`, identify exactly one `SessionEnd` handler
+whose `agent-feedback:` marker matches the original checkout and whose command
+is the Codex metadata collector for that scope. Stop if it is ambiguous or no
+longer matches the verified shape. Using the maintained
+[strict reader and atomic backup/write helpers](agent-feedback/src/agent_feedback/install_hooks.py),
+change only that handler's `timeout` from 10 to 3 in place. Keep its key, order,
+command, file mode, unrelated settings and trust state. Check the diff and native
+discovery before reopening normal sessions; if the hook needs review, use native
+trust review, never a bypass. Roll back by reversing only the field against the
+current file after revalidating ownership. Keep the private backup; do not
+restore it over intervening edits.
+
+Do not rerun full setup for this correction or use the stale installed hook
+installer. A package refresh to prevent recurrence is a separate decision.
+Orca requires separate authorization; leave Claude and idle registrations alone.
 
 ## Retrieval benchmarks
 
