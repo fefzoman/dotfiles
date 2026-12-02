@@ -1419,6 +1419,92 @@ source row. The [read-only startup fix](#verified-smart-read-startup-fix-not-cac
 at `a2a39cf20ce2115bda03e16730f4cc4c09018d60` is a separate correctness
 finding, not an optimization or evidence of cache reuse.
 
+#### Category-specific recovery and integration
+
+Two standalone candidates were recovered from maintained C at `eefb64e`.
+Only P1 is maintained in the repository; neither is installed. The historical
+experiment verdicts above still apply to their original treatments.
+
+- **P1 — read-only startup (`8a2773300cac496459c34755730ab363c6861e19`).**
+  L1 passes for correctness, not speed. In a credential-free macOS Seatbelt
+  control that denied network and filesystem writes except `/dev/null`,
+  baseline help failed before parsing; recovered help, scoped lexical search,
+  outline and `gain` succeeded without cache or log artifacts. Lexical status
+  retained its denied-cache failure and succeeded with a writable cache even
+  when temp discovery was forced to fail. L2 passes for offline maintenance:
+  primary and fallback logging, failed-merge log retention, cache fallback,
+  locking and error paths were checked without changing the cache contract.
+  The reviewed maintenance commit was fast-forwarded unchanged to `main`.
+  The maintained tree passed the same Seatbelt control and 46 Smart Read
+  tests (three optional SQL skips). The installed CLI still matches the
+  pre-P1 source. The original native `??` probe applies only to its historical
+  setting. No workflow efficiency benchmark is needed; verification with
+  the current effective launcher and intended installed build is a release
+  check: confirm help and scoped lexical retrieval under the same read-only
+  permission boundary.
+- **P2 — C.1 with Feedback compatibility (`6a7ae9c25a460408e3d68500a31d754971891a73`).**
+  L1 retains the unchanged renderer's five-fixture result: 4,773 → 4,260
+  local tokens (−10.75%), 21,489 → 20,505 bytes (−4.58%), 239/239 exact rows, and
+  +5.42–48.12 µs renderer overhead. L2 passes for the tested offline scope:
+  `scan --exec-trace` recovered all 61 rows with identical path, line and
+  text, and unchanged findings on padded, compact and mixed exports. Tests
+  cover blank and indented rows, malformed labels, clipping and the capture
+  size boundary. Unmarked truncation within valid row text is not detectable.
+  Shell-captured CLI output passed offline Codex/Claude-shaped capture checks,
+  observer byte/line counts, `gain`, and Feedback size accounting. Explicit
+  `-k`, ranges, no-asset dense and preview controls, and denied-cache lexical
+  fallback kept their existing contracts.
+
+The P2 parser-only check used 30 alternating blocks on the retained 61-row
+fixture and a 2,196-row stress capture near the 64 Ki-character guard. Old
+padded / new padded / new compact median and p95 were **18.13/18.40,
+18.88/19.10, 19.64/19.85 µs** on the fixture and **659.59/668.19,
+682.70/688.02, 706.42/714.14 µs** on the stress input. Peak traced Python
+allocations were comparable (fixture +16 bytes for padded parity; smaller
+on compact input); these are not process RSS or workflow timings. The local
+token gain justifies the small repair at the tested scope. L3 is required
+before a shared default because the model sees different text; no
+provider-input saving is inferred.
+
+Smart Read passed 46 tests on P1 and 45 on P2 (three optional SQL skips per
+candidate); nine additional preview cases per candidate passed with the
+archived stdlib fixture adapter because pytest was unavailable. Feedback
+passed all 59 tests on P2. Both candidates passed the applicable offline
+integration/guard suites, including strict smoke with disposable fixtures;
+two initially skipped LSP subcases passed with the installed servers on PATH.
+Native Linux, real preview assets, actual native client delivery and private
+output consumers were not exercised. P3 (`606abc8`) remains closed and
+isolated; it was not recovered or remeasured. Configuration C's retrieval
+behavior and installed profiles are unchanged.
+
+**P2 opportunity gate: do not spend on L3 now.** The bounded Nov 7–30 UTC
+usage log recorded 98 Codex-labelled searches (95 with hits), 53 Codex-labelled
+outlines, and 150 searches labelled `other`. Outlines and zero-hit searches
+provide no source rows to compact. The remaining search records are not an
+eligibility count: the log omits argv, mode, renderer path, final execution
+status and delivery. Explicit `-k`, ranges, dense, preview and shell-scope
+routes do not benefit. The eight archived C+ V2 projections show only two
+successful qualifying command lines, one per arm, both on the read-only
+behavior fixture; neither establishes actual model delivery or a production
+rate. The bundle remains invalid as renderer-only workflow evidence.
+
+The fixture gain was 513 local tokens across five outputs, but the bounded
+records do not establish recurring eligible evidence volume or break-even
+against a replicated native evaluation. Preserve P2's offline L2 result;
+L3 is not run and no sessions or provider tokens are requested. An
+apply check confirms P2 applies on the maintained P1 commit; it was not
+applied. If representative evidence of eligible output and delivery justifies
+reopening, compare C with P1 against the same source plus P2 only. Reuse
+the behavior and shared-edit fixtures and the corrected verification observer
+(`837045a`), provided an offline preflight confirms multi-hit, clipped,
+whitespace-sensitive evidence with required callers and locations in both
+task classes. Require independent source, correctness, permission and
+final-state verification oracles. Freeze replication, provider budget and
+non-regression margins for usage, responses, native actions, repeated
+retrieval and latency tails before seeking authorization; stop on a mandatory
+failure or missing delivery or verification evidence. There is no required
+provider-input reduction for the local evidence-token target.
+
 ## E. Architectural and observability conclusions
 
 **Execution is not selection.** A trusted explicit operation can bind a
