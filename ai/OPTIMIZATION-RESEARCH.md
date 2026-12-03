@@ -1048,6 +1048,75 @@ findings above and the [Installation wrapper finding](TOOLCHAIN.md#configuration
 are evidence handovers, not authorization to change settings or reopen
 investigations.
 
+#### Claude wrapper composition reassessment
+
+**Policy optimization closed at its practical plateau.** The historical
+footprint NO-GO stands. The [revised Policy target](OPTIMIZATION-TARGETS.md#policy)
+requires both **10% and 200 local tokens** removed from comparable persistent
+owned instructions, or a correction of proven incorrect composition with no
+token-saving quota. Either path must preserve engineering obligations,
+authority, scope, precedence, explicit choices, permissions and supported
+launches without introducing duplication or conflicts. The independently
+measured Codex reductions above remain bounded L1 footprint results, not
+proof of equivalent engineering outcomes or lower provider input.
+
+The wrapper defect was confirmed, but implementation stopped at the
+complexity gate. Installation owns the wrapper; Policy owns the selection
+contract. This is one finding, not a corrective improvement in either category.
+
+On maintained baseline `ce669344878d6c7ff3ac230df48e7ca7c3b3e3c6`, the
+sourced Bash wrapper still suppresses its configured replacement on
+`--system-prompt-snapshot off`. It forwards just that option and its value
+where it should prepend `--system-prompt-file "$prompt"` once. The installed
+shell copy matched, and the Installation verification change did not alter
+the wrapper. A disposable argv fixture met 13 of 20 frozen assertions.
+The seven failures covered snapshot selection (including resume argv and
+an invalid value), a positional after `--`, and flag-like append and tool
+operands. Native validation still rejected the invalid snapshot value.
+All **22 existing installation tests** passed in the same assessment; they
+do not assert the full prompt-selection contract.
+
+Network-denied diagnostics on Claude Code 2.1.332 confirmed why an exact
+name match plus a delimiter check is insufficient. After `--verbose`,
+`--system-prompt-file` is an option; after `--tools` or
+`--append-system-prompt` it can be an operand. Even `--` can be an operand:
+with `--append-system-prompt --`, a following replacement file option is
+still parsed. On installed 2.1.323 and 2.1.330, narrower diagnostics
+confirmed the tools-operand case and that a replacement file plus snapshot
+`off` reaches file validation. Unconditional injection is not equivalent: native
+parsing still processes a file option alongside an explicit text option.
+The [native flag contract](https://code.claude.com/docs/en/cli-reference#system-prompt-flags)
+allows replacement and append in the same launch and treats snapshot reuse
+separately. No supported fallback-only replacement was found.
+
+- **L1 — Component:** baseline defect verified. No correction passed the
+  entry gate: recognizing actual options across supported invocations
+  would require the wrapper to duplicate unrelated native option grammar
+  and keep it synchronized across releases. No partial fix was landed.
+- **L2 — Integration:** baseline parser behavior verified only. The probes
+  did not establish resolved model-facing composition or resume, continue
+  and fork persistence. Direct CLI and IDE paths, shell wiring, permissions
+  and dependencies are unchanged by the documentation-only result.
+- **L3 — Workflow:** not run. A future fix that restores the custom base on
+  the affected path would change model-facing instructions where native
+  Claude renders a fresh prompt. Before shared adoption, separately
+  authorize replicated matched native runs on affected launches. Gate on
+  engineering correctness, caller and dependency tracing, required
+  final-state verification and security; report total and cached/uncached
+  input, responses, tool calls and latency as secondary metrics.
+
+Keep Configuration C and installed profiles unchanged. No candidate was
+implemented, adopted or deployed, and no inference ran. Production
+frequency and impact are unknown. Reopen only if materially new evidence
+establishes one of the following; none is an active research item:
+
+- A supported native fallback-only system-prompt configuration.
+- A supported native way to determine parsed replacement intent without
+  duplicating the option grammar.
+- A deliberately narrower wrapper contract explicitly approved by its owner.
+- Demonstrated operational consequences sufficient to justify a more complex
+  correction.
+
 ### Skill optimization closeout
 
 **NO-GO — closed at M4. No material, controllable optimization was demonstrated.**
@@ -1465,7 +1534,9 @@ boundary caused the false failure. Content-aware copying, incremental
 repair and package-operation minimization remain deferred: the operation
 counts do not establish a material benefit from changing those paths.
 No profile refresh or package installation is needed for the correction.
-Installation research is closed.
+Installation research is closed. Installation owns the
+[confirmed Claude wrapper defect](#claude-wrapper-composition-reassessment);
+no launcher correction was implemented.
 
 ### Installation idempotency follow-up
 
@@ -1989,7 +2060,9 @@ visible overlap, not proven waste.
 - **Integration:** [M0–M3 closed](#integration-optimization-closeout).
   No candidate; host index follow-up canceled because its workloads are
   scheduled for retirement. No integration changes.
-- **Policy:** [NO-GO at M3](#policy-footprint-optimization-closeout).
+- **Policy:** [Footprint NO-GO at M3](#policy-footprint-optimization-closeout);
+  [composition reassessment closed](#claude-wrapper-composition-reassessment).
+  Wrapper defect confirmed; correction blocked by parser complexity.
   No candidate; Configuration C and installed profiles unchanged.
 - **Skills:** [NO-GO at M4; functional reassessment closed](#skill-optimization-closeout).
   No demonstrated defect or implementation candidate. Retain existing skill
@@ -2034,7 +2107,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
 | Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
-| Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
+| Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not proof of semantic equivalence; footprint NO-GO unchanged. [Claude wrapper defect](#claude-wrapper-composition-reassessment) confirmed; correction blocked at the complexity gate. |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 L1 and disposable L2 verified, L3 inapplicable; active repair not authorized. LC03 no-go; idle costs and inference unresolved. [V2 closeout](#lifecycle-v2--activation-and-registration-closeout) |
 | Integration | Scoped native deferral already satisfied; deferred namespace maps and 639-token Ponytail block measured | No new L1 gain to recover, L2 candidate or L3 result. Research closed; retain Configuration C and existing settings. [Reassessment](#prospective-category-reassessment) |
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; isolated P2 recovered 61/61 compact rows while retaining padded coverage | Accounting verified in scope, not a speedup; no exact cross-layer causal joins. D01–D05 verdicts unchanged. D06 L1 verified, L2 offline compatibility only, L3 not evaluated; adoption deferred without active demand. [Closeout](#diagnostics-optimization-closeout) |
@@ -2069,6 +2142,7 @@ Keep their private contents out of agent context and project docs.
 | Lifecycle: `~/.local/share/dotfiles-lifecycle-optimization/2026-12-01/` and Git tag `archive/lifecycle-optimization` | The private `SHA256SUMS` pins the replay and audit scripts, protocol and frozen plan. Plan SHA-256: `d447cbcff08786a83fd3d7cae3ecae5c7ef3454bff3632e8addc70dd39e7c420`. The tag pins the complete report and commands; no private rollouts or database were added to Git. |
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
+| Claude wrapper reassessment: Git tag `archive/claude-prompt-composition` | Pins the original documentation-only findings at `dd64055f143dfdde9244f1ec2677d63e34b77e71:ai/OPTIMIZATION-RESEARCH.md`. The [consolidated reassessment](#claude-wrapper-composition-reassessment) records the final disposition. |
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
 | Skill functional readiness: [Git closeout](#skill-optimization-closeout); private `~/.local/share/dotfiles-skill-optimization/2026-12-03-functional-readiness/` | The closeout records the maintained baseline, results and limitations. The private archive preserves the assessment plan and browser startup log; `SHA256SUMS` digest: `b9e37ad8d2e2148fedf05f720ef2e2eaa213d3e70d7be2bd06fd9779746cea48`. The M4 archive remains unchanged. |
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
