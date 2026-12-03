@@ -75,6 +75,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | A/B/C: policy and CLI | A original policy/skill/CLI; B compact policy and optional navigation; C adds bounded lexical CLI defaults | Live matched + offline replay | C −17.22% calls, −46.10% visible retrieval bytes vs A | −4.19% input misses target; mixed task/route outcomes; no enforcement | Adopt C; B comparison only | A `e384ecc21cfa82babe0773d4302992799e6032f5`; C `e3f5437`; A–F archive |
 | D: guard | C plus R04 Bash pre-hook | Offline timings and native fixture checks, not live treatment | Covered static denials | 51.42–90.59 ms p95; no trusted Codex dispatch or Claude Grep exercised | Keep optional and off | `62def2c:plan.md` |
 | E: execution boundaries | Replace C routing bullet with expanded batching, stopping and cold-cache guidance | Live, 8 sessions | −13.62% input, fewer calls/responses | +14.36% uncached; behavior input rose; no concurrent cache test | Reject | `6ddc478:ai/hooks/benchmark-e-policy.txt`; A–F archive |
+| E: definitive adoption experiment | Exact historical E bullet on maintained C; no other treatment | Phase 0 offline; 0 live sessions | Verified single-bullet composition; historical shared-edit input −18.59%, weighted input −4.91% at W=5 | Existing native runner cannot enforce the cumulative-input ceiling or fully account for failed turns; independent pairs not launched | Retain C; no adoption | [Adoption decision](CONFIGURATION-E-DECISION.md) |
 | F: stopping | Add only “Stop read-only discovery once evidence resolves the answer, including material ambiguity.” (+14 static local tokens) | Live, 10 sessions | Read-only −6.62% input | One pair drove 93% of saving; all-task input rose | Inconclusive; do not adopt | `62def2c:ai/RETRIEVAL-RESEARCH.md`; A–F archive |
 | Strict M0–M2: formal contracts | Isolate immutable source; trusted operation selects fixed typed route and private receipt | Offline/native tests | Scoped read-only contracts fail closed; exact operations validated | Pinned synthetic boundary only, not semantic classification or edits | Preserve findings, not deployed | `b6c35e2`, `c9a2dd8`, `bb34e15`; `749629d:STRICT-RETRIEVAL-DESIGN.md` |
 | Strict M3/M4 | Frozen read-only catalog and external completion gate | Live calibration and interrupted matched run | Accepted range pair | More input; structural receipt failure despite correct answer | M3 failed; M4 blocked | `1d3d9f6`, `04059b4`, `4d4bf27:ai/STRICT-RETRIEVAL-M3.md` |
@@ -153,6 +154,11 @@ samples. They used isolated subscription-authenticated Codex 0.172.0,
 `gpt-6.2-sol` at High, and cold local caches; provider caching/routing were
 not controlled. F did not counterbalance read-only arm order within each task.
 No analogous Claude live result or universal compliance claim follows.
+
+The later [E adoption decision](CONFIGURATION-E-DECISION.md) applies the
+cache-weighted gate to these historical pairs without pooling them with
+new data. It stopped before live execution at the budget and observation
+gate and did not overwrite the original E verdict.
 
 ### Strict retrieval
 
