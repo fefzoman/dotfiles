@@ -101,7 +101,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Native runtime optimization (R01–R08) | Audit maintained C across Codex default, Orca and Claude | Phases 0–2: read-only provenance, saved traces and credential-free process screen | Seven Codex sessions: 811 responses, 95,757,588 cumulative input; six compactions independently linked | Mixed-purpose accounting, no eligible representative production turns, no demonstrated material removable cost | **Closed, NO-GO.** Keep C and effort defaults; Phases 3–4 not authorized | [Runtime closeout](#native-runtime-optimization-closeout); phase report preserved in Git |
 | Integration optimization | No treatment; inspect current profiles and saved traces | M0–M3 read-only audit and local namespace projection | Observed MCP handshakes and quantified deferred namespace and Ponytail policy footprints | No startup-time, dispatch-parity or provider-savings comparison | **Closed.** Host index out of scope due to planned workload retirement; no candidate | [Integration closeout](#integration-optimization-closeout) |
 | Policy footprint optimization | No treatment; compare maintained instruction layers | M0–M3 disk audit, disposable native Codex probes and Claude wrapper argv checks | Verified existing Codex base replacement and scoped composition | No demonstrated removable duplicate; production Claude and IDE composition unverified | **NO-GO at M3.** Keep C | [Policy closeout](#policy-footprint-optimization-closeout) |
-| Skill optimization | No treatment; audit installed roots, native discovery, local rendering and saved results | Credential-free native diagnostics and bounded trace screen | Confirmed same-name Codex discovery; Codex catalog already off | No proven redundant loads or mechanical work; Claude rendering unobserved | **NO-GO at M4.** Keep skill entry points | [Skill closeout](#skill-optimization-closeout) |
+| Skill optimization | No treatment; M4 audit followed by a bounded functional-readiness assessment | Archived discovery evidence, prerequisite checks and static controls | Catalog already off in inspected Codex profiles; static controls behaved as expected | Conversion, native invocation and browser verification remain unverified | **NO-GO at M4; functional reassessment closed.** Keep skill architecture and C | [Skill closeout](#skill-optimization-closeout) |
 | Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
@@ -1115,6 +1115,40 @@ provider behavior. No active profiles changed and no inference ran. See
 [Preserved evidence](#preserved-evidence) for the frozen plan, measurements
 and archive checksums.
 
+#### Category-specific reassessment
+
+**CLOSED — no demonstrated functional defect or material optimization
+candidate. Retain the existing skill architecture and Configuration C.**
+M4 already applied substantially category-specific efficiency criteria.
+Applying the revised L1/L2/L3 methodology revealed no isolated performance
+improvement worth recovering and no new performance candidate. The M4
+performance no-go is unchanged.
+
+The functional-readiness assessment took about three minutes at maintained
+baseline `a3cdfb7ca0cdd12bc00c5748460a91e821eae9c5`. It reused archived evidence
+and checksum-matched fixtures without repeating any historical performance
+measurement.
+
+| Package | Result |
+|---|---|
+| SK01 — Markdown-to-HTML | **BLOCKED.** The documented Python prerequisite `markdown_it` was unavailable in Python 3.13.18. The installer has no established obligation to provide it, and the available single-lesson fixture does not establish the ordered collection contract. No conversion ran, so no defect was demonstrated and no correction is justified. |
+| SK02 — Picker invocation | **INCONCLUSIVE.** Archived evidence confirms duplicate discovery in default Codex and only the nested entry in Orca. Direct access to the nested reference was verified; native same-name resolution was not. The inspected Codex 0.173.0 interface did not establish a supported credential-free invocation diagnostic. No registration, discovery or ownership change is justified. |
+| SK03 — UI/HTML verification | **VERIFIED for the selected static controls; BLOCKED for browser and axe.** The static checker accepted the design reference (one SVG, exit 0) and rejected the archived fixture without an SVG description (exit 1). The browser checker passed syntax validation with Node 26.13.1. Chrome 158.0.8127.107 exited with status 21 before rendering when the restricted environment denied its local profile socket. Playwright and axe dependencies and an applicable project fixture were unavailable. No incorrect acceptance or rejection was demonstrated. |
+
+**L1:** Partial baseline functional verification; no implementation improvement.
+**L2:** No candidate eligible for integration. **L3:** Not performed; no workflow
+improvement claimed. Existing optimizations are retained and no implementation
+candidate qualified. These results do not establish complete correctness.
+
+Actual skill usage frequency was not established. Conversion, native picker
+dispatch, browser rendering, interactions and automated accessibility remain
+unverified. These are limitations, not active research work. One guard-calibration
+command attempted a TCP connection to a reserved TEST-NET address and was
+interrupted. No connection was observed; packet emission was not verified.
+No inference or account access occurred. See [Preserved evidence](#preserved-evidence)
+for the archived plan and browser startup log. Reopen only with materially
+new evidence that passes the opportunity gate.
+
 ### Diagnostics optimization closeout
 
 **Closed — keep Configuration C.** Diagnostics has reached a practical
@@ -1902,8 +1936,9 @@ visible overlap, not proven waste.
   scheduled for retirement. No integration changes.
 - **Policy:** [NO-GO at M3](#policy-footprint-optimization-closeout).
   No candidate; Configuration C and installed profiles unchanged.
-- **Skills:** [NO-GO at M4](#skill-optimization-closeout). Keep the installed
-  skill entry points; discovery duplication did not establish removable cost.
+- **Skills:** [NO-GO at M4; functional reassessment closed](#skill-optimization-closeout).
+  No demonstrated defect or implementation candidate. Retain existing skill
+  entry points, discovery and ownership under Configuration C.
 - **Diagnostics:** [closed at the opportunity gate](#diagnostics-optimization-closeout).
   Keep the current implementation; no material opportunity was demonstrated
   in the tested scope, and no candidate was built.
@@ -1943,7 +1978,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 |---|---|---|
 | Runtime | Research 8 trimmed first-response input by 2,341–5,764 tokens but lost default-prefix cache warmth; direct compaction was 0.98% of a separate accounting sample | Measured footprint and accounting, no net equivalent runtime treatment; keep C and current effort decision. [Closeout](#native-runtime-optimization-closeout) |
 | Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
-| Skill | Zero rendered startup catalog tokens in inspected Codex diagnostic profiles; same-name discovery confirmed | Existing footprint control verified; no material redundant loading or justified helper treatment. [Closeout](#skill-optimization-closeout) |
+| Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 L1 and disposable L2 verified, L3 inapplicable; active repair not authorized. LC03 no-go; idle costs and inference unresolved. [V2 closeout](#lifecycle-v2--activation-and-registration-closeout) |
 | Integration | Scoped native deferral already satisfied; deferred namespace maps and 639-token Ponytail block measured | No new L1 gain to recover, L2 candidate or L3 result. Research closed; retain Configuration C and existing settings. [Reassessment](#prospective-category-reassessment) |
@@ -1980,6 +2015,7 @@ Keep their private contents out of agent context and project docs.
 | Integration M0–M3: Git | `a8a93ec8cc6df75f62abc468395533271508e978:ai/INTEGRATION-OPTIMIZATION.md` preserves the original sanitized audit. The [integration closeout](#integration-optimization-closeout) supersedes its provisional verdicts. |
 | Policy M0–M3: Git tag `archive/policy-footprint` | Pins the original `experiment/policy-footprint` closeout at `4eb725d9aa87da8e7556ae755031222215cff213:POLICY-OPTIMIZATION-CLOSEOUT.md`, based on `fa44d25191a3806966be840caf0c3c2b79300041`. |
 | Skills M0–M4: Git tag `archive/skill-optimization`; private `~/.local/share/dotfiles-skill-optimization/2026-12-01/` | `git show archive/skill-optimization:ai/RETRIEVAL-RESEARCH.md` recovers the final report and verification scope. Private `SHA256SUMS` pins fingerprints, token counts and trace selection; `CLOSEOUT-SHA256SUMS` also pins the frozen plan and disposable native-probe evidence (manifest SHA-256 `2958a9557b8e0a700683508e38b9e907024a28183406fb9b1ed5be02c1591516`). No private transcript was committed. |
+| Skill functional readiness: [Git closeout](#skill-optimization-closeout); private `~/.local/share/dotfiles-skill-optimization/2026-12-03-functional-readiness/` | The closeout records the maintained baseline, results and limitations. The private archive preserves the assessment plan and browser startup log; `SHA256SUMS` digest: `b9e37ad8d2e2148fedf05f720ef2e2eaa213d3e70d7be2bd06fd9779746cea48`. The M4 archive remains unchanged. |
 | Diagnostics: `2026-12-01-diagnostics/` and Git tag `archive/diagnostics-optimization` | `git show archive/diagnostics-optimization:ai/DIAGNOSTICS-OPTIMIZATION.md` recovers the full report. `SHA256SUMS` (SHA-256 `625a2f4397772486e5634da2eec4d954d56ecf6a58a31f3e38f3e376c6fcde4e`) pins the plan, scripts, manifest, gate and measurements. `INPUTS-SHA256SUMS` (SHA-256 `e1e4a101959efcc0888679c07e47fae466ce8c413da5a8b175029eaf95d1b8ef`) pins the frozen synthetic inputs and private source locators. Raw private records were not copied; the originals may age out. |
 | Diagnostics D06/P2: `archive/diagnostics-p2` and `category-specific-recovery-controls/` | The tag pins the isolated parser, renderer, fixture and tests; renderer-only C.1 remains at `experiment/configuration-c1` (`f695660e2c1796a894927f5138655a42916835af`). The recovery archive's `SHA256SUMS` (SHA-256 `fc91899f2c9bd057bcbb32dd9e8a7fab2d5875b19d9c4086f8fee60c9bc57bf0`) pins `parser-cost.py`, `consumers.py` and `readonly.py`. The retired revised plan is preserved at `2026-12-01-diagnostics/category-reassessment/`, with its own `SHA256SUMS`. |
 | Research infrastructure: Git tag `archive/research-optimization` and `research-infrastructure-closeout/` | The tag pins `e3deef2b261a1051c25134b7842cfaedd4c0de68:RESEARCH-OPTIMIZATION.md` with the complete audit, measurements and verification limits. The private directory preserves the one-off `measure.py` (SHA-256 `1d0fcb58c1d54a2c27031b5e7c45ca3c0145bd6547cf731c7f61a1e87bbdb066`). Neither is a maintained workflow. |
