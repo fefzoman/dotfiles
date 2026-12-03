@@ -77,6 +77,12 @@ EXTERNAL as an ownership qualifier.
 
 ## Agent runtimes
 
+The table records the inventory baseline. In the later
+[Runtime reassessment](OPTIMIZATION-RESEARCH.md#native-runtime-optimization-closeout),
+`/opt/homebrew/bin/codex` resolved through the Homebrew **0.173.0** symlink.
+That is executable-path evidence, not an active-session check or a change
+to the historical 0.172.0 benchmark pin.
+
 | | Codex CLI 0.172.0 | Claude Code 2.1.332 |
 |---|---|---|
 | Executable | `/opt/homebrew/bin/codex`, Homebrew cask; Linux installer uses npm `@openai/codex@latest` | `~/.local/bin/claude` links to the native versioned executable; an npm copy of the same version also exists but does not resolve here |

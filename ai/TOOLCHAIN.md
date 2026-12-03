@@ -217,7 +217,9 @@ infrastructure, not startup hooks. They retain native verification evidence
 and enforce fixture-specific correctness separately from observed test
 completion. Historical launchers and rejected configurations are not
 operational entry points. See the [research record](OPTIMIZATION-RESEARCH.md)
-for their frozen revisions, measurements and archive references. A
-pinned-Codex harness that blocks or restricts egress waits about 5 s at
-exit unless it sets `analytics.enabled=false`, so record that as a
-measurement setting; no default changes.
+for their frozen revisions, measurements and archive references. The
+[archived Codex 0.172.0 timing arm](OPTIMIZATION-RESEARCH.md#category-specific-runtime-reassessment)
+applied `analytics.enabled=false` and reduced median exit time from 5.095 s
+to 0.048 s with egress blocked. The maintained generic runner does not
+apply it. Treat it as a fixture measurement control, not a demonstrated
+production saving or authorization to change global or installed settings.

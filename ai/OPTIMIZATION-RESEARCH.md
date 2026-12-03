@@ -399,13 +399,16 @@ required evidence. Exact linkage was **0/1,371 native item → wrapper** and
 
 ### Native runtime optimization closeout
 
-**Accepted Phase 0–2 assessment; NO-GO for a runtime candidate under the
-investigated conditions.** No material cost was shown to be removable by a
-supported control that preserves the workflow and its capabilities.
-Phases 3–4 are not authorized. No inference, credential access, profile
-changes or treatment took place in this assessment. C and the Research 7
-effort decision are unchanged; the four installed Smart Read modules
-matched the maintained control, with no C.1 renderer adoption.
+**CLOSED — no new operational candidate qualifies for adoption.** The
+accepted Stages 0–2 category reassessment found a practical Runtime
+optimization plateau under the current constraints and available evidence.
+Configuration C, installed profiles and the Research 7 effort decision
+remain unchanged. The reassessment supersedes the planning methodology,
+not the historical measurements, gates or verdicts below. Neither assessment
+ran inference, accessed credentials, changed profiles or applied a treatment.
+Stages 3–6 were not authorized. In the original assessment, the four
+installed Smart Read modules matched the maintained control, with no C.1
+renderer adoption.
 
 #### Operational provenance, not performance work
 
@@ -414,6 +417,18 @@ ARM64, Codex 0.172.0 and Claude Code 2.1.332. Disk state is not effective
 runtime state. The [inventory](INVENTORY.md#agent-runtimes) records the
 profiles and saved permissions; the archived phase report retains the
 redacted matrix, content fingerprints and fixture details.
+
+At reassessment, the inspected shell resolved `/opt/homebrew/bin/codex`
+through the Homebrew **0.173.0** symlink and Claude through its native
+**2.1.332** symlink. This identifies the installed paths, not the binaries
+or settings loaded by active sessions. The savings and native deferral
+evidence below remain scoped to their historical versions. Both Codex
+homes still saved High with the automatic skill catalog off; their base
+prompt resolved to the same default-home file. The configured prompts,
+both Codex global policies and the installed Bash wrapper matched source.
+The wrapper's `??` deliberately requests `gpt-6-sol` / Medium, read-only
+and approval `never`. The full installer's Medium setting is a write
+default, not evidence of what an ordinary launcher loaded.
 
 | Observation | Separate operational disposition |
 |---|---|
@@ -506,6 +521,8 @@ that particular prefix change, not a treatment effect for this sample.
 
 #### Final workstream decisions and handoffs
 
+These are the original Phase 0–2 decisions.
+
 | Workstream | Final decision |
 |---|---|
 | R01 · Provenance | **Audit only.** Disk differences and offline CLI precedence verified; not a treatment baseline or a performance intervention. |
@@ -524,6 +541,44 @@ These transfers preserve questions, not active work or authorization:
 | **Lifecycle** | Use the linked compactions as direct-cost accounting only. The seven-session audit found no attributable checkpoint/pitstop or detached inference. A state-file screen found 57 checkpoint snapshots and 52 end logs but no Claude successful-idle-fork renewal marker in Nov 24–30 UTC; that does not identify triggers or measure inference. Future evidence would have to join parent/child usage without double counting and account for summary generation, restored context, rereads, recovery and handoff with equivalent state and final checks. |
 | **Integration** | The [integration closeout](#integration-optimization-closeout) resolved part of the exposure question. Effective connector offers and authorization, startup cost and attributable provider savings remain unproven. |
 | **Policy** | The [Policy closeout](#policy-footprint-optimization-closeout) verified base replacement, owned instruction composition and precedence in disposable default and Orca-shaped Codex launches. This does not establish effective production composition, retention or provider usage. |
+
+#### Category-specific Runtime reassessment
+
+Runtime's job is equivalent native execution and session continuity with
+minimal startup, execution and recovery overhead. The prospective
+[Runtime targets](OPTIMIZATION-TARGETS.md#runtime) call for both 20% and
+100 ms saved to equivalent readiness for a startup proposal, or an
+initial context reduction of at least 10% as a screen for cache-aware net
+benefit for a context proposal. Preserve required capabilities, permissions
+and verification, with equivalent recovery and no unexplained material
+cache or latency-tail regressions. A component gain (L1) does not imply
+integration eligibility (L2) or a workflow gain (L3). Model-facing and
+continuity changes require L3 before adoption.
+
+| Workstream / candidate | L1 · Component | L2 · Integration | L3 · Workflow | Final disposition |
+|---|---|---|---|---|
+| R01 · Configuration | Owned composition and CLI-over-file precedence verified in disposable probes; saved settings, prompt paths and wrapper wiring corroborated on disk. | No defective ordinary launch resolution demonstrated. Feedback timeout and Claude snapshot-flag handling remain Lifecycle and Installation/launcher maintenance, respectively. | Not evaluated; disk checks do not attest session-effective settings. | **Maintenance only.** Preserve installer and launcher ownership boundaries. |
+| R02 · Owned startup context | No duplicate owned body in the fixture. Codex automatic skill catalog suppression was already in place in both homes. | No justified additional equivalent reduction. | Not evaluated; further model-visible changes would require it. | **Closed; retain existing suppression.** |
+| R02/R03 · Research 8 fixed context | First-response input fell **13.47%** with agents and goals off and **33.17%** with apps and web search also off. Cache-read fell from **13,952 to zero** in both arms; uncached input increased by **11,611** and **8,188.5** tokens respectively from **3,423.5**. | Size screen passed; capability equivalence and cache-aware net benefit not established. | Required, not run; the distinct `??` pilot stopped at Stage 0. | **Preserve L1 only; no trimmed profile.** |
+| R03 · Native schema deferral | On the inspected Codex **0.172.0** Standard `gpt-6.2-sol` resolver/catalog route, ordinary search-eligible schemas already deferred; omitting `direct` removed zero additional eligible schemas. | Additional removal unsubstantiated: actual eager offers, initialization cost and discovery/permission parity unknown. Claude Tool Search was configured, not dispatch-verified. | Not evaluated; changed offers would require it. | **Retain existing controls.** Host `code_index` retirement scope unchanged. |
+| R04 · Compaction and recovery | Direct compaction usage reconciled; no avoidable share or recovery speedup demonstrated. | Equivalent recovered state and full continuation cost unverified. Ephemeral mode would remove required persistence and disrupt usage reconciliation. | Required for a continuity change; not evaluated. | **Direct compaction removal closed; recovery evidence insufficient.** |
+| R05 · Cache churn | Long-gap usage is an association, not a measured removable cost. | No matched prefixes, supported churn control or cache-aware net benefit. | Required for a model-facing or continuity change; not evaluated. | **Insufficient evidence of controllable waste.** |
+| R06 · Blocked-egress exit | Median last-response-to-exit time fell **5.095 s → 0.048 s** with `analytics.enabled=false` in the archived pinned-Codex timing arm. | Verified measurement control for that fixture only. The maintained [generic runner](hooks/benchmark.py) does not apply it; ordinary production exit savings and analytics trade-offs are unverified. | No workflow gain claimed from the fixture measurement. | **Preserve the fixture control; no global or installed-profile activation.** |
+| R06 · General startup and process work | Host probes establish baselines, not savings to equivalent readiness. No recurring redundant launch was proven. | No material, attributable removable delay in supported ordinary modes. | No workflow result. | **General startup optimization closed.** |
+| R07 · Native mode substitution | Claude Code **2.1.332** `--bare` reduced mock launch-to-first-request median **508 → 324 ms** (**184 ms; 36.2%**), crossing the revised numerical startup screen. | Fails functional equivalence: skips normal discovery, including hooks and `CLAUDE.md`. Codex remote timing excluded app-server initialization; no faster equivalent mode established. | Required for mode substitution; not evaluated. | **Closed.** The original Claude client-side saving of **205 ms** still misses the historical **500 ms** gate. |
+| R08 · Reasoning effort | CLI effort resolution and scoped latency/usage trade-offs measured; provider-effective effort unknown. | Incomplete engineering and workload coverage; no shared-default candidate. | Frozen gate not met; observer correction does not retroactively accept wiring, and the final pair was not attempted. | **Previous reasoning-effort decision remains valid.** |
+
+Exact treatments and timings are preserved at
+`364c371:research/08-read-only-overhead/`. The [Configuration C closeout](#configuration-c-opportunity-closeout)
+did not establish avoidable polling or login-shell launches, and the
+[architecture review](#e-architectural-and-observability-conclusions) did not
+establish comprehensive native mediation. These are not active work.
+Representative equivalent readiness, positive cache-aware context savings,
+session-effective provenance, redundant-launch coverage, equivalent
+recovery, and ordinary latency/cache tails remain unverified. Zero proven
+redundant launches is not proof of zero redundancy. No existing control
+counts as a new gain, and no candidate advances to implementation or live
+workflow evaluation.
 
 ### Lifecycle optimization closeout
 
@@ -1925,9 +1980,9 @@ visible overlap, not proven waste.
   new instrumentation is required. Research 8 defers the production exit
   wait (L2), `??` prevalence on the production computer (L4) and Claude's
   account-only context (CL1).
-- **Native runtime:** [Phase 0–2 closed NO-GO](#native-runtime-optimization-closeout).
-  Policy evidence gaps are not active investigations. No runtime
-  treatment or Phase 3–4 work is authorized.
+- **Native runtime:** [Stages 0–2 reassessment closed](#category-specific-runtime-reassessment).
+  Preserve scoped component findings and existing controls; no operational
+  candidate qualifies. No Runtime treatment or Stages 3–6 work is authorized.
 - **Lifecycle:** [closed, no adoption](#lifecycle-optimization-closeout).
   Idle inference remains inconclusive; Feedback, quota and status-line
   candidates were rejected in their measured scope. No activation changed.
@@ -1976,7 +2031,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 
 | Category | Established outcome | Evaluation scope and disposition |
 |---|---|---|
-| Runtime | Research 8 trimmed first-response input by 2,341–5,764 tokens but lost default-prefix cache warmth; direct compaction was 0.98% of a separate accounting sample | Measured footprint and accounting, no net equivalent runtime treatment; keep C and current effort decision. [Closeout](#native-runtime-optimization-closeout) |
+| Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
 | Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not a new improvement or proof of semantic equivalence; no treatment. [Closeout](#policy-footprint-optimization-closeout) |
