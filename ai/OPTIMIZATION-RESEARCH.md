@@ -76,6 +76,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | D: guard | C plus R04 Bash pre-hook | Offline timings and native fixture checks, not live treatment | Covered static denials | 51.42–90.59 ms p95; no trusted Codex dispatch or Claude Grep exercised | Keep optional and off | `62def2c:plan.md` |
 | E: execution boundaries | Replace C routing bullet with expanded batching, stopping and cold-cache guidance | Live, 8 sessions | −13.62% input, fewer calls/responses | +14.36% uncached; behavior input rose; no concurrent cache test | Reject | `6ddc478:ai/hooks/benchmark-e-policy.txt`; A–F archive |
 | E: definitive adoption experiment | Exact historical E bullet on maintained C; no other treatment | Phase 0 offline; 0 live sessions | Verified single-bullet composition; historical shared-edit input −18.59%, weighted input −4.91% at W=5 | Existing native runner cannot enforce the cumulative-input ceiling or fully account for failed turns; independent pairs not launched | Retain C; no adoption | [Adoption decision](CONFIGURATION-E-DECISION.md) |
+| E: resumed under soft budget | Same exact C/E policy replacement | 12 accepted pairs, 25 native attempts | Behavior input −13.97%, exact lookup −15.37%; both scoped read-only gains persist at W=5 | Shared edits +3.05% input and +8.46% at W=5; localized edits budget-stopped; read-only payback conditional | Retain C operationally | [Resumed experiment](CONFIGURATION-E-RESUMED.md) |
 | F: stopping | Add only “Stop read-only discovery once evidence resolves the answer, including material ambiguity.” (+14 static local tokens) | Live, 10 sessions | Read-only −6.62% input | One pair drove 93% of saving; all-task input rose | Inconclusive; do not adopt | `62def2c:ai/RETRIEVAL-RESEARCH.md`; A–F archive |
 | Strict M0–M2: formal contracts | Isolate immutable source; trusted operation selects fixed typed route and private receipt | Offline/native tests | Scoped read-only contracts fail closed; exact operations validated | Pinned synthetic boundary only, not semantic classification or edits | Preserve findings, not deployed | `b6c35e2`, `c9a2dd8`, `bb34e15`; `749629d:STRICT-RETRIEVAL-DESIGN.md` |
 | Strict M3/M4 | Frozen read-only catalog and external completion gate | Live calibration and interrupted matched run | Accepted range pair | More input; structural receipt failure despite correct answer | M3 failed; M4 blocked | `1d3d9f6`, `04059b4`, `4d4bf27:ai/STRICT-RETRIEVAL-M3.md` |
@@ -159,6 +160,10 @@ The later [E adoption decision](CONFIGURATION-E-DECISION.md) applies the
 cache-weighted gate to these historical pairs without pooling them with
 new data. It stopped before live execution at the budget and observation
 gate and did not overwrite the original E verdict.
+The subsequent [resumed experiment](CONFIGURATION-E-RESUMED.md) used a
+prospectively amended soft budget and completed twelve independent pairs.
+It did not replicate the shared-edit aggregate gain. The read-only
+results qualify as scoped benchmark gains, not as an operational rollout.
 
 ### Strict retrieval
 
