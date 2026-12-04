@@ -1522,6 +1522,40 @@ increases above both 5% and 50 ms, or peak RSS increases above both 5% and
 or negative net benefit. This is not an implementation backlog or permission
 to adopt C.1.
 
+#### AF-K01-R — advisory command-form repair discovery
+
+TokenEconomizer's FormRepair suggested pairing a failure with a later
+successful alternative. Agent Feedback already grouped failures by exact
+command fingerprint, but did not connect different command forms. **AF-K01
+remains BLOCKED for verified attribution:** the existing export and capture
+metadata do not establish the effective worktree and environment of both calls.
+
+**AF-K01-R is accepted as an opt-in diagnostic, not as learning.** It reports
+matched, serial Codex exec command pairs in one turn when allowlisted Python
+forms use the same literal `unittest` arguments, structured status shows
+failure then success, and the alternative reports a positive test count.
+Contradictory evidence suppresses the candidate. The report separates observed
+status and syntactic equivalence from unknown environment and causality; it
+does not confirm recurrence, promote a fact, or change instructions.
+
+Implementation `183ddddddb43a2b06c8a7fa386d841db5dadfa9c`; maintained integration
+`8976e598a94a938842b974e50bb9228563bc00e3`. Five focused tests, all 62 Agent
+Feedback tests and 21 observer regressions passed. Default reporting was
+unchanged. In 100 paired offline replays of one saved fixture, median added
+local processing was **0.239 ms**. **L1 passed** in the tested component
+scope; **L2 passed** in the tested opt-in integration scope; **L3 was not
+evaluated**. No provider-input, response-round or engineering-work savings
+were demonstrated. Integration did not deploy the package or change profiles.
+Detailed controls and measurements are preserved at
+`archive/af-k01-r:AGENT-WORK-REDUCTION-RESULTS.md`.
+
+Extend only when ordinary engineering evidence shows actionable candidates,
+repeated operational waste that existing detectors miss, and a material
+opportunity for verified reuse with a minimal mechanism and an independent
+verification contract. This closeout does not authorize new detector families,
+automatic promotion, contradiction tracking, persistent memory or startup
+injection.
+
 ### Research infrastructure closeout
 
 **Closed. Adopt the benchmark observer correction only.** C+ V1 and R7

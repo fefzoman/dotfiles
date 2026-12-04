@@ -173,7 +173,25 @@ they can include local paths and commands.
 Use `agent-feedback scan --since DATE` to compare local findings, or
 `agent-feedback scan --exec-trace PATH` for a saved native Codex exec export.
 Overlap flags require review; they cannot prove delivery, sufficiency or
-that a repeat was unnecessary. The installer registers this repository for
+that a repeat was unnecessary.
+
+When reviewing a saved Codex `exec --json` export for a failed Python test
+invocation followed by a different interpreter form, use:
+
+```bash
+agent-feedback scan --exec-trace export.jsonl --repair-candidates
+```
+
+The opt-in report pairs adjacent serial `unittest` calls with matching literal
+runner arguments, structured failure then success, and a positive reported
+test count. A candidate is a lead, not a verified repair: the export does not
+establish either call's effective worktree or environment, or what caused the
+different outcome. Before reusing it as operational knowledge, verify both
+forms independently against unchanged inputs in a known worktree and
+environment, and confirm the same tests ran. The option is in maintained source;
+this integration did not refresh installed packages.
+
+The installer registers this repository for
 metadata-only hooks in the default homes. Additional worktrees opt in with
 `agent-feedback-install-hooks`. This scopes accepted rows, not native process
 launches: registered hooks may dispatch outside the opted-in worktree, and the
