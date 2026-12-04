@@ -77,7 +77,9 @@ Git references use `git show REF:PATH`; private archive keys are in
 | E: execution boundaries | Replace C routing bullet with expanded batching, stopping and cold-cache guidance | Live, 8 sessions | −13.62% input, fewer calls/responses | +14.36% uncached; behavior input rose; no concurrent cache test | Reject | `6ddc478:ai/hooks/benchmark-e-policy.txt`; A–F archive |
 | E: definitive adoption experiment | Exact historical E bullet on maintained C; no other treatment | Phase 0 offline; 0 live sessions | Verified single-bullet composition; historical shared-edit input −18.59%, weighted input −4.91% at W=5 | Existing native runner cannot enforce the cumulative-input ceiling or fully account for failed turns; independent pairs not launched | Retain C; no adoption | [Adoption decision](CONFIGURATION-E-DECISION.md) |
 | E: resumed under soft budget | Same exact C/E policy replacement | 12 accepted pairs, 25 native attempts | Behavior input −13.97%, exact lookup −15.37%; both scoped read-only gains persist at W=5 | Shared edits +3.05% input and +8.46% at W=5; localized edits budget-stopped; read-only payback conditional | Retain C operationally | [Resumed experiment](CONFIGURATION-E-RESUMED.md) |
-| C-E3: isolated bounded discovery | Append one inventory-boundary sentence; drop C-E1/C-E2 as already covered by C | 3 valid pairs, 8 native attempts in two repositories | One exact lookup avoided inventories and returned less retrieval output | +32.74% input across valid pairs; shared edit +65.72%; localized verification blocked by a timing test | Do not adopt or confirm; retain C | [Mechanism transfer report](CONFIGURATION-C-MECHANISM-TRANSFER.md) |
+| C-E1: retrieval batching | Proposed explicit grouping of independent lookups | Policy comparison; no live test | No distinct obligation | C already requires batching independent reads and checks | Reject as redundant | [Isolated transfer closeout](#isolated-retrieval-mechanism-transfer) |
+| C-E2: evidence reuse | Proposed reuse of sufficient unchanged evidence | Policy comparison; no live test | No distinct obligation | C already requires reuse and limits repeat reads to specific uncertainty | Reject as redundant | [Isolated transfer closeout](#isolated-retrieval-mechanism-transfer) |
+| C-E3: bounded discovery | Append one inventory-boundary sentence (+26 local policy tokens) | 3 valid pairs, 1 verification-blocked comparison, 8 native attempts | R2 avoided inventories and reduced captured retrieval output and uncached input | Valid pairs: +32.74% input, +26.32% responses, +30% native calls | Independently tested; reject on workflow efficiency | [Isolated transfer closeout](#isolated-retrieval-mechanism-transfer) |
 | F: stopping | Add only “Stop read-only discovery once evidence resolves the answer, including material ambiguity.” (+14 static local tokens) | Live, 10 sessions | Read-only −6.62% input | One pair drove 93% of saving; all-task input rose | Inconclusive; do not adopt | `62def2c:ai/RETRIEVAL-RESEARCH.md`; A–F archive |
 | Strict M0–M2: formal contracts | Isolate immutable source; trusted operation selects fixed typed route and private receipt | Offline/native tests | Scoped read-only contracts fail closed; exact operations validated | Pinned synthetic boundary only, not semantic classification or edits | Preserve findings, not deployed | `b6c35e2`, `c9a2dd8`, `bb34e15`; `749629d:STRICT-RETRIEVAL-DESIGN.md` |
 | Strict M3/M4 | Frozen read-only catalog and external completion gate | Live calibration and interrupted matched run | Accepted range pair | More input; structural receipt failure despite correct answer | M3 failed; M4 blocked | `1d3d9f6`, `04059b4`, `4d4bf27:ai/STRICT-RETRIEVAL-M3.md` |
@@ -163,8 +165,86 @@ new data. It stopped before live execution at the budget and observation
 gate and did not overwrite the original E verdict.
 The subsequent [resumed experiment](CONFIGURATION-E-RESUMED.md) used a
 prospectively amended soft budget and completed twelve independent pairs.
-It did not replicate the shared-edit aggregate gain. The read-only
-results qualify as scoped benchmark gains, not as an operational rollout.
+It did not replicate the shared-edit aggregate gain. The complete E
+treatment reduced input **14.45%** across six verified Linux read-only
+pairs (**19.48%** at W=5). Preserve that as a scoped benchmark gain, not
+rollout approval or evidence for an individual clause.
+
+### Isolated retrieval mechanism transfer
+
+The resumed E traces showed avoidable inventories, but repeated retrieval
+did not make another instruction necessary. C already calls for batching
+independent reads and checks and reusing evidence until it changes or a
+specific uncertainty warrants rereading. C-E1 and C-E2 were therefore
+rejected as redundant without live tests. Only C-E3 was distinct enough to
+test: it named broad inventories explicitly when the target was known.
+The experiment appended exactly one sentence to C's retrieval-routing
+bullet, leaving explicit routes and engineering obligations intact:
+
+> When a target is known, prefer a scoped exact lookup over a broad file inventory; expand only to resolve a material unanswered question.
+
+The added sentence and leading space cost 137 bytes and **26 persistent
+local policy tokens** (1,000 → 1,026 with `o200k_base`), not a provider
+token estimate. Offline native prompt composition differed only by that
+sentence after normalizing native IDs, timestamps and sandbox alias
+suffixes (L1). The two arms used the same qualified isolated Linux ARM64
+Codex 0.172.0, `gpt-6.2-sol` Medium, default requested tier and fresh
+local caches. Native preflight verified the required tools, workspace
+writes, credential/staging denial and baseline checks (L2 setup); this
+did not establish host or Claude parity.
+
+| Block | C → C-E3 cumulative input | Independent verification |
+|---|---:|---|
+| R1 · Arduino upload behavior | 73,723 → 76,292 (+3.48%) | Both traced port and sketch validation, configuration, compile and upload correctly; both trees stayed unchanged. |
+| R2 · Dotfiles exact hook binding | 90,832 → 98,242 (+8.16%) | Both identified the event, command, installer copy and registration; both trees stayed unchanged. |
+| W1 · Arduino shared config edit | 133,112 → 220,587 (+65.72%) | Both patches passed independent mock checks for preserving the existing config on producer failure, skipping downstream work and retaining the valid paths. Both ran shell syntax and mock regressions after the last edit. Make dispatch was verified from source; Make and hardware were not exercised. |
+| W2 · Dotfiles localized warning edit | 203,869 → 347,032 (cost only) | Both reproduced the defect, traced the hook and installation path, made the same production edit and passed the independent CLI oracle and focused regression. C passed all 29 post-edit Codex tests; C-E3 did not. |
+
+In R2, C-E3 skipped the broad file inventories and reduced captured
+retrieval output from **14,080 to 7,618 bytes** and uncached input from
+**26,192 to 7,490 tokens**. A seventh completed response (versus six)
+coincided with higher cumulative input. That is a local behavior finding,
+not a workflow saving or a causal account of the extra response.
+
+W2 was **verification-blocked**, not a demonstrated regression in the
+warning fix. C-E3's full suite failed on the unchanged 65k idle-checkpoint
+timing test (1,626.694 simulated seconds vs 1,620). The timing test also
+failed with the original reader. A no-inference control on the clean
+baseline reproduced the checkpoint assertion with a delayed Git child:
+the test's mocked sleep intercepted subprocess polling. This explains
+the environment sensitivity without substituting for required native
+verification. W2 is excluded from the efficiency comparisons, but both
+arms count toward expenditure.
+
+**L3: reject C-E3.** In the three valid pairs, input rose **32.74%**
+(297,667 → 395,121), completed responses rose **26.32%** (19 → 24), and
+native calls rose **30%** (40 → 52). No valid pair improved on primary
+input. Two read-only regressions already made the three-improvement gate
+unattainable; the remaining blocks assessed implementation behavior, not
+a route to adoption. Neither confirmation nor replacement was run.
+
+| Scope | Change in cached + W × uncached at W = 1 / 2 / 5 / 10 / 20 | Break-even W |
+|---|---|---:|
+| All valid pairs | +32.74% / +21.96% / +4.14% / −8.48% / −17.88% | 6.19 |
+| Read-only pairs | +6.06% / −6.12% / −24.58% / −36.51% / −44.86% | 1.44 |
+| R1 | +3.48% / −1.44% / −9.77% / −15.83% / −20.44% | 1.67 |
+| R2 | +8.16% / −9.65% / −34.46% / −49.27% / −59.12% | 1.40 |
+| Shared edit (W1) | +65.72% / +59.50% / +47.92% / +38.51% / +30.74% | None; both components increased |
+
+W=1 was primary. Read-only savings under higher uncached weights did not
+clear the primary or mixed-workload gates. W=5 was a planning sensitivity;
+W=10/20 were stress cases, not provider quota rules. Provider caching was
+not controlled. The eight native attempts spent **1,243,689 recorded
+benchmark input tokens** (1,097,728 cached and 145,961 uncached); all 67
+completed responses reconciled with native usage. The first pair's
+individual response IDs were not exported; controller investigation usage
+was not reconciled.
+
+C-E3 neither retested nor invalidated the complete E treatment or its
+[historical read-only gain](#original-abc-e-and-f). Further E decomposition
+and additive retrieval-policy optimization are closed unless materially
+new evidence or a new controllable mechanism justifies reopening under
+the opportunity gate. Keep C unchanged.
 
 ### Strict retrieval
 
@@ -2076,7 +2156,7 @@ visible overlap, not proven waste.
   [composition reassessment closed](#claude-wrapper-composition-reassessment).
   Wrapper defect confirmed; correction blocked by parser complexity.
   No candidate; Configuration C and installed profiles unchanged.
-- **Isolated retrieval policy transfer:** [closed, no adoption](CONFIGURATION-C-MECHANISM-TRANSFER.md).
+- **Isolated retrieval policy transfer:** [closed, no adoption](#isolated-retrieval-mechanism-transfer).
   Keep C's existing batching, evidence reuse and routing guidance.
 - **Skills:** [NO-GO at M4; functional reassessment closed](#skill-optimization-closeout).
   No demonstrated defect or implementation candidate. Retain existing skill
@@ -2146,6 +2226,7 @@ Keep their private contents out of agent context and project docs.
 | Archive | Contents and integrity reference |
 |---|---|
 | A–F: `2026-11-29/` | Sanitized reports and available trace/calibration evidence, scorer outputs, exact F diff, command records; `SHA256SUMS`. Historical harness notes: `6c0b004:ai/TOOLCHAIN.md`. |
+| Isolated C-E3: `configuration-c-mechanism-transfer-2026-12-04/` | `SHA256SUMS` (SHA-256 `dc161a5a59d3e96150b7aeb2ebaa638833c079d7953f08c6e93249ff95a04de4`) pins `FREEZE.txt`, `schedule.json` (seed `20261204`), policies, prompts, native records, oracles and accounting. Baselines: dotfiles `dfa4fe2662f779f61152e9956fe96078207ff77d` and Arduino `b3736f737b70f90d0fb9806f34244eb12f947062`; Linux image `sha256:f336d01d84fa2da8496ea69f80b2881e7f52e799666f8af886b020bd947890d3`. Policy SHA-256: C `64deafa8753be3b8b3200b69fd2665386de68e79a3ef18b213ea2042157ae750`, C-E3 `2e6f79a14f707aa5f9d0fa24bdc73e074ac46fa2b963baefdca5129bb8c0360a`. Full sanitized report, including the frozen roster, launch order and per-arm measurements: `eac8fa8e99a19c54af2302e2b0b4ac1779ae6b70:ai/CONFIGURATION-C-MECHANISM-TRANSFER.md`. |
 | Launch: `2026-11-30/` | Eight pilot records, frozen setup and credential-free preflight; `SHA256SUMS`. The isolated benchmark profile denied tool reads of credential paths in synthetic checks with no host home/socket mounted. The scoped container seccomp reference is `b6c35e2:ai/STRICT-RETRIEVAL-M0.md`; not a host default. |
 | C+: `configuration-c-plus/` | V1 frozen records in `original-pilot/` (`SHA256SUMS`); V2 inputs and results in `corrected-pilot/` (`SHA256SUMS`, `V2-RESULTS-SHA256SUMS`), including reviews, usage and test evidence. Git tag `archive/retrieval/configuration-c-plus` pins the design, evidence matrix, frozen protocols and V2 report. |
 | Runtime: `2026-11-30-runtime-closeout/` | Archived plans, handover and `SEALED-COHORT-LOCATOR.md`, pinned by `SHA256SUMS`. The locator points to the separate sealed manifest (schema 1, SHA-256 `0e9d2d2961d6654d87aa5b5f853e19fd35568669efc61972fb15bb1c7831cc17`), ID dictionary and private delivery labels. |

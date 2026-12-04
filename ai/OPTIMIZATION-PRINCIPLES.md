@@ -17,6 +17,8 @@ workloads; they are reasons to measure, not predictions for new workloads.
    behavioral optimizations.** A tool can reliably trim its own formatting;
    a prompt can only ask the agent to do less. Prefer a bounded change with
    a testable output contract when both approaches address the same waste.
+   Observed noncompliance identifies a behavior to investigate, not evidence
+   that adding instructions will improve it.
 2. **Account for the complete lifecycle.** A cheaper stage can shift work
    downstream. For checkpoints, count generation, cache effects, recovery,
    rereads and subsequent inference through continuation. Verify the
@@ -31,8 +33,9 @@ workloads; they are reasons to measure, not predictions for new workloads.
    consumption.** Less reasoning output can coexist with higher cumulative
    input. Measure input, reasoning output and response count separately; do
    not infer effective context retention from usage counters.
-5. **Do not generalize task-specific improvements without replication.** One
-   favorable lookup or one small matched sample is not a class effect.
+5. **Preserve positive findings within their tested scope.** One favorable
+   lookup or one small matched sample is not a class effect, and a result
+   for a bundle does not establish an effect for any individual clause.
    Replicate within the proposed scope and test other task classes before
    changing a shared default.
 6. **Keep instrumentation failures separate from engineering failures.**
@@ -82,9 +85,10 @@ workloads; they are reasons to measure, not predictions for new workloads.
     reconciles records; a retrieval tool supplies evidence. Choose the category's
     primary metric and functional contract before designing a treatment.
 17. **Separate component success, integration eligibility and end-to-end
-    improvement.** A measured local gain is not adoption approval. Check
-    downstream compatibility and net cost, then assess the agent workflow
-    when the change can affect model-visible behavior.
+    improvement.** Changing a local retrieval behavior as intended, such
+    as avoiding an inventory, does not establish a whole-task saving.
+    Check downstream compatibility and net cost, then assess the agent
+    workflow when the change can affect model-visible behavior.
 18. **Evaluate reliability, correctness, resource efficiency and operational
     simplicity as distinct outcomes.** Fixing a false verification rejection
     can be valuable even when local execution becomes slightly slower. Report
@@ -124,7 +128,7 @@ or removing the functionality.
 | Gate | Required evidence |
 |---|---|
 | Category and evaluation scope | Declare the primary responsibility, metric, contract, baseline, acceptance threshold and evaluation level from [category targets](OPTIMIZATION-TARGETS.md) |
-| Novelty | Check prior verdicts; name the new evidence, supported control or changed constraint that warrants revisiting a closed question |
+| Novelty | Name the new evidence, supported control or changed constraint that warrants revisiting a prior verdict. Before testing a policy addition, show which material obligation it adds beyond the existing instructions. |
 | Demonstrated inefficiency | Concrete evidence of unnecessary or disproportionate resource consumption |
 | Material opportunity | A meaningful gain against the declared category target, with measured prevalence and credible net value over the complete affected lifecycle |
 | Controllable mechanism | A supported mechanism capable of addressing the identified inefficiency |
@@ -144,8 +148,11 @@ Use the category targets to select the primary outcome, its denominator and
 both absolute and relative materiality where relevant. Specify implementation
 versus activation, downstream consumers, secondary limits, and why a live
 workflow evaluation is or is not necessary. Freeze thresholds and stop rules
-before treatment. The original workflow targets remain strategic objectives,
-not mandatory primary metrics for every independent component.
+before treatment. Stop once the adoption gates are mathematically
+unattainable unless the remaining measurements answer a separate question
+whose value independently justifies their cost. The original workflow
+targets remain strategic objectives, not mandatory primary metrics for
+every independent component.
 
 Stop at preliminary assessment if the inefficiency is not both material and
 controllable. An unexamined area or an unmet category target is not a reason
