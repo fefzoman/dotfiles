@@ -54,8 +54,10 @@ telemetry/post-tool off and intentionally unregistered in the inspected homes.
 These are on-disk and CLI checks, not proof of settings loaded by an already
 running session or of every project or launcher override.
 
-Both inspected Codex homes specify **High**; the inspected Claude profile
-specifies **Medium**. Research 7 retains the installed C/High Codex baseline.
+At that closeout, both Codex homes specified **High** and the inspected Claude
+profile specified **Medium**. Research 7 retains its C/High Codex baseline.
+The [later recovery check](#remaining-optimization-recovery) found Medium
+saved in both Codex homes.
 The full [installer](install.sh) still sets Medium in default profiles via
 [the config helper](agent_config.py); retrieval-only refresh preserves
 effort, and `??` has its own Medium override. No default was changed.
@@ -1852,8 +1854,10 @@ finding, not an optimization or evidence of cache reuse.
 #### Category-specific recovery and integration
 
 Two standalone candidates were recovered from maintained C at `eefb64e`.
-Only P1 is maintained in the repository; neither is installed. The historical
-experiment verdicts above still apply to their original treatments.
+At the time of this integration, only P1 was maintained in the repository
+and neither was installed. The historical experiment verdicts above still
+apply to their original treatments. See the
+[later operational check](#remaining-optimization-recovery).
 
 - **P1 — read-only startup (`8a2773300cac496459c34755730ab363c6861e19`).**
   L1 passes for correctness, not speed. In a credential-free macOS Seatbelt
@@ -1866,11 +1870,11 @@ experiment verdicts above still apply to their original treatments.
   locking and error paths were checked without changing the cache contract.
   The reviewed maintenance commit was fast-forwarded unchanged to `main`.
   The maintained tree passed the same Seatbelt control and 46 Smart Read
-  tests (three optional SQL skips). The installed CLI still matches the
-  pre-P1 source. The original native `??` probe applies only to its historical
-  setting. [DEP-09](#dep-09-packaged-startup-verification) records later offline
-  artifact verification under the native read-only profile, not deployment
-  or a new `??` inference session.
+  tests (three optional SQL skips). At that point the installed CLI still
+  matched pre-P1 source. The original native `??` probe applies only to its
+  historical setting. [DEP-09](#dep-09-packaged-startup-verification) records
+  later offline artifact verification under the native read-only profile,
+  not deployment or a new `??` inference session.
 - **P2 — C.1 with Feedback compatibility (`6a7ae9c25a460408e3d68500a31d754971891a73`).**
   L1 retains the unchanged renderer's five-fixture result: 4,773 → 4,260
   local tokens (−10.75%), 21,489 → 20,505 bytes (−4.58%), 239/239 exact rows, and
@@ -1902,9 +1906,9 @@ passed all 59 tests on P2. Both candidates passed the applicable offline
 integration/guard suites, including strict smoke with disposable fixtures;
 two initially skipped LSP subcases passed with the installed servers on PATH.
 Native Linux, real preview assets, actual native client delivery and private
-output consumers were not exercised. P3 (`606abc8`) remains closed and
-isolated; it was not recovered or remeasured. Configuration C's retrieval
-behavior and installed profiles are unchanged.
+output consumers were not exercised. That run did not recover or remeasure
+P3 (`606abc8`). Configuration C's retrieval behavior and installed profiles
+were unchanged.
 
 **P2 opportunity gate: do not spend on L3 now.** The bounded Nov 7–30 UTC
 usage log recorded 98 Codex-labelled searches (95 with hits), 53 Codex-labelled
@@ -2058,9 +2062,9 @@ a source override on macOS 26.7.3 arm64:
 | Cache and mode controls | Writable lexical index/status succeeded; denied index/status and a busy lock failed with exit 1 and expected diagnostics. A denied lexical cache returned exact evidence. Hybrid without vectors fell back to lexical; semantic-only did not. |
 | Shell scope and preview | Tracked shell source matched its exact two lines. Balanced and Quality without assets returned lexical results with the missing-Blink diagnostic. Denied preview cache exited 1; incompatible flags exited 2. |
 
-The [active installation](INVENTORY.md#retrieval-tools) was not refreshed.
-The console script, four modules and sourced shell definition were unchanged
-by hash; the installed main module still matches pre-P1 source. No resource
+That experiment did not refresh the active installation. The console script,
+four modules and sourced shell definition were unchanged by hash; the
+installed main module still matched pre-P1 source. No resource
 measurement was warranted by these checks. Linux, real dense/preview encoders,
 optional SQL grammar and fresh full-install coverage were not exercised.
 Missing-asset controls do not establish real-asset compatibility.
@@ -2174,8 +2178,8 @@ visible overlap, not proven waste.
   Retain the identifier preparation patch in isolation. Keep Configuration C,
   the existing renderer and the separate read-only correctness record.
 - **Dependencies:** [NO-GO for efficiency; research closed](#dependency-optimization-closeout).
-  Keep the full-install contract and DEP-01–08 verdicts. DEP-09 is maintained
-  in source and verified in a disposable macOS package; it is not deployed.
+  Keep the full-install contract and DEP-01–08 verdicts. The later installed
+  check verified the DEP-09 startup correction already present on macOS.
 - **Outstanding:** the original 20% input target, guaranteed retrieval
   compliance and deterministic semantic/operation selection across ordinary
   work, and enforcement of required edits and verification. The 15% call
@@ -2188,6 +2192,74 @@ older production enrollment procedure and package-specific thresholds are
 recoverable from `73597ac5d3ed21c46f1b75c297708168bcdc9f10:ai/RETRIEVAL-RESEARCH.md`.
 They are not instructions to collect new data.
 
+### Remaining optimization recovery
+
+On December 4, 2026, recovery checked maintained C at `9a0a0f5` against the
+installed tools on macOS 26.7.3 arm64, Python 3.13.18 and Codex 0.173.0.
+No installer, active profile change or inference ran. Configuration C and
+the closed E and C-E1/E2/E3 decisions, including scoped full-E read-only
+evidence, are unchanged.
+
+**P1 / DEP-09 — already satisfied.** All four installed Smart Read
+`0.2.0.dev0` modules match maintained source containing `8a27733`. The actual
+console entry point passed L1/L2: help, scoped lexical search with exact
+definition and caller rows, outline and gain under native `:read-only`.
+Denied writes left no cache or usage artifacts; index and status failed as
+expected. Writable cache and primary logging, fallback, failed-merge log
+retention, successful merge, locking and missing-asset modes also passed.
+No refresh or rollback is needed. Active `??` delivery (L3), Linux, optional
+SQL grammar and real encoder assets were not verified.
+
+**LC02 — declarations and installer already converged; collection unverified.**
+Both the default and selected Orca Codex homes declare the owned metadata
+handler at 3 s. In each disposable copy, native discovery returned 24 entries
+with no warnings or errors, the effective deadline was 3 s, and the native
+hash matched the corresponding configured trust hash. Recreating 10 s added
+one clamp warning without changing any discovery entry; rollback restored the
+bytes and mode. The installed installer matches maintained `99c517c` behavior
+and preserves 3 s in both disposable merges. No active repair is needed.
+The [V2 collection result](#lifecycle-v2--activation-and-registration-closeout)
+still applies to its 0.172.0 fixture. On 0.173.0, trusted no-model unsubscribe
+dispatched neither the 10 s nor the 3 s fixture hook, though the installed
+collector accepted a direct fixture event. L1 and L2 discovery passed;
+current native collection remains unverified, not shown broken in ordinary
+sessions. Check one scoped ordinary SessionEnd row or use a supported native
+fixture. There is no L3 performance claim or inference benchmark.
+
+**P2/D06 — retain `6a7ae9c` in isolation.** The renderer and compatible parser
+met the 10% local-token goal on the archived eligible fixtures (−10.75%, 239/239
+rows) and on five current controlled outputs (2,051 → 1,758 tokens, 8,280 →
+7,717 bytes, 143/143 exact rows). L2 offline checks preserved padded, compact
+and mixed parsing, caller evidence and output-dependent consumers within the
+tested scope. Added parser median was 1.8 µs on normal capture and 51 µs near
+the capture limit. The bounded December 3–4 archive screen did not add a
+qualifying model-delivery example or establish recurring eligible volume.
+These local savings do not establish provider savings or forward break-even.
+L3 was not run: reopen only with representative delivery evidence and credible
+forward value, then seek authorization for four matched pairs, at most 12
+attempts including replacements, and a soft 2.5M recorded-input budget.
+Native Claude compatibility is additionally required for a cross-client default.
+
+**P3 — retain `606abc85` in isolation.** Exact helper strings, source rows,
+CLI results, DB rows and schema, and baseline-cache reuse matched. Median
+component CPU fell 30.5% on the historical dotfiles corpus and 24.9% on an
+independent Arduino corpus. Across 120 matched CLI pairs, median paired cold
+CPU savings were 8.42 ms and 0.51 ms respectively; warm CPU did not improve
+consistently. Pooled cold/warm p95 wall times met the prospective bounds, but
+one dotfiles cold block worsened and the earlier tail result stands. At equal
+time weighting, an hour of remaining work would take about 428,000 or 7.1
+million comparable cold calls to recover. Actual cold frequency is unknown.
+L1 improvement and scoped L2 parity do not establish material forward benefit;
+L3 is inapplicable to the mechanically equivalent behavior tested.
+
+Verification included strict smoke (50/50), Smart Read baseline/P2/P3
+(55/56/55 passed, three optional SQL skips per tree), the integration and guard
+suite (111 passed per candidate), Feedback (59) and Token Profiler (28).
+Initial attribution and disposable Git metadata failures passed on corrected
+reruns; the native collection gap did not. There were zero new native inference
+attempts. Historical spend is separate; controller provider usage was not
+measured.
+
 ### Category-level findings and adoption status
 
 This index classifies existing evidence by component responsibility. It does not
@@ -2199,15 +2271,15 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Category | Established outcome | Evaluation scope and disposition |
 |---|---|---|
 | Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
-| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time | C adopted. Renderer L1 gain, L2 consumer incompatibility (61 → 0 parsed rows); identifier L1 gain, cold CLI CPU benefit only, tail regression and unknown prevalence prevent adoption. [Closeout](#retrieval-mechanical-efficiency-closeout) |
+| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility but lacks opportunity and L3 evidence. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery) |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not proof of semantic equivalence; footprint NO-GO unchanged. [Claude wrapper defect](#claude-wrapper-composition-reassessment) confirmed; correction blocked at the complexity gate. |
-| Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 L1 and disposable L2 verified, L3 inapplicable; active repair not authorized. LC03 no-go; idle costs and inference unresolved. [V2 closeout](#lifecycle-v2--activation-and-registration-closeout) |
+| Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 declarations and installer now converge, but current native collection remains unverified. LC03 no-go; idle costs and inference unresolved. [Recovery](#remaining-optimization-recovery) |
 | Integration | Scoped native deferral already satisfied; deferred namespace maps and 639-token Ponytail block measured | No new L1 gain to recover, L2 candidate or L3 result. Research closed; retain Configuration C and existing settings. [Reassessment](#prospective-category-reassessment) |
 | Diagnostics | 551/551 usage records reconciled in sealed secondary cohort; isolated P2 recovered 61/61 compact rows while retaining padded coverage | Accounting verified in scope, not a speedup; no exact cross-layer causal joins. D01–D05 verdicts unchanged. D06 L1 verified, L2 offline compatibility only, L3 not evaluated; adoption deferred without active demand. [Closeout](#diagnostics-optimization-closeout) |
 | Research | Native verification evidence retained; bounded mount-query oracle false rejection fixed and tested | L1 reliability verified; L2 accepted for the tested benchmark scope. L3 not applicable: both corrections observe native results without changing model inputs, tool behavior or agent execution paths. No historical rescore; provider-input savings, avoided retries and reductions in cost per valid evaluation remain unmeasured. [Closeout](#research-infrastructure-closeout) |
 | Installation | Ownership-aware strict smoke 48/50 → 50/50 with local-reference fixture; eight checks 278 → 842 ms median. Docs-only: 72 touches on unchanged refresh and 72 for two required repairs. | [Verification correction retained](#installation-verification-closeout). [Idempotency closed](#installation-idempotency-follow-up): insufficient evidence of material net benefit; no candidate or installer change. |
-| Dependency | Existing lexical isolation and runtime/dev separation verified in scope; no material equivalent efficiency candidate | [DEP-01–08 closeout: NO-GO](#dependency-optimization-closeout). [DEP-09](#dep-09-packaged-startup-verification) passes L1 and bounded offline macOS L2, with L3 applicable but unverified beyond the historical diagnostic. Source integrated; not installed. |
+| Dependency | Existing lexical isolation and runtime/dev separation verified in scope; no material equivalent efficiency candidate | [DEP-01–08 closeout: NO-GO](#dependency-optimization-closeout). The [DEP-09 recovery check](#remaining-optimization-recovery) verified the installed correction at L1/L2 on macOS; active `??` evidence delivery remains unverified. |
 
 These results demonstrate why the primary metric must match the component's
 responsibility. Research and installation verification corrections are legitimate

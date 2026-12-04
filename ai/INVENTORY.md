@@ -80,8 +80,10 @@ EXTERNAL as an ownership qualifier.
 The table records the inventory baseline. In the later
 [Runtime reassessment](OPTIMIZATION-RESEARCH.md#native-runtime-optimization-closeout),
 `/opt/homebrew/bin/codex` resolved through the Homebrew **0.173.0** symlink.
-That is executable-path evidence, not an active-session check or a change
-to the historical 0.172.0 benchmark pin.
+The [recovery check](OPTIMIZATION-RESEARCH.md#remaining-optimization-recovery)
+ran that binary in disposable controls and found saved Medium effort in
+both Codex homes. Neither check establishes active-session settings or changes
+the historical 0.172.0 benchmark pin.
 
 | | Codex CLI 0.172.0 | Claude Code 2.1.332 |
 |---|---|---|
@@ -108,9 +110,9 @@ This inventory does not assert parity for desktop, IDE or hosted variants.
 | Local LSP | Neovim 0.12.6 observed (helper requires 0.11+), clean headless process plus one server per request. File + 1-based line/byte column → up to 20 definition/reference locations. Bash 5.8.1 and SQLLens 0.5.0 via npm; BasedPyright 1.40.2 and clangd 23.1.6 via base tooling. SQLLens is query-local; dynamic Bash sources and cross-TU C++ references can be missed. Empty/timeout is not negative proof. See [LSP contract](skills/navigation-retrieval/references/language-servers.md). |
 
 **Smart Read 0.2.0.dev0.** Installed by `uv tool` in `~/.local/bin`; the
-installed main module still matches pre-P1 source; the other three modules
-match maintained source. The [read-only startup fix](OPTIMIZATION-RESEARCH.md#dep-09-packaged-startup-verification)
-passed disposable macOS package checks and is not installed here. Both clients
+four installed modules match maintained source, including the
+[read-only startup fix](OPTIMIZATION-RESEARCH.md#remaining-optimization-recovery).
+The installed CLI passed native read-only checks on macOS arm64. Both clients
 use the same CLI, not an MCP. `search`, `status` and `index` use the target
 Git repository; `outline FILE` works outside it, with ast-grep or built-in
 boundaries.
@@ -195,11 +197,12 @@ this inventory.
 | **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
 | **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
 | **Retrieval guard:** optional PreToolUse (Bash denial; broader telemetry if selected) and optional PostToolUse. Doctor: off, telemetry off, post-tool off, deliberately unregistered. | R04 only: denies recognized static indexing calls when enforced on supported versions/platforms. No rewrites, grants or verification. Unsupported schemas, alternate tools, dynamic/wrapped commands, native disable/trust settings and timeouts limit coverage. Versions pinned to Codex 0.172.0 and Claude 2.1.332. |
-| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (Claude also has PostToolUseFailure). User-level registrations were observed in both default homes and Orca; all point to the original dotfiles worktree. | When dispatched, starts the CLI before checking Git worktree scope, then stores accepted metadata in private SQLite. The inspected entries declare 10 s; Codex 0.172.0 caps SessionEnd at 3 s. A deadline is not measured overhead. Feedback does not allow/deny, change tool results or execute recorded commands. |
+| **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (Claude also has PostToolUseFailure). User-level registrations were observed in both default homes and Orca; all point to the original dotfiles worktree. | When dispatched, starts the CLI before checking Git worktree scope, then stores accepted metadata in private SQLite. The default and selected Orca Codex homes declare and discover Feedback SessionEnd at 3 s. A deadline is not measured overhead. Feedback does not allow/deny, change tool results or execute recorded commands. |
 
-Registered is not confirmed running. V2 verified Codex Feedback SessionEnd
-discovery and collection only in disposable configs; active trust and dispatch,
-Claude managed overlays/dispatch and third-party hook behavior were not tested.
+Registered is not confirmed running. Configured trust hashes matched native
+discovery in both Codex homes. V2 verified disposable collection on 0.172.0;
+the 0.173.0 no-model fixture did not dispatch. Active dispatch, Claude managed
+overlays/dispatch and third-party hook behavior were not tested.
 Ponytail plugin hooks may add persistent guidance; they are not guard rules.
 
 ## MCP services and external integrations
@@ -307,8 +310,9 @@ Read upgrade or effort reset.
 Guard rollback is `off` plus reinstall or owned-registration removal.
 Agent Feedback installs user-level handlers with per-worktree collection scope
 and private config backups. Remove only matching handlers to stop those launches
-without overwriting later settings. The maintained installer declares 3 s for
-Codex Feedback SessionEnd; the inspected installed installer still writes 10 s.
+without overwriting later settings. The installed installer matches the
+maintained source and preserves 3 s for Codex Feedback SessionEnd on a
+disposable merge.
 Orca is not synchronized by full setup. See the
 [maintenance procedure](TOOLCHAIN.md#codex-feedback-sessionend-maintenance). The
 [install smoke](smoke-test.sh) checks CLI startup, policy/settings and

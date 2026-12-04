@@ -108,7 +108,8 @@ Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its
 [installation guide](smart-read/README.md#installation). The
 [read-only startup correction](OPTIMIZATION-RESEARCH.md#dep-09-packaged-startup-verification)
-is verified in a disposable macOS package, not in the active installation.
+is already installed and verified with the packaged CLI in the native macOS
+read-only sandbox. Active `??` evidence delivery has not been rechecked.
 The full installer sets Medium effort in the default profiles; that is not a
 report of the current installed setting. The [installed-state inventory](INVENTORY.md#agent-runtimes)
 records the distinction. `??` sets its own Medium override and read-only
@@ -185,14 +186,17 @@ explicitly accepts reduced coverage.
 
 ### Codex Feedback SessionEnd maintenance
 
-The maintained installer declares 3 s for the owned Feedback SessionEnd
-handler. The inspected installed installer can reintroduce 10 s; Codex 0.172.0
-already caps it at 3 s. Correcting the declaration removes the clamp warning,
-not measured latency. The
-[V2 closeout](OPTIMIZATION-RESEARCH.md#lifecycle-v2--activation-and-registration-closeout)
-records the disposable verification.
+The default Codex home and the inspected Orca home already declare 3 s for
+the owned Feedback SessionEnd handler. Codex 0.173.0 discovers both at 3 s
+without a clamp warning, and the installed installer preserves 3 s. No
+configuration or package repair is needed. Discovery and matching configured
+trust hashes do not prove collection: the old no-model unsubscribe fixture
+did not dispatch on 0.173.0. To confirm collection, check for a scoped
+SessionEnd row from an ordinary session or use a supported native fixture.
+See the [recovery results](OPTIMIZATION-RESEARCH.md#remaining-optimization-recovery).
 
-With owner approval, close the affected Codex clients and config editors.
+If 10 s drift returns, obtain owner approval and close the affected clients
+and config editors. The correction removes a warning, not measured latency.
 In the selected home's `hooks.json`, identify exactly one `SessionEnd` handler
 whose `agent-feedback:` marker matches the original checkout and whose command
 is the Codex metadata collector for that scope. Stop if it is ambiguous or no
@@ -205,9 +209,10 @@ trust review, never a bypass. Roll back by reversing only the field against the
 current file after revalidating ownership. Keep the private backup; do not
 restore it over intervening edits.
 
-Do not rerun full setup for this correction or use the stale installed hook
-installer. A package refresh to prevent recurrence is a separate decision.
-Orca requires separate authorization; leave Claude and idle registrations alone.
+Do not rerun full setup for this correction. If the installed installer
+reintroduces 10 s on a disposable merge, its refresh is a separate decision.
+Orca changes require separate authorization; leave Claude and idle
+registrations alone.
 
 ## Retrieval benchmarks
 
