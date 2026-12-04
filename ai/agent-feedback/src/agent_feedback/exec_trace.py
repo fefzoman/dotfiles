@@ -155,10 +155,15 @@ class Evidence:
         return signals
 
 
+def trace_paths(paths):
+    for source in paths:
+        yield from sorted(source.glob("*.jsonl")) if source.is_dir() else [source]
+
+
 def events(paths, labels, stats):
     sessions = set()
     for source in paths:
-        for path in sorted(source.glob("*.jsonl")) if source.is_dir() else [source]:
+        for path in trace_paths([source]):
             session = None
             for record in records(path, ('"thread.started"', '"turn.started"', '"turn.completed"', '"item.')):
                 kind = record.get("type")

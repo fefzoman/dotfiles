@@ -37,6 +37,8 @@ def parser():
             command.set_defaults(hooks=False, repo=None, repository=None)
             command.add_argument("--exec-trace", action="append", type=Path, metavar="PATH",
                                  help="scan a saved Codex exec --json file or directory instead of local profiles")
+            command.add_argument("--repair-candidates", action="store_true",
+                                 help="show unverified interpreter-form candidates from --exec-trace")
             source = command
         else:
             command.add_argument("--repo", type=Path, help="limit to this Git repository; required for transcript patches")
@@ -103,6 +105,9 @@ def workflow(args):
         findings = diagnosis.analyze(events, account=repo is None)
 
     if args.command == "scan":
+        if args.repair_candidates:
+            from . import repair
+            stats["repair_candidates"] = repair.candidates(exports)
         if not exports:
             stats.update(seconds=round(stats["seconds"], 1), since=args.since.isoformat() if args.since else None)
         if args.format == "json":
@@ -116,6 +121,8 @@ def workflow(args):
                   f"{stats['tool_calls']} tool calls, {usage}, {duration}. Findings can overlap.\n\nRepositories:\n"
                   + "".join(f"- {key[:12]}: {value}\n" for key, value in sorted(labels.items(), key=lambda item: item[1])),
                   end="")
+            if args.repair_candidates:
+                print(repair.markdown(stats["repair_candidates"]))
     elif args.command == "analyze":
         print(json.dumps(findings, indent=2) if args.format == "json" else diagnosis.markdown(findings))
     else:
@@ -139,6 +146,8 @@ def main(argv=None):
     args = command_line.parse_args(argv)
     if getattr(args, "exec_trace", None) and (args.since or args.details):
         command_line.error("--exec-trace does not support --since or --details")
+    if args.command == "scan" and args.repair_candidates and not args.exec_trace:
+        command_line.error("--repair-candidates requires --exec-trace")
     if args.command in ("scan", "analyze", "propose"):
         if args.repository and not args.hooks:
             command_line.error("--repository requires --hooks")

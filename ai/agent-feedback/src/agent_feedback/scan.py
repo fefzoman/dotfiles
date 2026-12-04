@@ -41,16 +41,21 @@ def transcripts(home):
 
 
 def records(path, markers=MARKERS):
+    """With no marker filter, retain malformed lines as empty evidence barriers."""
+    if markers is None:
+        from .install_hooks import decode_config
     with open(path, encoding="utf-8", errors="replace") as stream:
         for line in stream:
-            if not any(marker in line for marker in markers):
+            if markers is not None and not any(marker in line for marker in markers):
                 continue
             try:
-                record = json.loads(line)
+                record = decode_config(line) if markers is None else json.loads(line)
             except (ValueError, RecursionError):
-                continue
+                record = None
             if isinstance(record, dict):
                 yield record
+            elif markers is None:
+                yield {}
 
 
 def stamp(value):

@@ -64,6 +64,20 @@ timestamps and per-model-call attribution are unavailable from these exports.
 Use `token-profiler` with a native rollout when exact per-call usage records
 are needed. Export scans do not support `--since` or `--details`.
 
+Add `--repair-candidates` to look for an adjacent failed and successful
+`python -m unittest` invocation with the same literal runner arguments and
+different allowlisted Python forms. This opt-in pass only uses serial,
+completed Codex exec turns with matched command starts and structured exit
+statuses. The zero-exit alternative also needs a positive unittest summary.
+Reports contain fixed form labels and trace references, not arguments or
+output. The match is syntactic: the worktree, environment and cause of the
+change remain unknown. Verify both forms independently before reuse. These
+observations don't qualify for instruction drafts or recurrence claims.
+
+```bash
+agent-feedback scan --exec-trace /path/to/export.jsonl --repair-candidates
+```
+
 When a rule fires in multiple repositories or workspaces, the report adds an
 `account-wide` issue. Proposing it prints a recommendation, not a patch. For a
 repository issue, pass `--repo /path/to/repo` to `propose`. A patch needs at
