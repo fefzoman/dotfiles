@@ -55,13 +55,17 @@ workloads; they are reasons to measure, not predictions for new workloads.
    net comparison.
 10. **Evaluate necessity and activation frequency before invocation cost.**
     Eliminating unnecessary calls can save more than speeding up each call.
-    First ask whether the optional feature needs to run at all, or in every
-    situation where it runs now. Explicitly assess what narrowing or removing
-    it would sacrifice, including freshness, coverage and recovery.
+    A per-call gain matters operationally only where the changed path runs.
+    Ask whether the feature needs to run, and how often eligible workloads
+    actually use it. Assess what narrowing or removing it would sacrifice,
+    including freshness, coverage and recovery.
 11. **Do not confuse deterministic execution with deterministic agent
     behavior.** Identical arguments can produce identical mechanical
-    results without fixing the agent's next choice. Treat selection,
-    interpretation and stopping as separate claims.
+    results without fixing the agent's next choice. Evaluate tool selection,
+    execution and end-to-end workflow efficiency separately. A run that never
+    activates the treatment cannot establish its performance effect. Forcing
+    an invocation can establish what happens when the tool runs, not how often
+    ordinary work selects it.
 12. **Target a resource or operation that can actually be controlled.**
     Visibility is not authority. Name the supported control point and
     separate what it guarantees from what remains advisory or unobserved.
@@ -148,15 +152,16 @@ Use the category targets to select the primary outcome, its denominator and
 both absolute and relative materiality where relevant. Specify implementation
 versus activation, downstream consumers, secondary limits, and why a live
 workflow evaluation is or is not necessary. Freeze thresholds and stop rules
-before treatment. Stop once the adoption gates are mathematically
+before treatment. Stop once a mandatory adoption gate is
 unattainable unless the remaining measurements answer a separate question
 whose value independently justifies their cost. The original workflow
 targets remain strategic objectives, not mandatory primary metrics for
 every independent component.
 
 Stop at preliminary assessment if the inefficiency is not both material and
-controllable. An unexamined area or an unmet category target is not a reason
-to start research. New targets do not reopen closed investigations.
+controllable. Reopen a closed decision only when materially new evidence, a
+changed operational requirement or a new native capability alters its basis.
+An unexamined area or an unmet target alone is not a reason to start research.
 
 ### Research cost and break-even
 
@@ -170,9 +175,11 @@ before adding them. Token Profiler can reconcile supported native usage; Agent
 Feedback flags possible repeats but does not establish avoidable cost.
 
 Over a declared horizon, compare the eligible workflow count times the
-credible net saving per workflow, after added runtime and verification cost,
-with investigation, implementation, evaluation, rollout and maintenance.
-Use like units or justify conversions; subscription usage is not API billing.
+credible net saving per workflow, after added runtime and recurring
+verification costs, with the remaining costs of investigation, implementation,
+validation, rollout and maintenance. Record past research spend separately;
+it is sunk when deciding whether to adopt. Use like units or justify
+conversions; subscription usage is not API billing.
 Without measured prevalence or a credible bound on benefit, break-even is
 unknown. See the [research infrastructure closeout](OPTIMIZATION-RESEARCH.md#research-infrastructure-closeout)
 for the evidence limits in practice.
