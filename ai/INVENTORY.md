@@ -87,7 +87,7 @@ the historical 0.172.0 benchmark pin.
 
 | | Codex CLI 0.172.0 | Claude Code 2.1.332 |
 |---|---|---|
-| Executable | `/opt/homebrew/bin/codex`, Homebrew cask; Linux installer uses npm `@openai/codex@latest` | `~/.local/bin/claude` links to the native versioned executable; an npm copy of the same version also exists but does not resolve here |
+| Executable | Observed `/opt/homebrew/bin/codex` from the Homebrew cask; the installer now uses npm `@openai/codex@latest` on macOS and Linux | `~/.local/bin/claude` links to the native versioned executable; an npm copy of the same version also exists but does not resolve here |
 | Settings | `$CODEX_HOME/config.toml`, or `~/.codex/config.toml`; `--profile` layers a named file and `-c` provides invocation overrides | `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json`, plus native project/managed and CLI overrides; no environment-selected or project settings override found here |
 | Model/effort | Both homes set `gpt-6.2-sol` / High. Full installer sets Medium, not a model; `??` explicitly uses `gpt-6-sol` / Medium, read-only and approval `never` | Medium, no model pinned in inspected user settings (client selection unverified). Full installer sets Medium; native `--model` and `--effort` override |
 | Authentication | Native ChatGPT sign-in reported in both homes; native API-key alternative, not provisioned by ordinary setup | Native account/OAuth or provider credentials; local CLI reports first-party, signed out. No live authentication attempted |

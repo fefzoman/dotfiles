@@ -83,21 +83,15 @@ install_ai_tools() {
   if [[ "$OS" == Darwin ]]; then
     command -v brew >/dev/null 2>&1 || { echo "Homebrew is required." >&2; exit 1; }
     brew update || return
-    if brew list --cask codex >/dev/null 2>&1; then
-      brew upgrade --cask codex || return
-    else
-      brew install --cask codex || return
-    fi
     brew list --formula node >/dev/null 2>&1 || brew install node
     type -P uv >/dev/null 2>&1 || brew install uv
-  elif [[ "$OS" == Linux ]]; then
-    command -v npm >/dev/null 2>&1 || { echo "npm is required." >&2; exit 1; }
-    npm install --global --prefix "$HOME/.local" @openai/codex@latest
-  else
+  elif [[ "$OS" != Linux ]]; then
     echo "Unsupported operating system: $OS" >&2
     exit 1
   fi
 
+  command -v npm >/dev/null 2>&1 || { echo "npm is required." >&2; exit 1; }
+  npm install --global --prefix "$HOME/.local" @openai/codex@latest
   npm install --global --prefix "$HOME/.local" bash-language-server sqllens-language-server@0.5.0
   curl -fsSL https://claude.ai/install.sh | bash -s latest
   UV_TOOL_BIN_DIR="$HOME/.local/bin" "$(type -P uv)" tool install \
