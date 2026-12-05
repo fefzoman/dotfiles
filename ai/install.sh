@@ -170,6 +170,10 @@ install_global_agents() {
       cp -R "$SCRIPT_DIR/skills/$skill/." "$profile/skills/$skill/"
     done
   done
+  if [[ "${1:-}" != --retrieval-only ]]; then
+    mkdir -p "$HOME/.agents/skills/agent-feedback-analysis"
+    cp -R "$SCRIPT_DIR/skills/agent-feedback-analysis/." "$HOME/.agents/skills/agent-feedback-analysis/"
+  fi
 }
 
 check_retrieval_install() {

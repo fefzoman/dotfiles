@@ -21,6 +21,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
 | md-to-html | Skill | Publish styled, verified HTML and diagrams | [Skill](skills/md-to-html/SKILL.md) | Both | AVAILABLE | Explicit request; default homes only in inspected copies |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
+| agent-feedback-analysis | Skill | Screen a compact Agent Feedback report and qualify at most one incident | [Skill](skills/agent-feedback-analysis/SKILL.md) | Codex | AVAILABLE | Explicit `$agent-feedback-analysis`; shared Codex skill root |
 | pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand nested reference; separate default-home copies are unmanaged |
 | adaptive-context-hierarchy | Skill | Audit and maintain scoped agent documentation | [Skill](skills/adaptive-context-hierarchy/SKILL.md) | Both | INACTIVE | Tracked; not in inspected skill roots or installer |
 | brainstorming | Skill | Explore design and requirements before implementation | [Skill](skills/brainstorming/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
@@ -152,7 +153,10 @@ boundaries.
 
 Full/docs-only setup copies the four shared skill trees into each default
 client home’s `skills/`; retrieval-only copies navigation and UI into the
-selected homes. Copies matched wherever present. Codex handoff skills are
+selected homes. Copies matched wherever present. Full/docs-only setup also
+copies the Codex-only Agent Feedback analysis skill and its explicit-invocation
+metadata to `~/.agents/skills/agent-feedback-analysis/`. The operating guide
+stays in the dotfiles checkout. Codex handoff skills are
 installed separately in `~/.agents/skills/{checkpoint,pitstop}`; Claude's
 matching commands are in `~/.claude/commands/`. Both sets matched source.
 Handoffs use the installed idle helper and private state, not Smart Read.

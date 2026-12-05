@@ -84,6 +84,9 @@ check "Codex pitstop skill matches the repository" "Codex pitstop skill is missi
   cmp -s "$SCRIPT_DIR/codex/pitstop/SKILL.md" "$HOME/.agents/skills/pitstop/SKILL.md"
 check "Codex checkpoint skill matches the repository" "Codex checkpoint skill is missing or stale" \
   cmp -s "$SCRIPT_DIR/codex/checkpoint/SKILL.md" "$HOME/.agents/skills/checkpoint/SKILL.md"
+check "Codex agent-feedback-analysis skill and metadata match the repository" \
+  "Codex agent-feedback-analysis skill or metadata is missing or stale" \
+  agent_config skill-matches "$SCRIPT_DIR/skills/agent-feedback-analysis" "$HOME/.agents/skills/agent-feedback-analysis"
 
 for profile in "$HOME/.codex" "$HOME/.claude"; do
   for skill in natural-article navigation-retrieval md-to-html ui-engineering; do

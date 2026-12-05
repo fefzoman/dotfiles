@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent Feedback Analysis"
+  short_description: "Screen agent activity and qualify one evidence-backed candidate"
+  default_prompt: "Use $agent-feedback-analysis to screen the last seven days and investigate at most one justified ordinary-work candidate."
+policy:
+  allow_implicit_invocation: false

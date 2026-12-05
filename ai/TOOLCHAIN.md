@@ -83,7 +83,8 @@ native hook discovery and trust, and keep unrelated settings intact.
 The [full installer](install.sh) manages the default `~/.codex` and
 `~/.claude` homes. It installs base prompts, the shared policy and four
 shared skills (natural-article, navigation-retrieval, md-to-html and
-ui-engineering), installs Smart Read and Agent Feedback through `uv tool`,
+ui-engineering), plus a Codex-only analysis skill in the shared
+`~/.agents/skills/` root. It installs Smart Read and Agent Feedback through `uv tool`,
 and puts Token Profiler in `~/.local/bin`. `~/.config/dotfiles/ai-install.sh`
 is sourced by Bash for the Claude wrapper and Codex `??` helper. It does not
 manage the former work homes or Orca-managed account homes during full setup.
@@ -100,9 +101,9 @@ Close clients before applying updates, then restart them.
 
 | Command from repository root | Scope |
 |---|---|
-| `bash ai/install.sh --docs-only` | Refresh global policy and four shared skills in the default homes; no hook or runtime setting changes |
+| `bash ai/install.sh --docs-only` | Refresh global policy and four shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
-| `bash ai/smoke-test.sh --strict` | Verify the default homes, including repository-owned shared skill paths; ignore local skill additions. Warnings fail; no model or API calls |
+| `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |
 
 Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its
@@ -168,6 +169,14 @@ When ordinary engineering surfaces a lead, start with the
 [inference-free Agent Feedback screen](OPTIMIZATION-OPERATIONS.md#inference-free-screening):
 one compact repository report for the shortest useful window, from a terminal
 outside any agent session. This is not a scheduled review.
+
+When you want Codex to help review a report, explicitly select
+[`$agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md). Pass
+the existing report or a selected reference to avoid another scan. Invoke
+from the dotfiles checkout or provide its path so the skill reads the current
+[operating guide](OPTIMIZATION-OPERATIONS.md). The review can qualify at most
+one incident; it never authorizes implementation. Manual CLI screening
+remains the inference-free option.
 
 Use `token-profiler codex` or `token-profiler claude` for saved usage
 (`short` for a compact view, `sessions` to list sessions). The profiler

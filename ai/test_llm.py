@@ -59,6 +59,7 @@ class AgentInstallationTests(unittest.TestCase):
             result = subprocess.run(args, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Retrieval checks passed locally.", result.stdout)
+            self.assertFalse((home / ".agents/skills/agent-feedback-analysis").exists())
             self.assertFalse((home / ".codex-work").exists())
             self.assertFalse((home / ".claude-work").exists())
             self.assertEqual((installed / "ai-install.sh").read_text(), (SCRIPT_DIR / "install.sh").read_text())
@@ -305,6 +306,8 @@ class AgentInstallationTests(unittest.TestCase):
             home = Path(directory)
             result = self.run_installer_function("install_global_agents", home)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(agent_config.skill_matches(
+                SCRIPT_DIR / "skills/agent-feedback-analysis", home / ".agents/skills/agent-feedback-analysis"))
             for profile, agent, filename in (
                 (".codex", "codex", "AGENTS.md"), (".claude", "claude", "CLAUDE.md"),
             ):
@@ -342,14 +345,19 @@ class AgentInstallationTests(unittest.TestCase):
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((home / ".config/dotfiles/ai-install.sh").exists())
+            feedback = home / ".agents/skills/agent-feedback-analysis"
+            self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills/agent-feedback-analysis", feedback))
+            self.assertIn("allow_implicit_invocation: false", (feedback / "agents/openai.yaml").read_text())
             for agent in ("codex", "claude"):
                 profile = home / f".{agent}"
+                self.assertFalse((profile / "skills/agent-feedback-analysis").exists())
                 self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
                                 str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
                 for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
                     self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                      (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
                 policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()
+                self.assertNotIn("agent-feedback-analysis", policy)
                 for skill in ("ui-engineering", "md-to-html"):
                     self.assertNotIn(skill, policy)
                     installed = profile / "skills" / skill
