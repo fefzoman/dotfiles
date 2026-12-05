@@ -64,15 +64,52 @@ the same recognized profiles once; the repository filter is not a workload
 filter.
 
 Existing suggestion groups may show one representative private reference.
-Match its provider and identifier prefixes within the issue's full evidence in
-`--format json`; if a prefix is ambiguous, use the full evidence rather than
-assuming a match. Keep these pointers local. They do not name the underlying
-operation or establish recurrence. The compact view does not classify ordinary
-work, research, or unknown provenance.
+For native transcript evidence, use `locate` to go directly from that reference
+to the recorded call and result. These pointers do not establish intent or
+recurrence. The compact view does not classify ordinary work, research, or
+unknown provenance.
 
 Use the same source, repository and cutoff for detailed Markdown or JSON.
 A new CLI invocation reads current records, so an unchanged cutoff does not
 freeze the observation window. Default Markdown and JSON are unchanged.
+
+### Locate one native result
+
+Run the locator in a private terminal with the representative reference from
+compact screening. You do not need to rerun the findings report.
+
+```sh
+agent-feedback locate 'codex/0123456789ab/0123456789ab'
+```
+
+You can also pass the full `provider/session/event` digests or quote one
+transcript evidence object from detailed JSON as `REF`. Use the object to
+check the recorded repository digest against the current call's repository
+attribution. A compact reference does not carry a repository digest to check.
+
+Discovery checks only filenames in the named provider's recognized profiles.
+It opens at most one file, then verifies the session in the native records.
+If a transcript is renamed, has a nonstandard filename (including Claude
+subagent files), or has multiple filename matches, supply the private path:
+
+```sh
+agent-feedback locate REF --transcript /private/transcript.jsonl
+```
+
+The result is private JSON: it includes the transcript path, native session
+ID, one-based line numbers, zero-based byte offsets (and Claude block indexes),
+timestamps, tool metadata, parsed text length in Unicode code points, and
+recorded status when available. It does not print prompts, commands, arguments,
+or result text. Claude may record an error flag but not a shell exit code;
+Codex shell results can record an exit code, but custom wrappers may have no
+outer status or structured operation metadata. Nested calls are not resolved.
+
+The command rejects ambiguous identities, duplicate call/result records,
+malformed JSONL, and files that change during lookup. It reads at most 96 MiB
+from one regular JSONL file and does not fall back to scanning other transcript
+contents. Hook events, saved exports, and collector gaps are not locatable.
+A match locates the **current retained record**, not an immutable copy of the
+record seen during screening. Keep the output local.
 
 ### Saved exports
 

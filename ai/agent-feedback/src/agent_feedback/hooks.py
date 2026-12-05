@@ -73,6 +73,10 @@ def identifier(value):
     return fingerprint(value)
 
 
+def span_event_id(hook, span_id):
+    return identifier(hook + ":" + span_id)
+
+
 def repository_id(value):
     if isinstance(value, str) and value.startswith("sha256:"):
         digest = value.removeprefix("sha256:")
@@ -121,10 +125,8 @@ def normalize(raw, provider, repository, installation, cursor=None):
                 event[target] = identifier(payload[source])
         if hook.startswith(("PreTool", "PostTool")) or hook == "PermissionRequest":
             event["tool"] = tool_metadata(payload, hook)
-        stable = cursor
-        if stable is None and event.get("span_id"):
-            stable = hook + ":" + event["span_id"]
-        event["event_id"] = identifier(stable) if stable is not None else uuid.uuid4().hex
+        event["event_id"] = (identifier(cursor) if cursor is not None else
+                             span_event_id(hook, event["span_id"]) if "span_id" in event else uuid.uuid4().hex)
         return event
     except (ValueError, TypeError, RecursionError, UnicodeError):
         return gap(provider, repository, installation, "invalid_message", cursor, session)

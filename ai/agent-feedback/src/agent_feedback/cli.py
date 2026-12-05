@@ -32,6 +32,9 @@ def parser():
         else:
             command.add_argument("--source-id", required=True, help="stable unique ID for this immutable hook JSONL export")
     commands.add_parser("report").add_argument("--format", choices=("markdown", "json"), default="markdown")
+    evidence = commands.add_parser("locate", help="locate one private native transcript evidence reference")
+    evidence.add_argument("ref", metavar="REF", help="provider/session/event or a full evidence JSON object")
+    evidence.add_argument("--transcript", type=Path, metavar="PATH", help="read only this native JSONL transcript")
     for name in ("scan", "analyze", "propose"):
         command = commands.add_parser(name)
         if name == "scan":
@@ -114,7 +117,7 @@ def workflow(args):
         if repo is not None:
             selected = repository_id(scan.repository(str(repo)))
             events = (event for event in events if event["repository_id"] == selected)
-        findings = diagnosis.analyze(events, account=repo is None, output_unit="Unicode code points", group_examples=compact)
+        findings = diagnosis.analyze(events, account=repo is None, output_unit=scan.OUTPUT_UNIT, group_examples=compact)
 
     if not args.hooks and args.command in ("scan", "analyze"):
         scope, total = ("saved-export", stats["tool_calls"]) if exports else (
@@ -195,6 +198,16 @@ def main(argv=None):
             command_line.error("--details is only available for transcripts")
     if args.command in ("collect", "ingest") and args.mode == "off":
         return 0
+    if args.command == "locate":
+        from .locate import LocateError, locate
+        try:
+            print(json.dumps(locate(args.ref, args.transcript, Path.home()), indent=2))
+            return 0
+        except LocateError as error:
+            print(f"agent-feedback: {error}", file=sys.stderr)
+        except (OSError, ValueError, RecursionError):
+            print("agent-feedback: cannot read or validate the native transcript.", file=sys.stderr)
+        return 1
     store = None
     try:
         if args.command == "collect":

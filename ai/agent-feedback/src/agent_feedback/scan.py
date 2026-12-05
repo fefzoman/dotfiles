@@ -1,6 +1,7 @@
 """Backfill tool metadata and cost from local Claude/Codex transcripts in memory; nothing is stored."""
 
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from datetime import datetime
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ from .hooks import identifier, normalize, repository_id
 from .repository import identity, root
 
 INSTALLATION = "local-scan"
+OUTPUT_UNIT = "Unicode code points"
 MARKERS = ('"tool_use"', '"tool_result"', '"usage"', '"promptId"', '"session_meta"', '"turn_context"',
            '"task_started"', '"token_count"', '"function_call', '"custom_tool_call')
 # Harness-written result headers, not model prose.
@@ -33,26 +35,29 @@ ERRORS = (("permission", r"permission denied|operation not permitted"), ("missin
           ("test_failure", r"\bFAILED\b|AssertionError|\b\d+ failed\b"))
 
 
-def transcripts(home):
+def transcripts(home, only=None):
     for provider, pattern in (("claude", ".claude*/projects/**/*.jsonl"), ("codex", ".codex*/sessions/**/*.jsonl"),
                               ("codex", ".codex*/archived_sessions/**/*.jsonl")):
-        for path in sorted(Path(home).glob(pattern)):
-            yield provider, path
+        if only is None or only == provider:
+            paths = Path(home).glob(pattern)
+            for path in sorted(paths) if only is None else paths:
+                yield provider, path
 
 
-def records(path, markers=MARKERS, counts=None, claude_sessions=None):
+def records(path, markers=MARKERS, counts=None, claude_sessions=None, native=None):
     """With no marker filter, retain malformed lines as empty evidence barriers."""
-    if markers is None:
+    if markers is None or native is not None:
         from .install_hooks import decode_config
-    with open(path, encoding="utf-8", errors="replace") as stream:
+    source = nullcontext(native.lines()) if native is not None else open(path, encoding="utf-8", errors="replace")
+    with source as stream:
         for line in stream:
-            selected = markers is None or any(marker in line for marker in markers)
+            selected = native is not None or markers is None or any(marker in line for marker in markers)
             if not selected and (claude_sessions is None or '"sessionId"' not in line):
                 if counts is not None:
                     counts["uninspected_lines"] += 1
                 continue
             try:
-                record = decode_config(line) if markers is None else json.loads(line)
+                record = decode_config(line) if markers is None or native is not None else json.loads(line)
             except (ValueError, RecursionError):
                 record = None
             if isinstance(record, dict):
@@ -63,6 +68,8 @@ def records(path, markers=MARKERS, counts=None, claude_sessions=None):
                 else:
                     counts["identity_only_records"] += 1
             else:
+                if native is not None:
+                    native.malformed()
                 if counts is not None:
                     counts["invalid_records"] += 1
                 if markers is None:
@@ -101,9 +108,9 @@ def observe_session(sessions, provider, session):
             pass
 
 
-def claude(path, stats, billed, since, counts, sessions):
+def claude(path, stats, billed, since, counts, sessions, *, native=None):
     calls, cwd, turn = {}, None, None
-    for record in records(path, counts=counts, claude_sessions=sessions):
+    for record in records(path, counts=counts, claude_sessions=sessions, native=native):
         session = record.get("sessionId")
         session = session if isinstance(session, str) else None
         if counts is not None and record.get("type") not in ("assistant", "user"):
@@ -111,16 +118,22 @@ def claude(path, stats, billed, since, counts, sessions):
         cwd = record.get("cwd") or cwd
         turn = record.get("promptId") or turn
         message = record.get("message")
+        if native is not None:
+            if record.get("type") not in ("assistant", "user"):
+                continue
+            if isinstance(message, dict) or "sessionId" in record:
+                native.identify(record.get("sessionId"))
         message = message if isinstance(message, dict) else {}
         usage = message.get("usage")
         tokens = None
-        if record.get("type") == "assistant" and isinstance(usage, dict) and isinstance(message.get("id"), str) and message["id"]:
+        if (native is None and record.get("type") == "assistant" and isinstance(usage, dict)
+                and isinstance(message.get("id"), str) and message["id"]):
             values = [value for key in CLAUDE_USAGE if type(value := usage.get(key)) is int]
             if values:
                 tokens = bill(stats, billed, ("claude", message["id"]), sum(values),
                               stamp(record.get("timestamp")), since)
         content = message.get("content")
-        for block in content if isinstance(content, list) else ():
+        for index, block in enumerate(content if isinstance(content, list) else ()):
             if not isinstance(block, dict):
                 continue
             if block.get("type") == "tool_use":
@@ -129,6 +142,10 @@ def claude(path, stats, billed, since, counts, sessions):
                     if counts is not None:
                         counts["invalid_call_ids"] += 1
                     continue
+                if native is not None and not native.note(ident, "call", record, block.get("name"), index=index):
+                    continue
+                if native is not None and record.get("type") != "assistant":
+                    native.malformed()
                 calls[ident] = {
                     "session": session, "cwd": cwd, "turn": turn, "id": ident,
                     "name": block.get("name"), "input": block.get("input"),
@@ -136,6 +153,11 @@ def claude(path, stats, billed, since, counts, sessions):
                 tokens = None  # parallel calls of one reply share its usage once
             elif block.get("type") == "tool_result":
                 ident = block.get("tool_use_id")
+                if native is not None and not native.note(
+                        ident, "result", record, index=index, status=block.get("is_error"), output=block.get("content")):
+                    continue
+                if native is not None and record.get("type") != "user":
+                    native.malformed()
                 if not isinstance(ident, str) or ident not in calls:
                     if counts is not None:
                         counts["unmatched_results"] += 1
@@ -148,21 +170,29 @@ def claude(path, stats, billed, since, counts, sessions):
     return list(calls.values())
 
 
-def exit_code(output):
+def exit_code(output, *, header_only=False):
     if not isinstance(output, str):
         return None
     try:
         code = json.loads(output)["metadata"]["exit_code"]  # legacy `shell` tool output
         return code if type(code) is int else None
     except (ValueError, TypeError, KeyError, IndexError, RecursionError):
-        match = EXIT_HEADER.search(output[:1024])
+        header = output[:1024]
+        if header_only:
+            header = re.split(r"^(?:Final output|Output):", header, maxsplit=1, flags=re.M)[0]
+        match = EXIT_HEADER.search(header)
         return int(match.group(1)) if match else None
 
 
-def codex(path, stats, billed, since, counts, sessions):
+def codex(path, stats, billed, since, counts, sessions, *, native=None):
     calls, pending, session, cwd, turn = {}, [], None, None, None
-    for record in records(path, counts=counts):
+    for record in records(path, counts=counts, native=native):
         payload = record.get("payload")
+        if native is not None:
+            if record.get("type") == "session_meta":
+                native.identify(payload.get("id") if isinstance(payload, dict) else None)
+            elif record.get("type") in ("response_item", "turn_context") and isinstance(payload, dict):
+                native.identify(None)
         if not isinstance(payload, dict):
             if counts is not None:
                 counts["unhandled_records"] += 1
@@ -175,6 +205,8 @@ def codex(path, stats, billed, since, counts, sessions):
         elif record.get("type") == "turn_context" or kind == "task_started":
             turn, cwd = payload.get("turn_id") or turn, payload.get("cwd") or cwd
         elif kind == "token_count":
+            if native is not None:
+                continue
             info = payload.get("info")
             usage = info.get("last_token_usage") if isinstance(info, dict) else None
             total = usage.get("total_tokens") if isinstance(usage, dict) else None
@@ -188,9 +220,13 @@ def codex(path, stats, billed, since, counts, sessions):
                 if counts is not None:
                     counts["invalid_call_ids"] += 1
                 continue
+            if native is not None and not native.note(call_id, "call", record, payload.get("name")):
+                continue
             try:
                 arguments = json.loads(payload.get("arguments") or "{}")
             except (ValueError, TypeError, RecursionError):
+                if native is not None:
+                    native.malformed()
                 if counts is not None:
                     counts["invalid_arguments"] += 1
                 arguments = {}
@@ -202,14 +238,19 @@ def codex(path, stats, billed, since, counts, sessions):
                 "session": session, "cwd": cwd, "turn": turn, "id": call_id,
                 "name": "Bash" if name in ("exec_command", "shell") else name, "input": {"command": command},
                 "start": stamp(record.get("timestamp")), "tokens": None}
-            pending.append(call)
+            if native is None:
+                pending.append(call)
         elif kind in ("function_call_output", "custom_tool_call_output"):
+            output = payload.get("output")
+            if native is not None and not native.note(call_id, "result", record, output=output):
+                continue
             if not isinstance(call_id, str) or call_id not in calls:
                 if counts is not None:
                     counts["unmatched_results"] += 1
                 continue
-            output = payload.get("output")
-            code = exit_code(output)
+            code = None
+            if native is None or calls[call_id]["name"] in ("Bash", "write_stdin"):
+                code = exit_code(output, header_only=native is not None)
             calls[call_id].update(end=stamp(record.get("timestamp")), exit_code=code,
                                   output_bytes=text_size(output))
             if code and isinstance(output, str):
