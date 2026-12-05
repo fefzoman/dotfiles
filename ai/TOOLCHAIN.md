@@ -164,6 +164,9 @@ not evidence of child inference.
 
 ## Local diagnostics
 
+For evidence-triggered optimization, start with the
+[manual Agent Feedback review](OPTIMIZATION-OPERATIONS.md#a-bounded-manual-review).
+
 Use `token-profiler codex` or `token-profiler claude` for saved usage
 (`short` for a compact view, `sessions` to list sessions). The profiler
 does not make model requests. Its programmatic call counts describe source

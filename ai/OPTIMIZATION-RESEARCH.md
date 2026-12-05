@@ -8,6 +8,9 @@ global optimality. This record preserves outcomes and evidence; use the
 This record was formerly named `RETRIEVAL-RESEARCH.md`. Historical Git object
 paths retain their original names for reproducibility.
 
+[Optimization operations](OPTIMIZATION-OPERATIONS.md) explains how to review
+new evidence from ordinary work without changing these decisions.
+
 ## A. Research objectives
 
 The original live targets were at least **20% less total input** and **15%

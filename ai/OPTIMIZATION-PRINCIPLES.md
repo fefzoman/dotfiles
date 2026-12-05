@@ -316,3 +316,5 @@ production inefficiency; a materially different supported client capability;
 a deterministic mechanism that eliminates measurable work; or a deliberate
 change to the architectural constraints. Every new proposal must still pass
 the opportunity gate. Normal engineering does not require reopening research.
+Use [optimization operations](OPTIMIZATION-OPERATIONS.md) to review new
+evidence from ordinary work without restarting a research cycle.

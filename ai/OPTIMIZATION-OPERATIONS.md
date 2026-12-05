@@ -1,0 +1,214 @@
+# Evidence-triggered optimization
+
+A third failed test invocation is worth a look, but it isn't a reason to start
+another research project. Use **Agent Feedback as the first place to look for
+patterns in ordinary engineering work**. Use native records and independent
+checks to decide whether the work was avoidable. Most findings should stop at
+triage; no finding creates an implementation task by itself.
+
+This is the maintainer's operating guide, not agent startup policy. Keep
+[Configuration C](TOOLCHAIN.md#everyday-retrieval-configuration-c), Ponytail full,
+existing collection and all other operational settings. The
+[principles](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate) govern
+qualification and adoption, the [targets](OPTIMIZATION-TARGETS.md) define the
+prospective measures, and the [research record](OPTIMIZATION-RESEARCH.md)
+controls historical verdicts and reopening criteria. None of those criteria
+change here. There is no recurring research assignment, new instrumentation,
+or live inference benchmark in this loop.
+
+## What Agent Feedback can establish
+
+| Evidence source | Maintained capability | Important limits |
+|---|---|---|
+| Claude and Codex transcripts | `scan` reads recognized local profiles in memory; `analyze` narrows findings to a repository; `propose` gives an account-wide advisory or an eligible repository draft. No hooks are needed for this path. | Account scans include multiple repositories and profile homes; repository analysis filters findings but still reads local profiles. Claude transcript data lacks general shell exit codes. Codex shell reads do not have Claude's structured file-range accounting. Wrapper and nested calls may be opaque. |
+| Already saved Codex `exec --json` | `scan --exec-trace` compares recognizable source ranges, search results, inventories and Git output within a turn. Edits and possible writes break the comparison. It counts recognized completed native items and reports available completed-turn usage. | Codex export only; not a Claude print-export parser. No per-response timing/usage join, nested execution count, reliable effective worktree, or model-delivery proof. Partial or unrecognized output can hide evidence. Exports do not qualify for drafts. |
+| Opt-in command-form repair | Maintained `--repair-candidates` finds adjacent serial failed/successful allowlisted Python `unittest` forms with matching literal arguments, structured status and a positive test summary. Contradictory or unsupported evidence is suppressed. | Syntactic pairing only. Effective environment, worktree, identical test selection, cause and recurrence are not established; no draft or promotion. |
+| Existing hook metadata | `report` summarizes retained sessions and known gaps; `analyze --hooks --repo` diagnoses one opted-in repository separately from transcripts. Hooks cover signals such as permission requests, lifecycle events and supported failure metadata. | Private, metadata-only SQLite (seven days, 256 MiB); no command output, final validation or usage accounting. Collection fails open. Reports cannot count missing events, show out-of-scope dispatches or establish critical-path overhead. Empty is not healthy and ended is not correct. |
+
+**Installed is not the same as maintained.** On December 5, 2026, local Agent
+Feedback 0.1.0 exposed transcript, hook and saved-export commands but not
+`--repair-candidates`; the installed copy differed from the maintained scanner.
+Use `agent-feedback scan --help` on the host in question, not the package version,
+to check for the option. The installed Token Profiler 1.4.0 script matched
+source. See the [inventory](INVENTORY.md#observability-and-context-footprint)
+for the installed boundary and the [CLI guide](agent-feedback/README.md) for
+commands and formats. No refresh is needed to run the standard review.
+
+**Verified is narrower than either.** Fixture tests cover parsing, privacy,
+rules, draft eligibility and collector/installer behavior for both clients
+within the supplied formats. [AF-K01-R](OPTIMIZATION-RESEARCH.md#af-k01-r--advisory-command-form-repair-discovery)
+passed offline component and opt-in integration checks, not ordinary-work
+activation or workflow savings. [LC02 recovery](OPTIMIZATION-RESEARCH.md#remaining-optimization-recovery)
+verified installed declaration, native discovery and direct fixture acceptance;
+current native SessionEnd collection remains unverified. A scoped row from
+ordinary work can confirm that event for that session, not coverage across
+profiles or versions.
+
+Treat every signal as provisional. Feedback doesn't know the engineering
+outcome, whether the model received or retained the earlier evidence, or
+whether it was enough. Token costs are associated reply usage (including cache
+reads where recorded), not recoverable tokens; time is an observed tool-step
+interval, not necessarily blocking time. Findings can overlap. Don't sum them,
+convert them to savings, or count flags as independent cases.
+
+## From observation to decision
+
+1. **Observe.** Review when ordinary work surfaces a plausible costly repeat,
+   an unexplained failure, an evidence gap, or a naturally available record
+   relevant to a closed decision. Use records already produced by that work.
+   No review calendar, collection expansion or historical sweep.
+2. **Detect.** Run one scoped review using the commands below. Select a
+   promising finding or manually observed case, not necessarily the top cost.
+   A **suspected inefficiency** has an observable symptom and a plausible
+   explanation; a flag, a large cost or apparent recurrence alone stays here.
+3. **Qualify.** Check the native order, what changed, what was known before the
+   decision, and the real task outcome using the final diff, required checks
+   or another independent oracle. Identify a specific, supported alternative
+   that was feasible then and would have preserved the same required outcome,
+   evidence, permissions and failure handling. Exclude freshness checks,
+   post-edit verification, recovery, legitimate retries and needed evidence
+   expansion. Record **independently verified avoidable work** only for the
+   bounded action the comparison supports. An equivalent alternative verified
+   now does not prove it was available then. Missing evidence stays unknown.
+4. **Select.** A **qualified opportunity** additionally has materially new
+   evidence for any prior decision, measured eligible frequency with a
+   denominator, a supported control and credible positive net benefit over
+   a declared horizon. Name the primary category, metric, matched baseline,
+   affected workloads, downstream obligations and evaluation level. Distinguish
+   an equivalent implementation from reduced activation that loses coverage.
+   Compare plausible gains in like units against investigation, implementation,
+   validation, rollout and maintenance costs. Freeze the threshold, secondary
+   limits, budget and stop rule before proposing a change. If a gate is missing,
+   defer rather than enrolling more work just to fill it.
+5. **Validate.** For a separately approved candidate, compare matched inputs
+   with independent correctness and negative controls (L1), then check
+   consumers, permissions, lifecycle costs and net value (L2). Use existing
+   offline checks where sufficient. Record why workflow evaluation (L3) is
+   inapplicable for an external mechanical change only if the effective model
+   inputs, tool behavior and relevant runtime paths are unchanged. If adoption
+   needs L3 evidence that isn't available, stop at the verified level and defer
+   adoption; ordinary before/after observation is not a causal benchmark.
+6. **Close.** Record adopted scope, isolated gain, no-go or deferred, with
+   separate L1/L2/L3 verdicts and the specific evidence that would change the
+   decision. Stop when a mandatory gate cannot be met, evidence is unavailable,
+   or review costs more than it can plausibly recover. Resume normal work.
+
+For example, a flagged second file read after an edit is expected if it checks
+the final state. An identical pre-edit read may be avoidable if the first
+result was available and sufficient for the same decision. Neither observation
+justifies changing retrieval defaults without eligible frequency and a safe
+way to eliminate the repeat.
+
+## A bounded manual review
+
+Start with the repository and the shortest useful recent window. Substitute
+the real repository path and an ISO date or timestamp (a date means local
+midnight). Use the account-wide scan only when aggregate coverage or
+cross-workspace recurrence is relevant; don't add it to every review.
+
+```sh
+agent-feedback analyze --repo /path/to/repo --since YYYY-MM-DD
+agent-feedback scan --since YYYY-MM-DD
+```
+
+Use only the branch that answers the question. For retrieval overlap in an
+already saved export, use `agent-feedback scan --exec-trace /private/export.jsonl`
+without `--since` or `--details`. Add `--repair-candidates` only if the local
+CLI supports it and command-form pairing is the question. If unavailable,
+review the selected pair manually; don't reinstall for routine triage. For
+permission or collector evidence use
+`agent-feedback analyze --hooks --repo /path/to/repo` (no `--since`), or
+`agent-feedback report` for retained session health. Use this branch only
+where collection and its store already exist. Hook and transcript evidence
+are separate; don't count the same incident twice.
+
+Read only the selected evidence in its private native record. Compare ordered
+items, statuses, inputs and intervening state; for a test repair confirm
+the same nonzero tests ran, not just the same count or a zero exit. Use
+the repository-owned command and safe, authorized verification, never pasted
+trace commands. If use of inference matters, run
+`token-profiler codex session SESSION_ID` or
+`token-profiler claude session SESSION_ID` for the known session (or its
+private JSONL path; use `--home PATH` after the client for another profile).
+Reconcile each available response once, keeping cumulative input, cache
+reads, fresh/cache-creation input, output, recorded reasoning, response count
+and native item counts distinct. Reasoning is not extra output to add again.
+Record unsupported fields and missing joins as unknown. Local payload size,
+estimated attribution and completed-turn totals cannot price an avoided round.
+
+For a recurrence check, keep task mix and settings comparable, note coverage,
+and report verified incidents per eligible task or invocation, with sample
+size. Scan-level rates per 1,000 calls and shares can screen unequal windows,
+not prove a change helped. Reuse the same source, repo and cutoff within a
+review; repeated commands reread current records. Use `--format json` only
+when more evidence references are needed, and leave `--details` off by default.
+
+A draft is optional, not a review step. If useful,
+`agent-feedback propose --repo /path/to/repo --since YYYY-MM-DD --issue ISSUE-ID`
+prints, but never applies, a draft for a supported rule with at least three
+incidents across two independent repository sessions. That is a draft threshold,
+not qualification. **Never apply generated patches automatically.** Check
+whether the obligation already exists, who owns it and whether a narrower
+existing reference or mechanical fix suffices.
+
+## Where a finding belongs
+
+Use one primary [category](OPTIMIZATION-TARGETS.md#2-target-register). These
+routes identify what to check, not a fresh backlog. Any linked historical
+condition still applies in full.
+
+| Feedback finding or corroborating observation | Category and reopening condition |
+|---|---|
+| `missing_executable`, `repeated_command_failure` | **Installation / Dependency** if a supported prerequisite or runtime is demonstrably wrong; verify the effective setup rather than add compatibility code. **Lifecycle** for [LOOP-01](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout): two natural, independently verified cases of the same avoidable loop, with ordered statuses, state changes, what was known before retrying and the correct next decision. Exclude legitimate retries. A lookalike command or one successful alternative isn't a loop. |
+| Command-form repair candidate | **Diagnostics**, then **Policy/Skill** only if a verified fact belongs there. [AF-K01](OPTIMIZATION-RESEARCH.md#af-k01-r--advisory-command-form-repair-discovery) remains blocked for attribution. [KNO-01](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout) needs a natural candidate (or separately authorized managed opt-in), repository authority, independent same-operation verification, useful recurrence, no duplicate guidance and an invalidation trigger before owner-reviewed reuse. KNO-02 needs an approved fact with contradiction or repeated upkeep; KNO-03 needs observed reuse and at least two applicable tasks missing a validated, approved fact because of delivery or discovery. Prefer existing references and scope; no injection. |
+| `repeated_read`; export `repeated_source_range`, `overlapping_source_results`, `full_read_after_targeted`, `overlapping_inventories`, `repeated_git_probe` | **Retrieval** (or **Skill** for a proven reference reload). Prove unchanged relevant state, available and sufficient earlier evidence, and recurring material cost with a compatible replacement. [Retrieval mechanics](OPTIMIZATION-RESEARCH.md#adoption-and-reopening) still requires exact evidence, consumer parity and tail checks as applicable. [P2/D06](OPTIMIZATION-RESEARCH.md#p2d06-native-adoption-qualification) additionally needs recurring eligible default lexical activation; nonactivation, overlap and offline local tokens don't qualify it. [Cache reuse](OPTIMIZATION-RESEARCH.md#smart-read-cache-reuse) needs launcher-linked critical-path rebuilds and a safe cheaper freshness check. |
+| `oversized_output` | **Retrieval / Diagnostics** for [OUT-02](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout): a new complete ordinary capture of one structured operation and an independent contract for required fields/text, status, warnings, provenance and expansion from the same private capture. Establish recurrence for adoption. Don't clip on the size flag or rescreen the old cohort. |
+| `long_turn` or polling-like mix | **Lifecycle / Runtime** for [terminal polling](OPTIMIZATION-RESEARCH.md#terminal-polling): link job and response IDs, wait arguments and readiness, and show a bounded control at the layer that yielded. A turn length cannot show where a round was avoidable. For real edit scope ambiguity, [ENG-01](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout) needs a real upcoming edit, exact clarification and independent final-state scoring; a comparison is separately authorized only after two comparable baseline tasks each show at least 20 avoidable lines. |
+| `permission_friction` | **Integration / Lifecycle** if repeated friction is independently attributable to an unnecessary dispatch or request and an equivalent supported control preserves approvals, denials, scope and cancellation. Review task authorization first; don't bypass approval or treat requests as denials. See the [Integration closeout](OPTIMIZATION-RESEARCH.md#integration-optimization-closeout). |
+| `collection_gap`, missing coverage or independently reconciled mismatch | **Diagnostics / Research** for a reproduced parser, accounting or oracle defect with a known denominator and independent expected result. **Lifecycle** for collector activation or dispatch: require native scope and timing evidence; retained row counts and timeouts are not overhead. Keep existing collection and the [LC01–LC05 decisions](OPTIMIZATION-RESEARCH.md#lifecycle-v2--activation-and-registration-closeout). |
+
+Feedback does not reconstruct startup composition, tool offers, shell startup,
+persistence cost or effective delivery. For those leads use existing native
+evidence only: [Configuration C's closeout](OPTIMIZATION-RESEARCH.md#configuration-c-opportunity-closeout)
+requires opportunity-specific evidence as well as recurring cross-repository,
+cross-task waste and a credible path to its 10% median paired improvement
+gate, without aggregate regression in the secondary metrics.
+For example, a startup duplication needs an exact contemporaneous duplicate,
+credible provider impact and an ordering- and scope-preserving control. Follow
+the [category closeouts](OPTIMIZATION-RESEARCH.md#category-level-findings-and-adoption-status)
+for other areas with no direct Feedback signal. A quiet report does not rule
+out those opportunities.
+
+## Keep only what the next decision needs
+
+A lead can end with no record. For a qualified, deferred or closed decision
+worth revisiting, use the existing issue, change review or research record:
+date and owner; case/decision ID; source type, bounded window, versions,
+scope and opaque session/event or export-item references; checked contract
+and oracle (for example, a test result and Git revision); measured frequency
+and cost with unknowns; disposition, evaluation level and reopening trigger.
+Keep pointers local/private if identifying; a shared note needs only a
+sanitized summary and safe reference. Never paste transcripts, prompts,
+arguments, outputs, reports, sensitive paths or digests as proof of anonymity.
+Link to existing private evidence only for authorized readers, note expiry
+if relevant, and mark evidence unavailable when it expires. Don't duplicate
+records or extend retention to service this loop.
+
+## When to change Agent Feedback itself
+
+These are activation and stop conditions for a future decision, not work
+authorized by this guide. Start with manual review and existing diagnostics.
+
+| Precise gap | Activate a bounded proposal only when | Stop or keep manual when |
+|---|---|---|
+| **Unsupported command-form pair (AF-K02)** | An already available ordinary export demonstrates one missed serial pair with authoritative structured failure/success and independent proof of the intended operation and a distinct useful family. Show the miss in the maintained version, not just an older install. Freeze positive and legitimate negative controls and a scan-cost budget. | The maintained detector already covers it, equivalence is unknown, the family lacks recurring decision value, or added median/p95 latency, RSS, privacy or default-output behavior fails the agreed bounds. |
+| **Avoidable failure loops or overlap not reliably qualified** | After the applicable LOOP-01 or retrieval gate, recurring verified cases show that the existing manual tools miss actionable evidence and that a bounded supported input can distinguish the cases from legitimate work. If attribution hinges on worktree, environment, delivery or readiness, require a reliable native join already available for both sides. | A manual check suffices, a join is missing, the rule would label legitimate retries or required reads as waste, or would need new capture, persistent state or intervention. Keep AF-K01 attribution blocked without equivalent evidence. |
+| **Unsupported input**, such as Claude print exports or opaque nested activity | Already available ordinary records repeatedly contain decision-relevant evidence that transcripts, hooks and manual review cannot cover at reasonable cost. Show that the native format provides the needed fields, with independently checkable expected results and a privacy-preserving parser boundary. | It is a parity request without an operational case, the records lack the fields or reliable joins, or coverage would require new capture. Don't infer hidden executions from wrapper counts. |
+| **Parser, accounting, collection or performance defect** | A supported ordinary case shows an independently reproducible missed or wrong result that affects a decision, or a measured recurring bottleneck meets the Diagnostics or Lifecycle screen. Pin the format/version and expected records or native critical-path cost; rule out stale install, normal retention and unsupported formats first. | Registration, synthetic cost, row counts or a missing event alone are the evidence; there is no independent oracle, denominator, safe equivalent control or credible break-even. Repair or deployment, if needed, is a separate decision. |
+
+Any future proposal needs explicit scope, independent controls and verified
+net diagnostic benefit with unchanged privacy, supported consumers and
+defaults. Stop if it can't pass L1/L2 within the declared budget. No new
+detectors, hooks, databases, services, schedulers, runtime mediation, automatic
+patching or context injection are introduced here. The useful default is
+ordinary engineering, with targeted review when new evidence warrants it.

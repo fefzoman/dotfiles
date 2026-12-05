@@ -15,6 +15,9 @@ from across your user account. It needs no hook setup and stores nothing.
 For events that transcripts don't record, such as approval requests, opt-in
 hooks offer a separate seven-day history.
 
+For deciding whether a finding warrants optimization work, use the
+[maintainer operating guide](../OPTIMIZATION-OPERATIONS.md).
+
 ## Install
 
 The full `ai/install.sh` installs the package with `uv tool` and Python
@@ -99,7 +102,7 @@ so finding costs overlap and don't add up to the total.
 | `missing_executable` | a shell call exits with 127 or prints `command not found` | suspected cause |
 | `repeated_command_failure` | the same command fails three times in a session with no success in between | suspected waste |
 | `repeated_read` | the same file range is read again with no edit to that file in between | suspected waste |
-| `oversized_output` | a tool result exceeds 20 KB, which every later model call re-sends | suspected waste |
+| `oversized_output` | a visible tool result exceeds the 20,000 size threshold (text length for transcript scans, bytes for saved exports); later requests may include it | suspected waste |
 | `long_turn` | one user turn needs more than 50 tool calls | observation |
 | `permission_friction` | a session shows at least three approval requests (hook data only) | observation |
 | `collection_gap` | the collector recorded rejected or missing telemetry | outcome unverifiable |
