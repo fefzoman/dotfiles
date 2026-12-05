@@ -36,8 +36,9 @@ def failed(row):
 
 
 def item(target, change, rows, **extra):
+    values = [row["tool"]["tokens"] for row in rows if row["tool"].get("tokens") is not None]
     return {"target": target, "change": change, "incidents": len(rows),
-            "tokens": sum(row["tool"].get("tokens") or 0 for row in rows), **extra}
+            "tokens": sum(values) if values else None, **extra}
 
 
 def grouped(rows, key):
@@ -119,7 +120,7 @@ def turn_kind(calls):
 
 def long_turn(rows):
     kinds = defaultdict(lambda: [0, []])
-    for _, calls in grouped(rows, lambda row: (row["session_id"], row.get("turn_id"))):
+    for _, calls in grouped(rows, lambda row: (row["installation_id"], row["provider"], row["session_id"], row.get("turn_id"))):
         kind = kinds[turn_kind(calls)]
         kind[0] += 1
         kind[1].extend(calls)
@@ -135,4 +136,4 @@ RULES = {function.__name__: function for function in
 def suggest(rule, evidence):
     if rule not in RULES:
         return []
-    return sorted(RULES[rule](evidence), key=lambda row: (-row["tokens"], -row["incidents"]))[:LIMIT]
+    return sorted(RULES[rule](evidence), key=lambda row: (-(row["tokens"] or 0), -row["incidents"]))[:LIMIT]

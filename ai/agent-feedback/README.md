@@ -82,18 +82,45 @@ agent-feedback scan --exec-trace /path/to/export.jsonl --repair-candidates
 ```
 
 When a rule fires in multiple repositories or workspaces, the report adds an
-`account-wide` issue. Proposing it prints a recommendation, not a patch. For a
+`account-wide` rollup of the same evidence. Don't add it to the repository rows,
+or add counts across rules: an oversized result can be part of a long turn.
+Proposing an account-wide issue prints a recommendation, not a patch. For a
 repository issue, pass `--repo /path/to/repo` to `propose`. A patch needs at
 least three incidents of a supported rule across two independent sessions in
 that repository; other workspaces can't make it eligible. The tool prints the
 draft for review and never applies it. Use `analyze --repo /path/to/repo` to
-see only that repository's findings.
+see only that repository's findings. This filters by the Git identity recorded
+for the call, not by profile or session, and still reads the local profiles.
 
-Findings are ranked by cost, measured two ways. **Tokens** are those of the
-model replies that issued the flagged calls, cache reads included. **Time** is
-the gap until the next call, with idle gaps over five minutes left out. One call
-can trigger several rules, for example an oversized output inside a long turn,
-so finding costs overlap and don't add up to the total.
+### Reading counts and measurements
+
+Read the unit before comparing rates. Each oversized-output flag is one
+recognized result. A long-turn finding counts **all** recognized terminal calls
+in qualifying repository-scoped turns, not the number of turns. A finding also
+counts distinct provider-scoped sessions and distinct identified turns;
+evidence without turn identity is counted separately. If none has a turn ID,
+the affected-turn count is unknown, not zero. Collection gaps may group events
+in an unknown-session bucket; that bucket is not evidence of a distinct
+session. Saved exports do not attach turn identity to finding items; their
+completed-turn total is a separate measure.
+
+Transcript `scan` and unscoped `analyze` use all eligible calls in the account
+window as the rate denominator, even for an individual repository row.
+`analyze --repo` uses eligible calls attributed to that Git identity. Both
+include incomplete calls in the denominator, though output and long-turn
+findings require terminal evidence. The saved-export denominator is recognized
+completed native items; retained hook reports do not have a comparable rate.
+
+Findings are ranked by associated reply usage, not by savings. Transcript totals
+sum recorded usage on deduplicated replies, including cache usage where present.
+Only the first call in a batch gets the reply's usage; a flag on a sibling may
+have none attributed. These are not tokens in the tool result, downstream
+context cost, or recoverable tokens. Tool-step time uses the next call or
+recorded result time, omitting the gap after a result if idle for more than five
+minutes. It isn't necessarily blocking time. Sums may be partial; no
+measurement is shown as `unknown` (`null` in JSON), not zero. Transcript JSON
+includes measured reply and timed-call counts. Saved-export usage is reported
+at completed-turn level only.
 
 ### Rules
 
@@ -102,8 +129,8 @@ so finding costs overlap and don't add up to the total.
 | `missing_executable` | a shell call exits with 127 or prints `command not found` | suspected cause |
 | `repeated_command_failure` | the same command fails three times in a session with no success in between | suspected waste |
 | `repeated_read` | the same file range is read again with no edit to that file in between | suspected waste |
-| `oversized_output` | a visible tool result exceeds the 20,000 size threshold (text length for transcript scans, bytes for saved exports); later requests may include it | suspected waste |
-| `long_turn` | one user turn needs more than 50 tool calls | observation |
+| `oversized_output` | one recorded result exceeds 20,000 Unicode code points of parsed text in transcripts or 20,000 UTF-8 bytes in saved exports | suspected waste |
+| `long_turn` | one identified, repository-scoped turn has more than 50 recognized terminal calls in the window | observation |
 | `permission_friction` | a session shows at least three approval requests (hook data only) | observation |
 | `collection_gap` | the collector recorded rejected or missing telemetry | outcome unverifiable |
 
@@ -160,27 +187,89 @@ subcommand (as in `git diff`), and file paths, so a suggestion can say "`ruff` i
 instead of "rerun with --details". It never shows arguments, and it still
 stores nothing.
 
-### Checking whether a fix helped
+### Auditing transcript coverage
 
-Save a report when you apply a fix, then scan again later from the date of the
-fix:
+A discovered file matches one of the profile patterns above. An admitted file
+passes the modification-time filter and is read; a file can be admitted without
+supplying an eligible call. In admitted files, the scan recognizes Claude
+`sessionId` and Codex `session_meta` identities, collapsing copies by provider
+and session. A contributing session supplies at least one eligible call: a
+parsed call not already counted under the same provider and call ID, whose start
+is at or after the cutoff if one is set. A session with findings supplies at
+least one linked evidence event. A quiet session can contribute calls without
+having a finding. One session can contribute to several repositories; do not
+sum repository session counts to obtain the account total.
+
+JSON `coverage` reports file and session counts, repository call and session
+counts, and observed gaps. The call's recorded working directory is resolved
+to a current Git origin when possible, otherwise to a path or unknown identity.
+Findings without a recognized session link are counted separately from sessions
+with findings. File age, call cutoff, duplicate copies, missing
+timestamps, results or turn/session identity, invalid call IDs or arguments,
+unmatched results and normalization rejections are counted separately. Invalid
+records are decode or object-shape failures among inspected lines. Unhandled
+records are inspected objects outside the supported record handling; these
+may be harmless metadata. Uninspected lines lack recognized markers, so their
+contents and validity are unknown. A file stat or read error fails the scan
+rather than reporting partial coverage as complete.
+
+To reconcile a known private session roster against a matching snapshot:
 
 ```sh
-agent-feedback scan > ~/before-fix.md
-# ...apply the fix, work normally for a few days...
-agent-feedback scan --since 2026-11-21
+agent-feedback scan --since 2026-11-21 --format json --coverage-sessions
 ```
 
-With `--since`, only tool calls and model replies from that moment on count,
-and transcripts last modified earlier are skipped. A date without an offset
-means local midnight. A full timestamp such as `2026-11-21T09:00+01:00` also
-works.
+Match each native ID locally by provider and the same SHA-256 identifier used
+in finding references. Rows show eligible call counts and finding presence by
+repository ID. A recognized-only row has no eligible repository attribution.
+Session identifiers are private pointers, not anonymization; keep this opt-in
+output local. Nothing is stored by the scan. The scan cannot audit
+undiscovered profiles, skipped file contents or unavailable historical copies.
+An absent finding does not establish a collection gap or task success.
 
-The two windows differ in length, so compare each finding's share of scanned
-tokens and its incidents per 1k tool calls, which the report prints for every
-finding, rather than its totals. A short window or a different mix of tasks can
-still move these numbers, so treat a change as a signal, not as proof. A long
-turn that crosses the date is counted only from the date onward.
+`--since` is a lower bound, not a snapshot or end date. A date without an
+offset means local midnight; use an ISO timestamp with an offset for a fixed
+cutoff. A turn crossing it is counted only from the cutoff onward. Compare
+rates only at the same denominator scope with comparable task mix. The CLI
+does not determine which work was ordinary engineering.
+
+### JSON compatibility
+
+The scan object and analyze array keep their existing shape and keys.
+`transcripts` still counts admitted transcript files (recognized threads for
+saved exports); finding `incidents` and `sessions` retain their counting rules.
+Use `incident_unit`, `affected_turns`, `evidence_without_turn`,
+`output_threshold` on oversized-output findings, and `rate_denominator` on
+scan and transcript analysis findings to interpret them. Transcript totals
+and suggestion token counts can now be `null` when unmeasured. The coverage
+object is additive for transcript scans; session rows are opt-in. The hook
+store schema, saved-export inputs and proposal selection are unchanged.
+
+### Before and after on fixtures
+
+A quiet Claude fixture has one file, one eligible call, and no usage or
+timing records. The old summary looked like a measured zero:
+
+```text
+Scanned 1 transcripts, 1 tool calls, 0 tokens, 0.0 h of tool steps. Findings can overlap.
+```
+
+The same fixture now distinguishes eligibility from findings:
+
+```text
+Admitted transcript files: 1 of 1 discovered. Eligible calls: 1. Reported usage unknown; tool-step time unknown.
+Session coverage: 1 recognized, 1 with eligible calls, 0 with findings. See JSON for coverage gaps.
+```
+
+The [saved-export fixture](tests/fixtures/shared-exec.jsonl) still produces
+the same five findings. Its old summary called 143,214 tokens simply
+`tokens` and gave no rate for the unmeasured findings. The new summary labels
+the usage as completed-turn usage, and a one-call finding shows:
+
+```text
+Measurements: associated usage unknown; tool-step time unknown.
+Rate: 90.9 flagged calls per 1k saved-export tool calls (denominator: 11).
+```
 
 ## Collecting with hooks
 

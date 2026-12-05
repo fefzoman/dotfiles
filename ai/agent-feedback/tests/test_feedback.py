@@ -511,8 +511,8 @@ class ScanTests(unittest.TestCase):
         self.assertEqual({key: result[key] for key in ("transcripts", "tool_calls", "tokens", "since")},
                          {"transcripts": 1, "tool_calls": 1, "tokens": 50, "since": "2026-11-01T00:00:00+00:00"})
         self.assertEqual(result["findings"][0]["incidents"], 1)
-        self.assertIn("1000.0 incidents per 1k tool calls", outputs[1])
-        self.assertIn("Scanned 1 transcripts since 2026-11-01T00:00:00+00:00", outputs[1])
+        self.assertIn("1000.0 flagged calls per 1k account-wide tool calls", outputs[1])
+        self.assertIn("Admitted transcript files: 1 of 2 discovered since 2026-11-01T00:00:00+00:00", outputs[1])
 
     def test_shell_commands_get_fixed_families_without_names(self):
         def labels(command, details=False):

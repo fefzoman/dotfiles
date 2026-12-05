@@ -1,6 +1,7 @@
 """Local transcript diagnosis and opt-in hook collection."""
 
 import argparse
+from collections import Counter, defaultdict
 from datetime import datetime
 import json
 from pathlib import Path
@@ -39,6 +40,8 @@ def parser():
                                  help="scan a saved Codex exec --json file or directory instead of local profiles")
             command.add_argument("--repair-candidates", action="store_true",
                                  help="show unverified interpreter-form candidates from --exec-trace")
+            command.add_argument("--coverage-sessions", action="store_true",
+                                 help="include private session reconciliation rows (transcript JSON only)")
             source = command
         else:
             command.add_argument("--repo", type=Path, help="limit to this Git repository; required for transcript patches")
@@ -74,12 +77,13 @@ def bounded_lines(stream):
 def workflow(args):
     repo = root(args.repo or Path.cwd()) if args.repo or args.hooks else None
     exports = getattr(args, "exec_trace", None)
+    coverage = contributors = None
     if exports:
         labels, stats = {}, dict(source=exec_trace.SOURCE, transcripts=0, tool_calls=0, seconds=None,
                                  command_executions=0, completed_turns=0,
                                  usage_coverage=dict.fromkeys(exec_trace.COST_FIELDS, 0),
                                  **dict.fromkeys(exec_trace.COST_FIELDS, 0))
-        findings = diagnosis.analyze(exec_trace.events(exports, labels, stats))
+        findings = diagnosis.analyze(exec_trace.events(exports, labels, stats), output_unit="UTF-8 bytes")
         for finding in findings:
             finding["eligible_for_draft"] = False
         for key, count in stats["usage_coverage"].items():
@@ -96,35 +100,56 @@ def workflow(args):
         finally:
             store.close()
     else:
-        labels, stats = {}, {"transcripts": 0, "tool_calls": 0, "tokens": 0, "seconds": 0}
+        labels, stats = {}, dict(transcripts=0, tool_calls=0, tokens=None, seconds=None,
+                                 measured_replies=0, timed_calls=0)
+        repo_calls = Counter()
+        if args.command == "scan":
+            coverage, contributors = {"normalization_gaps": Counter()}, defaultdict(Counter)
         since = args.since.timestamp() if args.since else None
-        events = scan.events(Path.home(), labels, stats, args.details, since)
+        events = scan.events(Path.home(), labels, stats, repo_calls, args.details, since, coverage, contributors)
         if repo is not None:
             selected = repository_id(scan.repository(str(repo)))
             events = (event for event in events if event["repository_id"] == selected)
-        findings = diagnosis.analyze(events, account=repo is None)
+        findings = diagnosis.analyze(events, account=repo is None, output_unit="Unicode code points")
+
+    if not args.hooks and args.command in ("scan", "analyze"):
+        scope, total = ("saved-export", stats["tool_calls"]) if exports else (
+            ("repository", repo_calls[selected]) if repo is not None else ("account-wide", stats["tool_calls"]))
+        for finding in findings:
+            finding["rate_denominator"] = {"scope": scope, "tool_calls": total}
 
     if args.command == "scan":
         if args.repair_candidates:
             from . import repair
             stats["repair_candidates"] = repair.candidates(exports)
         if not exports:
-            stats.update(seconds=round(stats["seconds"], 1), since=args.since.isoformat() if args.since else None)
+            scan.finish_coverage(coverage, contributors, repo_calls, findings, args.coverage_sessions)
+            if stats["seconds"] is not None:
+                stats["seconds"] = round(stats["seconds"], 1)
+            stats.update(since=args.since.isoformat() if args.since else None, coverage=coverage)
         if args.format == "json":
             print(json.dumps({**stats, "repositories": labels, "findings": findings}, indent=2))
         else:
             window = f" since {stats['since']}" if args.since else ""
-            usage = f"{stats['tokens']:,} tokens" if stats["tokens"] is not None else "token totals unavailable"
-            duration = "tool times unavailable" if exports else f"{stats['seconds'] / 3600:.1f} h of tool steps"
-            print(diagnosis.markdown(findings, stats["tokens"], stats["tool_calls"])
-                  + f"\nScanned {stats['transcripts']} transcripts{window}, "
-                  f"{stats['tool_calls']} tool calls, {usage}, {duration}. Findings can overlap.\n\nRepositories:\n"
+            usage = ("Reported usage unknown" if stats["tokens"] is None else
+                     f"{stats['tokens']:,} reported {'completed-turn' if exports else 'reply'} tokens")
+            duration = ("tool-step time unknown" if stats["seconds"] is None else
+                        f"{stats['seconds'] / 3600:.1f} h of recorded tool steps")
+            files = (f"Recognized export threads: {stats['transcripts']}" if exports else
+                     f"Admitted transcript files: {coverage['admitted_files']} of {coverage['discovered_files']} discovered{window}")
+            sessions = ("" if exports else
+                        f"\nSession coverage: {coverage['recognized_sessions']} recognized, "
+                        f"{coverage['contributing_sessions']} with eligible calls, "
+                        f"{coverage['sessions_with_findings']} with findings. See JSON for coverage gaps.\n")
+            print(diagnosis.markdown(findings, None if exports else stats["tokens"], transcript=not exports)
+                  + f"\n{files}. {'Recognized completed items' if exports else 'Eligible calls'}: {stats['tool_calls']:,}. "
+                  f"{usage}; {duration}.\n{sessions}\nRepositories:\n"
                   + "".join(f"- {key[:12]}: {value}\n" for key, value in sorted(labels.items(), key=lambda item: item[1])),
                   end="")
             if args.repair_candidates:
                 print(repair.markdown(stats["repair_candidates"]))
     elif args.command == "analyze":
-        print(json.dumps(findings, indent=2) if args.format == "json" else diagnosis.markdown(findings))
+        print(json.dumps(findings, indent=2) if args.format == "json" else diagnosis.markdown(findings, transcript=not args.hooks))
     else:
         finding = next((row for row in findings if row["issue_id"] == args.issue), None)
         if finding is None:
@@ -132,7 +157,7 @@ def workflow(args):
         if finding["repository_id"] == diagnosis.ACCOUNT:
             if args.format == "patch":
                 raise ProposalError("Account-wide recommendations do not produce patches.")
-            print(json.dumps(finding, indent=2) if args.format == "json" else diagnosis.markdown([finding]).rstrip())
+            print(json.dumps(finding, indent=2) if args.format == "json" else diagnosis.markdown([finding], transcript=True).rstrip())
         else:
             if repo is None:
                 raise ProposalError("Pass --repo to target a Git repository for this patch.")
@@ -148,6 +173,8 @@ def main(argv=None):
         command_line.error("--exec-trace does not support --since or --details")
     if args.command == "scan" and args.repair_candidates and not args.exec_trace:
         command_line.error("--repair-candidates requires --exec-trace")
+    if args.command == "scan" and args.coverage_sessions and (args.exec_trace or args.format != "json"):
+        command_line.error("--coverage-sessions requires transcript scan --format json")
     if args.command in ("scan", "analyze", "propose"):
         if args.repository and not args.hooks:
             command_line.error("--repository requires --hooks")

@@ -5,7 +5,7 @@ from collections import defaultdict
 from .hooks import fingerprint
 from .suggest import suggest
 
-OVERSIZED_BYTES = 20_000
+OVERSIZED_LIMIT = 20_000
 LONG_TURN_CALLS = 50
 EVIDENCE_LINES = 10
 SUGGESTION_LINES = 15
@@ -46,7 +46,7 @@ RULES = {
     },
     "oversized_output": {
         "category": "context", "classification": "suspected_waste",
-        "description": f"A visible tool result exceeded {OVERSIZED_BYTES // 1000} KB. Later requests may include it.",
+        "description": "A recorded tool result exceeded the source's size threshold. Later requests may include it.",
         "recommendation": "Narrow searches, page through large files and filter or summarize command output "
                           "before it reaches the context.",
         "instruction": "Keep tool output small: bound searches and reads to the needed range and filter noisy "
@@ -88,7 +88,7 @@ def reference(event):
     return result
 
 
-def analyze(events, *, account=False):
+def analyze(events, *, account=False, output_unit=None):
     calls, terminal, auxiliary = {}, {}, defaultdict(list)
     for event in events:
         key = tuple(event.get(field) for field in ("installation_id", "provider", "repository_id", "session_id"))
@@ -119,7 +119,7 @@ def analyze(events, *, account=False):
             if target in reads[path]:
                 groups[(repo, "repeated_read", None)].append(event)
             reads[path].add(target)
-        if tool.get("output_bytes", 0) > OVERSIZED_BYTES:
+        if tool.get("output_bytes", 0) > OVERSIZED_LIMIT:
             groups[(repo, "oversized_output", None)].append(event)
         for rule in event.get("local", {}).get("retrieval_signals", ()):
             if rule in EXPORT_RULES:
@@ -153,14 +153,21 @@ def analyze(events, *, account=False):
     for (repo, rule, command), evidence in sorted(groups.items(), key=lambda item: str(item[0])):
         spec = RULES[rule]
         sessions = {(row["installation_id"], row["provider"], row["session_id"]) for row in evidence}
+        identified_turns = {(row["installation_id"], row["provider"], row["session_id"], row["turn_id"])
+                            for row in evidence if row.get("turn_id")}
         issue = "ISSUE-" + fingerprint(f"{repo}:{rule}:{command}")[:16]
         measured = cost(evidence)
         suggestions = ([{"target": "account", "change": spec["recommendation"], "incidents": len(evidence),
-                         "tokens": measured["tokens"] or 0}] if repo == ACCOUNT else suggest(rule, evidence))
+                         "tokens": measured["tokens"]}] if repo == ACCOUNT else suggest(rule, evidence))
+        unit = ("results" if rule == "oversized_output" else "events"
+                if rule in ("permission_friction", "collection_gap") else "calls")
         findings.append({
             "issue_id": issue, "repository_id": repo, "rule": rule,
             **{key: spec[key] for key in ("category", "classification", "description", "recommendation")},
             "command_fingerprint": command, "incidents": len(evidence), "sessions": len(sessions),
+            "incident_unit": unit, "affected_turns": len(identified_turns) if identified_turns else None,
+            "evidence_without_turn": sum(not row.get("turn_id") for row in evidence),
+            **({"output_threshold": {"value": OVERSIZED_LIMIT, "unit": output_unit}} if rule == "oversized_output" else {}),
             "cost": measured,
             "providers": sorted({row["provider"] for row in evidence}),
             "suggestions": suggestions,
@@ -183,13 +190,24 @@ def cost(evidence):
     return totals
 
 
-def markdown(findings, total_tokens=None, total_calls=None):
+def usage(tokens):
+    return "associated usage unknown" if tokens is None else f"{tokens:,} associated reply tokens"
+
+
+def markdown(findings, total_tokens=None, *, transcript=False):
     lines = ["# Diagnosis and recommendations", "", "Local deterministic signals; task correctness remains unknown.", ""]
+    if findings:
+        lines.extend(["Rules can overlap; account-wide rollups repeat repository evidence. Do not add these counts.", ""])
+        if transcript:
+            lines.extend(["Associated reply usage is assigned once, to the first call of a batch. "
+                          "It is not output size, downstream context cost, or recoverable savings. "
+                          "Usage and tool-step times sum recorded measurements only.", ""])
     ranked = sorted(((row, finding) for finding in findings for row in finding["suggestions"]),
-                    key=lambda pair: (-pair[0]["tokens"], -pair[0]["incidents"]))
+                    key=lambda pair: (-(pair[0]["tokens"] or 0), -pair[0]["incidents"]))
     if ranked:
         lines.extend(["## Suggested fixes", ""])
-        lines.extend(f"- [{row['target']}] {row['change']} ({row['tokens']:,} tokens, {row['incidents']} incidents"
+        lines.extend(f"- [{row['target']}] {row['change']} ({usage(row['tokens'])}, "
+                     f"flagged {finding['incident_unit']}: {row['incidents']}"
                      + (f" in {row['turns']} long turn{'s' * (row['turns'] != 1)}" if "turns" in row else "")
                      + f"; {finding['rule']}, {scope(finding)})"
                      for row, finding in ranked[:SUGGESTION_LINES])
@@ -197,17 +215,29 @@ def markdown(findings, total_tokens=None, total_calls=None):
             lines.append(f"- and {len(ranked) - SUGGESTION_LINES} more (use --format json)")
         lines.append("")
     for finding in findings:
+        threshold = finding.get("output_threshold")
+        description = finding["description"]
+        if threshold and threshold["unit"]:
+            description = (f"A recorded tool result exceeded {threshold['value']:,} {threshold['unit']}. "
+                           "Later requests may include it.")
+        turns = finding["affected_turns"]
+        missing = finding["evidence_without_turn"]
+        session_label = "session buckets (may include unknown)" if finding["rule"] == "collection_gap" else "affected sessions"
         lines.extend([f"## {finding['issue_id']}: {finding['rule']}", "",
-                      finding["description"], "", finding["recommendation"], "",
+                      description, "", finding["recommendation"], "",
                       f"Evidence scope: {scope(finding)}. "
-                      f"Incidents: {finding['incidents']}; independent provider-scoped sessions: {finding['sessions']}. "
+                      f"Flagged {finding['incident_unit']}: {finding['incidents']}; {session_label}: {finding['sessions']}; "
+                      f"identified affected turns: {'unknown' if turns is None else turns}"
+                      + (f" (evidence events without turn identity: {missing})" if missing else "") + ". "
                       f"Classification: {finding['classification']}. Draft eligible: {finding['eligible_for_draft']}.", ""])
         tokens, seconds = finding["cost"]["tokens"], finding["cost"]["seconds"]
-        if tokens is not None or seconds is not None:
-            share = f" ({tokens / total_tokens:.1%} of scanned)" if tokens and total_tokens else ""
-            # Rates and shares, not totals, compare windows of different length.
-            rate = f"; {finding['incidents'] * 1000 / total_calls:.1f} incidents per 1k tool calls" if total_calls else ""
-            lines.extend([f"Cost: {tokens or 0:,} tokens{share}; {(seconds or 0) / 60:.1f} min{rate}.", ""])
+        share = f" ({tokens / total_tokens:.1%} of reported scan usage)" if tokens is not None and total_tokens else ""
+        duration = "tool-step time unknown" if seconds is None else f"{seconds / 60:.1f} min of tool steps"
+        lines.extend([f"Measurements: {usage(tokens)}{share}; {duration}.", ""])
+        if (denominator := finding.get("rate_denominator")) and denominator["tool_calls"]:
+            rate = finding["incidents"] * 1000 / denominator["tool_calls"]
+            lines.extend([f"Rate: {rate:.1f} flagged {finding['incident_unit']} per 1k {denominator['scope']} "
+                          f"tool calls (denominator: {denominator['tool_calls']:,}).", ""])
         lines.append("Evidence:")
         evidence = finding["evidence"]
         lines.extend(f"- {row['provider']}/{row['session_id']}/{row.get('trace_item', row['event_id'])}"
@@ -222,4 +252,6 @@ def markdown(findings, total_tokens=None, total_calls=None):
 
 def scope(finding):
     repo = finding["repository_id"]
+    if finding.get("rate_denominator", {}).get("scope") == "saved-export":
+        return "saved export (repository unknown)"
     return ACCOUNT if repo == ACCOUNT else f"repository {repo[:12]}"
