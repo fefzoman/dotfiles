@@ -56,10 +56,13 @@ agent-feedback analyze --repo /path/to/repo --since 2026-11-14 --format compact
 agent-feedback scan --since 2026-11-14 --format compact
 ```
 
-The view reports the observation window, coverage gaps, denominator and one
-row per repository finding. It does not repeat account rollups, recommendations
-or evidence lists. A scoped view separates repository call and finding counts
-from account transcript coverage and recorded reply usage. The CLI still reads
+The view puts account coverage and recorded usage first, then groups findings
+by repository. Short repository names are paired with identity digests. Each
+finding names the signal before its issue ID; the measurements below separate
+flagged events, affected turns and sessions, and recorded usage. The view does
+not repeat account rollups, recommendations or evidence lists. A scoped view
+separates repository call and finding counts from account transcript coverage
+and recorded reply usage. The CLI still reads
 the same recognized profiles once; the repository filter is not a workload
 filter.
 
@@ -68,6 +71,12 @@ For native transcript evidence, use `locate` to go directly from that reference
 to the recorded call and result. These pointers do not establish intent or
 recurrence. The compact view does not classify ordinary work, research, or
 unknown provenance.
+
+By default, `--color auto` styles compact output only on a color-capable
+terminal when `NO_COLOR` is unset or empty. Pipes, redirects and unsupported
+terminals get plain text. Explicit `--color never` or `--color always` takes
+precedence over both terminal detection and `NO_COLOR`; use `always` only if
+the destination understands ANSI. These options never style Markdown or JSON.
 
 Use the same source, repository and cutoff for detailed Markdown or JSON.
 A new CLI invocation reads current records, so an unchanged cutoff does not

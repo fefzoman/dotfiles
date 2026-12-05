@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -106,6 +107,7 @@ class ScreeningTests(unittest.TestCase):
                 events.assert_called_once()
             scoped = json.loads(run(home, "analyze", "--repo", str(a), *base, "--format", "json"))
             scoped_compact = run(home, "analyze", "--repo", str(a), *base, "--format", "compact")
+            scoped_color = run(home, "analyze", "--repo", str(a), *base, "--format", "compact", "--color", "always")
             scoped_b = run(home, "analyze", "--repo", str(b), *base)
             self.assertFalse((home / ".local/state/agent-feedback").exists())
         self.assertNotIn(session, raw)
@@ -157,12 +159,15 @@ class ScreeningTests(unittest.TestCase):
         self.assertIn("1000.0 flagged results per 1k repository tool calls", scoped_b)
         self.assertIn("associated usage unknown; tool-step time unknown", scoped_b)
         self.assertIn("window: from 2026-11-30T00:00:00+00:00 (no fixed end)", screen)
-        self.assertIn("6 discovered, 5 admitted; sessions: 4 recognized, 3 contributing, 2 with findings", screen)
+        self.assertIn("files 5/6 admitted/discovered; sessions 4 recognized, 3 contributing, 2 with findings",
+                      " ".join(screen.split()))
         self.assertIn("invalid records: 1", screen)
-        self.assertIn("recorded reply tokens: 103 (1 measured replies)", screen)
+        self.assertIn("103 recorded reply tokens (1 measured replies)", screen)
         self.assertIn("Rate denominator: 54 account-wide tool calls.", screen)
         self.assertIn("Rate denominator: 53 repository tool calls.", scoped_compact)
-        self.assertIn("53 eligible calls; 2 contributing sessions, 1 with findings", scoped_compact)
+        self.assertIn("\x1b[31mMissing executable [suspected cause]", scoped_color)
+        self.assertEqual(re.sub(r"\x1b\[[0-9;]+m", "", scoped_color), scoped_compact)
+        self.assertIn("53 eligible calls; sessions: 2 contributing, 1 with findings", scoped_compact)
         self.assertNotIn(repo_b[:12], scoped_compact)
         self.assertNotIn(session, screen + scoped_compact)
         self.assertNotIn(PRIVATE, screen + scoped_compact)
@@ -223,7 +228,7 @@ class ScreeningTests(unittest.TestCase):
             self.assertIn("No supported findings.", report)
         self.assertIn("Rate denominator: 0 account-wide tool calls.", empty)
         self.assertIn("Rate denominator: 0 repository tool calls.", scoped)
-        self.assertIn("coverage, eligible calls and recorded reply usage are unknown", hooks)
+        self.assertIn("coverage, eligible calls and recorded reply usage are unknown", " ".join(hooks.split()))
         self.assertNotIn("Rate denominator", hooks)
 
 
@@ -268,7 +273,8 @@ class CompactComparisonTests(unittest.TestCase):
         self.assertEqual(compact.count("Rate denominator:"), 1)
         self.assertNotIn("## Suggested fixes", compact)
         self.assertNotIn("Evidence:", compact)
-        self.assertIn("10 discovered, 9 admitted; sessions: 9 recognized, 9 contributing, 9 with findings", compact)
+        self.assertIn("files 9/10 admitted/discovered; sessions 9 recognized, 9 contributing, 9 with findings",
+                      " ".join(compact.split()))
         self.assertIn("147 account-wide tool calls", compact)
         self.assertIn("files before cutoff: 1; calls without turn: 96", compact)
 
@@ -276,15 +282,15 @@ class CompactComparisonTests(unittest.TestCase):
         long_id = "ISSUE-" + digest(f"{first}:long_turn:None")[:16]
         oversized = "ISSUE-" + digest(f"{first}:oversized_output:None")[:16]
         rollup = "ISSUE-" + digest("account-wide:oversized_output:None")[:16]
-        long_line = next(line for line in compact.splitlines() if long_id in line)
-        self.assertIn("51 flagged calls; 1 affected sessions; affected turns: 1; associated tokens: 510; "
-                      "tool-step seconds: 25.5; 346.9/1k", long_line)
+        self.assertIn(f"Long turn [observation] {long_id}", compact)
+        self.assertIn("51 flagged calls turns: 1 sessions: 1 tokens: 510 step s: 25.5 346.9/1k",
+                      " ".join(compact.split()))
         legacy = detailed.split(f"## {long_id}:", 1)[1].split("Evidence:", 1)[0]
         for fragment in ("Flagged calls: 51", "affected sessions: 1", "identified affected turns: 1",
                          "510 associated reply tokens", "346.9 flagged calls per 1k account-wide"):
             self.assertIn(fragment, legacy)
         self.assertGreater(len([line for line in legacy.splitlines() if line.strip()]), 1)
-        self.assertIn(f"{oversized} oversized_output", compact)
+        self.assertIn(f"Oversized output [suspected waste] {oversized}", compact)
         self.assertNotIn(rollup, compact)
         session_prefix = digest("session-0")[:12]
         for call, label, count in ((0, "Read", 26), (1, "Bash", 25)):
@@ -293,10 +299,95 @@ class CompactComparisonTests(unittest.TestCase):
         self.assertNotIn(digest("session-0"), compact)
         quiet_repo = digest("origin:https://example.invalid/repo-1")
         unknown_id = "ISSUE-" + digest(f"{quiet_repo}:oversized_output:None")[:16]
-        unknown_line = next(line for line in compact.splitlines() if unknown_id in line)
-        self.assertIn("12 flagged results; 1 affected sessions; affected turns: unknown", unknown_line)
-        self.assertIn("associated tokens: unknown; tool-step seconds: unknown", unknown_line)
+        self.assertIn(f"{unknown_id} (12 events without turn identity)", compact)
+        self.assertIn("12 flagged results turns: unknown sessions: 1 tokens: unknown step s: unknown",
+                      " ".join(compact.split()))
         legacy_unknown = detailed.split(f"## {unknown_id}:", 1)[1].split("Evidence:", 1)[0]
         for fragment in ("Flagged results: 12", "identified affected turns: unknown",
                          "associated usage unknown; tool-step time unknown"):
             self.assertIn(fragment, legacy_unknown)
+
+    def test_width_styles_and_safe_display_keep_evidence_intact(self):
+        findings, stats, labels, denominator = multi_repository_fixture()
+        repo = next(iter(labels))
+        # A quiet repo with the same display name and digest prefix still has its own identity.
+        quiet = repo[:12] + "0" * 52
+        labels[repo] = labels[quiet] = "origin:ssh://private.example/界é\x1b[2J\n\u202e" + "界" * 90 + ".git"
+        labels["f" * 64] = "path:/private/quiet-二"
+        repos = stats["coverage"]["repositories"]
+        for ident in (quiet, "f" * 64):
+            repos[ident] = dict(eligible_calls=2, contributing_sessions=1, sessions_with_findings=0)
+        for rule, classification in (("missing_executable", "suspected_cause"),
+                                     ("collection_gap", "unverifiable_outcome")):
+            findings.append(dict(findings[0], issue_id="ISSUE-" + digest(rule)[:16],
+                                 rule=rule, classification=classification, suggestions=[]))
+        group = findings[0]["suggestions"][0]
+        group["group"] = "café\r\x9b31m\x07\u202e"
+        group["example"]["trace_item"] = "item_" + "x" * 65
+        ref = f"{group['example']['provider']}/{group['example']['session_id'][:12]}/{group['example']['trace_item']}"
+        def render(width, color=False):
+            return screening.compact(findings, stats, labels, since=CUTOFF, denominator=denominator,
+                                     color=color, width=width)
+        for width in (50, 132):
+            with self.subTest(width=width):
+                plain, styled = render(width), render(width, color=True)
+                self.assertEqual(re.sub(r"\x1b\[[0-9;]+m", "", styled), plain)
+                for code in ("1;36", "34", "33", "31", "1", "2"):
+                    self.assertIn(f"\x1b[{code}m", styled)
+                for signal in ("[observation]", "[suspected waste]", "[suspected cause]", "[unverifiable outcome]"):
+                    self.assertIn(signal, plain)
+                self.assertIn("界é", plain)
+                self.assertIn(r"café\r\x9b31m\x07\u202e", plain)
+                self.assertNotRegex(plain, r"[\x00-\x09\x0b-\x1f\x7f-\x9f\u202e]")
+                self.assertNotIn("private.example", plain)
+                self.assertEqual(plain.count("## Repositories without supported findings"), 1)
+                for value in (repo, quiet, "quiet-二", ref, "session buckets: 1"):
+                    self.assertIn(value, plain)
+                for line in plain.splitlines():
+                    if screening.cells(line) > width:
+                        self.assertTrue(any(token in line for token in (repo, quiet, ref)), line)
+        self.assertLess(len(render(132).splitlines()), len(render(50).splitlines()))
+
+
+class TerminalTests(unittest.TestCase):
+    def test_cli_color_policy_and_other_formats(self):
+        class Terminal(io.StringIO):
+            def isatty(self):
+                return True
+
+            def fileno(self):
+                return 42
+
+        import curses
+        with tempfile.TemporaryDirectory() as folder:
+            def output(mode=None, *, env=None, tty=True, fmt="compact", columns=100, colors=8, unsupported=False):
+                stream = Terminal() if tty else io.StringIO()
+                args = ("scan", "--format", fmt, *(("--color", mode) if mode else ()))
+                with (patch.dict(os.environ, {"HOME": folder, **(env or {})}, clear=True),
+                      patch("curses.setupterm", side_effect=curses.error if unsupported else None) as setup,
+                      patch("curses.tigetnum", return_value=colors),
+                      patch("os.get_terminal_size", return_value=os.terminal_size((columns, 24))),
+                      contextlib.redirect_stdout(stream)):
+                    self.assertEqual(main(args), 0)
+                return stream.getvalue(), setup.call_count
+
+            xterm = {"TERM": "xterm-256color"}
+            plain, probes = output("never", env=xterm)
+            self.assertEqual(probes, 0)
+            self.assertNotIn("\x1b", plain)
+            auto, probes = output(env=xterm)
+            self.assertEqual(probes, 1)
+            self.assertEqual(re.sub(r"\x1b\[[0-9;]+m", "", auto), plain)
+            self.assertEqual(output("auto", env=dict(xterm, NO_COLOR=""))[0], auto)
+            self.assertEqual(output("auto", env=dict(xterm, NO_COLOR="1"))[0], plain)
+            self.assertEqual(output("always", env=dict(xterm, NO_COLOR="1"), tty=False), (auto, 0))
+            self.assertEqual(output("never", env=dict(xterm, NO_COLOR="1"), tty=False), (plain, 0))
+            self.assertEqual(output(env=xterm, tty=False), (plain, 0))
+            self.assertEqual(output(env={"TERM": "dumb"}), (plain, 0))
+            self.assertEqual(output(), (plain, 0))
+            self.assertEqual(output(env={"TERM": "test-unsupported"}, unsupported=True), (plain, 1))
+            self.assertEqual(output(env={"TERM": "vt100"}, colors=-1), (plain, 1))
+            for fmt in ("markdown", "json"):
+                self.assertEqual(output("always", env=xterm, fmt=fmt), output("never", env=xterm, fmt=fmt))
+                self.assertNotIn("\x1b", output("always", env=xterm, fmt=fmt)[0])
+            self.assertGreater(len(output("never", columns=45)[0].splitlines()), len(plain.splitlines()))

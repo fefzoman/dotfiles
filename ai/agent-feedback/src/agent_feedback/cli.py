@@ -60,6 +60,8 @@ def parser():
             command.add_argument("--format", choices=("patch", "json"), help="default: advisory text or repository patch")
         else:
             command.add_argument("--format", choices=("markdown", "json", "compact"), default="markdown")
+            command.add_argument("--color", choices=("auto", "always", "never"), default="auto",
+                                 help="compact output styling (auto: supported terminal without NO_COLOR)")
     return root
 
 
@@ -139,7 +141,8 @@ def workflow(args):
         print(screening.compact(findings, stats, labels if args.command == "scan" else {},
                                 since=stats.get("since"), repository=selected,
                                 source="hooks" if args.hooks else "export" if exports else "transcripts",
-                                denominator=denominator), end="")
+                                denominator=denominator, color=screening.use_color(args.color, sys.stdout),
+                                width=screening.terminal_width(sys.stdout)), end="")
         if getattr(args, "repair_candidates", False):
             print(repair.markdown(stats["repair_candidates"]))
     elif args.command == "scan":
