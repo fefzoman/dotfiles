@@ -13,25 +13,24 @@ existing collection and all other operational settings. The
 qualification and adoption, the [targets](OPTIMIZATION-TARGETS.md) define the
 prospective measures, and the [research record](OPTIMIZATION-RESEARCH.md)
 controls historical verdicts and reopening criteria. None of those criteria
-change here. There is no recurring research assignment, new instrumentation,
-or live inference benchmark in this loop.
+change here. There is no active optimization implementation backlog, recurring
+research assignment, new instrumentation, or live inference benchmark in this
+loop. Return to ordinary engineering after a stop decision.
 
 ## What Agent Feedback can establish
 
 | Evidence source | Maintained capability | Important limits |
 |---|---|---|
-| Claude and Codex transcripts | `scan` reads recognized local profiles in memory; `analyze` narrows findings to a repository; `propose` gives an account-wide advisory or an eligible repository draft. No hooks are needed for this path. | Account scans include multiple repositories and profile homes; repository analysis filters findings but still reads local profiles. Claude transcript data lacks general shell exit codes. Codex shell reads do not have Claude's structured file-range accounting. Wrapper and nested calls may be opaque. |
+| Claude and Codex transcripts | `scan` and `analyze` report findings and offer a compact view; `scan` can audit session coverage. `locate` resolves one selected tool-result reference; `propose` gives an account-wide advisory or eligible repository draft. No hooks are needed for this path. | Repository analysis filters findings but still reads local profiles; the locator opens at most one transcript. It locates the current retained record, not a historical snapshot. Claude generally lacks shell exit codes, Codex shell reads lack Claude's structured file-range accounting, and wrappers can hide nested calls. |
 | Already saved Codex `exec --json` | `scan --exec-trace` compares recognizable source ranges, search results, inventories and Git output within a turn. Edits and possible writes break the comparison. It counts recognized completed native items and reports available completed-turn usage. | Codex export only; not a Claude print-export parser. No per-response timing/usage join, nested execution count, reliable effective worktree, or model-delivery proof. Partial or unrecognized output can hide evidence. Exports do not qualify for drafts. |
 | Opt-in command-form repair | Maintained `--repair-candidates` finds adjacent serial failed/successful allowlisted Python `unittest` forms with matching literal arguments, structured status and a positive test summary. Contradictory or unsupported evidence is suppressed. | Syntactic pairing only. Effective environment, worktree, identical test selection, cause and recurrence are not established; no draft or promotion. |
 | Existing hook metadata | `report` summarizes retained sessions and known gaps; `analyze --hooks --repo` diagnoses one opted-in repository separately from transcripts. Hooks cover signals such as permission requests, lifecycle events and supported failure metadata. | Private, metadata-only SQLite (seven days, 256 MiB); no command output, final validation or usage accounting. Collection fails open. Reports cannot count missing events, show out-of-scope dispatches or establish critical-path overhead. Empty is not healthy and ended is not correct. |
 
-**Check the installed CLI.** The December 5, 2026 operational review found
-`--repair-candidates` in the installed Agent Feedback 0.1.0 scan help, along
-with transcript, hook and saved-export capabilities. Use
-`agent-feedback scan --help` on the host in question, not the package version,
-to check for the option. See the
-[inventory](INVENTORY.md#observability-and-context-footprint) and
-[CLI guide](agent-feedback/README.md). Routine screening needs no refresh.
+**Check the installed CLI.** The [accepted baseline](INVENTORY.md)
+was verified by revision and offline checks, not by the package version
+alone. If host support is uncertain, use `agent-feedback scan --help` for
+`--repair-candidates` and `agent-feedback locate --help` for native
+navigation. Routine screening needs no refresh.
 
 **Verified is narrower than either.** Fixture tests cover parsing, privacy,
 rules, draft eligibility and collector/installer behavior for both clients
@@ -99,18 +98,19 @@ way to eliminate the repeat.
 
 ## Inference-free screening
 
-Start with the repository and the shortest useful recent window. Substitute
-the real repository path and an ISO date or timestamp (a date means local
-midnight). Use the account-wide scan only when aggregate coverage or
-cross-workspace recurrence is relevant; don't add it to every review.
+When ordinary work surfaces a lead, run one compact check from a terminal
+outside any agent session. Start with the repository and the shortest useful
+recent window. Substitute the real repository path and an ISO date or
+timestamp (a date means local midnight).
 
 ```sh
-agent-feedback analyze --repo /path/to/repo --since YYYY-MM-DD
-agent-feedback scan --since YYYY-MM-DD
+agent-feedback analyze --repo /path/to/repo --since YYYY-MM-DD --format compact
 ```
 
-Use only the branch that answers the question. For retrieval overlap in an
-already saved export, use `agent-feedback scan --exec-trace /private/export.jsonl`
+Use `agent-feedback scan --since YYYY-MM-DD --format compact` instead only
+when aggregate coverage or cross-workspace recurrence is relevant. For
+retrieval overlap in an already saved export, use
+`agent-feedback scan --exec-trace /private/export.jsonl`
 without `--since` or `--details`. Add `--repair-candidates` only if the local
 CLI supports it and command-form pairing is the question. If unavailable,
 review the selected pair manually; don't reinstall for routine triage. For
@@ -155,6 +155,12 @@ bounded, stop.
 Stop immediately if required evidence is unavailable or the question is answered.
 
 ### Verify only the selected evidence
+
+For a selected transcript result, run `agent-feedback locate REF` with its
+private reference. If filename discovery cannot narrow the search, use
+`--transcript` with the known private JSONL file; don't widen the scan just
+to find it. See the [CLI guide](agent-feedback/README.md#locate-one-native-result)
+for full identities and provider limits.
 
 Read only the selected evidence in its private native record. Compare ordered
 items, statuses, inputs and intervening state; for a test repair confirm
@@ -239,16 +245,22 @@ diagnostic defect was established. The decision was to continue ordinary
 observation. Staying within the time budget did not bound provider input;
 the revised procedure has not demonstrated savings.
 
+[AF-Q01](OPTIMIZATION-RESEARCH.md#agent-feedback-operational-qualification-closeout)
+later exercised the whole procedure through an inconclusive stop. It was not
+a matched comparison with the first review or a savings measurement.
+
 ## When to change Agent Feedback itself
 
-These are activation and stop conditions for a future decision, not work
-authorized by this guide. Start with inference-free screening.
+AF-S05–S09 remain conditional, not an implementation queue. Reopen only the
+affected item if ordinary work exposes one of the gaps below and resolving it
+would change a decision. Start with inference-free screening.
 
 | Precise gap | Activate a bounded proposal only when | Stop or keep manual when |
 |---|---|---|
 | **Unsupported command-form pair (AF-K02)** | An already available ordinary export demonstrates one missed serial pair with authoritative structured failure/success and independent proof of the intended operation and a distinct useful family. Show the miss in the maintained version, not just an older install. Freeze positive and legitimate negative controls and a scan-cost budget. | The maintained detector already covers it, equivalence is unknown, the family lacks recurring decision value, or added median/p95 latency, RSS, privacy or default-output behavior fails the agreed bounds. |
 | **Avoidable failure loops or overlap not reliably qualified** | After the applicable LOOP-01 or retrieval gate, recurring verified cases show that the existing manual tools miss actionable evidence and that a bounded supported input can distinguish the cases from legitimate work. If attribution hinges on worktree, environment, delivery or readiness, require a reliable native join already available for both sides. | A manual check suffices, a join is missing, the rule would label legitimate retries or required reads as waste, or would need new capture, persistent state or intervention. Keep AF-K01 attribution blocked without equivalent evidence. |
 | **Unsupported input**, such as Claude print exports or opaque nested activity | Already available ordinary records repeatedly contain decision-relevant evidence that transcripts, hooks and manual review cannot cover at reasonable cost. Show that the native format provides the needed fields, with independently checkable expected results and a privacy-preserving parser boundary. | It is a parity request without an operational case, the records lack the fields or reliable joins, or coverage would require new capture. Don't infer hidden executions from wrapper counts. |
+| **Screening or evidence navigation cannot answer a bounded question** | An ordinary case with retained, independently identifiable evidence shows that the installed compact view or locator loses a necessary distinction or cannot resolve the selected reference. Reproduce the gap and show why existing detail or a known transcript path is insufficient. | Current commands answer the question, the record is missing or incomplete, or the proposed change only makes an unverified flag easier to act on. |
 | **Parser, accounting, collection or performance defect** | A supported ordinary case shows an independently reproducible missed or wrong result that affects a decision, or a measured recurring bottleneck meets the Diagnostics or Lifecycle screen. Pin the format/version and expected records or native critical-path cost; rule out stale install, normal retention and unsupported formats first. | Registration, synthetic cost, row counts or a missing event alone are the evidence; there is no independent oracle, denominator, safe equivalent control or credible break-even. Repair or deployment, if needed, is a separate decision. |
 
 Any future proposal needs explicit scope, independent controls and verified

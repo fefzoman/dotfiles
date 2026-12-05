@@ -164,8 +164,10 @@ not evidence of child inference.
 
 ## Local diagnostics
 
-For evidence-triggered optimization, start with the
-[inference-free Agent Feedback screen](OPTIMIZATION-OPERATIONS.md#inference-free-screening).
+When ordinary engineering surfaces a lead, start with the
+[inference-free Agent Feedback screen](OPTIMIZATION-OPERATIONS.md#inference-free-screening):
+one compact repository report for the shortest useful window, from a terminal
+outside any agent session. This is not a scheduled review.
 
 Use `token-profiler codex` or `token-profiler claude` for saved usage
 (`short` for a compact view, `sessions` to list sessions). The profiler
@@ -173,10 +175,10 @@ does not make model requests. Its programmatic call counts describe source
 call sites, not proven tool executions. Treat JSON reports as private:
 they can include local paths and commands.
 
-Use `agent-feedback scan --since DATE` to compare local findings, or
-`agent-feedback scan --exec-trace PATH` for a saved native Codex exec export.
-Overlap flags require review; they cannot prove delivery, sufficiency or
-that a repeat was unnecessary.
+Use `agent-feedback locate REF` to navigate one selected private transcript
+reference, or `agent-feedback scan --exec-trace PATH` to inspect an already
+saved native Codex export. A flag does not prove delivery, sufficiency, or
+that the operation was unnecessary.
 
 When reviewing a saved Codex `exec --json` export for a failed Python test
 invocation followed by a different interpreter form, use:

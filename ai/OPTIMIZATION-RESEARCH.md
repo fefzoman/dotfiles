@@ -2401,6 +2401,39 @@ installation, new runtime components, monitoring, scanning, learning or
 context injection was added. Reopening is an evidence review, not authorization
 to implement, deploy or run native experiments.
 
+### Agent Feedback operational qualification closeout
+
+**Closed — keep Configuration C and use the existing diagnostics during
+ordinary engineering.** AF-S01 and AF-S02 established reporting correctness
+and auditable session coverage in the tested formats. AF-S03 reduced report
+size by 81.7% on a matched compact-screening fixture. AF-S04 resolved a
+selected native reference in one CLI invocation without manual parser
+development. Those are diagnostic results, not measured workflow savings.
+
+AF-D01–D03 used package-only refreshes. The accepted installed baseline is
+`bb1b74d`: installed modules matched that revision, and focused offline
+checks covered Codex and Claude navigation, reporting, and collection.
+The final refresh left the checked settings and hook registrations unchanged.
+The live metadata store recorded activity during verification, so exact
+retained-data preservation was not established. Offline fixture acceptance is
+not proof of native dispatch or collection coverage across profiles.
+
+**AF-Q01 demonstrated the operational path:** screen, select, locate, inspect,
+qualify, then stop. A selected oversized-output lead was resolved to its
+native call and result. The qualification verdict was **inconclusive**:
+independent task acceptance criteria, required information, and final
+correctness could not be established. No avoidable work or intervention was
+justified, and the [OUT-02 reopening condition](#remaining-optimization-roadmap-closeout)
+was not met. The case used four top-level tool calls, one transcript, and
+about 0.92 seconds of local command time. Provider accounting was unavailable.
+AF-Q01 and the earlier operational review were not a matched comparison;
+neither establishes provider-input savings.
+
+There is no active implementation backlog. Keep AF-S05–S09 conditional on
+the [operational reopening criteria](OPTIMIZATION-OPERATIONS.md#when-to-change-agent-feedback-itself).
+This closeout does not change historical verdicts or authorize new capture,
+deployment, or benchmarks.
+
 ### Category-level findings and adoption status
 
 This index classifies existing evidence by component responsibility. It does not
