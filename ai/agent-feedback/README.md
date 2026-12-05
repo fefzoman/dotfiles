@@ -47,6 +47,35 @@ and `archived_sessions`) transcripts in memory. They don't scan other user
 accounts. Reuse the same `--since` cutoff at each step: each command rereads the
 transcripts, so new activity can change the evidence between steps.
 
+### Compact operational screening
+
+Use the compact view when deciding which finding, if any, to inspect:
+
+```sh
+agent-feedback analyze --repo /path/to/repo --since 2026-11-14 --format compact
+agent-feedback scan --since 2026-11-14 --format compact
+```
+
+The view reports the observation window, coverage gaps, denominator and one
+row per repository finding. It does not repeat account rollups, recommendations
+or evidence lists. A scoped view separates repository call and finding counts
+from account transcript coverage and recorded reply usage. The CLI still reads
+the same recognized profiles once; the repository filter is not a workload
+filter.
+
+Existing suggestion groups may show one representative private reference.
+Match its provider and identifier prefixes within the issue's full evidence in
+`--format json`; if a prefix is ambiguous, use the full evidence rather than
+assuming a match. Keep these pointers local. They do not name the underlying
+operation or establish recurrence. The compact view does not classify ordinary
+work, research, or unknown provenance.
+
+Use the same source, repository and cutoff for detailed Markdown or JSON.
+A new CLI invocation reads current records, so an unchanged cutoff does not
+freeze the observation window. Default Markdown and JSON are unchanged.
+
+### Saved exports
+
 To count completed actions from saved `codex exec --json` output, scan the
 export directly. This mode reads only the named JSONL files or the immediate
 JSONL children of the named directories, not the agent profiles:

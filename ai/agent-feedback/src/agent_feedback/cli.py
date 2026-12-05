@@ -9,7 +9,7 @@ import sqlite3
 import subprocess
 import sys
 
-from . import diagnosis, exec_trace, scan
+from . import diagnosis, exec_trace, scan, screening
 from .hooks import MAX_MESSAGE_BYTES, PROVIDERS, normalize, repository_id
 from .remediation import ProposalError, propose
 from .report import markdown, summarize
@@ -56,7 +56,7 @@ def parser():
             command.add_argument("--issue", required=True)
             command.add_argument("--format", choices=("patch", "json"), help="default: advisory text or repository patch")
         else:
-            command.add_argument("--format", choices=("markdown", "json"), default="markdown")
+            command.add_argument("--format", choices=("markdown", "json", "compact"), default="markdown")
     return root
 
 
@@ -77,13 +77,15 @@ def bounded_lines(stream):
 def workflow(args):
     repo = root(args.repo or Path.cwd()) if args.repo or args.hooks else None
     exports = getattr(args, "exec_trace", None)
-    coverage = contributors = None
+    coverage = contributors = selected = denominator = None
+    compact = args.format == "compact"
     if exports:
         labels, stats = {}, dict(source=exec_trace.SOURCE, transcripts=0, tool_calls=0, seconds=None,
                                  command_executions=0, completed_turns=0,
                                  usage_coverage=dict.fromkeys(exec_trace.COST_FIELDS, 0),
                                  **dict.fromkeys(exec_trace.COST_FIELDS, 0))
-        findings = diagnosis.analyze(exec_trace.events(exports, labels, stats), output_unit="UTF-8 bytes")
+        findings = diagnosis.analyze(exec_trace.events(exports, labels, stats), output_unit="UTF-8 bytes",
+                                     group_examples=compact)
         for finding in findings:
             finding["eligible_for_draft"] = False
         for key, count in stats["usage_coverage"].items():
@@ -93,40 +95,51 @@ def workflow(args):
         stats["tokens"] = total + output if total is not None and output is not None else None
         stats["uncached_input_tokens"] = total - cached if total is not None and cached is not None and cached <= total else None
     elif args.hooks:
+        labels, stats = {}, {}
         selected = repository_id(identity(repo, args.repository))
         store = Store(args.state_dir)
         try:
-            findings = diagnosis.analyze(event for event in store.events() if event["repository_id"] == selected)
+            findings = diagnosis.analyze((event for event in store.events() if event["repository_id"] == selected),
+                                         group_examples=compact)
         finally:
             store.close()
     else:
         labels, stats = {}, dict(transcripts=0, tool_calls=0, tokens=None, seconds=None,
                                  measured_replies=0, timed_calls=0)
         repo_calls = Counter()
-        if args.command == "scan":
+        if args.command == "scan" or compact:
             coverage, contributors = {"normalization_gaps": Counter()}, defaultdict(Counter)
         since = args.since.timestamp() if args.since else None
         events = scan.events(Path.home(), labels, stats, repo_calls, args.details, since, coverage, contributors)
         if repo is not None:
             selected = repository_id(scan.repository(str(repo)))
             events = (event for event in events if event["repository_id"] == selected)
-        findings = diagnosis.analyze(events, account=repo is None, output_unit="Unicode code points")
+        findings = diagnosis.analyze(events, account=repo is None, output_unit="Unicode code points", group_examples=compact)
 
     if not args.hooks and args.command in ("scan", "analyze"):
         scope, total = ("saved-export", stats["tool_calls"]) if exports else (
             ("repository", repo_calls[selected]) if repo is not None else ("account-wide", stats["tool_calls"]))
+        denominator = {"scope": scope, "tool_calls": total}
         for finding in findings:
-            finding["rate_denominator"] = {"scope": scope, "tool_calls": total}
+            finding["rate_denominator"] = denominator
 
-    if args.command == "scan":
-        if args.repair_candidates:
-            from . import repair
-            stats["repair_candidates"] = repair.candidates(exports)
-        if not exports:
-            scan.finish_coverage(coverage, contributors, repo_calls, findings, args.coverage_sessions)
-            if stats["seconds"] is not None:
-                stats["seconds"] = round(stats["seconds"], 1)
-            stats.update(since=args.since.isoformat() if args.since else None, coverage=coverage)
+    if coverage is not None:
+        scan.finish_coverage(coverage, contributors, repo_calls, findings, getattr(args, "coverage_sessions", False))
+        if stats["seconds"] is not None:
+            stats["seconds"] = round(stats["seconds"], 1)
+        stats.update(since=args.since.isoformat() if args.since else None, coverage=coverage)
+
+    if args.command == "scan" and args.repair_candidates:
+        from . import repair
+        stats["repair_candidates"] = repair.candidates(exports)
+    if compact:
+        print(screening.compact(findings, stats, labels if args.command == "scan" else {},
+                                since=stats.get("since"), repository=selected,
+                                source="hooks" if args.hooks else "export" if exports else "transcripts",
+                                denominator=denominator), end="")
+        if getattr(args, "repair_candidates", False):
+            print(repair.markdown(stats["repair_candidates"]))
+    elif args.command == "scan":
         if args.format == "json":
             print(json.dumps({**stats, "repositories": labels, "findings": findings}, indent=2))
         else:

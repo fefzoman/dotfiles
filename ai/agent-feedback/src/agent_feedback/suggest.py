@@ -35,10 +35,10 @@ def failed(row):
     return row["event_type"] == "tool.failed" or row["tool"].get("outcome") == "failure"
 
 
-def item(target, change, rows, **extra):
+def item(target, change, rows, label, **extra):
     values = [row["tool"]["tokens"] for row in rows if row["tool"].get("tokens") is not None]
     return {"target": target, "change": change, "incidents": len(rows),
-            "tokens": sum(values) if values else None, **extra}
+            "tokens": sum(values) if values else None, "_group": (label, rows[0]), **extra}
 
 
 def grouped(rows, key):
@@ -55,27 +55,29 @@ def detail(row, key):
 def missing_executable(rows):
     for name, group in grouped(rows, lambda row: detail(row, "executable")):
         if name in (None, "(unusual name)"):
-            yield item("environment", "Rerun `agent-feedback scan --details` to name the missing executables.", group)
+            yield item("environment", "Rerun `agent-feedback scan --details` to name the missing executables.", group,
+                       "unnamed executable")
         elif shutil.which(name):
             yield item("environment", f"`{name}` is on this shell's PATH now; if agents still miss it, "
-                                      f"document its setup (venv, `uv run`, PATH) in {BOTH}.", group)
+                                      f"document its setup (venv, `uv run`, PATH) in {BOTH}.", group, name)
         else:
             yield item("environment", f"`{name}` is not on PATH: install it or document the supported "
-                                      f"replacement in {BOTH}.", group)
+                                      f"replacement in {BOTH}.", group, name)
 
 
 def repeated_command_failure(rows):
     first = rows[0].get("local", {})
     command = f"`{first['command']}`" if "command" in first else "The same command"
     hint = ERROR_HINTS.get(first.get("error"), "read the first failure's message")
-    yield item("environment", f"{command} failed {len(rows)} times unchanged: {hint} before retrying.", rows)
+    yield item("environment", f"{command} failed {len(rows)} times unchanged: {hint} before retrying.", rows,
+               first.get("command", "unchanged command"))
 
 
 def oversized_output(rows):
     for (tool, command), group in grouped(rows, lambda row: (row["tool"].get("name"), detail(row, "command"))):
         subject = f"`{command}`" if command else f"{tool} calls" if tool != "other" else "MCP and other tool calls"
         fix = OUTPUT_FIXES.get(tool, "request a smaller result (filters, paging, fewer fields)")
-        yield item("instructions", f"{subject}: {fix}.", group)
+        yield item("instructions", f"{subject}: {fix}.", group, subject)
 
 
 def repeated_read(rows):
@@ -85,19 +87,20 @@ def repeated_read(rows):
     for (where, path), group in grouped(rows, key):
         if where == "tool_output":
             yield item("instructions", "Saved tool outputs were re-read: search the saved file for the needed part "
-                                       "instead of reading it again.", group)
+                       "instead of reading it again.", group, "saved tool output")
         elif where == "task_output":
             yield item("instructions", "Background task output was re-read while it ran: wait for the completion "
-                                       "notification or a monitor instead of polling the file.", group)
+                       "notification or a monitor instead of polling the file.", group, "background task output")
         elif where == "outside":
             subject = f"`{path}` (outside the working directory)" if path else "Files outside the working directory"
             yield item("instructions", f"{subject} re-read ({len(group)}x): keep the first read in view and re-read "
-                                       "only after the file changes.", group)
+                                       "only after the file changes.", group, subject)
         elif path:
             yield item("instructions", f"`{path}` was re-read ({len(group)}x): describe it in the codebase map "
-                                       f"in {BOTH} or keep the first read in view.", group)
+                                       f"in {BOTH} or keep the first read in view.", group, path)
         else:
-            yield item("instructions", "Rerun `agent-feedback scan --details` to name the re-read files.", group)
+            yield item("instructions", "Rerun `agent-feedback scan --details` to name the re-read files.", group,
+                       where or "unnamed file")
 
 
 def turn_kind(calls):
@@ -126,7 +129,7 @@ def long_turn(rows):
         kind[1].extend(calls)
     for kind, (turns, calls) in kinds.items():
         target, change = TURN_FIXES[kind]
-        yield item(target, change, calls, turns=turns)
+        yield item(target, change, calls, kind, turns=turns)
 
 
 RULES = {function.__name__: function for function in

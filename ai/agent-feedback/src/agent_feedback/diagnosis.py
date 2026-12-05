@@ -88,7 +88,7 @@ def reference(event):
     return result
 
 
-def analyze(events, *, account=False, output_unit=None):
+def analyze(events, *, account=False, output_unit=None, group_examples=False):
     calls, terminal, auxiliary = {}, {}, defaultdict(list)
     for event in events:
         key = tuple(event.get(field) for field in ("installation_id", "provider", "repository_id", "session_id"))
@@ -159,6 +159,11 @@ def analyze(events, *, account=False, output_unit=None):
         measured = cost(evidence)
         suggestions = ([{"target": "account", "change": spec["recommendation"], "incidents": len(evidence),
                          "tokens": measured["tokens"]}] if repo == ACCOUNT else suggest(rule, evidence))
+        if repo != ACCOUNT:
+            for suggestion in suggestions:
+                label, event = suggestion.pop("_group")
+                if group_examples:
+                    suggestion.update(group=label, example=reference(event))
         unit = ("results" if rule == "oversized_output" else "events"
                 if rule in ("permission_friction", "collection_gap") else "calls")
         findings.append({

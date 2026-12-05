@@ -10,6 +10,8 @@ import unittest
 from unittest.mock import patch
 
 from agent_feedback.cli import main
+from agent_feedback import diagnosis, scan, screening
+from agent_feedback.hooks import normalize
 
 
 CUTOFF = "2026-11-30T00:00:00Z"
@@ -99,7 +101,11 @@ class ScreeningTests(unittest.TestCase):
             report = json.loads(raw)
             compact = json.loads(run(home, "scan", *base, "--format", "json"))
             self.assertNotIn("sessions", compact["coverage"])
+            with patch("agent_feedback.scan.events", wraps=scan.events) as events:
+                screen = run(home, "scan", *base, "--format", "compact")
+                events.assert_called_once()
             scoped = json.loads(run(home, "analyze", "--repo", str(a), *base, "--format", "json"))
+            scoped_compact = run(home, "analyze", "--repo", str(a), *base, "--format", "compact")
             scoped_b = run(home, "analyze", "--repo", str(b), *base)
             self.assertFalse((home / ".local/state/agent-feedback").exists())
         self.assertNotIn(session, raw)
@@ -150,6 +156,19 @@ class ScreeningTests(unittest.TestCase):
         self.assertTrue(all(row["rate_denominator"] == {"scope": "repository", "tool_calls": 53} for row in scoped))
         self.assertIn("1000.0 flagged results per 1k repository tool calls", scoped_b)
         self.assertIn("associated usage unknown; tool-step time unknown", scoped_b)
+        self.assertIn("window: from 2026-11-30T00:00:00+00:00 (no fixed end)", screen)
+        self.assertIn("6 discovered, 5 admitted; sessions: 4 recognized, 3 contributing, 2 with findings", screen)
+        self.assertIn("invalid records: 1", screen)
+        self.assertIn("recorded reply tokens: 103 (1 measured replies)", screen)
+        self.assertIn("Rate denominator: 54 account-wide tool calls.", screen)
+        self.assertIn("Rate denominator: 53 repository tool calls.", scoped_compact)
+        self.assertIn("53 eligible calls; 2 contributing sessions, 1 with findings", scoped_compact)
+        self.assertNotIn(repo_b[:12], scoped_compact)
+        self.assertNotIn(session, screen + scoped_compact)
+        self.assertNotIn(PRIVATE, screen + scoped_compact)
+        for (repo, _), finding in by_rule.items():
+            self.assertEqual(screen.count(finding["issue_id"]), int(repo != "account-wide"))
+            self.assertNotIn("example", json.dumps(finding["suggestions"]))
 
     def test_saved_export_threshold_is_utf8_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -161,12 +180,17 @@ class ScreeningTests(unittest.TestCase):
                           {"type": "item.completed", "item": {"id": "item_2", "type": "command_execution",
                            "aggregated_output": "é" * 10_001}}])
             report = json.loads(run(home, "scan", "--exec-trace", str(trace), "--format", "json"))
+            compact = run(home, "scan", "--exec-trace", str(trace), "--format", "compact")
         [finding] = report["findings"]
         self.assertNotIn("coverage", report)
         self.assertEqual(finding["output_threshold"], {"value": 20_000, "unit": "UTF-8 bytes"})
         self.assertEqual([row["trace_item"] for row in finding["evidence"]], ["item_2"])
         self.assertEqual(finding["rate_denominator"], {"scope": "saved-export", "tool_calls": 2})
         self.assertIsNone(report["tokens"])
+        self.assertIn("Native transcript coverage is unknown", compact)
+        self.assertIn("recorded tokens: unknown", compact)
+        self.assertIn("20,000 UTF-8 bytes", compact)
+        self.assertIn("Rate denominator: 2 saved-export tool calls", compact)
 
     def test_unknown_scan_totals_are_not_zero(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -186,3 +210,93 @@ class ScreeningTests(unittest.TestCase):
         coverage = report["coverage"]
         self.assertEqual((coverage["calls_without_session"], coverage["unlinked_finding_sessions"]), (1, 1))
         self.assertEqual(coverage["normalization_gaps"], {"invalid_message": 2})
+
+    def test_compact_empty_and_unavailable_coverage(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            empty = run(home, "scan", "--format", "compact")
+            subprocess.run(["git", "init", "-q", str(home)], check=True)
+            scoped = run(home, "analyze", "--repo", str(home), "--format", "compact")
+            hooks = run(home, "--state-dir", str(home / "state"), "analyze", "--hooks",
+                        "--repo", str(home), "--repository", "fixture", "--format", "compact")
+        for report in (empty, scoped, hooks):
+            self.assertIn("No supported findings.", report)
+        self.assertIn("Rate denominator: 0 account-wide tool calls.", empty)
+        self.assertIn("Rate denominator: 0 repository tool calls.", scoped)
+        self.assertIn("coverage, eligible calls and recorded reply usage are unknown", hooks)
+        self.assertNotIn("Rate denominator", hooks)
+
+
+def multi_repository_fixture():
+    events, labels = [], {}
+    for index in range(9):
+        for call in range(51 if index == 0 else 12):
+            provider = "codex" if index % 2 else "claude"
+            name = f"origin:https://example.invalid/repo-{index}"
+            payload = {"hook_event_name": "PostToolUse", "session_id": f"session-{index}",
+                       "tool_use_id": f"call-{call}", "tool_name": "Bash" if call % 2 else "Read"}
+            if index == 0:
+                payload["turn_id"] = "one-turn"
+            event = normalize(json.dumps(payload).encode(), provider, name, "fixture")
+            event["tool"]["output_bytes"] = 20_001
+            if index == 0:
+                event["tool"].update(tokens=10, seconds=0.5)
+            events.append(event)
+            labels[event["repository_id"]] = name
+    findings = diagnosis.analyze(events, account=True, output_unit="Unicode code points", group_examples=True)
+    denominator = {"scope": "account-wide", "tool_calls": 147}
+    for row in findings:
+        row["rate_denominator"] = denominator
+    stats = {"tool_calls": 147, "tokens": 510, "measured_replies": 51, "seconds": 25.5, "coverage": {
+        "discovered_files": 10, "admitted_files": 9, "recognized_sessions": 9, "contributing_sessions": 9,
+        "sessions_with_findings": 9, "files_before_cutoff": 1, "calls_without_turn": 96,
+        "normalization_gaps": {}, "unlinked_finding_sessions": 0,
+        "repositories": {repo: {"eligible_calls": 51 if index == 0 else 12, "contributing_sessions": 1,
+                                "sessions_with_findings": 1} for index, repo in enumerate(labels)},
+    }}
+    return findings, stats, labels, denominator
+
+
+class CompactComparisonTests(unittest.TestCase):
+    def test_same_analysis_compactness_and_decision_fields(self):
+        findings, stats, labels, denominator = multi_repository_fixture()
+        detailed = diagnosis.markdown(findings, stats["tokens"], transcript=True)
+        compact = screening.compact(findings, stats, labels, since=CUTOFF, denominator=denominator)
+        self.assertLessEqual(len(compact.encode()), 0.30 * len(detailed.encode()))
+        self.assertLess(len(compact.splitlines()), len(detailed.splitlines()))
+        self.assertEqual(compact.count(": private ref "), 19)
+        self.assertEqual(compact.count("Rate denominator:"), 1)
+        self.assertNotIn("## Suggested fixes", compact)
+        self.assertNotIn("Evidence:", compact)
+        self.assertIn("10 discovered, 9 admitted; sessions: 9 recognized, 9 contributing, 9 with findings", compact)
+        self.assertIn("147 account-wide tool calls", compact)
+        self.assertIn("files before cutoff: 1; calls without turn: 96", compact)
+
+        first = digest("origin:https://example.invalid/repo-0")
+        long_id = "ISSUE-" + digest(f"{first}:long_turn:None")[:16]
+        oversized = "ISSUE-" + digest(f"{first}:oversized_output:None")[:16]
+        rollup = "ISSUE-" + digest("account-wide:oversized_output:None")[:16]
+        long_line = next(line for line in compact.splitlines() if long_id in line)
+        self.assertIn("51 flagged calls; 1 affected sessions; affected turns: 1; associated tokens: 510; "
+                      "tool-step seconds: 25.5; 346.9/1k", long_line)
+        legacy = detailed.split(f"## {long_id}:", 1)[1].split("Evidence:", 1)[0]
+        for fragment in ("Flagged calls: 51", "affected sessions: 1", "identified affected turns: 1",
+                         "510 associated reply tokens", "346.9 flagged calls per 1k account-wide"):
+            self.assertIn(fragment, legacy)
+        self.assertGreater(len([line for line in legacy.splitlines() if line.strip()]), 1)
+        self.assertIn(f"{oversized} oversized_output", compact)
+        self.assertNotIn(rollup, compact)
+        session_prefix = digest("session-0")[:12]
+        for call, label, count in ((0, "Read", 26), (1, "Bash", 25)):
+            event_prefix = digest("PostToolUse:" + digest(f"call-{call}"))[:12]
+            self.assertIn(f"{label} calls ({count}): private ref claude/{session_prefix}/{event_prefix}", compact)
+        self.assertNotIn(digest("session-0"), compact)
+        quiet_repo = digest("origin:https://example.invalid/repo-1")
+        unknown_id = "ISSUE-" + digest(f"{quiet_repo}:oversized_output:None")[:16]
+        unknown_line = next(line for line in compact.splitlines() if unknown_id in line)
+        self.assertIn("12 flagged results; 1 affected sessions; affected turns: unknown", unknown_line)
+        self.assertIn("associated tokens: unknown; tool-step seconds: unknown", unknown_line)
+        legacy_unknown = detailed.split(f"## {unknown_id}:", 1)[1].split("Evidence:", 1)[0]
+        for fragment in ("Flagged results: 12", "identified affected turns: unknown",
+                         "associated usage unknown; tool-step time unknown"):
+            self.assertIn(fragment, legacy_unknown)
