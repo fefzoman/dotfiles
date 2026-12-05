@@ -165,7 +165,7 @@ not evidence of child inference.
 ## Local diagnostics
 
 For evidence-triggered optimization, start with the
-[manual Agent Feedback review](OPTIMIZATION-OPERATIONS.md#a-bounded-manual-review).
+[inference-free Agent Feedback screen](OPTIMIZATION-OPERATIONS.md#inference-free-screening).
 
 Use `token-profiler codex` or `token-profiler claude` for saved usage
 (`short` for a compact view, `sessions` to list sessions). The profiler
@@ -191,8 +191,8 @@ test count. A candidate is a lead, not a verified repair: the export does not
 establish either call's effective worktree or environment, or what caused the
 different outcome. Before reusing it as operational knowledge, verify both
 forms independently against unchanged inputs in a known worktree and
-environment, and confirm the same tests ran. The option is in maintained source;
-this integration did not refresh installed packages.
+environment, and confirm the same tests ran. Check `agent-feedback scan --help`
+for local support.
 
 The installer registers this repository for
 metadata-only hooks in the default homes. Additional worktrees opt in with

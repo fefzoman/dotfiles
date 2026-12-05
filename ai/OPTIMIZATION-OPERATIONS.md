@@ -1,10 +1,10 @@
 # Evidence-triggered optimization
 
-A third failed test invocation is worth a look, but it isn't a reason to start
-another research project. Use **Agent Feedback as the first place to look for
-patterns in ordinary engineering work**. Use native records and independent
-checks to decide whether the work was avoidable. Most findings should stop at
-triage; no finding creates an implementation task by itself.
+A third failed test invocation is worth a look, but it isn't a reason to open
+an agent session. **Screen ordinary engineering activity with Agent Feedback
+from a terminal outside any agent session.** The CLI makes no model requests.
+Use native records and independent checks to decide whether work was avoidable.
+Most findings should stop at screening; none creates an implementation task.
 
 This is the maintainer's operating guide, not agent startup policy. Keep
 [Configuration C](TOOLCHAIN.md#everyday-retrieval-configuration-c), Ponytail full,
@@ -25,24 +25,23 @@ or live inference benchmark in this loop.
 | Opt-in command-form repair | Maintained `--repair-candidates` finds adjacent serial failed/successful allowlisted Python `unittest` forms with matching literal arguments, structured status and a positive test summary. Contradictory or unsupported evidence is suppressed. | Syntactic pairing only. Effective environment, worktree, identical test selection, cause and recurrence are not established; no draft or promotion. |
 | Existing hook metadata | `report` summarizes retained sessions and known gaps; `analyze --hooks --repo` diagnoses one opted-in repository separately from transcripts. Hooks cover signals such as permission requests, lifecycle events and supported failure metadata. | Private, metadata-only SQLite (seven days, 256 MiB); no command output, final validation or usage accounting. Collection fails open. Reports cannot count missing events, show out-of-scope dispatches or establish critical-path overhead. Empty is not healthy and ended is not correct. |
 
-**Installed is not the same as maintained.** On December 5, 2026, local Agent
-Feedback 0.1.0 exposed transcript, hook and saved-export commands but not
-`--repair-candidates`; the installed copy differed from the maintained scanner.
-Use `agent-feedback scan --help` on the host in question, not the package version,
-to check for the option. The installed Token Profiler 1.4.0 script matched
-source. See the [inventory](INVENTORY.md#observability-and-context-footprint)
-for the installed boundary and the [CLI guide](agent-feedback/README.md) for
-commands and formats. No refresh is needed to run the standard review.
+**Check the installed CLI.** The December 5, 2026 operational review found
+`--repair-candidates` in the installed Agent Feedback 0.1.0 scan help, along
+with transcript, hook and saved-export capabilities. Use
+`agent-feedback scan --help` on the host in question, not the package version,
+to check for the option. See the
+[inventory](INVENTORY.md#observability-and-context-footprint) and
+[CLI guide](agent-feedback/README.md). Routine screening needs no refresh.
 
 **Verified is narrower than either.** Fixture tests cover parsing, privacy,
 rules, draft eligibility and collector/installer behavior for both clients
 within the supplied formats. [AF-K01-R](OPTIMIZATION-RESEARCH.md#af-k01-r--advisory-command-form-repair-discovery)
 passed offline component and opt-in integration checks, not ordinary-work
 activation or workflow savings. [LC02 recovery](OPTIMIZATION-RESEARCH.md#remaining-optimization-recovery)
-verified installed declaration, native discovery and direct fixture acceptance;
-current native SessionEnd collection remains unverified. A scoped row from
-ordinary work can confirm that event for that session, not coverage across
-profiles or versions.
+verified installed declaration, native discovery and direct fixture acceptance.
+The first operational review found retained SessionEnd rows but could not tie
+them to ordinary work. A scoped row can confirm collection for that session,
+not coverage across profiles or versions.
 
 Treat every signal as provisional. Feedback doesn't know the engineering
 outcome, whether the model received or retained the earlier evidence, or
@@ -53,14 +52,13 @@ convert them to savings, or count flags as independent cases.
 
 ## From observation to decision
 
-1. **Observe.** Review when ordinary work surfaces a plausible costly repeat,
-   an unexplained failure, an evidence gap, or a naturally available record
-   relevant to a closed decision. Use records already produced by that work.
-   No review calendar, collection expansion or historical sweep.
-2. **Detect.** Run one scoped review using the commands below. Select a
-   promising finding or manually observed case, not necessarily the top cost.
-   A **suspected inefficiency** has an observable symptom and a plausible
-   explanation; a flag, a large cost or apparent recurrence alone stays here.
+1. **Screen.** When ordinary work surfaces a plausible costly repeat, unexplained
+   failure or decision-relevant evidence gap, run one scoped CLI check on
+   existing records. No review calendar, collection expansion or historical sweep.
+   A flag is a lead; a **suspected inefficiency** also needs a plausible explanation.
+2. **Investigate only if needed.** Resolve what you can locally. If a material
+   question remains, apply the [investigation entry gate](#investigation-entry-gate)
+   before starting any agent. This is separate from the opportunity gate.
 3. **Qualify.** Check the native order, what changed, what was known before the
    decision, and the real task outcome using the final diff, required checks
    or another independent oracle. Identify a specific, supported alternative
@@ -99,7 +97,7 @@ result was available and sufficient for the same decision. Neither observation
 justifies changing retrieval defaults without eligible frequency and a safe
 way to eliminate the repeat.
 
-## A bounded manual review
+## Inference-free screening
 
 Start with the repository and the shortest useful recent window. Substitute
 the real repository path and an ISO date or timestamp (a date means local
@@ -120,13 +118,49 @@ permission or collector evidence use
 `agent-feedback analyze --hooks --repo /path/to/repo` (no `--since`), or
 `agent-feedback report` for retained session health. Use this branch only
 where collection and its store already exist. Hook and transcript evidence
-are separate; don't count the same incident twice.
+are separate; join them only with reliable correlation.
+
+Check provenance before selecting a lead. Exclude research, benchmarks and
+optimization work (including screening and investigations) from ordinary-work
+findings and denominators. Unattributed records are not ordinary evidence.
+If the evidence needed to answer the question is unavailable, stop immediately
+without expanding the search or starting an agent. A missing record alone
+does not establish a diagnostic defect.
+
+## Investigation entry gate
+
+Start an agent investigation only when you can name all three:
+
+- One specific incident surfaced by ordinary engineering.
+- Existing native evidence attributable to that incident, with a private
+  reference and an independent check available for the disputed behavior.
+- An unresolved material question that local screening and direct inspection
+  could not answer, and the decision its answer would change.
+
+Give the agent only the incident, the minimum evidence, the check and the
+question. Consult only the relevant category or historical condition, not the
+full optimization framework. Passing this gate permits investigation, not
+qualification, research or implementation.
+
+Set a case budget before starting. Default ceilings are **100,000 cumulative
+provider input tokens** (cache reads included), **4 completed model responses**,
+**4 native top-level tool calls** and **5 minutes of engineering effort**
+where observable. Lower them for a smaller question. Use any existing native
+limits that actually enforce a ceiling; otherwise these are advisory stop
+criteria, not runtime caps. Use available counters without asking the agent to
+audit itself. Stop at the first ceiling reached, or earlier if the next step
+would likely exceed it. Post-response accounting cannot prevent an overshoot.
+Record missing counters as unknown, not zero; if the next step cannot be
+bounded, stop.
+Stop immediately if required evidence is unavailable or the question is answered.
+
+### Verify only the selected evidence
 
 Read only the selected evidence in its private native record. Compare ordered
 items, statuses, inputs and intervening state; for a test repair confirm
 the same nonzero tests ran, not just the same count or a zero exit. Use
 the repository-owned command and safe, authorized verification, never pasted
-trace commands. If use of inference matters, run
+trace commands. When provider accounting matters, run locally
 `token-profiler codex session SESSION_ID` or
 `token-profiler claude session SESSION_ID` for the known session (or its
 private JSONL path; use `--home PATH` after the client for another profile).
@@ -194,10 +228,21 @@ Link to existing private evidence only for authorized readers, note expiry
 if relevant, and mark evidence unavailable when it expires. Don't duplicate
 records or extend retention to service this loop.
 
+### First operational review — December 5, 2026
+
+The review took about 2m 37s and made 21 native top-level tool calls. The
+20-response checkpoint recorded 751,885 cumulative provider input tokens
+(697,984 cache-read; 53,901 fresh). Accounting was partial. Git confirmed
+ordinary installer work, but no available native record could be attributed
+to it. Retained hook events did not close that gap. No opportunity or
+diagnostic defect was established. The decision was to continue ordinary
+observation. Staying within the time budget did not bound provider input;
+the revised procedure has not demonstrated savings.
+
 ## When to change Agent Feedback itself
 
 These are activation and stop conditions for a future decision, not work
-authorized by this guide. Start with manual review and existing diagnostics.
+authorized by this guide. Start with inference-free screening.
 
 | Precise gap | Activate a bounded proposal only when | Stop or keep manual when |
 |---|---|---|
@@ -210,5 +255,4 @@ Any future proposal needs explicit scope, independent controls and verified
 net diagnostic benefit with unchanged privacy, supported consumers and
 defaults. Stop if it can't pass L1/L2 within the declared budget. No new
 detectors, hooks, databases, services, schedulers, runtime mediation, automatic
-patching or context injection are introduced here. The useful default is
-ordinary engineering, with targeted review when new evidence warrants it.
+patching or context injection are introduced here.
