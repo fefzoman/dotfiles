@@ -2347,6 +2347,57 @@ mandatory routing instructions or a new execution architecture to establish
 activation. Native Claude compatibility would still be required before a
 cross-client default. No rollout was made.
 
+### Remaining optimization roadmap closeout
+
+**Assessment closed.** The [roadmap](../REMAINING-OPTIMIZATION-ROADMAP.md) is
+an evidence-triggered opportunity register, not an implementation backlog.
+The seven reports assessed opportunities against `e4517cf`. The stops below
+reflect missing prerequisites, not failed mechanisms. No new workflow-level
+savings were demonstrated in provider input, responses, tool calls or
+engineering work.
+
+| Plan and decision | Concrete blocker | Reopen only with | Results revision |
+|---|---|---|---|
+| KNO-01 — DEFERRED | No independently verified recurring operational fact. AF-K01-R's saved replay yielded no candidate; its positive was synthetic. | One naturally observed candidate from ordinary work, or separately authorized managed deployment and opt-in use on a supported ordinary export. Verify the fact against repository-owned sources and safe execution in scope; for test runners, require unchanged inputs, identical nonzero test selection and authoritative exit status. Check for existing guidance, a clear invalidation trigger and credible recurring value before seeking owner approval to document it. | `e2b21e4:KNO-01-RESULTS.md` |
+| OUT-02 — NO-GO on current evidence | Saved Codex record `01a225bd-4b7`, request row 14/result row 65, has no independent evidence-sufficiency criterion for its free-form result. Its structured envelope does not identify required evidence inside its text. | A new, complete large capture of one structured operation surfaced in ordinary work, with an independently checkable contract for required fields or text, status, warnings, provenance and expansion from the same private capture. Establish recurrence before qualifying adoption; do not rescreen the old cohort. | `624db68:OUT-02-RESULTS.md` |
+| ENG-01 — DEFERRED | No suitable ordinary edit with a material scope ambiguity. The shared-retry fixture is only a prior control. | A real upcoming edit with such an ambiguity and an independent correctness check. Record the original request and exact clarification, then independently adjudicate necessary, unrelated and discarded edits after final-state checks; mark opaque edits unknown. Propose a separately authorized comparison across two independent task families only if two comparable baseline tasks each show at least 20 avoidable lines. | `808d2fe:ENG-01-RESULTS.md` |
+| LOOP-01 — DEFERRED | No independently verified recurring avoidable failure loop. A failure followed by a successful alternative does not show a repeated unsuccessful strategy. | Two naturally occurring, independently verified cases of the same avoidable loop, with ordered call/status evidence, what changed in target, worktree, environment or permissions, what was known before the repeat, and evidence for the correct next decision. Exclude legitimate retries and use existing manual diagnostics if they cover the cases. | `1a2bc41:LOOP-01-RESULTS.md` |
+| AF-K02 — DEFERRED | No demonstrated additional detector coverage gap. The positive synthetic pair is already covered. | One already available private export from ordinary work with a serial pair the detector misses, authoritative structured failure and success, and evidence the intended operation ran. Independently verify the miss and a distinct useful family before freezing positive/negative controls and the scan-cost budget. | `794c26e:AF-K02-RESULTS.md` |
+| KNO-02 — DEFERRED | No owner-approved reusable fact requiring correction or maintenance. | One owner-approved fact from ordinary work with a concrete contradiction or repeated upkeep, plus its authoritative source, scope, runtime dependency, validation pointer and revalidation trigger. Verify it in scope and prefer owner-reviewed maintenance of the existing reference. | `c407112:KNO-02-RESULTS.md` |
+| KNO-03 — DEFERRED | No validated fact with observed reuse and no demonstrated delivery failure. | An independently validated, owner-approved fact with observed reuse and at least two applicable ordinary tasks missing it because of delivery or discovery, not error or disregard. Use model-facing local evidence where supported; compare existing references, skill loading and native scope before considering injection. | `385f3bb:KNO-03-RESULTS.md` |
+
+| Plan | L1 | L2 | L3 |
+|---|---|---|---|
+| KNO-01 | Not evaluated: no fact to verify for correctness, scope or freshness. The diagnostic's prior L1 pass does not transfer. | Not evaluated: nothing was placed or delivered, so duplication, footprint and net benefit were not tested for a fact. | Not run: no reuse observations, matched comparison or savings claim. |
+| OUT-02 | **Not qualified.** No independent evidence oracle, safe projection/expansion pair or measured token delta. | **Not evaluated.** Recurrence, compatibility, permissions, cancellation, resource tails and break-even are unestablished. | **Not run.** No authorized matched native sessions; the roadmap's 10% cumulative-input pilot reference was not tested. No provider or engineering-work saving is claimed. |
+| ENG-01 | Prior fixture only: boundary and oracle controls qualified. No new task boundary, oracle or independent scoring qualified here. | Not evaluated on an ordinary task. Prompt-only use would require no persistent content; compatibility and net value were not demonstrated in use. | Not run; no causal savings claim. The roadmap’s screen of at least 20 avoidable lines on each of two comparable baseline tasks and target of 20% fewer independently adjudicated unnecessary gross production/test lines per correct eligible task remain untested. |
+| LOOP-01 | Not reached. Existing rules were reviewed; no new detector, independent coverage gain, or negative-control pass is claimed. | Not reached. Existing manual paths remain available; no new reporting or native delivery was exercised and no net diagnostic benefit was established. | Not evaluated. The Lifecycle target is to eliminate demonstrated redundant inference: at least one independently avoidable completed response per affected correct task, positive net input/time, and zero false interventions on defined legitimate-retry controls. No savings or intervention safety were measured. |
+| AF-K02 | Not evaluated: no supported miss or independent detection oracle. The prior AF-K01-R pass stands on its own. | Not evaluated: no extension, regression run, added median/p95 latency or RSS measurement, or established net diagnostic value. | Not run. Would not be required to qualify an opt-in diagnostic with unchanged defaults; no input, round, call or engineering-work savings are claimed. |
+| KNO-02 | Not evaluated: no approved fact to compare against an authoritative source and safe execution in scope. | Not evaluated: no correction to check for scope, precedence, retained obligations, startup input or net value. The diagnostic's prior L1/L2 results do not transfer. | Not run or required for this assessment: no shared model-facing default changed and no savings are claimed. |
+| KNO-03 | Not evaluated. No fact, activation rule or composed payload was eligible for deterministic composition checks. | Not evaluated. Prior evidence describes available routes, not actual delivery of a KNO-03 fact. Client scope, precedence, duplicate delivery, permissions and lifecycle behavior were not qualified for a treatment. | Not run. No matched native comparison, provider-input reduction or avoided response/tool calls were demonstrated. |
+
+The verdicts above reproduce the original reports, which are pinned in the
+[archive](#preserved-evidence). The reports record bounded local evidence review and documentation, not new
+benchmarks or native sessions. Provider usage was not separately metered;
+the reports record no aggregate engineering-time or local resource
+measurement. OUT-02 reviewed one preidentified private capture: 28,521 bytes
+in the selected result. The prior Ponytail audit
+(`ab4c5ad:PONYTAIL-EFFECTIVENESS-RESULTS.md`, P2) counted 37,278 local tokens
+across 14 saved results, not avoidable input. ENG-01 reused one evidence item
+(`6dff96e:AGENT-WORK-REDUCTION-RESULTS.md`, ENG-01); its prior fixture added
+36 local prompt tokens, not measured provider cost or savings.
+
+Keep Configuration C and Ponytail full. Original AF-K01 remains **BLOCKED**
+for verified attribution. [AF-K01-R](#af-k01-r--advisory-command-form-repair-discovery)
+remains accepted at L1/L2 as an opt-in Diagnostics improvement, with L3 not
+evaluated. Its original 0.239 ms median added local processing across 100
+paired saved-fixture replays is not a cost or a saving of these assessments.
+It is integrated in source (`8976e59`); integration did not deploy
+it, and this closeout did not refresh installed packages. No TokenEconomizer
+installation, new runtime components, monitoring, scanning, learning or
+context injection was added. Reopening is an evidence review, not authorization
+to implement, deploy or run native experiments.
+
 ### Category-level findings and adoption status
 
 This index classifies existing evidence by component responsibility. It does not
@@ -2408,6 +2459,7 @@ Keep their private contents out of agent context and project docs.
 | Retrieval mechanics: Git tag `archive/retrieval/mechanical-efficiency` and `retrieval-mechanical-efficiency-closeout/` | The tag pins experiment closeout `d31e684acddec1f18e2acf3b66bfbc9cd1aff7bd` and its parent implementation. The private archive contains 21 files: 160 CLI timing records, profiling and LSP traces, exact output, fixtures and disposable runners. `SHA256SUMS` digest: `67b2e406c8181168c662e05d5bfb348a213f1d984e4a20b1987bab3f835ac030`. The LSP startup clock correction is in `lsp2.json`; `lsp.json` preserves the initial capture. No caches or credentials were archived. |
 | Dependencies: Git tag `archive/dependency-optimization` and `dependency-optimization-closeout/` | The tag pins `cdddc200c0945059f040024f06b533a647fbcebb:ai/DEPENDENCY-OPTIMIZATION-CLOSEOUT.md`; prior consolidation is at `f793f86:ai/RETRIEVAL-RESEARCH.md`. The private archive retains the frozen plan, profiling and verification scripts, `REPRODUCE.md`, 910 sanitized timing samples, trace extracts and package accounting. Manifest and listed files verified; `SHA256SUMS` digest: `cb7ef566dfab579b49b1d10b473bb4f33fd781576a2cc6777efa7d622d9bae68`. The original temporary directory is gone; no disposable environments, caches, model assets or raw logs were retained. |
 | Configuration C closeout: `configuration-c-opportunity-closeout/` | Byte-for-byte reports and four experiment plans, the earlier assessment, and the Smart Read startup patch, pinned by `SHA256SUMS`. Baseline projections remain in Research 7 and C+ V2 above. Experiment-specific observations are retained in the reports; no private rollouts or raw requests were copied. |
+| Remaining roadmap: Git tags under `archive/remaining-optimization/` | Seven tags pin the original report commits listed in the [roadmap closeout](#remaining-optimization-roadmap-closeout). Recover each as `git show archive/remaining-optimization/<lowercase-plan-id>:<PLAN-ID>-RESULTS.md`. The original roadmap SHA-256 cited by the reports is `5ebced1949f650be6bf84566d76fc6abd2514b1d264f0790c1953b9fff3641ba`. No private payload was copied. |
 
 The table maps the original report paths to retained revisions; paths are
 relative to each original checkout. All worktrees are under
