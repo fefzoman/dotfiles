@@ -116,6 +116,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
 | Retrieval mechanical efficiency | Skip redundant Smart Read identifier splits | Network-denied component replay and matched native CLI runs | Identifier preparation −30%; cold CLI median CPU −16.5 ms | Warm benefit not established; cold wall-clock p95 worsened | **R01–R08 closed.** Verified component improvement; conditional cold CLI benefit; not adopted | [Mechanical closeout](#retrieval-mechanical-efficiency-closeout) |
+| External evidence retrieval optimization | No treatment; inspect existing native web activity and controls | Read-only rollout screen, selected provider accounting reconciliation and versioned interface review | Baseline only: 48 completed Codex web items in 16/125 dotfiles turns | No recurring avoidable cost established; provider usage is associated, not attributable; Claude prevalence unknown | **Closed at the opportunity gate, NO-GO** for implementation and operational adoption | [External evidence closeout](#external-evidence-retrieval-optimization-closeout) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2434,6 +2435,122 @@ the [operational reopening criteria](OPTIMIZATION-OPERATIONS.md#when-to-change-a
 This closeout does not change historical verdicts or authorize new capture,
 deployment, or benchmarks.
 
+### External evidence retrieval optimization closeout
+
+**Closed at the opportunity gate: NO-GO for implementation and operational
+adoption.** Preserve Configuration C, native Codex and Claude Code web
+capabilities, subscription access, installed profiles, permissions, models
+and reasoning effort. No treatment, new tooling, persistent instructions or
+live benchmark. This is a Retrieval assessment with Runtime, Lifecycle,
+Integration and Diagnostics implications, not a new category.
+
+**Baseline and provenance.** Workspace revision
+`1316bfd3c98d352312f74dbda5caa9b7e621df3b`; installed Codex CLI **0.174.0**
+and Claude Code **2.1.337**. The bounded screen used retained Codex TUI
+rollouts from builds 0.172.0–0.174.0, December 1, 2026 00:00 through
+December 6, 2026 09:12 (UTC+02:00; upper bound exclusive, before the
+assessment). Scope by session metadata working directory: 50 dotfiles
+rollouts and 17 elsewhere. The Orca account copies were the same files and
+were not counted again. The inspected default Claude home had no retained
+project JSONL; Claude prevalence is unknown, not zero.
+
+**What the UI represents.** In the [pinned Codex TUI rendering](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/tui/src/history_cell/search.rs),
+“Browsing the web” is an active web item without a specific action or
+detail; “Searched the web for …” is a completed summary for a search or
+the generic fallback with detail. Opens and in-page finds have distinct
+labels. A start and finish are not two calls. The observed standalone
+`web.run` route appears as `tools.web__run` inside the execution wrapper;
+the native rollout completion is `event_msg` / `item_completed` with
+`item.type=Extension`, `item.kind=web.search`. Count unique item IDs per
+rollout. The [extension](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/ext/web-search/src/tool.rs)
+summarizes a command batch in one item; the action is not an exhaustive
+operation list. The hosted Responses route and the separate
+[`exec --json` event format](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/exec/src/exec_events.rs)
+are not additional counts for this cohort.
+
+| Dotfiles baseline | Observation |
+|---|---|
+| Prevalence | 10/50 rollouts and 16/125 started turns had a completed web item. Elsewhere: 12 items in 3/38 started turns. Ten of the 16 dotfiles web turns matched research or optimization language; the remainder were not qualified as ordinary work. These are capture rates, not unnecessary-activation rates. |
+| Items and wrappers | 48 completions: 14 Search, 17 OpenPage, 14 FindInPage, 3 Other. Separately, 49/2,200 function/custom-call records had a statically visible web invocation; one did not have a retained web completion by the cutoff. Neither count is a backend request or retry count. |
+| Batching and evidence length | 7/14 Search items recorded multiple queries. Wrapper source requested `response_length` `short` 39 times and `medium` 10 times; no other lengths were observed. Structured results occupied 120,934 serialized bytes across 48 items, not delivered evidence tokens. |
+| Overlap and necessity | No exact normalized repeat among 26 literal queries compared within their respective sessions. Of 124 statically resolved page references, 49 revisited a URL in the same turn; none repeated the same operation, URL and available arguments. Three selected web-positive rollouts showed direct documentation retrieval and two follow-ups using earlier same-turn result references. Same URL or adjacency does not establish interchangeable evidence. No reviewed case proved earlier evidence sufficient and still available for an otherwise redundant action. |
+
+**Provider accounting, not cost attribution.** Deduplicate native
+`token_usage_record` by response ID in each rollout and sum incremental
+usage, not cumulative snapshots. Link web-containing turns by native turn
+identity. The third row below counts distinct usage records immediately
+following a web-containing wrapper issuance in the same turn, an ordering
+association rather than a causal join. Rows overlap and must not be added.
+
+| Accounting scope | Usage-bearing completed responses | Cumulative provider input | Cache-read input | Uncached input |
+|---|---:|---:|---:|---:|
+| Dotfiles cohort | 2,317 | 235,216,335 | 228,541,184 | 6,675,151 |
+| Turns with a completed web item | 407 | 35,683,427 | 34,396,416 | 1,287,011 |
+| Responses adjacent to web-containing wrapper issuance | 49 | 4,447,624 | 4,254,080 | 193,544 |
+
+None of these totals isolates backend usage, incremental model-delivered
+web evidence, removable responses, critical-path time or engineering work.
+For reproduction while the private rollouts remain available, apply the
+fixed time and working-directory filters above, deduplicate account copies,
+count extension items separately from static wrapper sites, and resolve
+literal URLs or prior same-turn result references before comparing the
+operation and visible arguments. Reconcile selected sessions with
+`token-profiler codex session SELECTOR`; a full-session report can extend
+beyond the cutoff. No private transcripts, query text or result payloads
+were copied into the repository.
+
+**Controls verified at the interface, not as a treatment.** The
+[inventory](INVENTORY.md#native-web-retrieval) records the saved settings and
+the [toolchain guide](TOOLCHAIN.md#native-web-retrieval) explains operational
+boundaries. Codex 0.174.0 supports `disabled`, `cached`, `indexed` and `live`,
+`--search` for live, managed `allowed_web_search_modes`, and
+`tools.web_search.context_size` (`low`, `medium`, `high`) and `allowed_domains`.
+Pinned source shows the latter fields on the
+[standalone route](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/ext/web-search/src/extension.rs)
+and [hosted request tests](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/core/tests/suite/web_search.rs#L564).
+Neither saved Codex profile forced a mode or evidence setting. With full
+access the [turn resolver](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/core/src/config/mod.rs#L3159)
+can promote even an explicitly requested `cached` mode to `live`, subject
+to requirements and provider support; no per-request effective mode or
+backend behavior was established from the rollouts. Claude provides tool
+availability and permission rules, per-call search domain filters, separate
+fetch permissions and fetch caching, and search-count limits. No equivalent
+Claude Code search mode or context-size control was verified; no live tool
+offer, managed policy or account entitlement was tested.
+
+**Candidate decisions.** Below, L1 describes baseline evidence or interface
+verification only; no candidate demonstrated an isolated gain. L2
+integration and L3 workflow evaluations did not run for any candidate.
+
+| Candidate and primary measure | L1 evidence and no-go reason | Reopening requirement |
+|---|---|---|
+| Direct authoritative retrieval and reuse · Retrieval, evidence tokens per validated decision | Direct retrieval already occurs; no recurring proven redundant discovery or reread. Use existing installed source/help, a known official version-matched source, or sufficient retained evidence. No new instructions or cache. | Recurring unnecessary discovery or rereads where version, scope, freshness, provenance, delivery and sufficiency are independently verified and the alternative avoids work. |
+| Batch independent operations · Lifecycle, completed responses per accepted task | Native batching already occurs. Observed dependencies rule out batching those follow-ups with their prerequisites; no removable round was shown. | Show arguments and permissions were available together and grouping eliminates a response without losing evidence, failure handling, approval or cancellation. |
+| Reduce search evidence budget · Retrieval, evidence tokens per validated decision | Native Codex controls exist and most requests were already `short`; no excess delivered evidence demonstrated. | Identify recurring dispensable delivered evidence and show a smaller budget preserves required sources without shifting work to retries or expansion. |
+| Use cached/indexed instead of live · Runtime, latency per freshness-eligible task | Native modes verified, but no effective-mode, stale-source or material removable latency comparison. | Establish effective mode on the actual route, recurring freshness-eligible work, and a cheaper equivalent result with authorized live fallback. |
+| Restrict activation, domains or permissions · Integration, avoidable dispatches per eligible task | Native controls can remove or narrow coverage; no proven unnecessary activation or permission friction. | Confirm recurring unnecessary dispatch and a supported scope that preserves discovery, required sources, approvals, denials, fallback and subscription access. |
+
+**Conditional Diagnostics observation, not approved implementation.** The
+installed Agent Feedback compact repository screen surfaced broad long-turn
+and oversized-output flags but did not isolate standalone web items in its
+transcript route. Its saved `exec --json` scanner recognizes a different
+`web_search` item format. The native rollout inspection resolved the gap for
+this screen. Reopen Diagnostics only if a decision-relevant mismatch recurs
+with a known denominator and independent native oracle, and a bounded fix
+preserves privacy and reconciles supported formats without double-counting.
+No new collection, parser change or benchmark is authorized.
+
+Do not reopen this workstream without materially new ordinary-work evidence
+of recurring, avoidable and controllable cost, a measured eligible
+denominator, an independent engineering oracle and credible net value after
+investigation, validation, rollout and maintenance. Reuse the existing
+[opportunity and adoption gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
+An eligible model-facing change would require L1 contract validation, L2
+integration and break-even, and replicated L3 results preserving caller and
+dependency tracing, correctness and required verification. Research 8's
+bundled trim neither isolated web nor preserved cache warmth; this screen
+does not reopen that or any other closed workstream.
+
 ### Category-level findings and adoption status
 
 This index classifies existing evidence by component responsibility. It does not
@@ -2445,7 +2562,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Category | Established outcome | Evaluation scope and disposition |
 |---|---|---|
 | Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
-| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery) |
+| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery). [External evidence](#external-evidence-retrieval-optimization-closeout): NO-GO; no material controllable waste established. |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not proof of semantic equivalence; footprint NO-GO unchanged. [Claude wrapper defect](#claude-wrapper-composition-reassessment) confirmed; correction blocked at the complexity gate. |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 declarations and installer now converge, but current native collection remains unverified. LC03 no-go; idle costs and inference unresolved. [Recovery](#remaining-optimization-recovery) |

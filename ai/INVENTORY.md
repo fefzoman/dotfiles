@@ -10,6 +10,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Claude Code CLI | Runtime | Native coding agent | [Installer](install.sh) | Claude | AVAILABLE, EXTERNAL | User launches CLI; local auth status reports signed out |
 | Orca account profile | Runtime | Selects Codex home outside installer ownership | External launcher | Codex | ACTIVE, EXTERNAL | Current shell exports `CODEX_HOME` |
 | Native search/read | Retrieval | Search paths/text and read source | Client tools and shell interface | Both | AVAILABLE | Model-selected; see matrix for differences |
+| Native web retrieval | Retrieval | Discover and retrieve external evidence | [Client web tools](#native-web-retrieval) | Both | AVAILABLE, EXTERNAL | Model-selected when the client offers the tool; effective availability depends on profile and provider |
 | ripgrep | Retrieval | Exact, regex and filename search | [macOS](../base-macos.sh), [Linux](../base-linux.sh) base setup | Both | AVAILABLE, EXTERNAL | Scoped CLI call; also underlies Claude Grep |
 | sed | Retrieval | Read raw line ranges | OS | Both | AVAILABLE, EXTERNAL | Explicit bounded shell call |
 | Smart Read lexical and outline | Retrieval | Behavior discovery and file structure | [Smart Read](smart-read/README.md) | Both | AVAILABLE | Explicit CLI; lexical is the default search mode |
@@ -70,10 +71,10 @@ is supported but not required; INACTIVE is disabled, unregistered or not
 installed; BENCHMARK-ONLY is evaluation infrastructure; EXPERIMENTAL is not
 adopted; UNKNOWN means effective state could not be established. EXTERNAL
 identifies outside ownership. Counts use the first status per register row
-(compound rows count once): **47** rows — Runtime 3, Retrieval 8, Skill 11,
+(compound rows count once): **49** rows — Runtime 3, Retrieval 9, Skill 12,
 Policy 3, Lifecycle 4, Integration 4, Diagnostics 7, Research 4, Installation 2,
-Dependency 1. By primary status: ACTIVE 9, AVAILABLE 22, OPTIONAL 1, INACTIVE 6,
-BENCHMARK-ONLY 4, EXPERIMENTAL 1, EXTERNAL 1, UNKNOWN 3. Another 12 rows carry
+Dependency 1. By primary status: ACTIVE 9, AVAILABLE 24, OPTIONAL 1, INACTIVE 6,
+BENCHMARK-ONLY 4, EXPERIMENTAL 1, EXTERNAL 1, UNKNOWN 3. Another 13 rows carry
 EXTERNAL as an ownership qualifier.
 
 ## Agent runtimes
@@ -148,6 +149,26 @@ boundaries.
   can add one linked Python candidate; it cannot verify runtime dispatch.
   No automatic model routing. See [cache and index details](smart-read/README.md#cache-and-configuration)
   for bounds, resumable batches and recovery.
+
+### Native web retrieval
+
+The December 6, 2026 [read-only assessment](OPTIMIZATION-RESEARCH.md#external-evidence-retrieval-optimization-closeout)
+inspected Codex CLI **0.174.0** and Claude Code **2.1.337**. This snapshot
+does not replace the historical runtime table or prove what an existing
+session loaded.
+
+| Client | Native capabilities and inspected settings |
+|---|---|
+| Codex | The retained TUI rollouts show model-selected standalone `web.run` search, page open and in-page find. The release also supports hosted Responses web search, depending on the provider and route. Controls include `web_search`, `--search`, `[tools.web_search]` (`context_size`, `allowed_domains`), and managed `allowed_web_search_modes`. The inspected default and Orca account homes saved full access and approval `never`, with no explicit web mode, context size or domain filter. Saved preferences are not effective turn settings; see [mode resolution](TOOLCHAIN.md#native-web-retrieval). |
+| Claude Code | [`WebSearch`](https://code.claude.com/docs/en/tools-reference#websearch-tool-behavior) returns discovery results and accepts per-call `allowed_domains` or `blocked_domains`; `WebFetch` reads a page and can run through the native fetch subagent when offered. The inspected user profile allowed bare `WebSearch`, used `dontAsk` and had the Bash sandbox off. No project/local override was found. Installed CLI tool-selection controls and search-count settings are available; managed policy, provider/entitlement and active offers were not verified, and no retained project JSONL was available to verify dispatch. |
+
+Claude's `--tools`, `--allowed-tools` and `--disallowed-tools` select or
+restrict native tools. `WebSearch` permission rules take a bare tool name;
+[`WebFetch(domain:…)`](https://code.claude.com/docs/en/permissions#webfetch)
+can scope fetch permissions. `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION` and
+`CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR` control search counts;
+`CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS` controls fetch-cache freshness. None was
+set in the inspected environment or user settings.
 
 ## Skills, instructions and policies
 
@@ -339,6 +360,7 @@ N = native interface, E = maintained extension, M = manual/on demand,
 |---|---|---|
 | Exact text search | N shell + M rg | N Grep/Glob; M rg |
 | Bounded source reading | N shell + M sed | N Read; M sed |
+| Web search and page retrieval | N standalone `web.run`; hosted route provider-dependent | N `WebSearch` and `WebFetch`; dispatch in inspected profile ? |
 | Behavior discovery | E/M Smart Read; external index dispatch ? | E/M Smart Read |
 | Structural search | E/M ast-grep route and outline | E/M same CLI route |
 | Symbol resolution | E/M local headless LSP | E/M local headless LSP; native/plugin LSP effect ? |

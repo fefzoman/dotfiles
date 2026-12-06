@@ -31,8 +31,32 @@ defaults instead of rewriting native calls.
 A snippet is a lead, not proof of a whole implementation. Use complete
 relevant bodies, callers, runtime wiring and tests before editing shared
 behavior. For unresolved version-sensitive APIs, use the pinned version's
-installed source/help and matching official documentation; no documentation
-MCP is required.
+installed source/help first. When external evidence is needed and the official
+version-matched URL is known, retrieve it directly. Use search to discover an
+unknown source or verify freshness. No documentation MCP is required.
+
+### Native web retrieval
+
+Codex `web_search` selects `disabled` (no web search tool), `cached` (provider
+index without external web access), `indexed` (index-gated external access),
+or `live` (live retrieval). `--search` requests live search. A saved value is
+not proof of the effective mode: in Codex 0.174.0 full access can promote even
+an explicit `cached` preference to `live` if provider support and managed
+requirements allow it. See the [turn resolver](https://raw.githubusercontent.com/openai/codex/rust-v0.174.0/codex-rs/core/src/config/mod.rs#L3159).
+Search mode is separate from provider prompt caching.
+
+Codex `tools.web_search.context_size` (`low`, `medium`, `high`) configures
+search context; a standalone call's `response_length` is a separate request
+about returned evidence. Neither is a cumulative provider-input budget.
+Claude Code separates `WebSearch` discovery from `WebFetch` page retrieval.
+Its fetch cache and search-count limits are not equivalents of Codex's
+search mode or context setting. See the [native capability inventory](INVENTORY.md#native-web-retrieval).
+
+Codex search `allowed_domains` and Claude's per-call search domain filters
+scope search results, not network access by shells, connectors or MCP tools.
+Claude's separate `WebFetch(domain:…)` permission rules can also affect its
+Bash sandbox network policy. Treat network access as a [permissions](#permissions)
+decision, not as a search-filter setting.
 
 ### Smart Read
 
