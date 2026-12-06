@@ -143,14 +143,14 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
-install_geist_mono_linux() {
-  local version=v1.9.2 font_dir="$HOME/.local/share/fonts/GeistMono" archive
-  archive="$WORK/geist-font-$version.zip"
-  curl -fsSL -o "$archive" "https://github.com/vercel/geist-font/releases/download/$version/${archive##*/}"
-  printf '%s  %s\n' 15f066d58dcb99fb10014a49913009fdaf41e464cfb8851a44b44e593c95d3d8 "$archive" |
-    sha256sum --check --status || die "Geist Mono checksum mismatch."
+install_cascadia_code_linux() {
+  local version=2407.24 font_dir="$HOME/.local/share/fonts/CascadiaCode" archive
+  archive="$WORK/CascadiaCode-$version.zip"
+  curl -fsSL -o "$archive" "https://github.com/microsoft/cascadia-code/releases/download/v$version/${archive##*/}"
+  printf '%s  %s\n' e67a68ee3386db63f48b9054bd196ea752bc6a4ebb4df35adce6733da50c8474 "$archive" |
+    sha256sum --check --status || die "Cascadia Code checksum mismatch."
   mkdir -p "$font_dir"
-  unzip -joq "$archive" 'geist-font/GeistMono/otf/*.otf' -d "$font_dir"
+  unzip -joq "$archive" ttf/CascadiaCode.ttf ttf/CascadiaCodeItalic.ttf -d "$font_dir"
   fc-cache -f "$font_dir"
 }
 
@@ -172,7 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
-  install_geist_mono_linux
+  install_cascadia_code_linux
 }
 
 install_linux
