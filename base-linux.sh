@@ -143,11 +143,22 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
+install_iosevka_linux() {
+  local version=34.9.2 font_dir="$HOME/.local/share/fonts/Iosevka" archive
+  archive="$WORK/SuperTTC-Iosevka-$version.zip"
+  curl -fsSL -o "$archive" "https://github.com/be5invis/Iosevka/releases/download/v$version/${archive##*/}"
+  printf '%s  %s\n' 045b208de2328b5d9c89b390bb1587a264b7697bc2288e486aca87d6ac92077a "$archive" |
+    sha256sum --check --status || die "Iosevka checksum mismatch."
+  mkdir -p "$font_dir"
+  unzip -joq "$archive" Iosevka.ttc -d "$font_dir"
+  fc-cache -f "$font_dir"
+}
+
 install_linux() {
   echo "==> Installing Debian/Ubuntu packages..."
   apt_get update -y
   apt_get install -y alacritty bash bash-completion build-essential ca-certificates clangd curl dconf-cli \
-    fd-find fontconfig fonts-hack fzf git libc-bin psmisc ranger ripgrep tmux tree unzip wget xclip xz-utils
+    fd-find fontconfig fzf git libc-bin psmisc ranger ripgrep tmux tree unzip wget xclip xz-utils
   apt_get install -y btop || true
 
   install_python_linux
@@ -161,6 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
+  install_iosevka_linux
 }
 
 install_linux

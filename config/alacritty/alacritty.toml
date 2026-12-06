@@ -12,12 +12,12 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "Hack"
-style = "Regular"
+family = "Iosevka"
+style = "Extralight"
 
 [font.bold]
-family = "Hack"
-style = "Bold"
+family = "Iosevka"
+style = "Regular"
 
 [cursor]
 style = { shape = "Beam", blinking = "Off" }
