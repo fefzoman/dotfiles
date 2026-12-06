@@ -12,12 +12,12 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "CommitMono Nerd Font"
-style = "Regular"
+family = "CommitMonoV142"
+style = "200 Regular"
 
 [font.bold]
 family = "CommitMono Nerd Font"
-style = "Bold"
+style = "Regular"
 
 [cursor]
 style = { shape = "Beam", blinking = "Off" }
