@@ -143,14 +143,14 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
-install_monaspace_neon_linux() {
-  local version=v1.400 font_dir="$HOME/.local/share/fonts/MonaspaceNeon" archive
-  archive="$WORK/monaspace-static-$version.zip"
-  curl -fsSL -o "$archive" "https://github.com/githubnext/monaspace/releases/download/$version/${archive##*/}"
-  printf '%s  %s\n' ab66d71be751495f679727332a3345597943bd4d7beebca03f5cde04bf994de7 "$archive" |
-    sha256sum --check --status || die "Monaspace Neon checksum mismatch."
+install_inconsolata_linux() {
+  local font_dir="$HOME/.local/share/fonts/Inconsolata" font="$WORK/Inconsolata.ttf"
+  curl -fsSL -o "$font" \
+    'https://raw.githubusercontent.com/google/fonts/0f203e3740b5eb77e0b179dff1e5869482676782/ofl/inconsolata/Inconsolata%5Bwdth%2Cwght%5D.ttf'
+  printf '%s  %s\n' 23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb "$font" |
+    sha256sum --check --status || die "Inconsolata checksum mismatch."
   mkdir -p "$font_dir"
-  unzip -joq "$archive" 'Static Fonts/Monaspace Neon/*.otf' -d "$font_dir"
+  install -m 0644 "$font" "$font_dir/"
   fc-cache -f "$font_dir"
 }
 
@@ -172,7 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
-  install_monaspace_neon_linux
+  install_inconsolata_linux
 }
 
 install_linux
