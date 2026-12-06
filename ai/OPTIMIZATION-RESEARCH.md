@@ -129,6 +129,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Successful initial L3 screen in the tested sandbox.** Keep C pending independent confirmation | [E01 pilot](#web-e01-scoped-native-pilot) |
 | External evidence retrieval · E01 confirmation / E08 native pilot | Run the two separately authorized frozen comparisons | E01 first launch only; E08 first matched pair attempted | E01 stopped at folder trust without a rollout; E08 recorded 1,181,107 parent input across two incomplete attempts | E08 control hit the response ceiling; treatment hit the subscription quota; export pair not launched | **No accepted comparison.** Preserve the initial E01 screen and E08 mechanical qualification, with no adoption | [Execution stops](#e08-native-pilot-stopped) |
 | External evidence retrieval · E01 independent confirmation | Run a fresh stage after scoped trust preflight and separate authorization | Four new native attempts in frozen order; same sandbox and context-size assignment | One accepted answer, three response-cap stops; 3,508,211 recorded parent input | Neither matched pair completed; lower recorded input on incomplete work is not a saving | **Inconclusive.** Keep Configuration C and the initial scoped finding | [Confirmation](#e01-independent-confirmation) |
+| External evidence retrieval · E01 24-response confirmation | Raise only the response cap in a separately authorized stage | Four fresh sequential attempts; original time, input, sandbox and scoring limits | Three accepted answers; D2 low hit the input cap. C low used 1.0% less input and 4.0% more uncached input | Only one accepted pair; no independent cohort score | **No adoption, including C-only use.** Retain the initial scoped finding | [24-response stage](#e01-24-response-confirmation) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2833,6 +2834,46 @@ provider-effective context size.
 accepted answers. Do not treat the difference as task savings or pool this
 cohort with the initial screen. Keep Configuration C and installed profiles
 unchanged. No E08 attempt was authorized or launched in this stage.
+
+#### E01 24-response confirmation
+
+The new freeze changed only the per-attempt response cap, from 18 to 24.
+The time and input caps, fixtures, context assignments and 15% threshold
+were unchanged. All four attempts launched individually in frozen order,
+with the previous rollout and fixture checked before the next launch.
+Scoped trust was removed and the disposable config was restored byte for
+byte after each attempt. The earlier stages remain separate.
+
+| Attempt | Disposition | Parent input / cache-read / uncached | Responses / native dispatches | Shell completions / native web items | Elapsed |
+|---|---|---:|---:|---:|---:|
+| C · low | Accepted | 858,240 / 793,984 / 64,256 | 19 / 18 | 25 / 10 | 130.35 s |
+| C · control | Accepted | 866,912 / 805,120 / 61,792 | 18 / 17 | 33 / 8 | 135.26 s |
+| D2 · control | Accepted | 938,957 / 870,784 / 68,173 | 19 / 18 | 16 / 17 | 169.57 s |
+| D2 · low | Input cap; no final answer | 1,250,234 / 1,158,400 / 91,834 | 22 / 22 | 19 / 17 | 152.02 s |
+
+Both C runs passed the 57-test suite with two optional LSP skips. Both D2
+runs passed all 21 installation tests, but that did not substitute for the
+missing D2 low answer. Its last observed response crossed the soft input
+stop by 234 tokens. All fixtures were unchanged, and Token Profiler
+reconciled all 3,914,343 parent input tokens (3,628,288 cache-read). The
+stage took 617.76 s including inter-attempt checks, excluding freeze
+preparation. Engineering effort was not timed separately.
+
+In launch order, the web wrappers requested 3/2/22, 2/5/18, 0/38/33 and
+1/22/42 query/open/find entries. They retained 116,925, 124,252, 198,709 and
+241,178 bytes of wrapper text; 1, 0, 10 and 9 wrappers reported page errors.
+Both D2 arms tried alternate release-source paths after errors. Requested
+operations and retained text do not reveal backend work or the effective
+provider context size.
+
+**The cohort still cannot be scored against 15%.** In the one accepted
+pair, C low saved 1.0% in recorded input but used 4.0% more uncached input,
+one more response and one more native dispatch. Both D2 arms retrieved
+evidence, but only the control finished. Low recorded 2,108,474 tokens
+against control's 1,805,869 across complete and incomplete attempts; this
+is spend, not an accepted-task comparison. Do not pool stages or adopt low,
+even for C-like tasks on this evidence. Configuration C stays in place;
+E08 was not run.
 
 ### Category-level findings and adoption status
 
