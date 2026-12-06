@@ -12,11 +12,11 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "Fira Code"
-style = "Light"
+family = "CommitMono Nerd Font"
+style = "Regular"
 
 [font.bold]
-family = "Fira Code"
+family = "CommitMono Nerd Font"
 style = "Regular"
 
 [cursor]

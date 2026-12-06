@@ -135,11 +135,11 @@ install_lazygit_linux() {
 
 
 install_nerd_font_linux() {
-  local font_dir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
+  local font="$1" font_dir="$HOME/.local/share/fonts/${1}NerdFont"
   mkdir -p "$font_dir"
-  curl -fsSL -o "$WORK/JetBrainsMono.zip" \
-    https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
-  unzip -oq "$WORK/JetBrainsMono.zip" -d "$font_dir"
+  curl -fsSL -o "$WORK/$font.zip" \
+    "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$font.zip"
+  unzip -oq "$WORK/$font.zip" -d "$font_dir"
   fc-cache -f "$font_dir"
 }
 
@@ -147,7 +147,7 @@ install_linux() {
   echo "==> Installing Debian/Ubuntu packages..."
   apt_get update -y
   apt_get install -y alacritty bash bash-completion build-essential ca-certificates clangd curl dconf-cli \
-    fd-find fontconfig fonts-firacode fzf git libc-bin psmisc ranger ripgrep tmux tree unzip wget xclip xz-utils
+    fd-find fontconfig fzf git libc-bin psmisc ranger ripgrep tmux tree unzip wget xclip xz-utils
   apt_get install -y btop || true
 
   install_python_linux
@@ -160,7 +160,8 @@ install_linux() {
   install_lazygit_linux
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
-  install_nerd_font_linux
+  install_nerd_font_linux JetBrainsMono
+  install_nerd_font_linux CommitMono
 }
 
 install_linux
