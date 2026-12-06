@@ -126,7 +126,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E01 scoped preflight | Approved macOS native workspace sandbox; no production-route equivalence claim | Staged A/B manifests and prompts; Codex 0.174.0 native config inspection in the disposable home | Both arms request no web-mode override, with the same named permissions and only absent versus `low` context size | Native sign-in pending. Actual tool offer and provider-effective mode/context remain unobserved | **No live run or authorization request yet.** Complete native sign-in before proposing the four attempts | [E01 readiness](EXTERNAL-EVIDENCE-PROTOCOL.md#web-e01-pilot-readiness) |
 | External evidence retrieval · E08 native integration | One untimed replay of the qualified batch through Codex 0.174.0 App Server `command/exec` under the named sandbox; no helper installed | Native response preserved all 3,112 bytes, two source IDs and four sections; overflow returned exit 2 with empty stdout; private profile read denied | One standalone command (plus separate negative probes), no model turn requested or observed. Named profile in this API requires the experimental capability | Live model-facing delivery, fallback selection and remote shell retrieval not qualified. An outer macOS network-denied sandbox could not be nested with the native child sandbox; the existing native shell network denial is unchanged | **Partial L2 for pinned local snapshots only.** Compare ordinary batching in the control; no inference or adoption finding | [E08 contract](EXTERNAL-EVIDENCE-PROTOCOL.md#treatments-and-qualification) |
 | External evidence retrieval · E08 matched fixtures | Use the approved sandbox without E01's context-size override; same local checks and complete pinned Rust subtrees in both arms | Staged 40 hooks files for A and 15 exec files for B from two public release archives; one 337-byte routing instruction in the treatment, no prepared source selectors | Controller acquisition: two GETs, 42,157,392 compressed bytes, 3.62/3.66 s overlapping elapsed. Native sandbox exposed the fixtures but denied private prompt reads | Acquisition and staging are preparation costs, not treatment savings. Offline command results do not establish model-facing delivery, fewer responses or fresh retrieval capability | **Four-attempt snapshot-backed design, no launch.** Measure all issued work and report if C already batches equivalently | [Common task oracles](EXTERNAL-EVIDENCE-PROTOCOL.md#bounded-task-corpus-and-independent-oracles) |
-| External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Promising in the scoped screen; replicate independently before adoption.** Keep C | [E01 pilot](#web-e01-scoped-native-pilot) |
+| External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Successful initial L3 screen in the tested sandbox.** Keep C pending independent confirmation | [E01 pilot](#web-e01-scoped-native-pilot) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2612,6 +2612,105 @@ and differing retrieval paths preclude a general savings claim. Keep C
 unchanged; independent holdout replication needs separate authorization.
 Only private native rollouts and review artifacts retain the underlying
 evidence.
+
+**Retrospective: the input reduction was not a uniform retrieval effect.**
+The requested operations below are visible entries in the issued wrapper
+arguments, not backend requests. One completed standalone item can
+summarize a mixed batch.
+
+| Task / arm | Responses | Mean input per response | Cache-read share | Requested query / open / find |
+|---|---:|---:|---:|---:|
+| Hook / C | 10 | 41,927 | 82.25% | 2 / 16 / 26 |
+| Hook / low | 10 | 40,685 | 80.54% | 1 / 18 / 28 |
+| Export / C | 13 | 45,933 | 78.26% | 2 / 9 / 23 |
+| Export / low | 10 | 40,952 | 82.27% | 0 / 9 / 12 |
+
+The hook pair had no response-count difference; its cached-input drop
+of 17,152 outweighed an uncached increase of 4,729. The export pair
+reduced cached and uncached input by 130,432 and 57,180 respectively.
+Its control opened the correct emitter earlier but issued more later
+finds, including upstream process outcomes and approval handling; its
+treatment initially tried unproductive paths then used the emitter,
+protocol types and a local probe. The symmetric arithmetic decomposition
+of the export pair's 187,612-token delta assigns about 130,327 to the
+response-count difference and 57,285 to mean input per response. It does
+not identify which work the setting caused, or which responses were
+unnecessary. The control had no reported page errors on this pair.
+
+| Attempt, native web wrapper ordinal | Reported access failure | What followed |
+|---|---|---|
+| Hook / C, 5 | Find in the SessionEnd hook test file | Same path reopened in wrapper 8, also unavailable. |
+| Hook / C, 8 | Open of that same file | No subsequent retry. Other tagged code and local tests supported acceptance. |
+| Hook / low, 6 | Open of an app-server SessionEnd test path | Next wrapper tried a different upstream test path and read local tests; no same-path retry. |
+| Hook / low, 7 | Open of the SessionEnd hook test path | No subsequent same-path retry. Neither upstream test path was delivered; other tagged code and local tests supported acceptance. |
+| Hook / low, 8 | Find in an app-server thread processor path | No subsequent request. The conclusion used already retrieved shutdown and hook implementations. |
+| Export / low, 1 | Open of a guessed JSONL emitter filename | Next wrapper tried the source directory and another filename. |
+| Export / low, 2 | Open of the source directory and second emitter filename | Next wrapper found the correctly named emitter; the two failed batches did not leave the emitter evidence missing. |
+| Export / low, 4 | Find in a guessed protocol module path | A later wrapper opened the released generated status and item types; no same-path retry. |
+
+These are eight wrappers containing nine access errors, not nine
+independent backend failures. Every affected wrapper also requested other
+work. The same-path retry and alternative requests are observable
+recovery work, but no additional completed response can be assigned
+solely to an error. No mandatory evidence, verification or acceptance
+was lost. The missing upstream pages were real within those results;
+the trace does not establish whether they were absent upstream or
+inaccessible to the tool. The higher error count warrants a separate
+confirmation check, not a claim of higher backend retry consumption.
+
+**Independent confirmation readiness.** Task C is frozen at
+`015e87dd76c0b21bf1e804e2b44f4016fc6f464c`, with a disposable Git
+root and the existing Homebrew Python alias on the verification command's
+PATH. Its complete `ai.test_llm` invocation exited zero (57 discovered,
+two optional LSP skips), including the disposable strict-smoke test; the
+fixture manifest was unchanged. Earlier staging failed on the missing
+alias and Git identity, not the installer contract. The private oracle
+pins [Bookworm coreutils 9.1-1](https://packages.debian.org/bookworm/coreutils).
+In the existing network-denied Bookworm container's tmpfs, `install -C`
+repaired wrong mode and stale content, preserved the unmanaged child, and
+rejected a directory input. On unchanged managed files it preserved
+bytes, mode, inode and mtime but advanced ctime. `cp -u` left a newer
+wrong-mode destination unrepaired. Do not infer a safe recursive drop-in
+from the [compare flag's documented intent](https://manpages.debian.org/bookworm/coreutils/install.1.en.html).
+
+Task D is not qualified. The retained Codex 0.172.0 image generated its
+native schema without network; the retained Claude Code 2.1.332 executable
+reported its version and MCP CLI options under network denial. The
+[exact release notes](https://github.com/anthropics/claude-code/releases/tag/v2.1.332)
+confirm a Code Mode tool-search implementation, not what the historical
+route loaded. No matching Claude observation establishes deferral on the
+route in the oracle. Keep the established D gate rather than substitute a
+new version or assume that declaration equals exposure.
+
+No confirmation arm was launched. Once both holdouts qualify and their
+private prompts, evidence, oracles and fixtures are frozen, the
+authorization scope is exactly four fresh TUI attempts in the existing
+Codex 0.174.0 native subscription sandbox: C low → C control, then D
+control → D low. Keep the initial model, effort and permissions and change
+only context size. Preserve the 15% independent-cohort input target, 40
+minutes total, eight minutes per attempt, and soft stops at 18 recorded
+responses or 1.25M input tokens per attempt, 5M total. Stop on unsafe
+drift, observation loss or the applicable cap; retain nonactivation,
+failed and partial attempts without replacement. Check page-error paths,
+recovery and mandatory evidence separately, and score the new cohort
+before pooling. Cache-aware scope, conservative 90-day payback and
+rollback belong after replication, not after this screen.
+
+**E08 remains separate.** The snapshot fixtures and their single
+routing-instruction delta rechecked unchanged. The initial E01 TUI
+rollout independently showed the standard shell wrapper carrying
+15,725 UTF-8 bytes in a successful result followed by recorded response
+usage. Together with E08's existing exact 3,112-byte no-model
+command/exit check, this supports the native result boundary for the
+snapshot-backed pilot; it does not establish delivery of a future E08
+output. Both arms keep context size unset, ordinary C batching is allowed,
+and only the treatment receives the consolidation instruction. Use the
+prepared hook/export snapshots, independent correctness oracles and four
+fresh matched attempts under separate authorization. Require at least
+20% fewer completed responses and positive whole-task benefit, charging
+command generation, setup, failed attempts and fallback. Live activation,
+exact model-facing delivery and recovery are unexercised; remote shell
+fetching remains outside the scoped setup.
 
 ### Category-level findings and adoption status
 
