@@ -2696,6 +2696,29 @@ recovery and mandatory evidence separately, and score the new cohort
 before pooling. Cache-aware scope, conservative 90-day payback and
 rollback belong after replication, not after this screen.
 
+**D2 qualified; D remains blocked.** Before reviewing the replacement
+trace, the operator froze eligibility and the order of two already known
+candidate slices without inspecting usage or predicting a treatment
+effect. The first qualified: the Dec 1, 12:10:40 policy-footprint turn
+actually retrieved Codex 0.172.0 instruction-loading evidence. The
+fixture is the pre-decision dotfiles revision
+`fa44d25191a3806966be840caf0c3c2b79300041`, with answer-bearing reports
+and oracle data excluded. It asks whether the separate global policy
+can be dropped when a base-instructions file is configured, including
+home/project override precedence and installer wiring. The reviewer
+pinned the [instruction loader](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/agents_md.rs)
+and [base configuration](https://github.com/openai/codex/blob/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/core/src/config/mod.rs).
+A network-denied 0.172.0 prompt-rendering control showed a separate
+custom base message and ordered home override, root override and child
+instructions; the normal siblings did not load. This verifies local
+assembly, not provider delivery. All 21 installation tests passed in
+the pilot sandbox and the fixture was unchanged. Task C's manifest,
+prompt and oracle also rechecked unchanged. The independently scored
+confirmation is frozen as **C low → C control → D2 control → D2 low**.
+The [initial limits](EXTERNAL-EVIDENCE-PROTOCOL.md#web-e01-pilot-readiness)
+and 15% target carry forward. Separate authorization was requested;
+no confirmation was launched.
+
 **E08 remains separate.** The snapshot fixtures and their single
 routing-instruction delta rechecked unchanged. The initial E01 TUI
 rollout independently showed the standard shell wrapper carrying
@@ -2711,6 +2734,11 @@ fresh matched attempts under separate authorization. Require at least
 command generation, setup, failed attempts and fallback. Live activation,
 exact model-facing delivery and recovery are unexercised; remote shell
 fetching remains outside the scoped setup.
+The E08 freeze rechecked the existing native subscription login, config
+fingerprint and both unchanged fixture and prompt pairs. Separately
+requested order: **A ordinary C → A E08 → B E08 → B ordinary C**, with
+the same 40-minute stage, eight-minute attempt, 18-response and
+1.25M-per-attempt/5M-total recorded input limits. No inference ran.
 
 ### Category-level findings and adoption status
 
