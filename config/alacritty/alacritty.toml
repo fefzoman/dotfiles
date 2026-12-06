@@ -13,7 +13,7 @@ foreground = "#BAB7AD"
 
 [font.normal]
 family = "CommitMonoV142"
-style = "300 Regular"
+style = "200 Regular"
 
 [font.bold]
 family = "BlexMono Nerd Font Mono"
