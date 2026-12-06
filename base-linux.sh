@@ -143,14 +143,14 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
-install_monaspace_neon_linux() {
-  local version=v1.400 font_dir="$HOME/.local/share/fonts/MonaspaceNeon" archive
-  archive="$WORK/monaspace-static-$version.zip"
-  curl -fsSL -o "$archive" "https://github.com/githubnext/monaspace/releases/download/$version/${archive##*/}"
-  printf '%s  %s\n' ab66d71be751495f679727332a3345597943bd4d7beebca03f5cde04bf994de7 "$archive" |
-    sha256sum --check --status || die "Monaspace Neon checksum mismatch."
+install_ibm_plex_mono_linux() {
+  local font_dir="$HOME/.local/share/fonts/IBMPlexMono" archive="$WORK/ibm-plex-mono.zip"
+  curl -fsSL -o "$archive" \
+    'https://github.com/IBM/plex/releases/download/%40ibm%2Fplex-mono%402.5.0/ibm-plex-mono.zip'
+  printf '%s  %s\n' 6d23f01257663d8cc49a0d64c22ced630b79e0e2a0ac08a0da86e9a38bbc481c "$archive" |
+    sha256sum --check --status || die "IBM Plex Mono checksum mismatch."
   mkdir -p "$font_dir"
-  unzip -joq "$archive" 'Static Fonts/Monaspace Neon/*.otf' -d "$font_dir"
+  unzip -joq "$archive" 'ibm-plex-mono/fonts/complete/otf/IBMPlexMono-*.otf' -d "$font_dir"
   fc-cache -f "$font_dir"
 }
 
@@ -172,7 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
-  install_monaspace_neon_linux
+  install_ibm_plex_mono_linux
 }
 
 install_linux
