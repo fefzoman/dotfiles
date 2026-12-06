@@ -173,8 +173,6 @@ install_linux() {
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
   install_blex_mono_linux
-  install_commit_mono_200 "$HOME/.local/share/fonts/CommitMono200"
-  fc-cache -f "$HOME/.local/share/fonts/CommitMono200"
 }
 
 install_linux

@@ -12,8 +12,8 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "CommitMonoV142"
-style = "200 Regular"
+family = "JetBrainsMono Nerd Font"
+style = "Thin"
 
 [font.bold]
 family = "BlexMono Nerd Font Mono"
