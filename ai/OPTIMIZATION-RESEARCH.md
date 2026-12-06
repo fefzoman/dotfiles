@@ -127,6 +127,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E08 native integration | One untimed replay of the qualified batch through Codex 0.174.0 App Server `command/exec` under the named sandbox; no helper installed | Native response preserved all 3,112 bytes, two source IDs and four sections; overflow returned exit 2 with empty stdout; private profile read denied | One standalone command (plus separate negative probes), no model turn requested or observed. Named profile in this API requires the experimental capability | Live model-facing delivery, fallback selection and remote shell retrieval not qualified. An outer macOS network-denied sandbox could not be nested with the native child sandbox; the existing native shell network denial is unchanged | **Partial L2 for pinned local snapshots only.** Compare ordinary batching in the control; no inference or adoption finding | [E08 contract](EXTERNAL-EVIDENCE-PROTOCOL.md#treatments-and-qualification) |
 | External evidence retrieval · E08 matched fixtures | Use the approved sandbox without E01's context-size override; same local checks and complete pinned Rust subtrees in both arms | Staged 40 hooks files for A and 15 exec files for B from two public release archives; one 337-byte routing instruction in the treatment, no prepared source selectors | Controller acquisition: two GETs, 42,157,392 compressed bytes, 3.62/3.66 s overlapping elapsed. Native sandbox exposed the fixtures but denied private prompt reads | Acquisition and staging are preparation costs, not treatment savings. Offline command results do not establish model-facing delivery, fewer responses or fresh retrieval capability | **Four-attempt snapshot-backed design, no launch.** Measure all issued work and report if C already batches equivalently | [Common task oracles](EXTERNAL-EVIDENCE-PROTOCOL.md#bounded-task-corpus-and-independent-oracles) |
 | External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Successful initial L3 screen in the tested sandbox.** Keep C pending independent confirmation | [E01 pilot](#web-e01-scoped-native-pilot) |
+| External evidence retrieval · E01 confirmation / E08 native pilot | Run the two separately authorized frozen comparisons | E01 first launch only; E08 first matched pair attempted | E01 stopped at folder trust without a rollout; E08 recorded 1,181,107 parent input across two incomplete attempts | E08 control hit the response ceiling; treatment hit the subscription quota; export pair not launched | **No accepted comparison.** Preserve the initial E01 screen and E08 mechanical qualification, with no adoption | [Execution stops](#e08-native-pilot-stopped) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2717,7 +2718,18 @@ prompt and oracle also rechecked unchanged. The independently scored
 confirmation is frozen as **C low → C control → D2 control → D2 low**.
 The [initial limits](EXTERNAL-EVIDENCE-PROTOCOL.md#web-e01-pilot-readiness)
 and 15% target carry forward. Separate authorization was requested;
-no confirmation was launched.
+no confirmation was launched during preparation.
+
+**E01 confirmation stopped at startup.** After authorization, Task C
+`low` reached a native folder-trust prompt for the staged Git fixture.
+The prompt explicitly said the decision would be saved and folder
+settings could run code. No trust was granted. The controller ended the
+attempt after 25.52 s without a native rollout or observed model turn.
+The fixture was unchanged. Retain this as a startup blocker, not a
+correctness failure or treatment measurement. The remaining three
+attempts were not launched and the blocked attempt was not retried.
+Resolve the trust boundary and obtain separate approval before restarting
+the confirmation; the initial L3 screen still stands.
 
 **E08 remains separate.** The snapshot fixtures and their single
 routing-instruction delta rechecked unchanged. The initial E01 TUI
@@ -2738,7 +2750,49 @@ The E08 freeze rechecked the existing native subscription login, config
 fingerprint and both unchanged fixture and prompt pairs. Separately
 requested order: **A ordinary C → A E08 → B E08 → B ordinary C**, with
 the same 40-minute stage, eight-minute attempt, 18-response and
-1.25M-per-attempt/5M-total recorded input limits. No inference ran.
+1.25M-per-attempt/5M-total recorded input limits. No inference ran during
+preparation.
+
+#### E08 native pilot stopped
+
+The separately authorized snapshot-backed pilot ran the hook pair in the
+same Codex 0.174.0 workspace sandbox with web context unset in both arms.
+The ordinary control could batch, use the snapshot and browse natively.
+Both arms verified the unchanged fixture with the required 57-test suite,
+but neither submitted a final answer for the correctness oracle.
+
+| Attempt | Stop | Input / cache-read / uncached | Responses / native dispatches | Shell completions / web items | Launch-to-exit |
+|---|---|---:|---:|---:|---:|
+| Hook · ordinary C | Recorded response ceiling | 941,631 / 846,848 / 94,783 | 18 / 18 | 39 / 8 | 134.84 s |
+| Hook · E08 | Native subscription usage limit | 239,476 / 187,392 / 52,084 | 8 / 8 | 15 / 3 | 67.59 s |
+
+The treatment ran a single native shell program that validated the
+snapshot's declared origin and commit format, inspected the 40 Rust
+files, and returned source paths, line ranges and selected content.
+Its raw shell output was 41,129 bytes. It also made further shell and
+native web calls: a programmatic dispatch did not finish the task on its
+own or reproduce the small offline evidence envelope. The ordinary
+control used its existing batching; no response boundaries were forced.
+
+Visible query/open/find entries were 1/3/35 in the control and 1/2/9 in
+E08, not backend operation counts. Four control wrappers reported five
+page errors; one treatment wrapper reported one. Retained tool-result
+text was 71,839 versus 43,229 estimated local tokens across all tools,
+not pure evidence or provider input. Engineering effort was not timed
+separately.
+
+The control was interrupted at 18 recorded responses. The treatment's
+terminal rollout carries `usage_limit_exceeded` and no final answer;
+the native terminal event is not an accepted completion. The reset
+advertised by Codex was outside the 40-minute stage. No model change,
+credit purchase, retry or further launch followed. The two retained
+attempts consumed 1,181,107 recorded parent input; both reconciled with
+Token Profiler. Neither export-contract arm was launched.
+
+**E08's 20% target and whole-task benefit are untested on accepted native
+tasks.** Do not treat 18 versus 8 incomplete responses as a treatment
+effect. Keep the successful offline mechanical result and the observed
+native activation, not an adoption decision.
 
 ### Category-level findings and adoption status
 
