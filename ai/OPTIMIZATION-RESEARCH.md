@@ -10,8 +10,9 @@ paths retain their original names for reproducibility.
 
 [Optimization operations](OPTIMIZATION-OPERATIONS.md) explains how to review
 new evidence from ordinary work without changing these decisions.
-[External evidence retrieval](EXTERNAL-EVIDENCE-PROTOCOL.md) is reopened for
-bounded experimental preparation only, not deployment or live pilots.
+The [WEB-E01 and WEB-E08 series](#web-e01-and-web-e08-series-closeout) is
+closed without operational adoption. The experimental protocol remains a
+record of what was tested, not authorization to run it again.
 
 ## A. Research objectives
 
@@ -130,6 +131,8 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E01 confirmation / E08 native pilot | Run the two separately authorized frozen comparisons | E01 first launch only; E08 first matched pair attempted | E01 stopped at folder trust without a rollout; E08 recorded 1,181,107 parent input across two incomplete attempts | E08 control hit the response ceiling; treatment hit the subscription quota; export pair not launched | **No accepted comparison.** Preserve the initial E01 screen and E08 mechanical qualification, with no adoption | [Execution stops](#e08-native-pilot-stopped) |
 | External evidence retrieval · E01 independent confirmation | Run a fresh stage after scoped trust preflight and separate authorization | Four new native attempts in frozen order; same sandbox and context-size assignment | One accepted answer, three response-cap stops; 3,508,211 recorded parent input | Neither matched pair completed; lower recorded input on incomplete work is not a saving | **Inconclusive.** Keep Configuration C and the initial scoped finding | [Confirmation](#e01-independent-confirmation) |
 | External evidence retrieval · E01 24-response confirmation | Raise only the response cap in a separately authorized stage | Four fresh sequential attempts; original time, input, sandbox and scoring limits | Three accepted answers; D2 low hit the input cap. C low used 1.0% less input and 4.0% more uncached input | Only one accepted pair; no independent cohort score | **No adoption, including C-only use.** Retain the initial scoped finding | [24-response stage](#e01-24-response-confirmation) |
+| WEB-E01 · final disposition | Native low web context versus unset | Successful initial L3 screen; two separate confirmations | Initial input −19.7%, about 94% from one task; confirmations accepted 1/4 and 3/4 | Independent 15% target unscorable; provider-effective context size and backend consumption unknown | **Closed; no operational adoption.** Incomplete confirmation is not proof of no benefit; no further attempts or cap changes | [Series closeout](#web-e01-and-web-e08-series-closeout) |
+| WEB-E08 · final disposition | Snapshot-backed batching versus ordinary retrieval | Successful L1 mechanical qualification; unsuccessful native workflow evaluation | 3 → 1 invocations, identical attributed evidence, about 66% lower mechanical latency; all negative controls passed | Neither live attempt accepted: response ceiling and subscription quota; no demonstrated response or input saving | **Closed; no operational adoption or permanent batching infrastructure.** Keep the L1 result | [Series closeout](#web-e01-and-web-e08-series-closeout) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2450,12 +2453,13 @@ deployment, or benchmarks.
 
 ### External evidence retrieval optimization closeout
 
-**Closed at the opportunity gate: NO-GO for implementation and operational
+**Original opportunity gate: NO-GO for implementation and operational
 adoption.** Preserve Configuration C, native Codex and Claude Code web
 capabilities, subscription access, installed profiles, permissions, models
-and reasoning effort. No treatment, new tooling, persistent instructions or
-live benchmark. This is a Retrieval assessment with Runtime, Lifecycle,
-Integration and Diagnostics implications, not a new category.
+and reasoning effort. This baseline did not run a treatment, add tooling or
+persistent instructions, or launch a live benchmark. This is a Retrieval
+assessment with Runtime, Lifecycle, Integration and Diagnostics implications,
+not a new category.
 
 **Baseline and provenance.** Workspace revision
 `1316bfd3c98d352312f74dbda5caa9b7e621df3b`; installed Codex CLI **0.174.0**
@@ -2531,9 +2535,10 @@ fetch permissions and fetch caching, and search-count limits. No equivalent
 Claude Code search mode or context-size control was verified; no live tool
 offer, managed policy or account entitlement was tested.
 
-**Candidate decisions.** Below, L1 describes baseline evidence or interface
-verification only; no candidate demonstrated an isolated gain. L2
-integration and L3 workflow evaluations did not run for any candidate.
+**Candidate decisions at the original gate.** Here, L1 describes baseline
+evidence or interface verification only; no candidate demonstrated an
+isolated gain at that gate. No L2 integration or L3 workflow evaluation ran
+as part of the baseline.
 
 | Candidate and primary measure | L1 evidence and no-go reason | Reopening requirement |
 |---|---|---|
@@ -2564,10 +2569,11 @@ dependency tracing, correctness and required verification. Research 8's
 bundled trim neither isolated web nor preserved cache warmth; this screen
 does not reopen that or any other closed workstream.
 
-The [reopened protocol](EXTERNAL-EVIDENCE-PROTOCOL.md) tests a different
-mechanism: reducing the total cost of equivalent, necessary evidence. The
-audit and historical opportunity verdict stand. The protocol grants no live
-or operational authorization.
+The [subsequent protocol](EXTERNAL-EVIDENCE-PROTOCOL.md) examined whether
+equivalent, necessary evidence could cost less. The audit and original
+opportunity verdict stand; see the [series closeout](#web-e01-and-web-e08-series-closeout)
+for the separate experimental disposition. The protocol grants no live or
+operational authorization.
 
 #### WEB-E01 scoped native pilot
 
@@ -2875,6 +2881,70 @@ is spend, not an accepted-task comparison. Do not pool stages or adopt low,
 even for C-like tasks on this evidence. Configuration C stays in place;
 E08 was not run.
 
+#### WEB-E01 and WEB-E08 series closeout
+
+**WEB-E01 is not accepted for operational adoption.** The [initial L3 screen](#web-e01-scoped-native-pilot)
+accepted all four attempts and reduced cumulative recorded input by **19.7%**
+in the tested sandbox; one task supplied about **94%** of the saving. An
+earlier confirmation launch stopped at folder trust before inference. The
+[18-response confirmation](#e01-independent-confirmation) accepted one of four
+attempts; the [24-response confirmation](#e01-24-response-confirmation) accepted
+three of four, with D2 low stopping at the input-token ceiling. In the only
+accepted confirmation pair, low used **1.0% less total input, 4.0% more uncached
+input and one additional completed response**. Neither cohort could score the
+independent 15% target. Incomplete confirmation does not demonstrate absence
+of benefit. Provider-effective context size and backend consumption remained
+unobservable. Do not pool the cohorts, run another confirmation or raise caps.
+
+**WEB-E08 passed L1, not the native workflow evaluation.** The [mechanical qualification](#c-experimental-decision-register)
+replaced three invocations with one, returned identical source-attributed
+evidence and cut median mechanical latency from 539.8 ms to 183.5 ms (about
+66%); all five negative controls passed. The [two native attempts](#e08-native-pilot-stopped)
+both passed their required local tests but neither produced an accepted
+completed task. The control stopped at the response ceiling; the treatment
+stopped at the subscription quota. There is no demonstrated model-response
+or cumulative provider-input saving. Do not repeat the qualification or
+introduce permanent batching infrastructure.
+
+The linked records retain the separate attempts, resource use, correctness
+checks and attribution limits. Keep Configuration C, installed profiles,
+permissions and operational defaults unchanged.
+
+#### Future scope: bounded evidence acquisition
+
+Study the path from an engineering question to enough verified evidence to
+make a decision, not the cost of a single web call. The evidence contract
+must preserve the authoritative origin, exact version, relevant conditions
+and counterevidence, traceable anchors, and verification of sufficiency for
+the downstream decision. A smaller packet or a faster fetch is not a saving
+if it causes a second lookup or leaves engineering verification undone.
+
+| Direction | Controllable mechanism and expected leverage | Existing facilities and required evidence | Research cost and disposition |
+|---|---|---|---|
+| E02: direct pinned retrieval | Use the publisher's exact-version source when repo, version and path can be established cheaply; avoid discovery rounds, not necessarily evidence bytes. | Existing `curl` where egress is already authorized, installed source/help, or ordinary native browsing. Apply the [E02 contract](EXTERNAL-EVIDENCE-PROTOCOL.md#treatments-and-qualification): verify identity, digest, bounded whole file and sufficient citations; fall back normally. | Low-cost offline feasibility only on a qualifying ordinary case. Charge path or alias resolution, guessed paths, fetch, validation and fallback. Do not combine it with a new filtering treatment or widen shell networking. |
+| Narrow acquisition tasks | Bound one engineering question and its acceptance criteria before searching; avoid unrelated discovery and evidence transfer without narrowing away necessary sources. | Existing native retrieval and a short attributed Markdown note. Require the evidence to answer the same downstream question, including exceptions and uncertainty. | Count scoping, packet assembly and integration; fewer bytes alone prove nothing. Use as a boundary for the E02 opportunity, not a separate treatment. |
+| Reuse sufficient verified evidence | Use a retained source result instead of reacquiring it only if it is still available, version-matched and sufficient. | Existing session references, local source and verified notes; no new cache. Check digest or freshness as appropriate, visibility, scope and completeness; reacquire on any material gap. | Cheap one-case check if ordinary work exposes a likely avoidable reacquisition. Charge locating, revalidating and transferring evidence; the existing baseline did not establish a recurring case. |
+| Specialized documentation | Retrieve release-specific library docs or examples directly via a documentation index; reduce discovery only where it covers the workload. | Prefer existing installed sources/help. The [parked E03 candidate](EXTERNAL-EVIDENCE-PROTOCOL.md#treatments-and-qualification) needs actual dependency-pinned library tasks, independently verified version and coverage, and approved disclosure. | Qualification, resolve/verify, fallback and setup make it a poor first experiment. No installation, sign-in or synthetic substitute; revisit only when the existing E03 eligibility conditions are met. |
+| Isolated versus accumulated context | Move a bounded lookup to a fresh native context and return only verified evidence, versus researching in the engineering turn. Potentially avoids reprocessing unrelated history but can lose cache warmth. | Existing native sessions, a bounded attributed handoff and Token Profiler. Match the downstream decision and checks; account for both sessions, restored context and any rereads. | Duplicate startup and verification can outweigh the gain; no live comparison now. Reconsider only with ordinary evidence of material history cost after charging handoff and lost cache warmth. |
+
+Count context initialization (including duplicated instructions and cold
+cache), acquisition and failed lookups, evidence transfer, verification,
+fallback, and integration on both routes. Reconcile parent and research
+responses once, track cache-read and uncached input separately, and keep
+operator time and critical-path latency distinct. Moving inference out of
+the engineering session does not eliminate it.
+
+At most two low-cost checks could justify reopening a **distinct** study:
+an offline E02 feasibility check on one naturally arising narrow question,
+or an offline sufficiency check on one naturally observed reacquisition.
+Use only already available evidence and an independent decision check; no
+new inference or prevalence audit. Neither is active or qualified today.
+Proceed beyond that boundary only with materially new evidence of avoidable
+cost, a supported eligible denominator and conservative positive 90-day
+net benefit in like units after recurring costs and remaining research,
+implementation, validation, rollout and maintenance. The [research cost gate](OPTIMIZATION-PRINCIPLES.md#research-cost-and-break-even)
+still applies; otherwise retain the current toolchain.
+
 ### Category-level findings and adoption status
 
 This index classifies existing evidence by component responsibility. It does not
@@ -2886,7 +2956,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Category | Established outcome | Evaluation scope and disposition |
 |---|---|---|
 | Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
-| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery). [External evidence](EXTERNAL-EVIDENCE-PROTOCOL.md): experimental preparation only; no workflow result. |
+| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery). [External evidence](#web-e01-and-web-e08-series-closeout): E01 initial L3 and E08 L1 retained; neither adopted. |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not proof of semantic equivalence; footprint NO-GO unchanged. [Claude wrapper defect](#claude-wrapper-composition-reassessment) confirmed; correction blocked at the complexity gate. |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 declarations and installer now converge, but current native collection remains unverified. LC03 no-go; idle costs and inference unresolved. [Recovery](#remaining-optimization-recovery) |
