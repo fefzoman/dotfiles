@@ -12,11 +12,11 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "CommitMonoV142"
-style = "200 Regular"
+family = "IBM Plex Mono"
+style = "Thin"
 
 [font.bold]
-family = "CommitMono Nerd Font"
+family = "IBM Plex Mono"
 style = "Regular"
 
 [cursor]
