@@ -13,7 +13,7 @@ foreground = "#BAB7AD"
 
 [font.normal]
 family = "Cascadia Code"
-style = "Regular"
+style = "ExtraLight"
 
 [font.bold]
 family = "Cascadia Code"
