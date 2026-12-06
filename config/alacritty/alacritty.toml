@@ -12,12 +12,12 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "Geist Mono"
-style = "ExtraLight"
+family = "Hack"
+style = "Regular"
 
 [font.bold]
-family = "Geist Mono"
-style = "Regular"
+family = "Hack"
+style = "Bold"
 
 [cursor]
 style = { shape = "Beam", blinking = "Off" }
