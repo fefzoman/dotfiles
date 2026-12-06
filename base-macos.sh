@@ -96,9 +96,9 @@ install_macos() {
   if brew list --formula tlrc >/dev/null 2>&1; then brew uninstall tlrc; fi
   brew upgrade bash || true
 
-  echo "==> Installing Alacritty and JetBrainsMono Nerd Font..."
+  echo "==> Installing Alacritty and terminal fonts..."
   install_alacritty_macos
-  brew install --cask font-jetbrains-mono-nerd-font
+  brew install --cask font-fira-code font-jetbrains-mono-nerd-font
 }
 
 install_macos
