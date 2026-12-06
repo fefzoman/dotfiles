@@ -143,14 +143,14 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
-install_cascadia_code_linux() {
-  local version=2407.24 font_dir="$HOME/.local/share/fonts/CascadiaCode" archive
-  archive="$WORK/CascadiaCode-$version.zip"
-  curl -fsSL -o "$archive" "https://github.com/microsoft/cascadia-code/releases/download/v$version/${archive##*/}"
-  printf '%s  %s\n' e67a68ee3386db63f48b9054bd196ea752bc6a4ebb4df35adce6733da50c8474 "$archive" |
-    sha256sum --check --status || die "Cascadia Code checksum mismatch."
+install_monaspace_neon_linux() {
+  local version=v1.400 font_dir="$HOME/.local/share/fonts/MonaspaceNeon" archive
+  archive="$WORK/monaspace-static-$version.zip"
+  curl -fsSL -o "$archive" "https://github.com/githubnext/monaspace/releases/download/$version/${archive##*/}"
+  printf '%s  %s\n' ab66d71be751495f679727332a3345597943bd4d7beebca03f5cde04bf994de7 "$archive" |
+    sha256sum --check --status || die "Monaspace Neon checksum mismatch."
   mkdir -p "$font_dir"
-  unzip -joq "$archive" ttf/CascadiaCode.ttf ttf/CascadiaCodeItalic.ttf -d "$font_dir"
+  unzip -joq "$archive" 'Static Fonts/Monaspace Neon/*.otf' -d "$font_dir"
   fc-cache -f "$font_dir"
 }
 
@@ -172,7 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
-  install_cascadia_code_linux
+  install_monaspace_neon_linux
 }
 
 install_linux
