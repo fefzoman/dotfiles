@@ -12,11 +12,11 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "Source Code Pro"
+family = "IBM Plex Mono"
 style = "ExtraLight"
 
 [font.bold]
-family = "Source Code Pro"
+family = "IBM Plex Mono"
 style = "Regular"
 
 [cursor]
