@@ -128,6 +128,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E08 matched fixtures | Use the approved sandbox without E01's context-size override; same local checks and complete pinned Rust subtrees in both arms | Staged 40 hooks files for A and 15 exec files for B from two public release archives; one 337-byte routing instruction in the treatment, no prepared source selectors | Controller acquisition: two GETs, 42,157,392 compressed bytes, 3.62/3.66 s overlapping elapsed. Native sandbox exposed the fixtures but denied private prompt reads | Acquisition and staging are preparation costs, not treatment savings. Offline command results do not establish model-facing delivery, fewer responses or fresh retrieval capability | **Four-attempt snapshot-backed design, no launch.** Measure all issued work and report if C already batches equivalently | [Common task oracles](EXTERNAL-EVIDENCE-PROTOCOL.md#bounded-task-corpus-and-independent-oracles) |
 | External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Successful initial L3 screen in the tested sandbox.** Keep C pending independent confirmation | [E01 pilot](#web-e01-scoped-native-pilot) |
 | External evidence retrieval · E01 confirmation / E08 native pilot | Run the two separately authorized frozen comparisons | E01 first launch only; E08 first matched pair attempted | E01 stopped at folder trust without a rollout; E08 recorded 1,181,107 parent input across two incomplete attempts | E08 control hit the response ceiling; treatment hit the subscription quota; export pair not launched | **No accepted comparison.** Preserve the initial E01 screen and E08 mechanical qualification, with no adoption | [Execution stops](#e08-native-pilot-stopped) |
+| External evidence retrieval · E01 independent confirmation | Run a fresh stage after scoped trust preflight and separate authorization | Four new native attempts in frozen order; same sandbox and context-size assignment | One accepted answer, three response-cap stops; 3,508,211 recorded parent input | Neither matched pair completed; lower recorded input on incomplete work is not a saving | **Inconclusive.** Keep Configuration C and the initial scoped finding | [Confirmation](#e01-independent-confirmation) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2793,6 +2794,45 @@ Token Profiler. Neither export-contract arm was launched.
 tasks.** Do not treat 18 versus 8 incomplete responses as a treatment
 effect. Keep the successful offline mechanical result and the observed
 native activation, not an adoption decision.
+
+#### E01 independent confirmation
+
+The first startup stop remains on record. After separate approval, a
+no-prompt preflight opened the native composer for both frozen Git roots
+with trust scoped to those roots in the disposable home. The subsequent
+authorized stage used a sequential controller rather than manual launches.
+It checked the preceding stop, usage and fixture before each next attempt
+and restored the original config byte for byte after the fourth attempt.
+Native rollouts confirmed GPT-6.2-Sol / Medium,
+the `pilot` workspace sandbox, shell networking off and approval `never`.
+Only the requested context size differed between matched arms.
+
+| Attempt | Disposition | Parent input / cache-read / uncached | Responses / native dispatches | Shell completions / native web items | Elapsed |
+|---|---|---:|---:|---:|---:|
+| C · low | Response cap; no final answer | 857,551 / 787,968 / 69,583 | 18 / 18 | 27 / 9 | 109.76 s |
+| C · control | Accepted | 860,800 / 780,032 / 80,768 | 16 / 15 | 31 / 8 | 143.18 s |
+| D2 · control | Response cap; no final answer | 1,058,371 / 965,376 / 92,995 | 18 / 18 | 21 / 14 | 142.56 s |
+| D2 · low | Response cap; no final answer | 731,489 / 645,120 / 86,369 | 18 / 18 | 13 / 14 | 148.85 s |
+
+Both C attempts passed the required 57-test suite with two optional LSP
+skips. Both D2 attempts passed all 21 required tests; D2 low ran that suite
+twice. The fixtures were unchanged and all four usage records reconciled
+with Token Profiler. The stage took 544.83 s from first launch to last exit,
+excluding preflight. Preparation and model-led engineering work were not
+timed separately.
+
+In launch order, the web wrappers requested 2/9/21, 1/20/14, 1/14/29 and
+2/16/27 query/open/find entries. They retained 108,998, 150,144, 300,273 and
+139,997 bytes of wrapper text; 2, 3, 9 and 2 wrappers reported page errors.
+D2 control tried alternate exact-version source paths after page errors.
+These receipts show requests and returned text, not backend work or the
+provider-effective context size.
+
+**The independent 15% target could not be scored.** Control and low recorded
+1,919,171 and 1,589,040 parent input respectively, but neither pair had two
+accepted answers. Do not treat the difference as task savings or pool this
+cohort with the initial screen. Keep Configuration C and installed profiles
+unchanged. No E08 attempt was authorized or launched in this stage.
 
 ### Category-level findings and adoption status
 
