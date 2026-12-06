@@ -12,11 +12,11 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "IBM Plex Mono"
+family = "BlexMono Nerd Font Mono"
 style = "Thin"
 
 [font.bold]
-family = "IBM Plex Mono"
+family = "BlexMono Nerd Font Mono"
 style = "Regular"
 
 [cursor]
