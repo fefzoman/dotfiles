@@ -12,12 +12,12 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "IBM Plex Mono"
-style = "ExtraLight"
+family = "CommitMono Nerd Font"
+style = "Regular"
 
 [font.bold]
-family = "IBM Plex Mono"
-style = "Regular"
+family = "CommitMono Nerd Font"
+style = "Bold"
 
 [cursor]
 style = { shape = "Beam", blinking = "Off" }
