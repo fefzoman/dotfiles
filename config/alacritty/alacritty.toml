@@ -12,11 +12,11 @@ size = 15
 foreground = "#BAB7AD"
 
 [font.normal]
-family = "Iosevka"
-style = "Extralight"
+family = "Monaspace Neon"
+style = "ExtraLight"
 
 [font.bold]
-family = "Iosevka"
+family = "Monaspace Neon"
 style = "Regular"
 
 [cursor]

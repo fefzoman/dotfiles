@@ -98,7 +98,7 @@ install_macos() {
 
   echo "==> Installing Alacritty and terminal fonts..."
   install_alacritty_macos
-  brew install --cask font-iosevka font-jetbrains-mono-nerd-font
+  brew install --cask font-monaspace font-jetbrains-mono-nerd-font
 }
 
 install_macos
