@@ -126,6 +126,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | External evidence retrieval · E01 scoped preflight | Approved macOS native workspace sandbox; no production-route equivalence claim | Staged A/B manifests and prompts; Codex 0.174.0 native config inspection in the disposable home | Both arms request no web-mode override, with the same named permissions and only absent versus `low` context size | Native sign-in pending. Actual tool offer and provider-effective mode/context remain unobserved | **No live run or authorization request yet.** Complete native sign-in before proposing the four attempts | [E01 readiness](EXTERNAL-EVIDENCE-PROTOCOL.md#web-e01-pilot-readiness) |
 | External evidence retrieval · E08 native integration | One untimed replay of the qualified batch through Codex 0.174.0 App Server `command/exec` under the named sandbox; no helper installed | Native response preserved all 3,112 bytes, two source IDs and four sections; overflow returned exit 2 with empty stdout; private profile read denied | One standalone command (plus separate negative probes), no model turn requested or observed. Named profile in this API requires the experimental capability | Live model-facing delivery, fallback selection and remote shell retrieval not qualified. An outer macOS network-denied sandbox could not be nested with the native child sandbox; the existing native shell network denial is unchanged | **Partial L2 for pinned local snapshots only.** Compare ordinary batching in the control; no inference or adoption finding | [E08 contract](EXTERNAL-EVIDENCE-PROTOCOL.md#treatments-and-qualification) |
 | External evidence retrieval · E08 matched fixtures | Use the approved sandbox without E01's context-size override; same local checks and complete pinned Rust subtrees in both arms | Staged 40 hooks files for A and 15 exec files for B from two public release archives; one 337-byte routing instruction in the treatment, no prepared source selectors | Controller acquisition: two GETs, 42,157,392 compressed bytes, 3.62/3.66 s overlapping elapsed. Native sandbox exposed the fixtures but denied private prompt reads | Acquisition and staging are preparation costs, not treatment savings. Offline command results do not establish model-facing delivery, fewer responses or fresh retrieval capability | **Four-attempt snapshot-backed design, no launch.** Measure all issued work and report if C already batches equivalently | [Common task oracles](EXTERNAL-EVIDENCE-PROTOCOL.md#bounded-task-corpus-and-independent-oracles) |
+| External evidence retrieval · E01 live screen | Only request `tools.web_search.context_size="low"` versus unset | Four authorized native Codex 0.174.0 attempts, two matched pairs, isolated macOS workspace profile | 4/4 accepted; provider input −19.68%, responses 23 → 20, native dispatches 21 → 18 | Export task supplied 94% of the input saving; native web items stayed at 15/arm and provider-effective settings are unknown | **Promising in the scoped screen; replicate independently before adoption.** Keep C | [E01 pilot](#web-e01-scoped-native-pilot) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2564,6 +2565,53 @@ The [reopened protocol](EXTERNAL-EVIDENCE-PROTOCOL.md) tests a different
 mechanism: reducing the total cost of equivalent, necessary evidence. The
 audit and historical opportunity verdict stand. The protocol grants no live
 or operational authorization.
+
+#### WEB-E01 scoped native pilot
+
+The separately authorized run used Codex 0.174.0 with native ChatGPT
+sign-in, GPT-6.2-Sol / Medium and the same isolated macOS workspace
+profile with shell networking off and approval `never`. Web mode was
+unset in both arms; only the treatment requested `context_size="low"`.
+Both activated the standalone web route. Provider-effective web mode,
+context size and backend work were not observed. No E08 treatment ran.
+
+| Attempt (in order) | Provider input | Cache-read / uncached input | Completed responses | Native dispatches / web items | Launch-to-exit |
+|---|---:|---:|---:|---:|---:|
+| A · hook contract, C | 419,273 | 344,832 / 74,441 | 10 | 9 / 8 | 110.34 s |
+| A · hook contract, low | 406,850 | 327,680 / 79,170 | 10 | 9 / 8 | 96.97 s |
+| B · exec export, low | 409,516 | 336,896 / 72,620 | 10 | 9 / 7 | 113.98 s |
+| B · exec export, C | 597,128 | 467,328 / 129,800 | 13 | 12 / 7 | 118.93 s |
+
+All four turns completed before TUI shutdown, passed the 57-test suite
+and the task oracles, and left fixture manifests unchanged. Both B runs
+also passed the fixture scan. The operator checked the retained tool
+results and versioned evidence against the prepared criteria. Summed
+incremental response usage matched the terminal totals and Token Profiler
+in all four cases. No attempt hit a stop limit or was replaced. The
+four-attempt stage took 501.82 s, including the intervals between runs.
+Before the second launch, the checksum guard caught the native TUI's
+first-run screen-reader detection marker. The operator verified that it
+was the only change and restored the identical disposable config between
+runs. Operator work was not separately timed; installed profiles were
+unchanged.
+
+`low` reduced total input from **1,016,401 to 816,366 (−19.68%)** and
+uncached input from **204,241 to 151,790 (−25.68%)**. Launch-to-exit
+time summed to 229.27 → 210.95 s (−7.99%). The hook pair saved 2.96%
+input and used 6.35% more uncached input; the export pair saved 31.42%
+input and supplied about 94% of the aggregate saving. Web-containing
+wrapper dispatches stayed at 15 per arm. Their retained model-facing text
+estimated 99,148 → 95,258 local tokens, including mixed shell results;
+this is not a pure web-evidence or provider-context count. Two control
+and six treatment wrapper results reported page errors; one control and
+two treatment outputs reported clipping. These are observed indicators,
+not a count of underlying requests or retries.
+
+The scoped screen clears the 15% input target, but the unequal pair effects
+and differing retrieval paths preclude a general savings claim. Keep C
+unchanged; independent holdout replication needs separate authorization.
+Only private native rollouts and review artifacts retain the underlying
+evidence.
 
 ### Category-level findings and adoption status
 
