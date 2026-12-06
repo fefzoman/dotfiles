@@ -15,6 +15,16 @@ have() { command -v "$1" >/dev/null 2>&1; }
 die() { echo "$*" >&2; exit 1; }
 backup() { [[ ! -e $1 ]] || mv "$1" "$1.bak.$STAMP"; }
 
+install_commit_mono_300() {
+  local font="$WORK/CommitMonoV142-300Regular.otf"
+  curl -fsSL -o "$font" \
+    "https://raw.githubusercontent.com/eigilnikolajsen/commit-mono/414953130ab565b622a7cb155c0979fccfebe3b9/src/fonts/fontlab/${font##*/}"
+  python3 -c 'import hashlib, pathlib, sys; sys.exit(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest() != sys.argv[2])' \
+    "$font" 73090bd16901dd50363210ff7784d10ed1a76131b31d0930c66d2a93d01ae21f || die "Commit Mono 300 checksum mismatch."
+  mkdir -p "$1"
+  install -m 0644 "$font" "$1/"
+}
+
 write_python_shims() {
   local shim
   for shim in python python3; do
