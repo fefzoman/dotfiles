@@ -143,14 +143,14 @@ install_nerd_font_linux() {
   fc-cache -f "$font_dir"
 }
 
-install_inconsolata_linux() {
-  local font_dir="$HOME/.local/share/fonts/Inconsolata" font="$WORK/Inconsolata.ttf"
-  curl -fsSL -o "$font" \
-    'https://raw.githubusercontent.com/google/fonts/0f203e3740b5eb77e0b179dff1e5869482676782/ofl/inconsolata/Inconsolata%5Bwdth%2Cwght%5D.ttf'
-  printf '%s  %s\n' 23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb "$font" |
-    sha256sum --check --status || die "Inconsolata checksum mismatch."
+install_source_code_pro_linux() {
+  local font_dir="$HOME/.local/share/fonts/SourceCodePro" archive="$WORK/OTF-source-code-pro-2.042R-u_1.062R-i.zip"
+  curl -fsSL -o "$archive" \
+    "https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u/1.062R-i/1.026R-vf/${archive##*/}"
+  printf '%s  %s\n' 754a2e3ebb945ae905d720ac5896b3b34acc9546dd6551ef9536869788629dae "$archive" |
+    sha256sum --check --status || die "Source Code Pro checksum mismatch."
   mkdir -p "$font_dir"
-  install -m 0644 "$font" "$font_dir/"
+  unzip -joq "$archive" 'OTF/SourceCodePro-*.otf' -d "$font_dir"
   fc-cache -f "$font_dir"
 }
 
@@ -172,7 +172,7 @@ install_linux() {
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono
-  install_inconsolata_linux
+  install_source_code_pro_linux
 }
 
 install_linux
