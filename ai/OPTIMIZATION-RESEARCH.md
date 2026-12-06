@@ -1,6 +1,6 @@
 # AI toolchain optimization: consolidated research record
 
-**Closed. Keep Configuration C.** The current native toolchain has reached
+**Keep Configuration C.** The current native toolchain has reached
 a practical optimization plateau under its constraints, not a proof of
 global optimality. This record preserves outcomes and evidence; use the
 [optimization principles](OPTIMIZATION-PRINCIPLES.md) and
@@ -10,6 +10,8 @@ paths retain their original names for reproducibility.
 
 [Optimization operations](OPTIMIZATION-OPERATIONS.md) explains how to review
 new evidence from ordinary work without changing these decisions.
+[External evidence retrieval](EXTERNAL-EVIDENCE-PROTOCOL.md) is reopened for
+bounded experimental preparation only, not deployment or live pilots.
 
 ## A. Research objectives
 
@@ -117,6 +119,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
 | Retrieval mechanical efficiency | Skip redundant Smart Read identifier splits | Network-denied component replay and matched native CLI runs | Identifier preparation −30%; cold CLI median CPU −16.5 ms | Warm benefit not established; cold wall-clock p95 worsened | **R01–R08 closed.** Verified component improvement; conditional cold CLI benefit; not adopted | [Mechanical closeout](#retrieval-mechanical-efficiency-closeout) |
 | External evidence retrieval optimization | No treatment; inspect existing native web activity and controls | Read-only rollout screen, selected provider accounting reconciliation and versioned interface review | Baseline only: 48 completed Codex web items in 16/125 dotfiles turns | No recurring avoidable cost established; provider usage is associated, not attributable; Claude prevalence unknown | **Closed at the opportunity gate, NO-GO** for implementation and operational adoption | [External evidence closeout](#external-evidence-retrieval-optimization-closeout) |
+| External evidence retrieval · WEB-E00–E04 | Reopen under the hypothesis that equivalent necessary evidence can cost less | Protocol, selected accounting reconciliation, public source/interface checks and range smoke only | No measured workflow savings | Native delivery and effective backend behavior unverified; Context7 parked pending exact-version coverage and eligible tasks | **Preparation only; no candidate has cleared L2.** Keep C | [Experimental protocol](EXTERNAL-EVIDENCE-PROTOCOL.md) |
 | Dependency optimization | Audit package footprint, startup and initialization; verify the separate Smart Read startup correction | Frozen offline profiling and one disposable packaged-CLI verification | No material equivalent efficiency treatment; P1 restores read-only startup on tested macOS | No deployment, Linux or real-encoder parity, or workflow efficiency claim | **DEP-01–08 closed; DEP-09 verified offline in scope** | [Dependency closeout](#dependency-optimization-closeout) |
 | P1 / DEP-09 recovery | Verify the installed Smart Read startup correction | Native macOS read-only checks of the packaged CLI | Correct startup and exact scoped evidence | Active `??` delivery not measured | **Complete; already installed.** No refresh | [Final recovery](#remaining-optimization-recovery) |
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
@@ -2540,9 +2543,9 @@ with a known denominator and independent native oracle, and a bounded fix
 preserves privacy and reconciles supported formats without double-counting.
 No new collection, parser change or benchmark is authorized.
 
-Do not reopen this workstream without materially new ordinary-work evidence
-of recurring, avoidable and controllable cost, a measured eligible
-denominator, an independent engineering oracle and credible net value after
+For the original redundant-work hypothesis, do not reopen without materially
+new ordinary-work evidence of recurring, avoidable and controllable cost,
+a measured eligible denominator, an independent engineering oracle and credible net value after
 investigation, validation, rollout and maintenance. Reuse the existing
 [opportunity and adoption gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
 An eligible model-facing change would require L1 contract validation, L2
@@ -2550,6 +2553,11 @@ integration and break-even, and replicated L3 results preserving caller and
 dependency tracing, correctness and required verification. Research 8's
 bundled trim neither isolated web nor preserved cache warmth; this screen
 does not reopen that or any other closed workstream.
+
+The [reopened protocol](EXTERNAL-EVIDENCE-PROTOCOL.md) tests a different
+mechanism: reducing the total cost of equivalent, necessary evidence. The
+audit and historical opportunity verdict stand. The protocol grants no live
+or operational authorization.
 
 ### Category-level findings and adoption status
 
@@ -2562,7 +2570,7 @@ proposals only. L1 = component, L2 = integration, L3 = whole agent workflow.
 | Category | Established outcome | Evaluation scope and disposition |
 |---|---|---|
 | Runtime | Research 8 first-response input −13.47% / −33.17% with lost cache warmth; blocked-egress exit 5.095 → 0.048 s; Claude bare-mode mock startup 508 → 324 ms without functional equivalence | Preserve L1 findings, existing catalog suppression and scoped schema deferral. No new operational L2 candidate or L3 gain; keep C and current effort decision. [Reassessment](#category-specific-runtime-reassessment) |
-| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery). [External evidence](#external-evidence-retrieval-optimization-closeout): NO-GO; no material controllable waste established. |
+| Retrieval | C vs A: −17.22% native calls, −46.10% visible bytes, −4.19% input; compact rendering −10.75% local tokens; identifier preparation −30.1% median component time in the original test | C adopted. C.1 alone lost parsed rows; isolated P2/D06 restores offline compatibility, but [native qualification](#p2d06-native-adoption-qualification) stopped on nonactivation. P3's cold CLI CPU benefit and unknown prevalence do not justify adoption. [Recovery](#remaining-optimization-recovery). [External evidence](EXTERNAL-EVIDENCE-PROTOCOL.md): experimental preparation only; no workflow result. |
 | Skill | Zero rendered startup catalog tokens in inspected M4 Codex profiles; same-name discovery confirmed; selected static verification controls passed | Retain existing optimizations. Partial baseline L1 only; no recoverable improvement, demonstrated defect, L2 candidate or L3 result. [Closed](#skill-optimization-closeout). |
 | Policy | Existing custom Codex base replaced 5,059 with 301 local tokens in the fixture; no material removable obligation-preserving duplicate shown | Existing configuration, not proof of semantic equivalence; footprint NO-GO unchanged. [Claude wrapper defect](#claude-wrapper-composition-reassessment) confirmed; correction blocked at the complexity gate. |
 | Lifecycle | V2 confirmed Codex Feedback declaration drift; disposable native checks preserved normalized identity, effective deadline and collection | No performance adoption; retain continuous Feedback. LC02 declarations and installer now converge, but current native collection remains unverified. LC03 no-go; idle costs and inference unresolved. [Recovery](#remaining-optimization-recovery) |
