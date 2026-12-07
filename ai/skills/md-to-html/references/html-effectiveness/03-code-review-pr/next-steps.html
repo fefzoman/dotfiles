@@ -1,0 +1,35 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/03-code-review-pr.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suggested next steps — PR #247 — Review Summary</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../03-code-review-pr.html">← Example overview</a></nav>
+<h1 class="reference-title">Suggested next steps</h1>
+<div class="page">
+<footer class="next-steps">
+    <h2>Suggested next steps</h2>
+    <ul class="checklist">
+      <li>
+        <input type="checkbox" id="step1">
+        <label for="step1">Add <code>await qc.cancelQueries(key)</code> at the top of <code>onMutate</code> in <code>useOptimisticTasks.ts</code>.</label>
+      </li>
+      <li>
+        <input type="checkbox" id="step2">
+        <label for="step2">Move idempotency-key generation into the mutation context so retries reuse the same key.</label>
+      </li>
+      <li>
+        <input type="checkbox" id="step3">
+        <label for="step3">Either consume <code>isPending</code> in <code>TaskRow</code> or remove it from the destructure to keep lint clean.</label>
+      </li>
+    </ul>
+  </footer>
+</div>
+</body>
+</html>

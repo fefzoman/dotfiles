@@ -1,0 +1,46 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/12-incident-report.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root cause — INC-2025-0412 — Elevated 502s on task sync</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../12-incident-report.html">← Example overview</a></nav>
+<h1 class="reference-title">Root cause</h1>
+<div class="page">
+<section id="root-cause">
+      <h2>Root cause</h2>
+      <hr class="rule">
+      <p>
+        PR <code class="inline">#4888</code> made connection-pool limits
+        configurable per worker tier. The default for the new
+        <code class="inline">sync-worker</code> key was meant to inherit the
+        global value (64) but was hard-coded to 8 during a local test and
+        committed. The config linter only validates type, not magnitude, so the
+        change passed CI.
+      </p>
+      <p>
+        Because config rollouts and code deploys go through separate pipelines,
+        the on-call's first instinct &mdash; rolling back the most recent
+        application deploys &mdash; had no effect and cost roughly 13 minutes of
+        diagnosis time.
+      </p>
+
+      <div class="code-panel">
+        <span class="path">infra/config/workers.yaml</span>
+<div class="diff-line ctx">   pool:</div>
+<div class="diff-line ctx">     global_max_connections: 64</div>
+<div class="diff-line ctx">     tiers:</div>
+<div class="diff-line del">-      sync-worker: { max_connections: 64 }</div>
+<div class="diff-line add">+      sync-worker: { max_connections: 8 }   # debug value, do not ship</div>
+<div class="diff-line ctx">       webhook-worker: { max_connections: 32 }</div>
+      </div>
+    </section>
+</div>
+</body>
+</html>

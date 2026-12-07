@@ -1,0 +1,43 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/16-implementation-plan.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risks and mitigations — Implementation plan — Comment threads on task cards</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../16-implementation-plan.html">← Example overview</a></nav>
+<h1 class="reference-title">Risks and mitigations</h1>
+<div class="page">
+<section>
+      <div class="sec-head"><span class="num">05</span><h2>Risks &amp; mitigations</h2></div>
+      <div class="risks">
+        <div class="row">
+          <div class="cell head">Risk</div>
+          <div class="cell head">Sev</div>
+          <div class="cell head">Mitigation</div>
+        </div>
+        <div class="row">
+          <div class="cell">Realtime duplicate: socket append races with the HTTP response and the temp-id reconcile.</div>
+          <div class="cell"><span class="sev high">HIGH</span></div>
+          <div class="cell">Dedupe on server-assigned <code>id</code> in the cache updater; socket payload carries the real id, temp rows are filtered on reconcile.</div>
+        </div>
+        <div class="row">
+          <div class="cell">Unread counts go stale when a user reads the thread on another device.</div>
+          <div class="cell"><span class="sev med">MED</span></div>
+          <div class="cell">Broadcast <code>comment_reads</code> upserts on the same channel; client treats its own cursor as max(local, remote).</div>
+        </div>
+        <div class="row">
+          <div class="cell">Mention detection false-positives on pasted markdown (<code>@media</code>, <code>@2x</code>).</div>
+          <div class="cell"><span class="sev low">LOW</span></div>
+          <div class="cell">Resolve mentions against workspace members only, at write time, and store the resolved user ids — never re-parse on read.</div>
+        </div>
+      </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/15-research-concept-explainer.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — Consistent hashing — an interactive explainer</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../15-research-concept-explainer.html">← Example overview</a></nav>
+<h1 class="reference-title">Glossary</h1>
+<div class="page">
+<aside>
+    <div class="label">Glossary</div>
+    <dl id="gloss">
+      <dt id="ring">Ring</dt>
+      <dd>The hash function's output range, treated as a circle so the value after <code>max</code> is <code>0</code>.</dd>
+      <dt id="node">Node</dt>
+      <dd>A server placed on the ring at <code>hash(node_id)</code>. Owns every key between it and its anticlockwise neighbor.</dd>
+      <dt id="arc">Arc</dt>
+      <dd>The stretch of ring a node owns. Removing a node merges its arc into the next node's.</dd>
+      <dt id="vnode">Virtual node</dt>
+      <dd>Placing each physical node at many ring positions so arcs are small and evenly sized.</dd>
+      <dt id="successor">Successor</dt>
+      <dd>The first node clockwise from a given point — the owner of any key landing there.</dd>
+    </dl>
+  </aside>
+</div>
+</body>
+</html>

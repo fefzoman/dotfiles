@@ -1,0 +1,56 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/14-research-feature-explainer.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request path walkthrough — How rate limiting works in acme/api</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../14-research-feature-explainer.html">← Example overview</a></nav>
+<h1 class="reference-title">Request path walkthrough</h1>
+<div class="page">
+<main>
+<h2 id="path">The request path, step by step</h2>
+<p>Expand each step to see what runs and where it lives. The whole path is ~40 lines and adds about
+      0.4&nbsp;ms p50 to every request.</p>
+<details open>
+      <summary>1 · Identify the caller <span class="where">middleware/ratelimit.ts:21</span></summary>
+      <div class="body">
+        <p>The middleware first reduces the request to a <code>bucketKey</code>: API key if an
+          <code>Authorization</code> header is present, otherwise the client IP (via the
+          <code>x-forwarded-for</code> chain, trusting only our own LB). Anonymous IP traffic gets a much
+          lower default tier.</p>
+      </div>
+    </details>
+<details>
+      <summary>2 · Look up the bucket <span class="where">lib/tokenBucket.ts:9</span></summary>
+      <div class="body">
+        <p>The route name plus bucket key map to a Redis hash (<code>rl:{route}:{key}</code>) holding
+          <code>tokens</code> and <code>updatedAt</code>. If the key is missing it's created lazily at full
+          capacity — there's no warm-up.</p>
+      </div>
+    </details>
+<details>
+      <summary>3 · Refill and consume <span class="where">lib/tokenBucket.ts:31</span></summary>
+      <div class="body">
+        <p>Refill is computed from elapsed time (<code>rate × Δt</code>, capped at <code>burst</code>), then
+          one token is subtracted. The whole read-modify-write runs as a single Lua script so concurrent
+          requests can't double-spend.</p>
+      </div>
+    </details>
+<details>
+      <summary>4 · Reject when empty <span class="where">middleware/ratelimit.ts:48</span></summary>
+      <div class="body">
+        <p>If the script returns <code>tokens &lt; 0</code> the middleware short-circuits with
+          <code>429 Too Many Requests</code> and sets <code>Retry-After</code> to the seconds until one token
+          refills. Successful responses always carry <code>X-RateLimit-Remaining</code>.</p>
+      </div>
+    </details>
+</main>
+</div>
+</body>
+</html>

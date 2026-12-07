@@ -168,6 +168,24 @@ class AgentInstallationTests(unittest.TestCase):
             owned.symlink_to(source / owned.relative_to(target))
             self.assertFalse(agent_config.skill_matches(source, target))
 
+    def test_module_map_references_are_separate_objects(self):
+        root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
+        overview = (root / "04-code-understanding.html").read_text()
+        markers = {
+            "request-path": 'class="diagram-panel"',
+            "walkthrough": 'class="step-body"',
+            "key-files": 'class="key-files"',
+            "gotchas": 'class="gotchas"',
+        }
+        for name, marker in markers.items():
+            with self.subTest(object=name):
+                path = f"04-code-understanding/{name}.html"
+                page = (root / path).read_text()
+                self.assertIn(f'href="{path}"', overview)
+                self.assertIn('href="../04-code-understanding.html"', page)
+                self.assertNotIn(marker, overview)
+                self.assertEqual([part for part in markers.values() if part in page], [marker])
+
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             profile = Path(directory)

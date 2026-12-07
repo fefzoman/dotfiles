@@ -1,0 +1,51 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/11-change-quiz.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mental model — Quiz me before I merge — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../11-change-quiz.html">← Example overview</a></nav>
+<h1 class="reference-title">Mental model</h1>
+<div class="page">
+<div class="artifact">
+<div class="art-body">
+<div class="art-section" id="sec-model">
+        <h3>The mental model</h3>
+        <p class="secnote">One diagram is worth 14 files: where an export request goes now vs. before.</p>
+        <p>Before this change, "export a clip" meant the browser stitched frames client-side with <code>MediaRecorder</code> and uploaded the result — slow, tab-locked, and broken on Safari. Now the client only <strong>requests</strong> an export; a new worker renders it server-side from the original media and the client polls a job until a signed download URL appears.</p>
+        <div class="flow-pair">
+          <div class="flowcard before">
+            <div class="fc-label">Before &middot; client-side render</div>
+            <div class="fnode">ReviewPlayer.tsx</div>
+            <div class="farrow">&darr;</div>
+            <div class="fnode">MediaRecorder capture (in-tab)</div>
+            <div class="farrow lab"><span>&darr;</span><span>~40&ndash;90s, tab locked</span></div>
+            <div class="fnode">PUT /uploads (whole file)</div>
+            <div class="farrow">&darr;</div>
+            <div class="fnode oatf">S3 exports/ bucket</div>
+          </div>
+          <div class="flowcard after">
+            <div class="fc-label">After &middot; server-side job</div>
+            <div class="fnode">ReviewPlayer.tsx</div>
+            <div class="farrow lab"><span>&darr;</span><span>POST /api/exports (returns job id)</span></div>
+            <div class="fnode new">export-worker (new, ffmpeg)</div>
+            <div class="fsplit">
+              <div><div class="farrow">&darr;</div><div class="fnode oatf">S3 exports/ bucket</div></div>
+              <div><div class="farrow">&darr;</div><div class="fnode new">jobs table (new)</div></div>
+            </div>
+            <div class="farrow lab"><span>&darr;</span><span>client polls every 2s</span></div>
+            <div class="fnode">GET /api/exports/:id &rarr; signed URL</div>
+          </div>
+        </div>
+      </div>
+</div>
+</div>
+</div>
+</body>
+</html>

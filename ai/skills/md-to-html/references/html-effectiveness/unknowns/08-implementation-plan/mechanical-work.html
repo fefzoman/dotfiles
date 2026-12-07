@@ -1,0 +1,41 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/08-implementation-plan.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanical work — The tweakable plan — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../08-implementation-plan.html">← Example overview</a></nav>
+<h1 class="reference-title">Mechanical work</h1>
+<div class="wrap">
+<div class="artifact">
+<section class="plan-sec">
+      <div class="sec-head">
+        <span class="sec-letter soft">C</span>
+        <h3>Mechanical work (trust me)</h3>
+        <span class="likelihood lo">Low tweak likelihood</span>
+      </div>
+      <p class="sec-intro">Refactors and plumbing the feature needs. No judgment calls here — collapsed on purpose.</p>
+      <details class="mech">
+        <summary>Boring but necessary <span class="count">8 tasks · ~0.5d total, included in the plan estimate</span></summary>
+        <ul class="mech-list">
+          <li>Extract <code>AnnotationSerializer</code> from <code>api/annotations.ts</code> into <code>lib/serializers/</code> so the export worker can reuse it. <span class="why">Pure move, no behavior change.</span></li>
+          <li>Finish the <code>CommentMarker</code> → <code>AnnotationMarker</code> rename — 3 files still import the deprecated alias.</li>
+          <li>Add <code>annotation_exports</code> to the fixture loader and the CI database-reset script.</li>
+          <li>Register <code>exports.render</code> in <code>workers/index.ts</code> and add it to the dead-letter alert list.</li>
+          <li>Create feature flag <code>export_annotations</code> in <code>flags.yaml</code>, default off.</li>
+          <li>Add a nightly TTL sweep for expired export blobs to <code>jobs/cleanup.ts</code> (only if Choice ② stays as-is).</li>
+          <li>Extend <code>openapi.yaml</code> with the two new endpoints and regenerate the client.</li>
+          <li>Move the timecode-formatting helper from <code>player/utils.ts</code> to <code>lib/time.ts</code> — the PDF renderer needs it and shouldn't import from the player bundle.</li>
+        </ul>
+      </details>
+    </section>
+</div>
+</div>
+</body>
+</html>

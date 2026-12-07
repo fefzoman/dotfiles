@@ -1,0 +1,57 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/02-exploration-visual-designs.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playful — Empty state — four visual directions</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../02-exploration-visual-designs.html">← Example overview</a></nav>
+<h1 class="reference-title">Playful</h1>
+<div class="toolbar">
+    <div class="title">Acme · design exploration</div>
+    <div class="field">
+      <span>Background:</span>
+      <div class="seg" id="bg-seg">
+        <label><input type="radio" name="bg" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="bg" value="dark"><span>Dark</span></label>
+      </div>
+    </div>
+  </div>
+<div class="page">
+<section class="board">
+<article class="artboard">
+        <span class="tag">C — Playful</span>
+        <div class="stage">
+          <div class="es-c">
+            <div class="float">
+              <div class="card"></div>
+              <div class="card"></div>
+              <div class="card"></div>
+            </div>
+            <div class="shadow"></div>
+            <h3>Nothing on your plate</h3>
+            <p>Enjoy the quiet, or add something to get moving.</p>
+          </div>
+        </div>
+        <p class="rationale">
+          A gently bobbing stack adds life to an otherwise static screen. Motion
+          is subtle enough to loop indefinitely without drawing complaints.
+        </p>
+      </article>
+</section>
+</div>
+<script>
+    const stages = document.querySelectorAll('.stage');
+    document.getElementById('bg-seg').addEventListener('change', (e) => {
+      const dark = e.target.value === 'dark';
+      stages.forEach((s) => s.classList.toggle('dark', dark));
+    });
+
+</script>
+</body>
+</html>

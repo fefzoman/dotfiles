@@ -1,0 +1,50 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/08-implementation-plan.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type interfaces — The tweakable plan — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../08-implementation-plan.html">← Example overview</a></nav>
+<h1 class="reference-title">Type interfaces</h1>
+<div class="wrap">
+<div class="artifact">
+<section class="plan-sec">
+<h4 class="sub">A2 · New type interfaces</h4>
+<div class="code-grid">
+        <div class="code-block"><!--
+     --><div class="cl-line"><span class="cm">// src/types/exports.ts (new)</span></div><!--
+     --><div class="cl-line"><span class="kw">export interface</span> <span class="ty">ExportRequest</span> {</div><!--
+     --><div class="cl-line">  reviewId: <span class="ty">ReviewId</span>;</div><!--
+     --><div class="cl-line flagged">  format: <span class="st">'pdf'</span> | <span class="st">'csv'</span>;<span class="fnum">1</span></div><!--
+     --><div class="cl-line flagged">  range: <span class="st">'all'</span> | <span class="st">'unresolved'</span> | <span class="ty">TimecodeRange</span>;<span class="fnum">2</span></div><!--
+     --><div class="cl-line">  includeReplies: <span class="kw">boolean</span>;   <span class="cm">// default true</span></div><!--
+     --><div class="cl-line flagged">  includeDrawings: <span class="kw">boolean</span>;  <span class="cm">// default false</span><span class="fnum">3</span></div><!--
+     --><div class="cl-line">}</div><!--
+     --><div class="cl-line">&nbsp;</div><!--
+     --><div class="cl-line"><span class="kw">export interface</span> <span class="ty">AnnotationSnapshot</span> {</div><!--
+     --><div class="cl-line">  id: <span class="ty">AnnotationId</span>;</div><!--
+     --><div class="cl-line">  timecode: <span class="kw">string</span>;          <span class="cm">// "00:04:12.08"</span></div><!--
+     --><div class="cl-line">  author: { id: <span class="ty">UserId</span>; name: <span class="kw">string</span> };</div><!--
+     --><div class="cl-line">  body: <span class="kw">string</span>;</div><!--
+     --><div class="cl-line flagged">  state: <span class="st">'open'</span> | <span class="st">'resolved'</span>;<span class="fnum">4</span></div><!--
+     --><div class="cl-line">  replies: <span class="ty">ReplySnapshot</span>[];</div><!--
+     --><div class="cl-line">}</div><!--
+     --></div>
+        <div class="margin-notes">
+          <div class="m-note"><span class="n-num">1</span>Started with PDF + CSV. Adding <code>'xlsx'</code> or <code>'srt'</code> later is one union member + one renderer.</div>
+          <div class="m-note"><span class="n-num">2</span><code>TimecodeRange</code> lets producers export just the notes for one scene. If nobody asked for this, cutting it removes ~½ day.</div>
+          <div class="m-note"><span class="n-num">3</span>Drawings (frame markups) rasterize into the PDF. Off by default because it triples render time.</div>
+          <div class="m-note"><span class="n-num">4</span>Deliberately drops the internal 5-state machine to 2 states in the export. Tell me if reviewers need to see <code>'wont_fix'</code>.</div>
+        </div>
+      </div>
+</section>
+</div>
+</div>
+</body>
+</html>

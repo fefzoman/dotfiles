@@ -1,0 +1,32 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/01-exploration-code-approaches.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation — Debounced search — three approaches</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="../01-exploration-code-approaches.html">← Example overview</a></nav>
+<h1 class="reference-title">Recommendation</h1>
+<div class="page">
+<aside class="reco">
+      <h2>Recommendation</h2>
+      <p>
+        Go with <strong>approach 02, the custom <code>useDebounce</code> hook</strong>.
+        Acme already has three places that hand-roll the inline pattern
+        (task filter, command palette, member picker), so extracting one
+        shared hook removes duplication without taking on a new dependency.
+      </p>
+      <p>
+        Revisit approach 03 only if we later need <code>maxWait</code> or
+        <code>flush()</code> semantics — the library earns its bundle cost
+        once the requirements outgrow a ten-line hook.
+      </p>
+    </aside>
+</div>
+</body>
+</html>
