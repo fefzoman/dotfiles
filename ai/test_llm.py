@@ -170,7 +170,11 @@ class AgentInstallationTests(unittest.TestCase):
 
     def test_module_map_references_are_separate_objects(self):
         root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
-        overview = (root / "04-code-understanding.html").read_text()
+        for gallery in (root, root / "unknowns"):
+            self.assertFalse(list(gallery.glob("[0-9]*.html")))
+        self.assertIn('href="04-code-understanding/index.html"', (root / "index.html").read_text())
+        example = root / "04-code-understanding"
+        overview = (example / "index.html").read_text()
         markers = {
             "request-path": 'class="diagram-panel"',
             "walkthrough": 'class="step-body"',
@@ -179,10 +183,10 @@ class AgentInstallationTests(unittest.TestCase):
         }
         for name, marker in markers.items():
             with self.subTest(object=name):
-                path = f"04-code-understanding/{name}.html"
-                page = (root / path).read_text()
+                path = f"{name}.html"
+                page = (example / path).read_text()
                 self.assertIn(f'href="{path}"', overview)
-                self.assertIn('href="../04-code-understanding.html"', page)
+                self.assertIn('href="index.html"', page)
                 self.assertNotIn(marker, overview)
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 

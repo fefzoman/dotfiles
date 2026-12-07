@@ -1,9 +1,10 @@
 # Local HTML objects
 
 Start at the [gallery](index.html) or [Know your unknowns](unknowns/index.html).
-When a demo contains several distinct objects, its original filename opens an
-overview. The overview links to individual files in the directory of the same
-name. Open those files directly; they do not embed or load the full demo.
+Each example lives in its own directory. The galleries link directly to examples
+with one object. For examples with several objects, the directory's index links
+to the individual files. Open those files directly; they do not embed or load
+the full demo.
 
 Controls stay with the objects they operate. The slide deck, variant matrix,
 annotated flowchart, editors, interactive brainstorm and interview each remain
