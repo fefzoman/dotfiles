@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rollout — PR #312 — Move notification delivery onto a queue</title>
+<title>Rollout</title>
 <link rel="stylesheet" href="reference.css">
 <link rel="stylesheet" href="../objects.css">
 </head>
@@ -16,7 +16,6 @@
 <div class="layout">
 <main>
 <section id="rollout">
-          <h2>Rollout</h2>
           <p class="lede">Behind <code>notify_queue_v2</code>. The old inline path stays in the codebase, dead but dormant, for one release in case we need to flip back.</p>
           <div class="rollout">
             <div class="step"><div class="when">Day 0</div><div class="pct">internal</div><div class="d">Acme team only. Watch dead-letter table + worker error rate.</div></div>

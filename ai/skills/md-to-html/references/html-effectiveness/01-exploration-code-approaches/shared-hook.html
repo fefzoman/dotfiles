@@ -1,0 +1,66 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/01-exploration-code-approaches.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared hook example</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Shared hook example</h1>
+<div class="page">
+<section class="approaches">
+<article class="approach">
+        <header class="approach-head">
+          <p>Extract the timer into a shared hook under <code style="font-family:var(--mono)">src/hooks/</code>.</p>
+        </header>
+
+        <div class="code"><pre><span class="cm">// src/hooks/useDebounce.ts</span>
+<span class="kw">export function</span> <span class="fn">useDebounce</span>&lt;T&gt;(value: T, ms = <span class="str">300</span>): T {
+  <span class="kw">const</span> [debounced, setDebounced] = <span class="fn">useState</span>(value);
+  <span class="fn">useEffect</span>(() <span class="kw">=&gt;</span> {
+    <span class="kw">const</span> id = <span class="fn">setTimeout</span>(() <span class="kw">=&gt;</span> setDebounced(value), ms);
+    <span class="kw">return</span> () <span class="kw">=&gt;</span> <span class="fn">clearTimeout</span>(id);
+  }, [value, ms]);
+  <span class="kw">return</span> debounced;
+}
+
+<span class="cm">// TaskSearch.tsx</span>
+<span class="kw">const</span> [draft, setDraft] = <span class="fn">useState</span>(<span class="str">''</span>);
+<span class="kw">const</span> query = <span class="fn">useDebounce</span>(draft, <span class="str">300</span>);
+<span class="kw">const</span> { data } = <span class="fn">useTasks</span>({ search: query });</pre></div>
+
+        <div class="tradeoffs">
+          <div class="row head">
+            <div class="cell">Pro</div>
+            <div class="cell">Con</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">Single import reused across filter, command bar, board search</div>
+            <div class="cell con">One more file to maintain and document</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">Trivial to unit test with fake timers</div>
+            <div class="cell con">Generic <code style="font-family:var(--mono)">T</code> hides intent slightly</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">Delay is a visible, tunable argument</div>
+            <div class="cell con">Still re-renders on every keystroke</div>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">Bundle impact: <strong>+0.2 kb</strong></span>
+          <span class="chip">Testability: <strong>high</strong></span>
+          <span class="chip">Reuse: <strong>high</strong></span>
+          <span class="chip">SSR safe: <strong>yes</strong></span>
+        </div>
+      </article>
+</section>
+</div>
+</body>
+</html>

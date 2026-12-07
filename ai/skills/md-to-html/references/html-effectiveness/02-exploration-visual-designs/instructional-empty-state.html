@@ -1,0 +1,62 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/02-exploration-visual-designs.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructional empty state</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Instructional empty state</h1>
+<div class="toolbar">
+    <div class="field">
+      <span>Background:</span>
+      <div class="seg" id="bg-seg">
+        <label><input type="radio" name="bg" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="bg" value="dark"><span>Dark</span></label>
+      </div>
+    </div>
+  </div>
+<div class="page">
+<section class="board">
+<article class="artboard">
+        <div class="stage">
+          <div class="es-d">
+            <h3>Set up this project</h3>
+            <ol>
+              <li>
+                Create your first task
+                <span>Give it a name and an owner.</span>
+              </li>
+              <li>
+                Add a due date
+                <span>Acme will surface it on the timeline.</span>
+              </li>
+              <li>
+                Invite a teammate
+                <span>Shared projects stay in sync automatically.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <p class="rationale">
+          Treats the empty state as onboarding. Higher density, but every line is
+          actionable — best when the user is new to the product, not just the view.
+        </p>
+      </article>
+</section>
+</div>
+<script>
+    const stages = document.querySelectorAll('.stage');
+    document.getElementById('bg-seg').addEventListener('change', (e) => {
+      const dark = e.target.value === 'dark';
+      stages.forEach((s) => s.classList.toggle('dark', dark));
+    });
+
+</script>
+</body>
+</html>

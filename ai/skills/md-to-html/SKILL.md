@@ -26,7 +26,7 @@ Use the [figure mapping guide](references/diagram-mapping.md) to choose the form
 
 Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
 
-Browse the offline [HTML effectiveness gallery](references/html-effectiveness/index.html) or [Know your unknowns gallery](references/html-effectiveness/unknowns/index.html), then open just the [reference object](references/html-effectiveness/OBJECTS.md) you need. The [queue illustration](references/html-effectiveness/10-svg-illustrations/queue.html), [annotated flowchart](references/html-effectiveness/13-flowchart-diagram/deploy-flowchart.html), and [request path diagram](references/html-effectiveness/04-code-understanding/request-path.html) illustrate spatial relationships, labelled branches, and visual emphasis. Their sample data is not evidence about the user's material, and their styles are not the shared theme.
+Browse the offline [reference catalog](references/html-effectiveness/catalog.html), then choose an object by what it shows and how it works. For example, use the [bar chart](references/html-effectiveness/11-status-report/bar-chart.html) to compare counts, the [queue diagram](references/html-effectiveness/10-svg-illustrations/queue-diagram.html) to show ordered work, or the [annotated flowchart](references/html-effectiveness/13-flowchart-diagram/annotated-flowchart.html) to show a decision path with step details. Their sample data is not evidence about the user's material, and their styles are not the shared theme.
 
 ## Build and preserve
 
@@ -34,7 +34,7 @@ Start every implementation from the local [design reference](assets/design-syste
 
 Keep explanations visible by default; add interactions only when they serve a requested task. Use semantic HTML and native disclosures for optional answers. Avoid frameworks, remote fonts, or new dependencies when existing tools suffice.
 
-Keep the local design reference in sync when shared components change; it loads the same assets as output pages. The [type scale](references/html-effectiveness/05-design-system/typography.html) and [button variants](references/html-effectiveness/05-design-system/buttons.html) illustrate how to present tokens and components, not a theme to copy. Preserve the references' [source license](references/html-effectiveness/LICENSE) and notices when reusing them.
+Keep the local design reference in sync when shared components change; it loads the same assets as output pages. The [type scale](references/html-effectiveness/05-design-system/type-scale.html) and [button variants](references/html-effectiveness/05-design-system/buttons.html) illustrate how to present tokens and components, not a theme to copy. Preserve the references' [source license](references/html-effectiveness/README.md#apache-license-20) and notices when reusing them.
 
 Make desktop, phone, print, and no-JavaScript reading usable. Keep labels readable and overflow local to wide diagrams, tables, or code. Controls need accessible names, visible focus, and usable touch targets. Keep both themes legible: aim for at least 4.5:1 for normal text and 3:1 for meaningful control boundaries. Do not invert raster images to imitate a dark theme.
 

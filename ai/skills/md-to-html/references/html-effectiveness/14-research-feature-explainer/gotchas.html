@@ -5,16 +5,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gotchas — How rate limiting works in acme/api</title>
+<title>Gotchas</title>
 <link rel="stylesheet" href="reference.css">
 <link rel="stylesheet" href="../objects.css">
 </head>
 <body class="reference-split">
 <nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
-<h1 class="reference-title">Gotchas</h1>
+<h1 class="reference-title" id="gotchas">Gotchas</h1>
 <div class="page">
 <main>
-<h2 id="gotchas">Gotchas worth knowing</h2>
 <ul style="padding-left:20px; max-width:680px;">
       <li style="margin-bottom:8px;"><b>Limits are per-process in dev.</b> The Redis client falls back to an
         in-memory map when <code>REDIS_URL</code> is unset, so local testing won't reflect real cluster

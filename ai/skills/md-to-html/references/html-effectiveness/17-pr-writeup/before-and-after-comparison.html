@@ -1,0 +1,46 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/17-pr-writeup.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before-and-after comparison</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Before-and-after comparison</h1>
+<div class="page">
+<div class="layout">
+<main>
+<section id="why">
+          <p class="lede">When we added @mentions in comments last quarter, every mention started triggering up to three sends (in-app, email, Slack) inside the same transaction that saved the comment. That was fine at launch. It is not fine now that a single task update can fan out to forty watchers.</p>
+
+          <div class="ba">
+            <div class="panel">
+              <div class="k">Before</div>
+              <ul>
+                <li>Sends run inline in the mutation handler</li>
+                <li>SMTP timeout = 500 error for the <em>comment</em></li>
+                <li>No retries — a dropped email is gone</li>
+                <li>p99 on <code>comments.create</code>: <strong>1.4&nbsp;s</strong></li>
+              </ul>
+            </div>
+            <div class="panel after">
+              <div class="k">After</div>
+              <ul>
+                <li>Handler enqueues one job per recipient, returns</li>
+                <li>Worker retries 3× with exponential backoff</li>
+                <li>Dead-letter table for inspection after exhaustion</li>
+                <li>p99 on <code>comments.create</code>: <strong>180&nbsp;ms</strong> (staging)</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+</main>
+</div>
+</div>
+</body>
+</html>

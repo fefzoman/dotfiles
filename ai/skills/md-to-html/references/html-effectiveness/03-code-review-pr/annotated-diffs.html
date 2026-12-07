@@ -1,0 +1,174 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/03-code-review-pr.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annotated diffs</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Annotated diffs</h1>
+<div class="page">
+<section>
+
+    <!-- File 1: hook (attention) -->
+    <article class="file-card" id="file-hook">
+      <div class="file-head">
+        <div>
+          <div class="file-path">src/hooks/useOptimisticTasks.ts</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag attention">needs attention</span>
+          <span class="file-delta"><span class="add">+58</span> <span class="del">−0</span></span>
+        </div>
+      </div>
+      <div class="diff">
+        <div class="diff-row hunk"><span class="ln"></span><span class="mark"></span><span class="code">@@ -0,0 +1,58 @@</span></div>
+        <div class="diff-row add"><span class="ln">1</span><span class="mark">+</span><span class="code">import { useMutation, useQueryClient } from '@tanstack/react-query';</span></div>
+        <div class="diff-row add"><span class="ln">2</span><span class="mark">+</span><span class="code">import { updateTask, TaskPatch } from '../api/tasks';</span></div>
+        <div class="diff-row add"><span class="ln">3</span><span class="mark">+</span><span class="code">import type { Task } from '../types/task';</span></div>
+        <div class="diff-row add"><span class="ln">4</span><span class="mark">+</span><span class="code"> </span></div>
+        <div class="diff-row add"><span class="ln">5</span><span class="mark">+</span><span class="code">export function useOptimisticTasks(boardId: string) {</span></div>
+        <div class="diff-row add"><span class="ln">6</span><span class="mark">+</span><span class="code">  const qc = useQueryClient();</span></div>
+        <div class="diff-row add"><span class="ln">7</span><span class="mark">+</span><span class="code">  const key = ['tasks', boardId];</span></div>
+        <div class="diff-row add"><span class="ln">8</span><span class="mark">+</span><span class="code"> </span></div>
+        <div class="diff-row add"><span class="ln">9</span><span class="mark">+</span><span class="code">  return useMutation({</span></div>
+        <div class="diff-row add"><span class="ln">10</span><span class="mark">+</span><span class="code">    mutationFn: (patch: TaskPatch) =&gt; updateTask(patch),</span></div>
+        <div class="diff-row add"><span class="ln">11</span><span class="mark">+</span><span class="code">    onMutate: async (patch) =&gt; {</span></div>
+        <div class="diff-row add"><span class="ln">12</span><span class="mark">+</span><span class="code">      const prev = qc.getQueryData&lt;Task[]&gt;(key);</span></div>
+        <div class="diff-row add"><span class="ln">13</span><span class="mark">+</span><span class="code">      qc.setQueryData&lt;Task[]&gt;(key, (old = []) =&gt;</span></div>
+        <div class="diff-row add"><span class="ln">14</span><span class="mark">+</span><span class="code">        old.map(t =&gt; t.id === patch.id ? { ...t, ...patch } : t)</span></div>
+        <div class="diff-row add"><span class="ln">15</span><span class="mark">+</span><span class="code">      );</span></div>
+        <div class="diff-row add"><span class="ln">16</span><span class="mark">+</span><span class="code">      return { prev };</span></div>
+        <div class="diff-row add"><span class="ln">17</span><span class="mark">+</span><span class="code">    },</span></div>
+        <div class="diff-row add"><span class="ln">18</span><span class="mark">+</span><span class="code">    onError: (_e, _p, ctx) =&gt; qc.setQueryData(key, ctx?.prev),</span></div>
+        <div class="diff-row add"><span class="ln">19</span><span class="mark">+</span><span class="code">  });</span></div>
+        <div class="diff-row add"><span class="ln">20</span><span class="mark">+</span><span class="code">}</span></div>
+      </div>
+      <div class="comments">
+        <div class="bubble blocking">
+          <div class="anchor">line 11</div>
+          <p><span class="label">Blocking</span><code>onMutate</code> doesn't call <code>qc.cancelQueries(key)</code> first. If a background refetch lands between the optimistic write and the server response, it will clobber the optimistic state and the UI will flicker back to the old value.</p>
+        </div>
+        <div class="bubble nit">
+          <div class="anchor">line 18</div>
+          <p><span class="label">Nit</span>Rollback restores the list but never surfaces the error. Consider wiring the existing <code>pushToast</code> here so users know the toggle didn't stick.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- File 2: TaskList (medium) -->
+    <article class="file-card" id="file-tasklist">
+      <div class="file-head">
+        <div>
+          <div class="file-path">src/components/TaskList.tsx</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag medium">worth a look</span>
+          <span class="file-delta"><span class="add">+31</span> <span class="del">−24</span></span>
+        </div>
+      </div>
+      <div class="diff">
+        <div class="diff-row hunk"><span class="ln"></span><span class="mark"></span><span class="code">@@ -42,14 +42,17 @@ export function TaskList({ boardId }: Props) {</span></div>
+        <div class="diff-row ctx"><span class="ln">42</span><span class="mark"> </span><span class="code">  const { data: tasks } = useTasks(boardId);</span></div>
+        <div class="diff-row del"><span class="ln">43</span><span class="mark">-</span><span class="code">  const [pending, setPending] = useState&lt;string | null&gt;(null);</span></div>
+        <div class="diff-row del"><span class="ln">44</span><span class="mark">-</span><span class="code"> </span></div>
+        <div class="diff-row del"><span class="ln">45</span><span class="mark">-</span><span class="code">  async function toggle(task: Task) {</span></div>
+        <div class="diff-row del"><span class="ln">46</span><span class="mark">-</span><span class="code">    setPending(task.id);</span></div>
+        <div class="diff-row del"><span class="ln">47</span><span class="mark">-</span><span class="code">    await updateTask({ id: task.id, done: !task.done });</span></div>
+        <div class="diff-row del"><span class="ln">48</span><span class="mark">-</span><span class="code">    await refetch();</span></div>
+        <div class="diff-row del"><span class="ln">49</span><span class="mark">-</span><span class="code">    setPending(null);</span></div>
+        <div class="diff-row del"><span class="ln">50</span><span class="mark">-</span><span class="code">  }</span></div>
+        <div class="diff-row add"><span class="ln">43</span><span class="mark">+</span><span class="code">  const { mutate, isPending } = useOptimisticTasks(boardId);</span></div>
+        <div class="diff-row add"><span class="ln">44</span><span class="mark">+</span><span class="code"> </span></div>
+        <div class="diff-row add"><span class="ln">45</span><span class="mark">+</span><span class="code">  const toggle = (task: Task) =&gt;</span></div>
+        <div class="diff-row add"><span class="ln">46</span><span class="mark">+</span><span class="code">    mutate({ id: task.id, done: !task.done });</span></div>
+        <div class="diff-row ctx"><span class="ln">47</span><span class="mark"> </span><span class="code"> </span></div>
+        <div class="diff-row ctx"><span class="ln">48</span><span class="mark"> </span><span class="code">  return (</span></div>
+        <div class="diff-row ctx"><span class="ln">49</span><span class="mark"> </span><span class="code">    &lt;ul className="tasks"&gt;</span></div>
+        <div class="diff-row del"><span class="ln">50</span><span class="mark">-</span><span class="code">      {tasks?.map(t =&gt; &lt;TaskRow key={t.id} task={t} busy={pending === t.id} /&gt;)}</span></div>
+        <div class="diff-row add"><span class="ln">50</span><span class="mark">+</span><span class="code">      {tasks?.map(t =&gt; &lt;TaskRow key={t.id} task={t} onToggle={toggle} /&gt;)}</span></div>
+        <div class="diff-row ctx"><span class="ln">51</span><span class="mark"> </span><span class="code">    &lt;/ul&gt;</span></div>
+      </div>
+      <div class="comments">
+        <div class="bubble nit">
+          <div class="anchor">line 43</div>
+          <p><span class="label">Nit</span><code>isPending</code> is destructured but never read. Either drop it or pass it to <code>TaskRow</code> so the checkbox can dim while the request is in flight.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- File 3: api/tasks (medium) -->
+    <article class="file-card" id="file-api">
+      <div class="file-head">
+        <div>
+          <div class="file-path">src/api/tasks.ts</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag medium">worth a look</span>
+          <span class="file-delta"><span class="add">+19</span> <span class="del">−6</span></span>
+        </div>
+      </div>
+      <div class="diff">
+        <div class="diff-row hunk"><span class="ln"></span><span class="mark"></span><span class="code">@@ -12,10 +12,15 @@ export type TaskPatch = Partial&lt;Task&gt; &amp; { id: string };</span></div>
+        <div class="diff-row ctx"><span class="ln">12</span><span class="mark"> </span><span class="code"> </span></div>
+        <div class="diff-row del"><span class="ln">13</span><span class="mark">-</span><span class="code">export async function updateTask(patch: TaskPatch) {</span></div>
+        <div class="diff-row del"><span class="ln">14</span><span class="mark">-</span><span class="code">  return http.patch(`/tasks/${patch.id}`, patch);</span></div>
+        <div class="diff-row add"><span class="ln">13</span><span class="mark">+</span><span class="code">export async function updateTask(</span></div>
+        <div class="diff-row add"><span class="ln">14</span><span class="mark">+</span><span class="code">  patch: TaskPatch,</span></div>
+        <div class="diff-row add"><span class="ln">15</span><span class="mark">+</span><span class="code">  key = crypto.randomUUID(),</span></div>
+        <div class="diff-row add"><span class="ln">16</span><span class="mark">+</span><span class="code">) {</span></div>
+        <div class="diff-row add"><span class="ln">17</span><span class="mark">+</span><span class="code">  return http.patch(`/tasks/${patch.id}`, patch, {</span></div>
+        <div class="diff-row add"><span class="ln">18</span><span class="mark">+</span><span class="code">    headers: { 'Idempotency-Key': key },</span></div>
+        <div class="diff-row add"><span class="ln">19</span><span class="mark">+</span><span class="code">  });</span></div>
+        <div class="diff-row ctx"><span class="ln">20</span><span class="mark"> </span><span class="code">}</span></div>
+      </div>
+      <div class="comments">
+        <div class="bubble blocking">
+          <div class="anchor">line 15</div>
+          <p><span class="label">Blocking</span>Generating the idempotency key as a default parameter means retries from the mutation layer get a <em>new</em> key each time, which defeats the purpose. The key should be minted once in <code>onMutate</code> and threaded through.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Collapsed files -->
+    <details class="file-collapsed" id="file-toast">
+      <summary>
+        <span class="file-path">src/components/Toast.tsx</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag safe">safe</span>
+          <span class="file-delta"><span class="add">+14</span> <span class="del">−2</span></span>
+        </span>
+      </summary>
+      <div class="body">Adds a <code style="font-family:var(--mono)">variant="warning"</code> style and exports <code style="font-family:var(--mono)">pushToast</code>. Purely additive, no behaviour change for existing call sites.</div>
+    </details>
+
+    <details class="file-collapsed" id="file-types">
+      <summary>
+        <span class="file-path">src/types/task.ts</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag safe">safe</span>
+          <span class="file-delta"><span class="add">+6</span> <span class="del">−2</span></span>
+        </span>
+      </summary>
+      <div class="body">Widens <code style="font-family:var(--mono)">Task.status</code> to include <code style="font-family:var(--mono)">"archived"</code> and adds an optional <code style="font-family:var(--mono)">updatedAt</code> timestamp. Type-only change.</div>
+    </details>
+
+    <details class="file-collapsed" id="file-test">
+      <summary>
+        <span class="file-path">src/components/__tests__/TaskList.test.tsx</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <span class="risk-tag safe">safe</span>
+          <span class="file-delta"><span class="add">+14</span> <span class="del">−4</span></span>
+        </span>
+      </summary>
+      <div class="body">Adds a test asserting the row updates synchronously after click, and one asserting rollback when the mocked request rejects. Both pass locally.</div>
+    </details>
+  </section>
+</div>
+</body>
+</html>

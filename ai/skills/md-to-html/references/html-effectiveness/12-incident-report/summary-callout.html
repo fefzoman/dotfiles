@@ -1,0 +1,28 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/12-incident-report.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summary callout</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Summary callout</h1>
+<div class="page">
+<div class="tldr" id="tldr">
+      <div class="tldr-label">TL;DR</div>
+      <p>
+        A config rollout lowered the database connection-pool limit on the
+        <code>sync-worker</code> tier from 64 to 8, exhausting connections under
+        normal afternoon load. The sync API returned 502s for roughly 21% of
+        requests over 47 minutes. We mitigated by reverting the config and
+        cycling the worker fleet; no data was lost.
+      </p>
+    </div>
+</div>
+</body>
+</html>
