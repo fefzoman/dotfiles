@@ -1,0 +1,218 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/04-toolbar-mock.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annotation toolbar prototype — Mock before you wire — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Annotation toolbar prototype</h1>
+<div class="wrap">
+<div class="artifact">
+    <div class="art-head">
+      <div class="art-title"><b>Acme</b> · frame-annotation toolbar · mock, no real code touched</div>
+      <div class="seg" id="variantSeg" role="tablist" aria-label="Toolbar layout variant">
+        <button class="on" data-v="v-pill"><span class="dot"></span>Floating pill</button>
+        <button data-v="v-rail"><span class="dot"></span>Docked left rail</button>
+        <button data-v="v-dock"><span class="dot"></span>Under seekbar</button>
+      </div>
+    </div>
+    <p class="variant-note" id="variantNote"><b>Floating pill, bottom-center.</b> Hovers above the seekbar; hides on playback. Closest to what Loom/Frame.io ship.</p>
+
+    <div class="stagewrap v-pill" id="stagewrap">
+      <div class="stage">
+        <!-- fake paused frame -->
+        <svg class="scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-label="Paused video frame: sunset ride teaser, 00:41 — logo lockup annotated">
+          <!-- sky -->
+          <rect x="0" y="0" width="640" height="360" fill="#2A2722"/>
+          <rect x="0" y="0" width="640" height="230" fill="#3D3A32"/>
+          <circle cx="470" cy="118" r="46" fill="#D97757"/>
+          <circle cx="470" cy="118" r="46" fill="none" stroke="#E3DACC" stroke-opacity=".25" stroke-width="10"/>
+          <!-- far hills -->
+          <path d="M0 205 Q 110 150 230 198 T 470 192 T 640 178 V 360 H 0 Z" fill="#4A4A3C"/>
+          <!-- near hills -->
+          <path d="M0 250 Q 150 205 300 246 T 640 238 V 360 H 0 Z" fill="#5B6647"/>
+          <path d="M0 292 Q 200 258 400 288 T 640 280 V 360 H 0 Z" fill="#788C5D"/>
+          <!-- road -->
+          <path d="M270 360 L 315 240 L 331 240 L 410 360 Z" fill="#3D3D3A"/>
+          <path d="M322 240 L 322 268 M 328 282 L 332 310 M 336 326 L 342 356" stroke="#E3DACC" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <!-- rider silhouette -->
+          <g fill="#141413">
+            <circle cx="330" cy="252" r="9"/>
+            <circle cx="352" cy="252" r="9"/>
+            <path d="M330 252 L 341 238 L 352 252 Z" stroke="#141413" stroke-width="3" fill="none"/>
+            <path d="M341 238 L 338 222 L 346 218" stroke="#141413" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <circle cx="348" cy="212" r="5"/>
+          </g>
+          <!-- title lockup being reviewed -->
+          <g>
+            <rect x="60" y="70" width="176" height="58" rx="6" fill="#141413" fill-opacity=".55"/>
+            <text x="76" y="98" font-family="Georgia, serif" font-size="22" fill="#FAF9F5" font-style="italic">Ridgeline '26</text>
+            <text x="76" y="117" font-family="monospace" font-size="10" letter-spacing="2" fill="#E3DACC">TEASER · CUT 04</text>
+          </g>
+          <!-- existing annotations (fake data) -->
+          <g>
+            <!-- box annotation on lockup -->
+            <rect x="52" y="62" width="192" height="74" rx="8" fill="none" stroke="#D97757" stroke-width="3"/>
+            <circle cx="52" cy="62" r="11" fill="#D97757"/>
+            <text x="52" y="66" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#fff">1</text>
+            <!-- arrow annotation at sun flare -->
+            <path d="M560 220 Q 540 175 505 150" fill="none" stroke="#E3DACC" stroke-width="3"/>
+            <path d="M505 150 L 521 152 M 505 150 L 511 165" stroke="#E3DACC" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="560" cy="220" r="11" fill="#788C5D"/>
+            <text x="560" y="224" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#fff">2</text>
+            <!-- pen scribble on road -->
+            <path d="M380 330 q 14 -12 28 -2 q 14 10 26 -4" fill="none" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="380" cy="330" r="11" fill="#D97757"/>
+            <text x="380" y="334" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#fff">3</text>
+          </g>
+        </svg>
+
+        <div class="chip-tc">00:00:41:07</div>
+        <div class="chip-paused">PAUSED</div>
+
+        <!-- seekbar -->
+        <div class="seekbar">
+          <div class="seek-pins">
+            <span class="seek-pin" style="left:34%"></span>
+            <span class="seek-pin" style="left:51%"></span>
+            <span class="seek-pin" style="left:78%"></span>
+          </div>
+          <div class="seek-track">
+            <div class="seek-buf"></div>
+            <div class="seek-play"></div>
+            <div class="seek-head"></div>
+          </div>
+        </div>
+
+        <!-- comment drawer -->
+        <aside class="drawer" id="drawer" aria-hidden="true">
+          <div class="drawer-head">
+            <h3>Comments <span class="cnt">@ 00:41</span></h3>
+            <button class="drawer-close" id="drawerClose" aria-label="Close comments">✕</button>
+          </div>
+          <div class="drawer-body">
+            <div class="cmt">
+              <div class="who"><span class="av" style="background:var(--clay)">MO</span><span class="nm">Maya Okafor</span><span class="tc">00:41:07</span></div>
+              <p>Lockup lands too early — we haven't earned the name yet. Can we hold it to the crest at 00:48?</p>
+              <div class="pin">↳ pinned to annotation #1</div>
+            </div>
+            <div class="cmt">
+              <div class="who"><span class="av" style="background:var(--olive)">DP</span><span class="nm">Dev Patel</span><span class="tc">00:41:07</span></div>
+              <p>Flare off the sun is clipping on HDR exports. Flagging for the color pass.</p>
+              <div class="pin">↳ pinned to annotation #2</div>
+            </div>
+            <div class="cmt">
+              <div class="who"><span class="av" style="background:var(--g500)">SR</span><span class="nm">Sam Ruiz</span><span class="tc">00:41:07</span></div>
+              <p>Road markings jitter one frame back. Probably the stabilization crop — see scribble.</p>
+              <div class="pin">↳ pinned to annotation #3</div>
+            </div>
+          </div>
+          <div class="drawer-input">Reply at 00:41…</div>
+        </aside>
+      </div>
+
+      <!-- toolbar (one markup, repositioned per variant) -->
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Frame annotation tools">
+        <div class="tb-group" id="tools">
+          <button class="tool on" data-tool="select" title="Select (V)" aria-label="Select tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6.5 1.5L9 19 5 3z"/></svg>
+          </button>
+          <button class="tool" data-tool="pen" title="Pen (P)" aria-label="Pen tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5L17 3z"/></svg>
+          </button>
+          <button class="tool" data-tool="arrow" title="Arrow (A)" aria-label="Arrow tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M19 5h-8M19 5v8"/></svg>
+          </button>
+          <button class="tool" data-tool="box" title="Box (B)" aria-label="Box tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>
+          </button>
+          <button class="tool" data-tool="text" title="Text (T)" aria-label="Text tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>
+          </button>
+          <button class="tool" data-tool="blur" title="Blur (U)" aria-label="Blur tool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14a2.5 2.5 0 002.5 2.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="swatches" id="swatches" aria-label="Annotation color">
+          <button class="swatch on" style="background:#D97757" data-c="clay"   title="Clay"   aria-label="Clay"></button>
+          <button class="swatch" style="background:#788C5D" data-c="olive"  title="Olive"  aria-label="Olive"></button>
+          <button class="swatch" style="background:#E3DACC" data-c="oat"    title="Oat"    aria-label="Oat"></button>
+          <button class="swatch" style="background:#FAF9F5" data-c="white"  title="White"  aria-label="White"></button>
+          <button class="swatch" style="background:#141413" data-c="ink"    title="Ink"    aria-label="Ink"></button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="strokes" id="strokes" aria-label="Stroke width">
+          <button class="stroke s1" data-w="2" title="Thin"><i></i></button>
+          <button class="stroke s2 on" data-w="4" title="Medium"><i></i></button>
+          <button class="stroke s3" data-w="7" title="Thick"><i></i></button>
+        </div>
+        <div class="tb-sep"></div>
+        <span class="ann-chip" title="Annotations on this frame">3 ann.</span>
+        <button class="cmt-btn" id="cmtBtn" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3.2A8 8 0 1121 12z"/></svg>
+          <span>Comments</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="art-footnote">Everything above is fake data in one static file — nothing reads from <code>apps/player</code> yet. Real wiring would live in <code>apps/player/src/annotate/Toolbar.tsx</code> behind the <code>frame_annotations</code> flag.</p>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  /* layout variant segmented control */
+  var seg = document.getElementById("variantSeg");
+  var stagewrap = document.getElementById("stagewrap");
+  var note = document.getElementById("variantNote");
+  var notes = {
+    "v-pill": "<b>Floating pill, bottom-center.</b> Hovers above the seekbar; hides on playback. Closest to what Loom/Frame.io ship.",
+    "v-rail": "<b>Docked left rail.</b> Never occludes footage; tools stack vertically like an editor. Costs the most horizontal room on small screens.",
+    "v-dock": "<b>Attached under the seekbar.</b> Zero occlusion, always visible — but steals ~56px of player height and sits far from where you draw."
+  };
+  Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      stagewrap.className = "stagewrap " + b.dataset.v;
+      note.innerHTML = notes[b.dataset.v];
+    });
+  });
+
+  /* single-select helper for button groups */
+  function group(containerId, selector) {
+    var c = document.getElementById(containerId);
+    Array.prototype.forEach.call(c.querySelectorAll(selector), function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(c.querySelectorAll(selector), function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+      });
+    });
+  }
+  group("tools", ".tool");
+  group("swatches", ".swatch");
+  group("strokes", ".stroke");
+
+  /* comment drawer */
+  var drawer = document.getElementById("drawer");
+  var cmtBtn = document.getElementById("cmtBtn");
+  function setDrawer(open) {
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    cmtBtn.setAttribute("aria-expanded", String(open));
+    cmtBtn.classList.toggle("on", open);
+  }
+  cmtBtn.addEventListener("click", function () { setDrawer(!drawer.classList.contains("open")); });
+  document.getElementById("drawerClose").addEventListener("click", function () { setDrawer(false); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/11-change-quiz.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz me before I merge — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+
+<div class="page">
+<div class="topline">
+    <div class="eyebrow">Know your unknowns &middot; Post-implementation</div>
+    <a class="backlink" href="../unknowns/index.html">&larr; All examples</a>
+  </div>
+<h1 class="pagetitle">Quiz me before I merge</h1>
+<p class="lede">Asking for a report <em>with a quiz you must pass</em> turns "I skimmed the diff" into verified understanding — the artifact won't let you feel done until you actually are.</p>
+<div class="promptcard">
+    <div class="label">The Prompt</div>
+    <button class="copybtn" id="copyBtn">Copy prompt</button>
+    <blockquote id="promptText">I want to make sure I understand everything that happened in this change before I merge. Give me an HTML report on the export-feature diff — context, intuition, what was done — with a quiz at the bottom that I must pass.</blockquote>
+  </div>
+<div class="artifact">
+<div class="art-head">
+      <div class="art-eyebrow">Acme &middot; Merge readiness report</div>
+      <h2>Clip export: what changed and why</h2>
+      <p class="sub">A 14-file diff that adds server-side clip export to review threads. Follow the three reading links, then pass the quiz. If you can't, you're not ready to merge — and that's the point.</p>
+      <div class="branchline">feature/clip-export<span class="arr">&rarr;</span>main &middot; 14 files &middot; 9 commits</div>
+    </div>
+<div class="art-body">
+<div class="stats">
+        <div class="statchip"><div class="num">14</div><div class="cap">files changed</div></div>
+        <div class="statchip"><div class="num add">+612</div><div class="cap">lines added</div></div>
+        <div class="statchip"><div class="num del">&minus;148</div><div class="cap">lines removed</div></div>
+      </div>
+</div>
+</div>
+<footer>Part of <a href="../unknowns/index.html">Know your unknowns</a> &mdash; companion examples to the blog post.</footer>
+</div>
+<nav class="reference-list" aria-label="Objects in this example">
+<h2>Objects in this example</h2>
+<ul>
+  <li><a href="mental-model.html">Mental model</a></li>
+  <li><a href="non-obvious-behaviors.html">Non-obvious behaviors</a></li>
+  <li><a href="deferred-work.html">Deliberately deferred work</a></li>
+  <li><a href="quiz.html">Merge-readiness quiz</a></li>
+</ul>
+</nav>
+<script>
+(function(){
+  // ---- copy prompt ----
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function(){
+    var t = document.getElementById('promptText').textContent;
+    function done(){ copyBtn.textContent='Copied'; copyBtn.classList.add('copied');
+      setTimeout(function(){copyBtn.textContent='Copy prompt';copyBtn.classList.remove('copied');},1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

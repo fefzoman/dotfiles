@@ -1,0 +1,163 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/07-reference-port.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matched Rust and TypeScript excerpts — Point at a reference — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Matched Rust and TypeScript excerpts</h1>
+<div class="wrap">
+<div class="artifact">
+<section class="sec">
+      <div class="sec-eyebrow"><span class="num">2</span> Side-by-side: Rust source &rarr; proposed TypeScript</div>
+      <p class="art-sub" style="margin-bottom:20px">Highlighted regions correspond across columns &mdash; hover one to light up its counterpart and the gotcha note it maps to.</p>
+
+      <!-- pair A -->
+      <div class="pair">
+        <div class="pair-title"><span class="pt-n">PAIR A / 3</span><h3>Lazy refill &mdash; integer truncation must survive the float world</h3></div>
+        <div class="pair-grid">
+          <div class="card codecard">
+            <div class="chead"><span class="fp">vendor/rate-limiter/src/bucket.rs:41</span><span class="lang rust">Rust</span></div>
+            <pre><code><span class="kw">fn</span> <span class="fn2">refill</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, now: <span class="ty">Instant</span>) {
+    <span class="kw">let</span> elapsed = now
+        .<mark class="hl" data-p="a1">saturating_duration_since<sup>1</sup></mark>(<span class="kw">self</span>.last_refill);
+    <span class="kw">let</span> new_tokens = <mark class="hl" data-p="a2">elapsed.as_nanos() <span class="kw">as</span> <span class="ty">u64</span>
+        * <span class="kw">self</span>.rate_per_sec <span class="kw">as</span> <span class="ty">u64</span>
+        / <span class="nu">1_000_000_000</span><sup>2</sup></mark>;
+    <span class="kw">if</span> <mark class="hl" data-p="a3">new_tokens &gt; <span class="nu">0</span><sup>3</sup></mark> {
+        <span class="kw">self</span>.tokens = (<span class="kw">self</span>.tokens + new_tokens)
+            .min(<span class="kw">self</span>.burst_capacity);
+        <mark class="hl" data-p="a3"><span class="kw">self</span>.last_refill = now;</mark>
+    }
+}</code></pre>
+          </div>
+          <div class="card codecard">
+            <div class="chead"><span class="fp">src/api/retry/tokenBucket.ts (proposed)</span><span class="lang ts">TS</span></div>
+            <pre><code><span class="kw">private</span> <span class="fn2">refill</span>(now: <span class="ty">number</span>): <span class="ty">void</span> {
+  <span class="cm">// now comes from performance.now(), not Date.now()</span>
+  <span class="kw">const</span> elapsedMs = <mark class="hl" data-p="a1"><span class="ty">Math</span>.max(<span class="nu">0</span>, now - <span class="kw">this</span>.lastRefill)<sup>1</sup></mark>;
+  <span class="kw">const</span> newTokens = <mark class="hl" data-p="a2"><span class="ty">Math</span>.floor(
+    (elapsedMs * <span class="kw">this</span>.ratePerSec) / <span class="nu">1000</span>
+  )<sup>2</sup></mark>;
+  <span class="kw">if</span> (<mark class="hl" data-p="a3">newTokens &gt; <span class="nu">0</span><sup>3</sup></mark>) {
+    <span class="kw">this</span>.tokens = <span class="ty">Math</span>.min(
+      <span class="kw">this</span>.tokens + newTokens,
+      <span class="kw">this</span>.burstCapacity
+    );
+    <mark class="hl" data-p="a3"><span class="kw">this</span>.lastRefill = now;</mark>
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note" data-p="a1"><span class="nmark">1</span><span><b>Clock going backwards.</b> <code>saturating_duration_since</code> clamps negative elapsed time to zero. <code>Date.now()</code> can jump backwards under NTP correction; the port uses monotonic <code>performance.now()</code> <em>and</em> keeps <code>Math.max(0, &hellip;)</code> as a belt-and-suspenders match.</span></div>
+          <div class="note" data-p="a2"><span class="nmark">2</span><span><b>Integer vs float math.</b> Rust&rsquo;s <code>u64</code> division truncates; JS division doesn&rsquo;t. <code>Math.floor</code> restores truncation. Millis instead of nanos is safe: at <code>rate = 8</code>, <code>elapsedMs * 8</code> stays far below <code>2&#8309;&sup3;</code>, so no precision loss.</span></div>
+          <div class="note" data-p="a3"><span class="nmark">3</span><span><b>The load-bearing guard.</b> <code>last_refill</code> only advances when a whole token is minted. Dropping this guard (an easy &ldquo;simplification&rdquo;) silently discards sub-token progress on every call &mdash; at low rates the bucket would <em>never</em> refill under frequent polling. Preserved exactly, plus a regression test.</span></div>
+        </div>
+      </div>
+
+      <!-- pair B -->
+      <div class="pair">
+        <div class="pair-title"><span class="pt-n">PAIR B / 3</span><h3>Decorrelated jitter &mdash; inclusive range, wandering seed</h3></div>
+        <div class="pair-grid">
+          <div class="card codecard">
+            <div class="chead"><span class="fp">vendor/rate-limiter/src/backoff.rs:27</span><span class="lang rust">Rust</span></div>
+            <pre><code><span class="kw">fn</span> <span class="fn2">next_delay</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">Duration</span> {
+    <span class="kw">let</span> hi = (<mark class="hl" data-p="b1"><span class="kw">self</span>.prev_delay_ms.saturating_mul(<span class="nu">3</span>)<sup>4</sup></mark>)
+        .min(<span class="kw">self</span>.cap_ms);
+    <span class="kw">let</span> lo = <span class="kw">self</span>.base_ms;
+    <span class="kw">let</span> ms = <span class="kw">self</span>.rng
+        .<mark class="hl" data-p="b2">gen_range(lo..=hi.max(lo))<sup>5</sup></mark>;
+    <mark class="hl" data-p="b3"><span class="kw">self</span>.prev_delay_ms = ms;<sup>6</sup></mark>
+    <span class="ty">Duration</span>::from_millis(ms)
+}</code></pre>
+          </div>
+          <div class="card codecard">
+            <div class="chead"><span class="fp">src/api/retry/backoff.ts (proposed)</span><span class="lang ts">TS</span></div>
+            <pre><code><span class="fn2">nextDelay</span>(): <span class="ty">number</span> {
+  <span class="kw">const</span> hi = <span class="ty">Math</span>.min(<mark class="hl" data-p="b1"><span class="kw">this</span>.prevDelayMs * <span class="nu">3</span><sup>4</sup></mark>, <span class="kw">this</span>.capMs);
+  <span class="kw">const</span> lo = <span class="kw">this</span>.baseMs;
+  <span class="kw">const</span> span = <span class="ty">Math</span>.max(hi, lo) - lo;
+  <span class="kw">const</span> ms = <mark class="hl" data-p="b2">lo + <span class="ty">Math</span>.floor(
+    <span class="kw">this</span>.random() * (span + <span class="nu">1</span>)
+  )<sup>5</sup></mark>;
+  <mark class="hl" data-p="b3"><span class="kw">this</span>.prevDelayMs = ms;<sup>6</sup></mark>
+  <span class="kw">return</span> ms;
+}</code></pre>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note" data-p="b1"><span class="nmark">4</span><span><b>Saturating multiply.</b> <code>saturating_mul(3)</code> guards <code>u64</code> overflow. In JS this can&rsquo;t overflow &mdash; <code>capMs = 30_000</code> bounds the product long before <code>2&#8309;&sup3;</code> &mdash; so the guard is deliberately dropped (see &sect;3, &ldquo;dropped&rdquo; column).</span></div>
+          <div class="note" data-p="b2"><span class="nmark">5</span><span><b>Inclusive vs exclusive range.</b> Rust&rsquo;s <code>lo..=hi</code> includes both endpoints. Naive <code>lo + random() * (hi - lo)</code> never yields <code>hi</code>. The <code>+ 1</code> inside <code>Math.floor</code> restores inclusivity &mdash; a one-character bug magnet, called out so you can veto or bless it.</span></div>
+          <div class="note" data-p="b3"><span class="nmark">6</span><span><b>Stateful seed.</b> Each draw becomes the next iteration&rsquo;s <code>prev</code> &mdash; this is what makes it <em>decorrelated</em> rather than plain expo-backoff-with-jitter. <code>reset()</code> restores <code>prevDelayMs = baseMs</code> on success, matching the crate&rsquo;s <code>Backoff::reset</code>. <code>this.random</code> is injectable for deterministic tests (crate uses a seeded <code>SmallRng</code> in its tests).</span></div>
+        </div>
+      </div>
+
+      <!-- pair C -->
+      <div class="pair">
+        <div class="pair-title"><span class="pt-n">PAIR C / 3</span><h3>Retry budget &mdash; a mutex the event loop doesn&rsquo;t need (with one trap)</h3></div>
+        <div class="pair-grid">
+          <div class="card codecard">
+            <div class="chead"><span class="fp">vendor/rate-limiter/src/budget.rs:58</span><span class="lang rust">Rust</span></div>
+            <pre><code><span class="kw">pub fn</span> <span class="fn2">try_withdraw</span>(&amp;<span class="kw">self</span>) -&gt; <span class="ty">bool</span> {
+    <span class="kw">let mut</span> b = <mark class="hl" data-p="c1"><span class="kw">self</span>.inner.lock().unwrap()<sup>7</sup></mark>;
+    b.deposit_drip(<span class="ty">Instant</span>::now());
+    <span class="kw">if</span> <mark class="hl" data-p="c2">b.balance &gt;= <span class="ty">WITHDRAW_COST</span> {
+        b.balance -= <span class="ty">WITHDRAW_COST</span>;<sup>8</sup></mark>
+        <span class="kw">true</span>
+    } <span class="kw">else</span> {
+        <mark class="hl" data-p="c3"><span class="kw">false</span> <span class="cm">// refuse retry, don&rsquo;t queue</span><sup>9</sup></mark>
+    }
+}</code></pre>
+          </div>
+          <div class="card codecard">
+            <div class="chead"><span class="fp">src/api/retry/budget.ts (proposed)</span><span class="lang ts">TS</span></div>
+            <pre><code><span class="fn2">tryWithdraw</span>(): <span class="ty">boolean</span> {
+  <span class="cm">// <mark class="hl" data-p="c1">no lock: single-threaded event loop<sup>7</sup></mark> —</span>
+  <span class="cm">// but NO await between check and debit.</span>
+  <span class="kw">this</span>.depositDrip(<span class="kw">this</span>.clock());
+  <span class="kw">if</span> (<mark class="hl" data-p="c2"><span class="kw">this</span>.balance &gt;= <span class="ty">WITHDRAW_COST</span>) {
+    <span class="kw">this</span>.balance -= <span class="ty">WITHDRAW_COST</span>;<sup>8</sup></mark>
+    <span class="kw">return</span> <span class="kw">true</span>;
+  }
+  <span class="kw">return</span> <mark class="hl" data-p="c3"><span class="kw">false</span><sup>9</sup></mark>;
+}</code></pre>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note" data-p="c1"><span class="nmark">7</span><span><b>Thread-safety &rarr; event loop.</b> The crate&rsquo;s <code>Mutex</code> exists because Rust callers withdraw from worker threads. Acme&rsquo;s client runs on one event loop, so the lock disappears &mdash; <em>but the atomicity it provided must be preserved by convention</em>: <code>tryWithdraw</code> is synchronous end-to-end, and I&rsquo;ll add an eslint <code>no-await-in-budget</code> boundary comment plus a test that the method never returns a Promise.</span></div>
+          <div class="note" data-p="c2"><span class="nmark">8</span><span><b>Check-then-debit stays fused.</b> Same shape both sides. The failure mode isn&rsquo;t data races here &mdash; it&rsquo;s a future refactor inserting an <code>await</code> (e.g., to log) between the check and the debit, letting two in-flight retries both pass the check.</span></div>
+          <div class="note" data-p="c3"><span class="nmark">9</span><span><b>Refuse, never queue.</b> On an empty budget the crate returns <code>false</code> immediately &mdash; the request either goes out as a first try or fails fast. The port must <em>not</em> &ldquo;helpfully&rdquo; enqueue the retry for later; that would rebuild the retry storm the budget exists to prevent.</span></div>
+        </div>
+      </div>
+    </section>
+</div>
+</div>
+<script>
+(function () {
+  // link highlighted regions across columns + their margin notes
+  function setActive(p, on) {
+    var els = document.querySelectorAll('[data-p="' + p + '"]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle('active', on);
+    }
+  }
+  var linked = document.querySelectorAll('mark.hl, .note');
+  for (var i = 0; i < linked.length; i++) {
+    (function (el) {
+      var p = el.getAttribute('data-p');
+      if (!p) return;
+      el.addEventListener('mouseenter', function () { setActive(p, true); });
+      el.addEventListener('mouseleave', function () { setActive(p, false); });
+    })(linked[i]);
+  }
+})();
+</script>
+</body>
+</html>

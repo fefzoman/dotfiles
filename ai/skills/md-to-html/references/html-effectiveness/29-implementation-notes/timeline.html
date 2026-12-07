@@ -1,0 +1,191 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/09-implementation-notes.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filterable implementation timeline — Implementation notes — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Filterable implementation timeline</h1>
+<div class="wrap">
+<div class="doc">
+<div class="chips" role="tablist" aria-label="Filter entries">
+      <button class="chip on" data-f="all">All <span class="ct">11</span></button>
+      <button class="chip" data-f="dev">Deviations <span class="ct">4</span></button>
+      <button class="chip" data-f="human">For you <span class="ct">2</span></button>
+    </div>
+<div class="timeline" id="timeline">
+
+      <div class="entry t-plan" data-t="plan">
+        <div class="ts">14:02</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Plan-confirmed</span><span class="ts-mobile">14:02</span>
+          <h3>Step 1 — export job model and queue wiring, as planned</h3>
+          <p>Added <code>ExportJob</code> in <code>apps/api/src/exports/exportJob.ts</code>, enqueued on the existing BullMQ <code>media-tasks</code> queue with a dedicated <code>export</code> job name. Migration <code>0121_export_jobs</code> matches the plan's schema exactly (status enum, <code>requested_by</code>, <code>review_id</code>, <code>format</code>).</p>
+        </div>
+      </div>
+
+      <div class="entry t-plan" data-t="plan">
+        <div class="ts">14:18</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Plan-confirmed</span><span class="ts-mobile">14:18</span>
+          <h3>Step 2 — <code>POST /api/v1/reviews/:id/export</code> endpoint</h3>
+          <p>Request validation reuses the zod schemas in <code>apps/api/src/validation/</code> as the plan specified. <code>format</code> accepts <code>mp4-burnin | csv | bundle</code>. Returns <code>202</code> with a job id; polling endpoint deferred to step 6 per plan.</p>
+        </div>
+      </div>
+
+      <div class="entry t-disc" data-t="disc">
+        <div class="ts">14:29</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Discovery</span><span class="ts-mobile">14:29</span>
+          <h3><code>Review.duration_ms</code> is denormalized and occasionally stale</h3>
+          <p>Three fixture reviews have <code>duration_ms</code> that disagrees with the source asset's probe data (looks like re-uploads never refresh it). Export reads duration from <code>MediaAsset.probe.duration</code> instead — same approach <code>playbackManifest.ts</code> already takes. No plan change, just noting the trap for anyone who touches this later.</p>
+        </div>
+      </div>
+
+      <div class="entry t-dev" data-t="dev">
+        <div class="ts">14:41</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Deviation 1 of 4</span><span class="ts-mobile">14:41</span>
+          <h3>Legacy annotations don't always have frame timestamps</h3>
+          <div class="devgrid">
+            <div class="row"><div class="k">What the plan said</div><div class="v">Every annotation has a <code>frame_ts</code>; burn-in renderer can sort and place them all on the timeline.</div></div>
+            <div class="row"><div class="k">What the code revealed</div><div class="v">~12% of rows in <code>annotations</code> predate migration <code>0087</code> and have <code>frame_ts = NULL</code> — they were general review comments before per-frame annotations existed.</div></div>
+            <div class="row chosen"><div class="k">Conservative choice</div><div class="v">Exclude null-timestamp annotations from the video burn-in; include them in the CSV sidecar with <code>frame_ts</code> left blank and a <code>legacy_comment</code> flag. Nothing is silently dropped from the export bundle.</div></div>
+            <div class="row"><div class="k">Revisit</div><div class="v">Could interpolate a timestamp from <code>created_at</code> offset against the review session — decide whether that's honest enough to show in the video.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry t-plan" data-t="plan">
+        <div class="ts">15:05</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Plan-confirmed</span><span class="ts-mobile">15:05</span>
+          <h3>Step 3 — annotation burn-in via ffmpeg <code>drawtext</code>/<code>drawbox</code>, as planned</h3>
+          <p>Filtergraph builder in <code>apps/worker/src/exports/burnin.ts</code>. The plan's per-annotation overlay windows (<code>enable='between(t,a,b)'</code>) work; verified against the 40-annotation stress fixture — render time 1.4x realtime on the worker instance class, inside the plan's 2x budget.</p>
+        </div>
+      </div>
+
+      <div class="entry t-dev" data-t="dev">
+        <div class="ts">15:22</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Deviation 2 of 4</span><span class="ts-mobile">15:22</span>
+          <h3>The queue round-trips <code>Date</code> objects as strings</h3>
+          <div class="devgrid">
+            <div class="row"><div class="k">What the plan said</div><div class="v"><code>ExportJobPayload.requestedAt: Date</code>, passed through to the worker and compared against the review's <code>updated_at</code> to detect stale exports.</div></div>
+            <div class="row"><div class="k">What the code revealed</div><div class="v">BullMQ JSON-serializes payloads into Redis, so the worker receives an ISO string, not a <code>Date</code>. The staleness comparison silently coerced and passed in unit tests, but failed on a redelivered job in the integration run.</div></div>
+            <div class="row chosen"><div class="k">Conservative choice</div><div class="v">Typed the payload as wire format (<code>requestedAt: string</code> ISO-8601), parse once at the worker boundary in <code>exportConsumer.ts</code>. No custom serializer.</div></div>
+            <div class="row"><div class="k">Revisit</div><div class="v">Other <code>media-tasks</code> payloads likely have the same latent bug — a shared zod codec for job payloads would fix the class of problem.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry t-dev" data-t="dev">
+        <div class="ts">15:48</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Deviation 3 of 4</span><span class="ts-mobile">15:48</span>
+          <h3>Zip streaming already exists — dropped the planned <code>archiver</code> dependency</h3>
+          <div class="devgrid">
+            <div class="row"><div class="k">What the plan said</div><div class="v">Add <code>archiver</code> to build the export bundle (video + CSV + thumbnails) as a zip stream to S3.</div></div>
+            <div class="row"><div class="k">What the code revealed</div><div class="v"><code>packages/media/src/zipStream.ts</code> already does streaming zip with backpressure handling — it powers the bulk asset download feature and has been in production since March.</div></div>
+            <div class="row chosen"><div class="k">Conservative choice</div><div class="v">Reused <code>zipStream.ts</code> as-is. One fewer dependency, and bundle exports inherit the same tested backpressure behavior as bulk downloads.</div></div>
+            <div class="row"><div class="k">Revisit</div><div class="v"><code>zipStream</code> lives in <code>packages/media</code> but is now used by two features — worth promoting to <code>packages/shared</code> in a cleanup pass.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry t-disc" data-t="disc">
+        <div class="ts">16:07</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Discovery</span><span class="ts-mobile">16:07</span>
+          <h3>A websocket progress channel convention already exists</h3>
+          <p>The transcode pipeline emits <code>media:progress:{assetId}</code> events. Followed the same convention — exports emit <code>export:progress:{jobId}</code> — so the frontend can reuse <code>useProgressChannel()</code> from <code>apps/web/src/hooks/</code> instead of the polling UI the plan sketched. Kept the polling endpoint too, as the fallback.</p>
+        </div>
+      </div>
+
+      <div class="entry t-dev" data-t="dev">
+        <div class="ts">16:20</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Deviation 4 of 4</span><span class="ts-mobile">16:20</span>
+          <h3>Guest reviewers can view reviews but can't download assets</h3>
+          <div class="devgrid">
+            <div class="row"><div class="k">What the plan said</div><div class="v">Export permission = review-level ACL: anyone who can open the review can export it.</div></div>
+            <div class="row"><div class="k">What the code revealed</div><div class="v">Workspace-level <code>guest_reviewer</code> role grants review access with <code>can_download_assets = false</code> — clients use it to let external stakeholders comment without taking the media offsite. A review-ACL-only check would let guests exfiltrate source video via export.</div></div>
+            <div class="row chosen"><div class="k">Conservative choice</div><div class="v">Export returns <code>403</code> for <code>guest_reviewer</code> across all formats, mirroring the existing asset-download check in <code>assetAccess.ts</code>. Strictest defensible reading.</div></div>
+            <div class="row"><div class="k">Revisit</div><div class="v">Arguably guests should still get the CSV (annotations only, no media). That's a product call, not mine — logged below.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry t-human" data-t="human">
+        <div class="ts">16:33</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Todo for human</span><span class="ts-mobile">16:33</span>
+          <h3>Decide the guest-reviewer export policy</h3>
+          <p>Current behavior (from Deviation 4): guests get <code>403</code> on every export format. If you want guests to export the annotation CSV without media, it's a ~10-line change in <code>exportPolicy.ts</code> plus one test — but it changes what &ldquo;can't download assets&rdquo; means to customers, so it should be your call. Blocking neither merge nor QA.</p>
+        </div>
+      </div>
+
+      <div class="entry t-human" data-t="human">
+        <div class="ts">16:51</div>
+        <div class="rail"><span class="node"></span></div>
+        <div class="body">
+          <span class="badge">Todo for human</span><span class="ts-mobile">16:51</span>
+          <h3>Confirm the retention window for export bundles</h3>
+          <p>The plan didn't specify a TTL for generated bundles. I put them under the <code>exports/</code> S3 prefix with a 7-day lifecycle rule, matching share-link expiry — conservative, and nothing customer-visible promises longer. But if contracts or the data-retention policy say otherwise, the lifecycle rule in <code>infra/s3.tf</code> is the one line to change.</p>
+        </div>
+      </div>
+
+    </div>
+</div>
+</div>
+<script>
+(function () {
+  // ── filter chips ──
+  var chips = document.querySelectorAll('.chip');
+  var entries = document.querySelectorAll('.entry');
+  function markRailEnds() {
+    var visible = Array.prototype.filter.call(entries, function (e) {
+      return !e.classList.contains('hidden');
+    });
+    entries.forEach(function (e) {
+      e.classList.remove('rail-first', 'rail-last');
+    });
+    if (visible.length) {
+      visible[0].classList.add('rail-first');
+      visible[visible.length - 1].classList.add('rail-last');
+    }
+  }
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.classList.remove('on'); });
+      chip.classList.add('on');
+      var f = chip.getAttribute('data-f');
+      entries.forEach(function (e) {
+        var t = e.getAttribute('data-t');
+        var show = (f === 'all') || (f === 'dev' && t === 'dev') || (f === 'human' && t === 'human');
+        e.classList.toggle('hidden', !show);
+      });
+      markRailEnds();
+    });
+  });
+  markRailEnds();
+})();
+</script>
+</body>
+</html>

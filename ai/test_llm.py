@@ -190,6 +190,12 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertNotIn(marker, overview)
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 
+    def test_html_effectiveness_examples_share_one_directory_level(self):
+        root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
+        examples = sorted(path.name for path in root.glob("[0-9][0-9]-*") if path.is_dir())
+        self.assertEqual([int(name[:2]) for name in examples], list(range(1, 32)))
+        self.assertFalse(list((root / "unknowns").glob("[0-9][0-9]-*")))
+
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             profile = Path(directory)

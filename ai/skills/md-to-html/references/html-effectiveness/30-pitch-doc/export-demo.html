@@ -1,0 +1,145 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/10-pitch-doc.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export prototype — The buy-in doc — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+<nav class="reference-nav" aria-label="Gallery"><a href="index.html">← Example overview</a></nav>
+<h1 class="reference-title">Export prototype</h1>
+<div class="wrap">
+<article class="artifact">
+<h3 class="sec"><span class="n">01</span> Watch it work</h3>
+<div class="demo-shell">
+      <div class="demo" id="demo" aria-label="Animated mock of the annotation export flow in Acme">
+        <div class="bl-titlebar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="bl-name">Acme — q3_launch_teaser_v4.mp4 · Review</span>
+        </div>
+        <div class="bl-body">
+          <div class="bl-stage">
+            <div class="bl-video">
+              <span class="bl-play"></span>
+              <span class="bl-tc">00:42 / 02:05</span>
+            </div>
+            <div class="bl-timeline">
+              <div class="bl-track"><div class="fill"></div></div>
+              <span class="bl-pin" id="pin1" style="left: 18%;"></span>
+              <span class="bl-pin" id="pin2" style="left: 41%;"></span>
+              <span class="bl-pin" id="pin3" style="left: 73%;"></span>
+            </div>
+          </div>
+          <div class="bl-panel">
+            <div class="bl-panel-head"><span>Annotations</span><span class="bl-count" id="selCount">0 selected</span></div>
+            <div class="bl-ann" id="ann1">
+              <span class="bl-check"></span>
+              <div>
+                <div class="who">Maya R. <span class="t">00:23</span></div>
+                <div class="txt">Logo lands too late — pull in 8 frames?</div>
+              </div>
+            </div>
+            <div class="bl-ann" id="ann2">
+              <span class="bl-check"></span>
+              <div>
+                <div class="who">Devon P. <span class="t">00:51</span></div>
+                <div class="txt">Color shift here vs. the master grade</div>
+              </div>
+            </div>
+            <div class="bl-ann" id="ann3">
+              <span class="bl-check"></span>
+              <div>
+                <div class="who">Maya R. <span class="t">01:30</span></div>
+                <div class="txt">Approved — final CTA reads great</div>
+              </div>
+            </div>
+            <button class="bl-export" id="exportBtn" tabindex="-1">Export selected</button>
+          </div>
+        </div>
+        <div class="bl-progress" id="progress">
+          <div class="bl-prog-card">
+            <div class="pt">Exporting 3 annotations</div>
+            <div class="ps" id="progStatus">Collecting annotations…</div>
+            <div class="bl-bar"><div class="b" id="progBar"></div></div>
+          </div>
+        </div>
+        <div class="bl-toast" id="toast">
+          <span class="bl-tick"></span>
+          <span class="m">Export ready</span>
+          <span class="bl-chip">q3_teaser_notes.srt · 3 cues</span>
+        </div>
+      </div>
+      <div class="demo-caption">
+        <span id="demoState">select &rarr; export &rarr; done · loops automatically</span>
+        <button class="replay" id="replayBtn">&#8635; replay</button>
+      </div>
+    </div>
+</article>
+</div>
+<script>
+(function () {
+  // ---------- demo animation ----------
+  var anns = [document.getElementById("ann1"), document.getElementById("ann2"), document.getElementById("ann3")];
+  var pins = [document.getElementById("pin1"), document.getElementById("pin2"), document.getElementById("pin3")];
+  var exportBtn = document.getElementById("exportBtn");
+  var progress = document.getElementById("progress");
+  var progBar = document.getElementById("progBar");
+  var progStatus = document.getElementById("progStatus");
+  var toast = document.getElementById("toast");
+  var selCount = document.getElementById("selCount");
+  var timers = [];
+
+  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+  function reset() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    anns.forEach(function (a) { a.classList.remove("sel"); });
+    pins.forEach(function (p) { p.classList.remove("on"); });
+    exportBtn.classList.remove("armed", "pressed");
+    progress.classList.remove("show");
+    progBar.style.transition = "none";
+    progBar.style.width = "0%";
+    // force reflow so the next width change animates
+    void progBar.offsetWidth;
+    progBar.style.transition = "";
+    progStatus.textContent = "Collecting annotations…";
+    toast.classList.remove("show");
+    selCount.textContent = "0 selected";
+  }
+
+  function play() {
+    reset();
+    [0, 1, 2].forEach(function (i) {
+      at(500 + i * 450, function () {
+        anns[i].classList.add("sel");
+        pins[i].classList.add("on");
+        selCount.textContent = (i + 1) + " selected";
+        if (i === 2) exportBtn.classList.add("armed");
+      });
+    });
+    at(2100, function () { exportBtn.classList.add("pressed"); });
+    at(2300, function () {
+      exportBtn.classList.remove("pressed");
+      progress.classList.add("show");
+    });
+    at(2450, function () { progBar.style.width = "100%"; });
+    at(3100, function () { progStatus.textContent = "Rendering SRT cues…"; });
+    at(3800, function () { progStatus.textContent = "Signing download URL…"; });
+    at(4300, function () {
+      progress.classList.remove("show");
+      toast.classList.add("show");
+    });
+    at(7000, play); // loop
+  }
+
+  document.getElementById("replayBtn").addEventListener("click", play);
+  play();
+})();
+</script>
+</body>
+</html>

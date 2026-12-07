@@ -1,0 +1,75 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/02-color-grading-explainer.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach me my unknowns — Know your unknowns</title>
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../objects.css">
+</head>
+<body class="reference-split">
+
+<div class="wrap">
+<header>
+    <div class="eyebrow">Know your unknowns · Pre-implementation</div>
+    <a class="backlink" href="../unknowns/index.html">← All examples</a>
+    <h1>Teach me my unknowns</h1>
+    <p class="lede">Before doing unfamiliar work, ask Claude to teach you the domain's vocabulary — so your next prompt uses the words a professional would.</p>
+
+    <div class="card promptbox">
+      <div class="label">The prompt</div>
+      <blockquote id="promptText">I don't know what color grading is but I need to grade the Acme launch video. Teach me color grading well enough that I understand my unknown unknowns and can prompt you with real vocabulary.</blockquote>
+      <button class="copybtn" id="copyBtn" type="button">copy prompt</button>
+    </div>
+  </header>
+<main class="artifact">
+<h2>Color grading in one sitting</h2>
+<p class="sub">Everything you need to grade <em>acme-launch-v3.mp4</em> — or at least to give precise notes to whoever does. Correction first, then the creative look. Play with the frame below until the sliders feel obvious.</p>
+</main>
+<footer>Part of <a href="../unknowns/index.html">Know your unknowns</a> — companion examples to the blog post.</footer>
+</div>
+<nav class="reference-list" aria-label="Objects in this example">
+<h2>Objects in this example</h2>
+<ul>
+  <li><a href="pipeline.html">Color-grading pipeline</a></li>
+  <li><a href="vocabulary.html">Vocabulary ladder</a></li>
+  <li><a href="grading-console.html">Interactive grading console</a></li>
+  <li><a href="checklist.html">Grading checklist</a></li>
+  <li><a href="follow-up-prompts.html">Follow-up prompts</a></li>
+</ul>
+</nav>
+<script>
+(function () {
+  // ---- copy prompt ----
+  var copyBtn = document.getElementById('copyBtn');
+  var promptText = document.getElementById('promptText').textContent.trim();
+  copyBtn.addEventListener('click', function () {
+    function done() {
+      copyBtn.textContent = 'Copied';
+      copyBtn.classList.add('done');
+      setTimeout(function () {
+        copyBtn.textContent = 'copy prompt';
+        copyBtn.classList.remove('done');
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promptText).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = promptText;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
