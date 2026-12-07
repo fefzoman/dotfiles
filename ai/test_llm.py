@@ -361,15 +361,11 @@ class AgentInstallationTests(unittest.TestCase):
                 for skill in ("ui-engineering", "md-to-html"):
                     self.assertNotIn(skill, policy)
                     installed = profile / "skills" / skill
+                    self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills" / skill, installed))
                     self.assertIn("disable-model-invocation: true",
                                   (installed / "SKILL.md").read_text())
                     self.assertEqual((installed / "agents/openai.yaml").read_text(),
                                      "policy:\n  allow_implicit_invocation: false\n")
-                for source in (SCRIPT_DIR / "skills/ui-engineering").rglob("*"):
-                    if source.is_file():
-                        self.assertEqual((profile / "skills/ui-engineering" /
-                                          source.relative_to(SCRIPT_DIR / "skills/ui-engineering")).read_bytes(),
-                                         source.read_bytes())
                 self.assertEqual((profile / "config.toml").read_text(), 'model="custom"\n')
                 self.assertFalse((profile / "model-instructions.md").exists())
                 self.assertFalse((profile / "system-prompt.md").exists())
