@@ -1,0 +1,34 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/11-status-report.html -->
+<!doctype html>
+<html lang="en" data-reference="11">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<section>
+      <ul class="highlights">
+        <li>
+          <strong>Bulk task editing shipped to 100%.</strong> The multi-select
+          toolbar landed behind a flag on Monday and ramped to all workspaces by
+          Thursday with no error-rate regression.
+        </li>
+        <li>
+          <strong>Sync API p95 down 38%.</strong> Replacing per-task auth checks
+          with a scoped batch lookup cut the hot path from 410ms to 255ms on the
+          staging load test.
+        </li>
+        <li>
+          <strong>One SEV-2 on Wednesday</strong> &mdash; a config rollout pushed
+          a bad connection-pool limit to the sync workers. Mitigated in 47 minutes;
+          see the <a href="incident-report-summary-callout.html">incident summary</a>.
+        </li>
+      </ul>
+    </section>
+</div>
+</body>
+</html>

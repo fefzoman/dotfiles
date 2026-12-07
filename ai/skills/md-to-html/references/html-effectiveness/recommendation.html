@@ -1,0 +1,28 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/01-exploration-code-approaches.html -->
+<!doctype html>
+<html lang="en" data-reference="01">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<aside class="reco">
+      <p>
+        Use a shared <a href="shared-hook.html"><code>useDebounce</code> hook</a>.
+        Acme already has three places that hand-roll the inline pattern
+        (task filter, command palette, member picker), so extracting one
+        shared hook removes duplication without taking on a new dependency.
+      </p>
+      <p>
+        Consider a <a href="library-integration.html">library integration</a> if you need <code>maxWait</code> or
+        <code>flush()</code> semantics — the library earns its bundle cost
+        once the requirements outgrow a ten-line hook.
+      </p>
+    </aside>
+</div>
+</body>
+</html>

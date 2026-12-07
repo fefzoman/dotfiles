@@ -1,0 +1,152 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/15-research-concept-explainer.html -->
+<!doctype html>
+<html lang="en" data-reference="15">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive ring diagram</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<main>
+<h2>The trick: hash onto a circle, not a line</h2>
+<p>
+      Map both <a class="term" href="glossary.html#node">nodes</a> and keys onto the same
+      <a class="term" href="glossary.html#ring">ring</a> (the hash output space, wrapped around). A key belongs to
+      the first node found by walking clockwise from the key's position. When a node leaves, only the keys in
+      its <a class="term" href="glossary.html#arc">arc</a> reassign — to the next node round — and everything else
+      stays put.
+    </p>
+<div class="demo">
+      <div class="demo-grid">
+        <svg class="ring" id="ring" viewBox="0 0 260 260"></svg>
+        <div class="controls">
+          <div class="row">
+            <label>nodes</label>
+            <input id="nSlider" type="range" min="2" max="8" value="4">
+            <span class="val" id="nVal">4</span>
+          </div>
+          <div class="row">
+            <label>keys</label>
+            <input id="kSlider" type="range" min="10" max="60" value="32" step="2">
+            <span class="val" id="kVal">32</span>
+          </div>
+          <div>
+            <button id="rm">remove a node</button>
+            <button id="add">add a node</button>
+            <button id="reset">reset</button>
+          </div>
+          <div class="readout" id="readout">
+            <b>4</b> nodes · <b>32</b> keys · <span class="moved">—</span> moved on last change
+          </div>
+        </div>
+      </div>
+    </div>
+<p style="font-size:13px; color:var(--gray-500); max-width:640px;">
+      Colored arcs show ownership. Removing a node hands its arc to its clockwise neighbor; every dot outside
+      that arc keeps its color. That's the whole idea.
+    </p>
+</main>
+</div>
+<script>
+/* ── tiny deterministic hash so the demo is stable ── */
+function h(s) {
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = (x * 16777619) >>> 0; }
+  return x / 4294967296;
+}
+const COLORS = ["#D97757", "#788C5D", "#6A8CAF", "#C2A83E", "#B04A3F", "#87867F", "#3D6E6E", "#A67C52"];
+const CX = 130, CY = 130, R = 100, RKEY = 78;
+const TAU = Math.PI * 2;
+
+const ring = document.getElementById("ring");
+const nSlider = document.getElementById("nSlider");
+const kSlider = document.getElementById("kSlider");
+const nVal = document.getElementById("nVal");
+const kVal = document.getElementById("kVal");
+const readout = document.getElementById("readout");
+
+let nodes = [], keys = [], lastOwner = {};
+
+function pt(r, t) { return [CX + r * Math.sin(t * TAU), CY - r * Math.cos(t * TAU)]; }
+
+function ownerOf(t) {
+  const sorted = [...nodes].sort((a, b) => a.t - b.t);
+  for (const n of sorted) if (n.t >= t) return n;
+  return sorted[0];
+}
+
+function buildNodes(n) {
+  nodes = [];
+  for (let i = 0; i < n; i++) nodes.push({ id: "n" + i, t: h("node-" + i), color: COLORS[i % COLORS.length] });
+}
+function buildKeys(k) {
+  keys = [];
+  for (let i = 0; i < k; i++) keys.push({ id: "k" + i, t: h("key-" + i) });
+}
+
+function arcPath(t0, t1) {
+  const [x0, y0] = pt(R, t0), [x1, y1] = pt(R, t1);
+  let d = t1 - t0; if (d <= 0) d += 1;
+  const large = d > 0.5 ? 1 : 0;
+  return `M ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1}`;
+}
+
+function render(moved) {
+  const sorted = [...nodes].sort((a, b) => a.t - b.t);
+  let svg = `<circle class="track" cx="${CX}" cy="${CY}" r="${R}"/>`;
+
+  for (let i = 0; i < sorted.length; i++) {
+    const cur = sorted[i];
+    const prev = sorted[(i - 1 + sorted.length) % sorted.length];
+    svg += `<path class="arc" stroke="${cur.color}" d="${arcPath(prev.t, cur.t)}"/>`;
+  }
+  for (const k of keys) {
+    const o = ownerOf(k.t);
+    const [x, y] = pt(RKEY, k.t);
+    svg += `<circle class="key" r="3.5" cx="${x}" cy="${y}" fill="${o.color}"/>`;
+  }
+  for (const n of sorted) {
+    const [x, y] = pt(R, n.t);
+    svg += `<circle class="node" r="9" cx="${x}" cy="${y}" fill="${n.color}"/>`;
+  }
+  svg += `<text class="lbl" x="${CX}" y="18" text-anchor="middle">0</text>`;
+  ring.innerHTML = svg;
+
+  readout.innerHTML =
+    `<b>${nodes.length}</b> nodes · <b>${keys.length}</b> keys · ` +
+    `<span class="moved">${moved == null ? "—" : moved + " (" + Math.round(moved / keys.length * 100) + "%)"}</span> moved on last change`;
+}
+
+function diffAndRender() {
+  let moved = 0;
+  for (const k of keys) {
+    const o = ownerOf(k.t).id;
+    if (lastOwner[k.id] && lastOwner[k.id] !== o) moved++;
+    lastOwner[k.id] = o;
+  }
+  render(moved);
+}
+
+function reset() {
+  buildNodes(+nSlider.value);
+  buildKeys(+kSlider.value);
+  lastOwner = {};
+  for (const k of keys) lastOwner[k.id] = ownerOf(k.t).id;
+  nVal.textContent = nSlider.value;
+  kVal.textContent = kSlider.value;
+  render(null);
+}
+
+nSlider.oninput = () => { nVal.textContent = nSlider.value; buildNodes(+nSlider.value); diffAndRender(); };
+kSlider.oninput = () => { kVal.textContent = kSlider.value; buildKeys(+kSlider.value); lastOwner = {}; for (const k of keys) lastOwner[k.id] = ownerOf(k.t).id; render(null); };
+document.getElementById("rm").onclick = () => { if (nodes.length > 2) { nodes.splice(Math.floor(Math.random() * nodes.length), 1); diffAndRender(); } };
+document.getElementById("add").onclick = () => { if (nodes.length < 12) { const i = nodes.length; nodes.push({ id: "n" + Date.now(), t: Math.random(), color: COLORS[i % COLORS.length] }); diffAndRender(); } };
+document.getElementById("reset").onclick = reset;
+
+reset();
+</script>
+</body>
+</html>

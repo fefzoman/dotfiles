@@ -1,0 +1,60 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/16-implementation-plan.html -->
+<!doctype html>
+<html lang="en" data-reference="16">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milestone timeline</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<section>
+      <p class="sec-intro">Ship in four slices, each independently reviewable and each behind the flag. Nothing is user-visible until slice&nbsp;4.</p>
+
+      <div class="milestones">
+        <div class="milestone">
+          <div class="when">Week&nbsp;1 · Mon–Tue</div>
+          <div class="dot-col"><span class="dot done"></span><span class="line"></span></div>
+          <div class="body">
+            <h3>Schema &amp; API contract</h3>
+            <p>New <code>comments</code> and <code>comment_reads</code> tables, migrations, and the tRPC router stubs. No UI. Contract reviewed before anything else lands.</p>
+            <div class="tags"><span class="tag">packages/db</span><span class="tag">packages/api</span><span class="tag">migration 0042</span></div>
+          </div>
+        </div>
+
+        <div class="milestone">
+          <div class="when">Week&nbsp;1 · Wed–Fri</div>
+          <div class="dot-col"><span class="dot"></span><span class="line"></span></div>
+          <div class="body">
+            <h3>Thread component &amp; composer</h3>
+            <p>Static <code>&lt;CommentThread&gt;</code> rendered from fixtures. Optimistic insert on submit, rollback on failure, one level of nesting only.</p>
+            <div class="tags"><span class="tag">apps/web</span><span class="tag">storybook</span></div>
+          </div>
+        </div>
+
+        <div class="milestone">
+          <div class="when">Week&nbsp;2 · Mon–Wed</div>
+          <div class="dot-col"><span class="dot"></span><span class="line"></span></div>
+          <div class="body">
+            <h3>Realtime fan-out &amp; unread state</h3>
+            <p>Subscribe the open card to its comment channel. Track per-user read cursors so the sidebar can show an unread count without a second query.</p>
+            <div class="tags"><span class="tag">packages/realtime</span><span class="tag">apps/web</span></div>
+          </div>
+        </div>
+
+        <div class="milestone">
+          <div class="when">Week&nbsp;2 · Thu–Fri</div>
+          <div class="dot-col"><span class="dot"></span><span class="line"></span></div>
+          <div class="body">
+            <h3>Notifications, flag ramp, docs</h3>
+            <p>Mention detection → notification row, email digest fallback, ramp <code>task_comments_v1</code> to internal, then 10% → 100% over three days.</p>
+            <div class="tags"><span class="tag">packages/notify</span><span class="tag">growthbook</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+</div>
+</body>
+</html>

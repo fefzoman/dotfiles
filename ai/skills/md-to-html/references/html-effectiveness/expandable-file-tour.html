@@ -1,0 +1,129 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/17-pr-writeup.html -->
+<!doctype html>
+<html lang="en" data-reference="17">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expandable file tour</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<div class="layout">
+<main>
+<section id="tour">
+          <p class="lede">Ordered for reading, not alphabetically. Start at the worker — it's the new thing — then the enqueue call site, then the plumbing.</p>
+
+          <div class="file-tour">
+
+            <details class="file" open>
+              <summary>
+                <span class="chev"></span>
+                <span class="path">packages/notify/src/worker.ts</span>
+                <span class="badge new">new</span>
+                <span class="stat"><span class="add">+126</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why"><strong>The heart of the PR.</strong> A <code>pg-boss</code> subscriber that pulls <code>notify.deliver</code> jobs, resolves the user's channel preferences, and calls the right adapter. Retries are configured per-channel — email gets three attempts, Slack gets one because its API is already idempotent on our side.</p>
+                <div class="code"><pre>boss.<span class="fn">work</span>(<span class="str">'notify.deliver'</span>, { batchSize: 20 }, <span class="kw">async</span> (jobs) =&gt; {
+  <span class="kw">for</span> (<span class="kw">const</span> job <span class="kw">of</span> jobs) {
+    <span class="kw">const</span> { userId, event, channel } = job.data;
+    <span class="kw">const</span> prefs = <span class="kw">await</span> <span class="fn">getPrefs</span>(userId);
+    <span class="kw">if</span> (!prefs[channel]) <span class="kw">return</span>;          <span class="cm">// user muted this channel</span>
+
+    <span class="kw">try</span> {
+      <span class="kw">await</span> adapters[channel].<span class="fn">send</span>(userId, event);
+    } <span class="kw">catch</span> (err) {
+      <span class="kw">if</span> (job.retryCount &gt;= MAX_RETRY[channel]) {
+        <span class="kw">await</span> <span class="fn">deadLetter</span>(job, err);         <span class="cm">// don't throw — ack &amp; park</span>
+        <span class="kw">return</span>;
+      }
+      <span class="kw">throw</span> err;                            <span class="cm">// pg-boss reschedules</span>
+    }
+  }
+});</pre></div>
+              </div>
+            </details>
+
+            <details class="file" open>
+              <summary>
+                <span class="chev"></span>
+                <span class="path">packages/api/src/routers/comments.ts</span>
+                <span class="badge mod">mod</span>
+                <span class="stat"><span class="add">+14</span> <span class="del">−62</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why"><strong>Where the win shows up.</strong> The mutation used to call <code>sendEmail</code>, <code>sendSlack</code>, and <code>createInApp</code> directly. Now it inserts the comment, computes recipients, and enqueues. The try/catch soup is gone.</p>
+                <div class="code"><pre>  <span class="kw">const</span> comment = <span class="kw">await</span> db.comments.<span class="fn">insert</span>(input);
+  <span class="kw">const</span> recipients = <span class="kw">await</span> <span class="fn">resolveWatchers</span>(input.taskId, input.mentions);
+
+<span class="del">  <span class="kw">for</span> (<span class="kw">const</span> r <span class="kw">of</span> recipients) {</span>
+<span class="del">    <span class="kw">await</span> <span class="fn">sendEmail</span>(r, comment);       <span class="cm">// blocked the response</span></span>
+<span class="del">    <span class="kw">await</span> <span class="fn">sendSlack</span>(r, comment);</span>
+<span class="del">  }</span>
+<span class="add">  <span class="kw">await</span> boss.<span class="fn">insert</span>(recipients.flatMap((r) =&gt;</span>
+<span class="add">    CHANNELS.map((ch) =&gt; ({</span>
+<span class="add">      name: <span class="str">'notify.deliver'</span>,</span>
+<span class="add">      data: { userId: r.id, channel: ch, event: toEvent(comment) },</span>
+<span class="add">      singletonKey: <span class="str">`${comment.id}:${r.id}:${ch}`</span>,  <span class="cm">// idempotent</span></span>
+<span class="add">    }))));</span>
+  <span class="kw">return</span> comment;</pre></div>
+              </div>
+            </details>
+
+            <details class="file">
+              <summary>
+                <span class="chev"></span>
+                <span class="path">packages/db/migrations/0051_dead_letter.sql</span>
+                <span class="badge new">new</span>
+                <span class="stat"><span class="add">+22</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why">Table for jobs that exhaust their retries. Deliberately <em>not</em> auto-pruned — we want to look at these weekly until we trust the new path. Has the full job payload and the last error string.</p>
+              </div>
+            </details>
+
+            <details class="file">
+              <summary>
+                <span class="chev"></span>
+                <span class="path">packages/notify/src/adapters/{email,slack,inapp}.ts</span>
+                <span class="badge mod">mod</span>
+                <span class="stat"><span class="add">+88</span> <span class="del">−74</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why">Mostly moves. Each adapter now implements a shared <code>Adapter</code> interface and throws a typed <code>RetryableError</code> or <code>PermanentError</code> so the worker knows whether to retry. The email adapter also drops its internal retry loop — the queue owns retries now, double-retrying was how we got duplicate emails in April.</p>
+              </div>
+            </details>
+
+            <details class="file">
+              <summary>
+                <span class="chev"></span>
+                <span class="path">apps/worker/src/index.ts, infra/fly.toml</span>
+                <span class="badge mod">mod</span>
+                <span class="stat"><span class="add">+31</span> <span class="del">−4</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why">Registers the new subscriber in the existing worker process and bumps its concurrency from 5 → 20. No new deploy unit.</p>
+              </div>
+            </details>
+
+            <details class="file">
+              <summary>
+                <span class="chev"></span>
+                <span class="path">packages/notify/src/__tests__/worker.test.ts</span>
+                <span class="badge new">new</span>
+                <span class="stat"><span class="add">+137</span></span>
+              </summary>
+              <div class="file-body">
+                <p class="why">Covers the retry boundary, the dead-letter path, channel muting, and the singleton key dedupe. Uses a real pg-boss against the test database — we got burned last quarter when mocked queue tests passed but prod ordering broke.</p>
+              </div>
+            </details>
+
+          </div>
+        </section>
+</main>
+</div>
+</div>
+</body>
+</html>

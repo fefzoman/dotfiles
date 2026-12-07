@@ -170,35 +170,37 @@ class AgentInstallationTests(unittest.TestCase):
 
     def test_module_map_references_are_separate_objects(self):
         root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
-        for gallery in (root, root / "unknowns"):
-            self.assertFalse(list(gallery.glob("[0-9]*.html")))
-        catalog = (root / "catalog.html").read_text()
-        example = root / "04-code-understanding"
         markers = {
             "request-path": 'class="diagram-panel"',
             "walkthrough": 'class="step-body"',
             "key-files": 'class="key-files"',
-            "gotchas": 'class="gotchas"',
+            "code-understanding-gotchas": 'class="gotchas"',
         }
         for name, marker in markers.items():
             with self.subTest(object=name):
-                path = f"{name}.html"
-                page = (example / path).read_text()
-                self.assertIn(f'href="04-code-understanding/{path}"', catalog)
+                page = (root / f"{name}.html").read_text()
                 self.assertNotIn("reference-title", page)
                 self.assertNotIn("Example overview", page)
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 
-    def test_html_effectiveness_examples_share_one_directory_level(self):
+    def test_html_effectiveness_examples_are_flat_and_share_one_stylesheet(self):
         root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
-        examples = sorted(path.name for path in root.glob("[0-9][0-9]-*") if path.is_dir())
-        self.assertEqual([int(name[:2]) for name in examples], list(range(1, 32)))
-        self.assertFalse(list((root / "unknowns").glob("[0-9][0-9]-*")))
-        self.assertFalse(list(root.rglob("index.html")))
+        pages = set(root.glob("*.html"))
+        self.assertEqual(pages, set(root.rglob("*.html")))
+        self.assertEqual(list(root.rglob("*.css")), [root / "reference.css"])
+        css = (root / "reference.css").read_text()
+        groups = set()
+        for path in pages:
+            with self.subTest(page=path.name):
+                page = path.read_text()
+                match = re.search(r'<html [^>]*data-reference="([0-9]{2})"', page)
+                self.assertEqual(bool(match), 'href="reference.css"' in page)
+                if match:
+                    groups.add(match[1])
+        self.assertEqual(groups, set(re.findall(r':where\(\[data-reference="([0-9]{2})"\]', css)))
 
     def test_status_report_chart_is_named_by_form(self):
-        report = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness/11-status-report"
-        self.assertIn('href="11-status-report/bar-chart.html">Bar chart</a>', (report.parent / "catalog.html").read_text())
+        report = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
         self.assertFalse((report / "velocity.html").exists())
         chart = (report / "bar-chart.html").read_text()
         self.assertIn("<title>Bar chart</title>", chart)

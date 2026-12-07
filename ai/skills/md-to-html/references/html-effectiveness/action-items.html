@@ -1,0 +1,48 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/12-incident-report.html -->
+<!doctype html>
+<html lang="en" data-reference="12">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action items</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<section id="actions">
+      <div class="actions">
+
+        <div class="ai-row done">
+          <span class="ai-check"></span>
+          <span class="ai-avatar" title="Devon Park">DP</span>
+          <span class="ai-desc">Revert cfg-9a12 and restore pool limit to 64</span>
+          <span class="ai-due">Apr 12</span>
+        </div>
+
+        <div class="ai-row">
+          <span class="ai-check"></span>
+          <span class="ai-avatar" title="Mira Okafor">MO</span>
+          <span class="ai-desc">Add config-linter range check for <code class="inline">max_connections</code> (warn &lt; 32)</span>
+          <span class="ai-due">Apr 18</span>
+        </div>
+
+        <div class="ai-row">
+          <span class="ai-check"></span>
+          <span class="ai-avatar" title="Sam Reyes">SR</span>
+          <span class="ai-desc">Surface &ldquo;recent config rollouts&rdquo; alongside deploys in the on-call dashboard</span>
+          <span class="ai-due">Apr 25</span>
+        </div>
+
+        <div class="ai-row">
+          <span class="ai-check"></span>
+          <span class="ai-avatar" title="Priya Anand">PA</span>
+          <span class="ai-desc">Canary config changes to one worker AZ for 10 min before fleet-wide promote</span>
+          <span class="ai-due">May 02</span>
+        </div>
+
+      </div>
+    </section>
+</div>
+</body>
+</html>

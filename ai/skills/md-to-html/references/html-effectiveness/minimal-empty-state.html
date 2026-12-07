@@ -1,0 +1,47 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/02-exploration-visual-designs.html -->
+<!doctype html>
+<html lang="en" data-reference="02">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal empty state</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="toolbar">
+    <div class="field">
+      <span>Background:</span>
+      <div class="seg" id="bg-seg">
+        <label><input type="radio" name="bg" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="bg" value="dark"><span>Dark</span></label>
+      </div>
+    </div>
+  </div>
+<div class="page">
+<section class="board">
+<article class="artboard">
+        <div class="stage">
+          <div class="es-a">
+            <h3>No tasks yet</h3>
+            <p>When you create a task it will show up here.</p>
+            <span class="btn">New task</span>
+          </div>
+        </div>
+        <p class="rationale">
+          Pure typography, single quiet action. Reads as calm and confident;
+          assumes the surrounding UI already carries enough personality.
+        </p>
+      </article>
+</section>
+</div>
+<script>
+    const stages = document.querySelectorAll('.stage');
+    document.getElementById('bg-seg').addEventListener('change', (e) => {
+      const dark = e.target.value === 'dark';
+      stages.forEach((s) => s.classList.toggle('dark', dark));
+    });
+
+</script>
+</body>
+</html>

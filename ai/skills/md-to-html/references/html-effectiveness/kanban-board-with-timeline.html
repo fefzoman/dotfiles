@@ -1,0 +1,73 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/03-design-directions.html -->
+<!doctype html>
+<html lang="en" data-reference="23">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban board with timeline</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="wrap">
+<div class="direction">
+<p class="dir-says">&ldquo;A review is a thing that moves. Show where each video sits in the pipeline, and how long it's been sitting.&rdquo;</p>
+<div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">acme.app/board/review-queue</span></div>
+      <div class="frame-body">
+        <div class="d3">
+          <div class="head">
+            <span class="hl">Review pipeline &mdash; Launch content</span>
+            <span class="hr"><b>14</b> cleared this week &middot; avg 6.2h to decision</span>
+          </div>
+          <div class="cols">
+            <div class="col wait">
+              <div class="col-h"><span>Waiting / in review</span><span class="cnt">3</span></div>
+              <div class="kcard">
+                <div class="kt">Onboarding walkthrough &mdash; final</div>
+                <div class="km"><span class="mini-av a2">DR</span> 3:12 &middot; 5h in <span class="cmt">3&#9998;</span></div>
+              </div>
+              <div class="kcard stale">
+                <div class="kt">Customer story: Halvorsen Co.</div>
+                <div class="km"><span class="mini-av a3">LT</span> 2:05 &middot; 1d 6h in <span class="cmt">0&#9998;</span></div>
+              </div>
+              <div class="kcard stale">
+                <div class="kt">Podcast clip &mdash; ep. 32</div>
+                <div class="km"><span class="mini-av a4">JB</span> 1:28 &middot; 2d 4h in <span class="cmt">1&#9998;</span></div>
+              </div>
+            </div>
+            <div class="col chg">
+              <div class="col-h"><span>Needs changes</span><span class="cnt">1</span></div>
+              <div class="kcard">
+                <div class="kt">Q3 launch teaser &mdash; v4</div>
+                <div class="km"><span class="mini-av a1">MK</span> 0:47 &middot; 2h in <span class="cmt">12&#9998;</span></div>
+              </div>
+            </div>
+            <div class="col ok">
+              <div class="col-h"><span>Approved w/ notes</span><span class="cnt">1</span></div>
+              <div class="kcard">
+                <div class="kt">Homepage hero loop &mdash; v9</div>
+                <div class="km"><span class="mini-av a1">MK</span> 0:15 &middot; 1d 8h in <span class="cmt">7&#9998;</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-label">Time in queue &mdash; red-flagged past 24h</div>
+          <div class="tl">
+            <span class="tick" style="left:0%"></span><span class="tick-lab" style="left:0%">now</span>
+            <span class="tick" style="left:25%"></span><span class="tick-lab" style="left:25%">12h</span>
+            <span class="tick" style="left:50%"></span><span class="tick-lab" style="left:50%">24h</span>
+            <span class="tick" style="left:75%"></span><span class="tick-lab" style="left:75%">36h</span>
+            <span class="tick" style="left:99%"></span><span class="tick-lab" style="left:98%">48h+</span>
+            <span class="tdot" style="left:4%"><span class="d chg"></span><span class="tn">teaser v4</span></span>
+            <span class="tdot" style="left:11%"><span class="d rev"></span><span class="tn">onboarding</span></span>
+            <span class="tdot" style="left:62%"><span class="d wait"></span><span class="tn">Halvorsen</span></span>
+            <span class="tdot" style="left:67%"><span class="d ok"></span><span class="tn">hero v9</span></span>
+            <span class="tdot" style="left:96%"><span class="d rev"></span><span class="tn">ep. 32</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

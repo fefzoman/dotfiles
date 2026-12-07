@@ -1,0 +1,30 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/10-pitch-doc.html -->
+<!doctype html>
+<html lang="en" data-reference="30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification table</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="wrap" id="spec">
+<article class="artifact">
+<div class="tblwrap">
+      <table class="spec">
+        <thead><tr><th>Area</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>Formats</td><td>SRT (timecoded cues), CSV (flat, incl. drawing bounding boxes), PDF (frame thumbnails + comments)</td></tr>
+          <tr><td>Entry point</td><td>Annotation panel &rarr; multi-select &rarr; <b>Export selected</b>; also &ldquo;Export all&rdquo; in session menu</td></tr>
+          <tr id="permissions"><td>Permissions</td><td>Requires <code>session:comment</code> or above; <code>internal</code> annotations excluded by default</td></tr>
+          <tr id="limits"><td>Limits</td><td>500 annotations/batch, streamed; 25k hard cap per export with clear error state</td></tr>
+          <tr><td>Telemetry</td><td><code>export_started</code>, <code>export_completed</code> (format, count, duration), <code>export_failed</code></td></tr>
+          <tr><td>Feature flag</td><td><code>annotation_export</code> — off &rarr; 5% &rarr; 50% &rarr; 100% over two weeks</td></tr>
+        </tbody>
+      </table>
+    </div>
+</article>
+</div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/17-pr-writeup.html -->
+<!doctype html>
+<html lang="en" data-reference="17">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summary callout</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<div class="layout">
+<main>
+<div class="tldr">
+          <div class="k">TL;DR</div>
+          <p>Notification sends were happening inline in the request path. Under load they added 200–800&nbsp;ms to mutation latency and silently dropped emails when the SMTP pool was exhausted. This PR moves delivery onto the existing <code>pg-boss</code> queue so the API returns immediately and failed sends retry with backoff.</p>
+        </div>
+</main>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/unknowns/07-reference-port.html -->
+<!doctype html>
+<html lang="en" data-reference="27">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge-case comparison table</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="wrap">
+<div class="artifact">
+<section class="sec">
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th style="width:22%">Edge case</th><th style="width:31%">Rust crate</th><th style="width:31%">TypeScript port</th><th>Match</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Clock skew</b><br>system clock steps back 5s mid-session</td>
+              <td><code>Instant</code> is monotonic &mdash; unaffected. <code>saturating_duration_since</code> is a second fence.</td>
+              <td><code>performance.now()</code> is monotonic &mdash; unaffected. <code>Math.max(0,&hellip;)</code> kept as the same second fence.</td>
+              <td><span class="pill same">identical</span></td>
+            </tr>
+            <tr>
+              <td><b>Burst at t=0</b><br>fresh client fires 45 requests at once</td>
+              <td>First 40 admitted instantly (bucket starts full); 41&ndash;45 rejected until refill. Crate test: <code>burst_at_t0</code>.</td>
+              <td>Same: 40 admitted, 5 rejected with <code>RateLimited</code>. Port test replays the crate&rsquo;s fixture numbers verbatim.</td>
+              <td><span class="pill same">identical</span></td>
+            </tr>
+            <tr>
+              <td><b>Budget exhaustion</b><br>sustained 100% failure for 60s</td>
+              <td>Balance drains to 0 in ~10 retries; further retries refused, first-tries continue. Retry rate settles at deposit&divide;cost = 10% of success rate (0 here).</td>
+              <td>Same economics, same settle point. Difference: refusal surfaces as <code>RetryBudgetExhausted</code> error so Acme&rsquo;s upload queue can show &ldquo;reconnecting&rdquo; instead of failing silently.</td>
+              <td><span class="pill equiv">equivalent*</span></td>
+            </tr>
+            <tr>
+              <td><b>Slow drip</b><br>rate 8/s but polled every 20ms (0.16 tokens/poll)</td>
+              <td>Guard carries sub-token time forward; a token mints every ~125ms regardless of poll cadence.</td>
+              <td>Same, via the preserved <code>newTokens &gt; 0</code> guard (Pair A, note 3). Regression test asserts mint cadence at 20ms polling.</td>
+              <td><span class="pill same">identical</span></td>
+            </tr>
+            <tr>
+              <td><b>Delay at cap</b><br>10th consecutive failure</td>
+              <td>Draw range collapses toward <code>[250ms, 30s]</code>; delay stays &le; 30s but still jittered &mdash; never a fixed 30s (avoids re-synchronizing clients).</td>
+              <td>Same bounds, same non-degenerate jitter &mdash; verified with a seeded RNG replaying the crate&rsquo;s <code>cap_still_jitters</code> test vector.</td>
+              <td><span class="pill same">identical</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="art-sub" style="margin-top:10px;font-size:13px">* &ldquo;equivalent&rdquo; = same decision, different surface. The crate returns bare <code>false</code>; the port wraps it in a typed error because Acme&rsquo;s UI needs to distinguish &ldquo;rate limited&rdquo; from &ldquo;offline&rdquo;. Flag this row if you&rsquo;d rather keep the bare boolean.</p>
+    </section>
+</div>
+</div>
+</body>
+</html>

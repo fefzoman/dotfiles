@@ -1,0 +1,68 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/01-exploration-code-approaches.html -->
+<!doctype html>
+<html lang="en" data-reference="01">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline effect example</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page">
+<section class="approaches">
+<article class="approach">
+        <header class="approach-head">
+          <p>Debounce logic lives directly inside the component that owns the input.</p>
+        </header>
+
+        <div class="code"><pre><span class="kw">export function</span> <span class="fn">TaskSearch</span>() {
+  <span class="kw">const</span> [draft, setDraft] = <span class="fn">useState</span>(<span class="str">''</span>);
+  <span class="kw">const</span> [query, setQuery] = <span class="fn">useState</span>(<span class="str">''</span>);
+
+  <span class="fn">useEffect</span>(() <span class="kw">=&gt;</span> {
+    <span class="kw">const</span> id = <span class="fn">setTimeout</span>(() <span class="kw">=&gt;</span> setQuery(draft), <span class="str">300</span>);
+    <span class="kw">return</span> () <span class="kw">=&gt;</span> <span class="fn">clearTimeout</span>(id);
+  }, [draft]);
+
+  <span class="kw">const</span> { data } = <span class="fn">useTasks</span>({ search: query });
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">input</span>
+      value={draft}
+      onChange={(e) <span class="kw">=&gt;</span> setDraft(e.target.value)}
+      placeholder=<span class="str">"Filter tasks…"</span>
+    /&gt;
+  );
+}</pre></div>
+
+        <div class="tradeoffs">
+          <div class="row head">
+            <div class="cell">Pro</div>
+            <div class="cell">Con</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">Zero new abstractions to learn</div>
+            <div class="cell con">Logic duplicated everywhere search exists</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">Easy to step through in devtools</div>
+            <div class="cell con">Two pieces of state for one conceptual value</div>
+          </div>
+          <div class="row">
+            <div class="cell pro">No dependency or bundle change</div>
+            <div class="cell con">Delay constant is buried in component body</div>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">Bundle impact: <strong>+0 kb</strong></span>
+          <span class="chip">Testability: <strong>medium</strong></span>
+          <span class="chip">Reuse: <strong>low</strong></span>
+          <span class="chip">SSR safe: <strong>yes</strong></span>
+        </div>
+      </article>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified locally: split into standalone objects from https://thariqs.github.io/html-effectiveness/14-research-feature-explainer.html -->
+<!doctype html>
+<html lang="en" data-reference="14">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gotchas</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body class="reference-split">
+<div class="page" id="gotchas">
+<main>
+<ul style="padding-left:20px; max-width:680px;">
+      <li style="margin-bottom:8px;"><b>Limits are per-process in dev.</b> The Redis client falls back to an
+        in-memory map when <code>REDIS_URL</code> is unset, so local testing won't reflect real cluster
+        behaviour.</li>
+      <li style="margin-bottom:8px;"><b>Burst ≠ rate.</b> <code>burst</code> is the bucket capacity; a caller
+        idle for a minute can fire <code>burst</code> requests instantly even if <code>rate</code> is low.</li>
+      <li><b>Streaming responses count once.</b> The token is consumed at request start; a 30-second SSE
+        stream still costs one token.</li>
+    </ul>
+</main>
+</div>
+</body>
+</html>
