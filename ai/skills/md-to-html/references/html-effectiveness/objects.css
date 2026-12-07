@@ -1,19 +1,9 @@
-.reference-nav,
-.reference-title,
 .reference-list {
   box-sizing: border-box;
   max-width: min(65rem, 100% - 2rem);
   margin: 0 auto 1rem;
 }
 
-nav.reference-nav,
-nav.reference-list {
-  display: block;
-  position: static;
-  padding: 0;
-}
-
-.reference-nav a,
 .reference-list a {
   display: inline;
   color: inherit;
@@ -22,8 +12,4 @@ nav.reference-list {
 
 .reference-list ul {
   padding-inline-start: 1.5rem;
-}
-
-.reference-title {
-  overflow-wrap: anywhere;
 }

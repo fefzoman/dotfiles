@@ -1,10 +1,8 @@
 # Local HTML objects
 
 Start at the [catalog](catalog.html), which includes both sets of examples.
-Each example lives in its own directory. The catalog links directly to examples
-with one object. For examples with several objects, the directory's index links
-to the individual files. Open those files directly; they do not embed or load
-the full demo.
+The catalog groups related objects by example and links directly to each file.
+Each file shows the object without a separate overview or a generated heading.
 
 Choose an object by its filename, not by the topic of its example. For example,
 the status report's [bar chart](11-status-report/bar-chart.html) shows how to

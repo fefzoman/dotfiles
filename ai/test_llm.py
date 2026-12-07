@@ -172,9 +172,8 @@ class AgentInstallationTests(unittest.TestCase):
         root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
         for gallery in (root, root / "unknowns"):
             self.assertFalse(list(gallery.glob("[0-9]*.html")))
-        self.assertIn('href="04-code-understanding/index.html"', (root / "catalog.html").read_text())
+        catalog = (root / "catalog.html").read_text()
         example = root / "04-code-understanding"
-        overview = (example / "index.html").read_text()
         markers = {
             "request-path": 'class="diagram-panel"',
             "walkthrough": 'class="step-body"',
@@ -185,9 +184,9 @@ class AgentInstallationTests(unittest.TestCase):
             with self.subTest(object=name):
                 path = f"{name}.html"
                 page = (example / path).read_text()
-                self.assertIn(f'href="{path}"', overview)
-                self.assertIn('href="index.html"', page)
-                self.assertNotIn(marker, overview)
+                self.assertIn(f'href="04-code-understanding/{path}"', catalog)
+                self.assertNotIn("reference-title", page)
+                self.assertNotIn("Example overview", page)
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 
     def test_html_effectiveness_examples_share_one_directory_level(self):
@@ -195,10 +194,11 @@ class AgentInstallationTests(unittest.TestCase):
         examples = sorted(path.name for path in root.glob("[0-9][0-9]-*") if path.is_dir())
         self.assertEqual([int(name[:2]) for name in examples], list(range(1, 32)))
         self.assertFalse(list((root / "unknowns").glob("[0-9][0-9]-*")))
+        self.assertFalse(list(root.rglob("index.html")))
 
     def test_status_report_chart_is_named_by_form(self):
         report = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness/11-status-report"
-        self.assertIn('href="bar-chart.html">Bar chart</a>', (report / "index.html").read_text())
+        self.assertIn('href="11-status-report/bar-chart.html">Bar chart</a>', (report.parent / "catalog.html").read_text())
         self.assertFalse((report / "velocity.html").exists())
         chart = (report / "bar-chart.html").read_text()
         self.assertIn("<title>Bar chart</title>", chart)
