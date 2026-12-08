@@ -174,7 +174,7 @@ class AgentInstallationTests(unittest.TestCase):
             "request-path": 'class="diagram-panel"',
             "walkthrough": 'class="step-body"',
             "key-files": 'class="key-files"',
-            "code-understanding-gotchas": 'class="gotchas"',
+            "gotchas-callout": 'class="gotchas"',
         }
         for name, marker in markers.items():
             with self.subTest(object=name):
