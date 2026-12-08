@@ -31,12 +31,13 @@ def render(data: dict[str, Any]) -> str:
     model_name = model.get("display_name") or model.get("id")
     effort = data.get("effort", {}).get("level")
     if model_name:
-        parts.insert(0, f"{model_name}/{effort}" if effort is not None else model_name)
+        model_label = f"{model_name}/{effort}" if effort is not None else model_name
+        parts.insert(0, f"\033[90m{model_label}\033[39m")
 
     usage = context.get("current_usage") or {}
-    for key, label in (("input_tokens", "In"), ("output_tokens", "Out")):
+    for key, label, color in (("input_tokens", "In", 90), ("output_tokens", "Out", 36)):
         if isinstance(count := usage.get(key), int):
-            parts.append(f"{label}: {compact(count)}")
+            parts.append(f"\033[{color}m{label}: {compact(count)}\033[39m")
 
     quota_used = []
     for label, key in (("5h", "five_hour"), ("7d", "seven_day")):

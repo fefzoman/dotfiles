@@ -13,7 +13,7 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         ):
             with self.subTest(model=model, effort=effort):
                 output = statusline.render({"model": model, "effort": {"level": effort}})
-                self.assertEqual(output, expected + " | Context: --")
+                self.assertEqual(output, f"\033[90m{expected}\033[39m | Context: --")
 
     def test_warns_for_large_context_and_nearly_exhausted_quota(self) -> None:
         output = statusline.render(
@@ -28,7 +28,8 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
             }
         )
 
-        self.assertEqual(output, "Context: 130.2K - 65% | In: 1.3K | Out: 125 | 5h 90% | 7d 40% | cache cold"
+        self.assertEqual(output, "Context: 130.2K - 65% | \033[90mIn: 1.3K\033[39m | \033[36mOut: 125\033[39m"
+                         " | 5h 90% | 7d 40% | cache cold"
                          " | WARNING: run /compact before a long pause or quota reset")
 
     def test_shows_cache_stats(self) -> None:

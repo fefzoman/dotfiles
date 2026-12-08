@@ -4,6 +4,7 @@ import json
 import sys
 
 URI = "ui://dotfiles-statusline/footer"
+PROMPT_GRAY = "#928374"  # shortcut: Gruvbox bright black until Codex supports ANSI 90.
 TOOL = {
     "name": "statusline", "title": "Dotfiles status line",
     "inputSchema": {"type": "object", "properties": {}},
@@ -18,10 +19,15 @@ def compact(count):
     return str(count)
 
 
+def colored(text, color):
+    return {"type": "text", "props": {"color": color}, "children": [text]}
+
+
 def render(state):
     thread = state.get("thread", {})
     model = thread.get("model", {})
-    parts = [f"{model.get('display_name') or 'Codex'}/{model.get('reasoning_level') or 'default'}"]
+    model_label = f"{model.get('display_name') or 'Codex'}/{model.get('reasoning_level') or 'default'}"
+    parts = [colored(model_label, PROMPT_GRAY)]
     usage = thread.get("usage", {})
     context = usage.get("context", {})
     size, used = context.get("used_tokens"), context.get("used_percentage")
@@ -29,7 +35,8 @@ def render(state):
                  (f" - {used}%" if used is not None else ""))
     if total := usage.get("total"):
         fresh = total["total_input_tokens"] - total["cache_read_input_tokens"]
-        parts += [f"In: {compact(fresh)}", f"Out: {compact(total['output_tokens'])}"]
+        parts += [colored(f"In: {compact(fresh)}", PROMPT_GRAY),
+                  colored(f"Out: {compact(total['output_tokens'])}", "cyan")]
     if window := context.get("context_window_size"):
         parts.append(f"{compact(window)} window")
     for limit in state.get("account", {}).get("rate_limits", []):

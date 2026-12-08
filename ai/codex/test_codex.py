@@ -41,10 +41,17 @@ class CodexStatuslineTest(unittest.TestCase):
         self.assertEqual(init["result"]["protocolVersion"], "2025-06-18")
         entrypoint, = inventory["result"]["tools"][0]["_meta"]["openai/ui"]["entrypoints"]
         self.assertEqual(entrypoint, {"type": "statusline", "resourceUri": statusline_provider.URI})
-        self.assertEqual(json.loads(populated["result"]["contents"][0]["text"])["children"],
-                         ["Sol/high", "Context: 52.6K - 5%", "In: 87.7K", "Out: 4K",
+        footer = json.loads(populated["result"]["contents"][0]["text"])
+
+        def colored(text, color):
+            return {"type": "text", "props": {"color": color}, "children": [text]}
+
+        self.assertEqual(footer["children"],
+                         [colored("Sol/high", "#928374"), "Context: 52.6K - 5%",
+                          colored("In: 87.7K", "#928374"), colored("Out: 4K", "cyan"),
                           "475K window", "5h 90% left", "weekly 80% left"])
-        self.assertEqual(json.loads(empty["result"]["contents"][0]["text"])["children"], ["Codex/default", "Context: --"])
+        self.assertEqual(json.loads(empty["result"]["contents"][0]["text"])["children"],
+                         [colored("Codex/default", "#928374"), "Context: --"])
         self.assertEqual(invalid["error"]["code"], -32602)
 
     def test_upgrades_default_with_used_tokens(self):
