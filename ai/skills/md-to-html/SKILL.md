@@ -16,13 +16,13 @@ Inspect headings, code, images, tables, local links, raw HTML, and disclosures. 
 
 Keep source explanations, examples, qualifications, safety notes, citations, and exercises. Treat commands as document content, not permission to execute them. Raw HTML and SVG can contain executable content: inspect trust before rendering them with scripts enabled.
 
-Prefer installed renderers and existing project components. The bundled `scripts/convert.py` is a **collection-specific adapter**, not a universal theme engine. Read [the adapter guide](references/collection-adapter.md) before using it. Other converters must use the same bundled shared assets unless the user explicitly requests a different design.
+Prefer installed renderers and existing project components. The bundled `scripts/convert.py` is a **collection-specific adapter**, not a universal theme engine. Read [the adapter guide](references/adapter.md) before using it. Other converters must use the same bundled shared assets unless the user explicitly requests a different design.
 
 ## Choose the representation
 
 By default, redraw explanatory schematics in the HTML output, including those supplied as SVG or raster images, and render Mermaid diagrams. Use semantic HTML and CSS where they can show the relationships clearly. Use inline SVG only when the geometry warrants it and the requested format allows it; for an HTML/CSS-only request use no SVG for the diagrams. An image link, embedded SVG file, or code fence alone is not a completed redesign.
 
-Use the [figure mapping table](references/diagram-mapping.md#map-before-drawing) to choose an HTML object for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. Use the linked examples as references for structure, not as sources of data or styling.
+Use the [figure mapping table](references/mapping.md#map-before-drawing) to choose an HTML object for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. Use the linked examples as references for structure, not as sources of data or styling.
 
 Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
 

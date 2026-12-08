@@ -18,7 +18,7 @@ It preserves source titles and paragraphs, checks code preservation, rewrites li
 
 For a nested collection or a Markdown dialect this adapter cannot handle, use the project's renderer or another installed one with the same shell. Preserve directory structure and resolve links against the full list of conversion targets. Do not flatten the collection or drop nested pages to fit the adapter.
 
-The converter preserves images and leaves Mermaid fences as code. Treat that as staging output: apply the [figure mappings](diagram-mapping.md), review the resulting pages, and deliver the finished bundle in the same request. Use explicit artwork-preservation requests and genuine evidence images as exceptions, not the adapter's behavior as a default. Review the fresh output before replacing edited pages. Converter regression tests require the already-installed `markdown_it`; the portable diagram checker does not.
+The converter preserves images and leaves Mermaid fences as code. Treat that as staging output: apply the [figure mappings](mapping.md), review the resulting pages, and deliver the finished bundle in the same request. Use explicit artwork-preservation requests and genuine evidence images as exceptions, not the adapter's behavior as a default. Review the fresh output before replacing edited pages. Converter regression tests require the already-installed `markdown_it`; the portable diagram checker does not.
 
 ## Local visual conventions
 
