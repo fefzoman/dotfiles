@@ -214,6 +214,8 @@ press `Ctrl+b`, release both keys, then press the arrow toward that pane.
 |---|---|
 | `Ctrl+b [` | Enter copy mode |
 | Arrow keys or `h j k l` | Move |
+| Drag, double-click, or triple-click | Select without copying |
+| `Ctrl+w` (Emacs mode) or `Enter` (Vi mode) | Copy the selection |
 | `q` | Exit copy mode |
 
 ## Other Interactive Tools
