@@ -26,7 +26,7 @@ Use the [figure mapping guide](references/diagram-mapping.md) to choose the form
 
 Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
 
-Browse the HTML files in `references/html-effectiveness/` and choose an object by what it shows and how it works. For example, use the [bar chart](references/html-effectiveness/bar-chart.html) to compare counts, the [queue diagram](references/html-effectiveness/queue-diagram.html) to show ordered work, or the [annotated flowchart](references/html-effectiveness/annotated-flowchart.html) to show a decision path with step details. Their sample data is not evidence about the user's material, and their styles are not the shared theme.
+Browse the HTML files in `references/html-effectiveness/` and choose an object by what it shows and how it works. For example, use the [bar chart](references/html-effectiveness/bar-chart.html) to compare counts, the [queue diagram](references/html-effectiveness/diagram-queue.html) to show ordered work, or the [annotated flowchart](references/html-effectiveness/flowchart-annotated.html) to show a decision path with step details. Their sample data is not evidence about the user's material, and their styles are not the shared theme.
 
 ## Build and preserve
 

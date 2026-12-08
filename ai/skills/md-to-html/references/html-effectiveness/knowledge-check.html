@@ -59,7 +59,7 @@
       ],
       correct:1,
       reinforce:'Right — exports pull media/originals/, so the clip can be sharper than the proxy the reviewer watched. Expected, not a bug.',
-      excerptFrom:'Behavior 01', anchor:'behavior-notes.html#beh-1', anchorLabel:'Behavior 01 — exports render from the original',
+      excerptFrom:'Behavior 01', anchor:'notes-behavior.html#beh-1', anchorLabel:'Behavior 01 — exports render from the original',
       excerpt:'The worker pulls media/originals/, never the 720p review proxy. An exported clip can therefore look sharper than what the reviewer saw when they drew their annotations.'
     },
     {
@@ -72,7 +72,7 @@
       ],
       correct:2,
       reinforce:'Exactly — no retry queue exists. Recovery is lock expiry: up to 10 minutes of apparent "processing", then a fresh render.',
-      excerptFrom:'Behavior 02', anchor:'behavior-notes.html#beh-2', anchorLabel:'Behavior 02 — crash recovery via lock expiry',
+      excerptFrom:'Behavior 02', anchor:'notes-behavior.html#beh-2', anchorLabel:'Behavior 02 — crash recovery via lock expiry',
       excerpt:'If the worker dies mid-render, no retry fires; the lock simply expires and the next idle worker picks the job up from scratch… a crashed job looks "processing" for up to 10 minutes before recovering.'
     },
     {
@@ -85,7 +85,7 @@
       ],
       correct:1,
       reinforce:'Yes — only the URL expired (24h). The object lives 7 days, so a fresh GET returns a new link with zero re-render cost.',
-      excerptFrom:'Behavior 03', anchor:'behavior-notes.html#beh-3', anchorLabel:'Behavior 03 — URL TTL vs object TTL',
+      excerptFrom:'Behavior 03', anchor:'notes-behavior.html#beh-3', anchorLabel:'Behavior 03 — URL TTL vs object TTL',
       excerpt:'The signed S3 URL is valid for 24h, but the underlying object isn’t deleted until a 7-day lifecycle rule fires. Re-hitting the endpoint mints a fresh URL with no re-render.'
     },
     {
@@ -98,7 +98,7 @@
       ],
       correct:1,
       reinforce:'Correct — GET /api/exports/:id borrows requireWorkspaceMember wholesale. Change the middleware, change export access, with nothing in this diff to flag it.',
-      excerptFrom:'Existing behavior this leans on', anchor:'dependency-callout.html#sec-leans', anchorLabel:'Callout — leans on workspace auth middleware',
+      excerptFrom:'Existing behavior this leans on', anchor:'callout-dependency.html#sec-leans', anchorLabel:'Callout — leans on workspace auth middleware',
       excerpt:'GET /api/exports/:id does no permission check of its own — it reuses the requireWorkspaceMember middleware… If that middleware’s session handling ever changes (BL-2214), export downloads change with it.'
     },
     {
@@ -111,7 +111,7 @@
       ],
       correct:2,
       reinforce:'Right — the 10-minute lock is the self-heal budget. Anything past it means the job is failing repeatedly or a worker is wedged: page-worthy, not wait-worthy.',
-      excerptFrom:'Behavior 02', anchor:'behavior-notes.html#beh-2', anchorLabel:'Behavior 02 — the 10-minute recovery window',
+      excerptFrom:'Behavior 02', anchor:'notes-behavior.html#beh-2', anchorLabel:'Behavior 02 — the 10-minute recovery window',
       excerpt:'Lock expiry gives at-least-once semantics with one column. Consequence: a crashed job looks "processing" for up to 10 minutes before recovering.'
     },
     {
@@ -124,7 +124,7 @@
       ],
       correct:1,
       reinforce:'Yes — normalized coordinates are what make "render from the original" safe. Pixel-space storage would have broken every annotation in this diff.',
-      excerptFrom:'Behavior 01', anchor:'behavior-notes.html#beh-1', anchorLabel:'Behavior 01 — normalized annotation coordinates',
+      excerptFrom:'Behavior 01', anchor:'notes-behavior.html#beh-1', anchorLabel:'Behavior 01 — normalized annotation coordinates',
       excerpt:'Annotation coordinates are stored normalized (0–1), so they re-project onto the full-res frame correctly.'
     }
   ];

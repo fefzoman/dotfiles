@@ -14,12 +14,12 @@
 <details class="obj" open>
       <summary><span class="q">Q1</span>Can this leak internal-only comments to a client?</summary>
       <div class="a">No. Export runs through the same visibility resolver as the review page: annotations marked <code>internal</code> are excluded unless the exporter holds <code>workspace:admin</code> and explicitly opts in via a labeled checkbox. Covered by 14 permission-matrix tests.
-        <br><a class="ref" href="specification-table.html#permissions">Visibility and permissions</a></div>
+        <br><a class="ref" href="table-specification.html#permissions">Visibility and permissions</a></div>
     </details>
 <details class="obj">
       <summary><span class="q">Q2</span>What happens on a monster session — thousands of annotations?</summary>
       <div class="a">Export paginates at 500 annotations per batch and streams the file. Stress run against the largest real session in prod (a 12,400-annotation agency review) finished in 3.1s; p95 for typical sessions is 340ms.
-        <br><a class="ref" href="specification-table.html#limits">Batch and export limits</a></div>
+        <br><a class="ref" href="table-specification.html#limits">Batch and export limits</a></div>
     </details>
 <details class="obj">
       <summary><span class="q">Q3</span>Why file formats instead of a public API?</summary>
