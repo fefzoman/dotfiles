@@ -63,6 +63,7 @@ def apply_alacritty():
         raise RuntimeError("Alacritty needs tmux and its Gruvbox theme; run ./activate.sh first")
     config = (ROOT / "config/alacritty/alacritty.toml").read_text()
     config = config.replace("@WINDOW_DECORATIONS@", "Buttonless" if sys.platform == "darwin" else "Full")
+    config = config.replace("@COPY_MODS@", "Command" if sys.platform == "darwin" else "Control|Shift")
     config = config.replace("@TMUX_BIN@", json.dumps(tmux)[1:-1])
     tomllib.loads(config)
     write_config(Path.home() / ".config/alacritty/alacritty.toml", config.encode())

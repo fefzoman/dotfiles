@@ -62,7 +62,7 @@ install_uv_python() {
 
 # Usage: finish_setup <window decorations> <clangd path> <tmux shell> <alacritty launcher command>
 finish_setup() {
-  local decorations="$1" clangd="$2" tmux_shell="$3" wrapper="$4" themes="$HOME/.config/alacritty/themes" conf
+  local decorations="$1" clangd="$2" tmux_shell="$3" wrapper="$4" themes="$HOME/.config/alacritty/themes" conf copy_mods='Control|Shift'
 
   echo "==> Installing tldr, updating npm globals"
   npm install --global --prefix "$HOME/.local" tldr
@@ -81,6 +81,8 @@ finish_setup() {
   fi
   conf="$(<"$CONFIG_DIR/alacritty/alacritty.toml")"
   conf="${conf//@WINDOW_DECORATIONS@/$decorations}"
+  [[ $OSTYPE != darwin* ]] || copy_mods=Command
+  conf="${conf//@COPY_MODS@/$copy_mods}"
   backup "$HOME/.config/alacritty/alacritty.toml"
   printf '%s\n' "${conf//@TMUX_BIN@/$(command -v tmux)}" > "$HOME/.config/alacritty/alacritty.toml"
 

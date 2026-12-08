@@ -26,3 +26,10 @@ unfocused_hollow = false
 
 [terminal]
 shell = { program = "@TMUX_BIN@", args = ["new-session", "-A", "-s", "main"] }
+
+[keyboard]
+# Keep native copy for selections made outside tmux mouse handling.
+bindings = [
+  { key = "C", mods = "@COPY_MODS@", action = "Copy" },
+  { key = "C", mods = "@COPY_MODS@", mode = "~Vi|~Search", chars = "\u001b[99;99~" },
+]

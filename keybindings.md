@@ -9,7 +9,7 @@ prefix, release it, then press the action key.
 
 ## Alacritty
 
-The dotfiles leave Alacritty’s keyboard shortcuts at their defaults.
+Alacritty’s copy shortcut also copies tmux selections.
 
 | Action | macOS | Linux |
 |---|---|---|
@@ -215,6 +215,7 @@ press `Ctrl+b`, release both keys, then press the arrow toward that pane.
 | `Ctrl+b [` | Enter copy mode |
 | Arrow keys or `h j k l` | Move |
 | Drag, double-click, or triple-click | Select without copying |
+| `Cmd+c` (macOS) or `Ctrl+Shift+c` (Linux), in Alacritty | Copy the selection to the system clipboard |
 | `Ctrl+w` (Emacs mode) or `Enter` (Vi mode) | Copy the selection |
 | `q` | Exit copy mode |
 
