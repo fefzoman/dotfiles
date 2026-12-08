@@ -134,6 +134,19 @@ install_lazygit_linux() {
 }
 
 
+install_glow_linux() {
+  local version url archive
+  version="$(gh_latest charmbracelet/glow)"
+  [[ -n $version ]] || die "Cannot determine the latest Glow version."
+  url="https://github.com/charmbracelet/glow/releases/download/v$version"
+  archive="glow_${version}_Linux_$(linux_arch).tar.gz"
+  curl -fsSL -o "$WORK/$archive" "$url/$archive"
+  curl -fsSL -o "$WORK/glow-sums" "$url/checksums.txt"
+  verify_sha "$WORK/$archive" "$WORK/glow-sums"
+  tar -xzf "$WORK/$archive" -C "$WORK" "${archive%.tar.gz}/glow"
+  install -m 0755 "$WORK/${archive%.tar.gz}/glow" "$BIN/glow"
+}
+
 install_nerd_font_linux() {
   local font="$1" font_dir="$HOME/.local/share/fonts/${1}NerdFont"
   mkdir -p "$font_dir"
@@ -169,6 +182,7 @@ install_linux() {
   install_yq_linux
   install_terraform_linux
   install_lazygit_linux
+  install_glow_linux
   npm install --global --prefix "$HOME/.local" tree-sitter-cli @ast-grep/cli
   "$BIN/pip" install --upgrade basedpyright
   install_nerd_font_linux JetBrainsMono

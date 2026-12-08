@@ -48,6 +48,7 @@ editor and agent shortcuts.
 |---|---|
 | `term` | Open Alacritty, which attaches to tmux |
 | `v`, `tf`, `k` | Neovim, Terraform and kubectl |
+| `glow README.md` | Render Markdown in the terminal |
 | `codex`, `claude` | Native clients with shared policy and opt-in skills |
 | `?? QUESTION` | Short read-only Codex answer with its own model and effort override |
 | `smart-read search QUERY --lexical` | Bounded local code discovery in a Git repository |
