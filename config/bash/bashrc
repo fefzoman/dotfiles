@@ -41,7 +41,7 @@ if [[ $- == *i* ]]; then
     (( status == 0 )) || __dotfiles_status_color=136
     history -a
     # Expand names as data after Bash decodes prompt escapes.
-    PS1='\[\e[38;5;240m\]\D{%I:%M:%S} \[\e[97m\]${__dotfiles_venv}\[\e[38;5;240m\]\u@\h \[\e[38;5;37m\]\W\[\e[38;5;240m\]${__dotfiles_branch}\n\[\e[38;5;${__dotfiles_status_color}m\]❯ \[\e[0;1m\]'
+    PS1='\[\e[0;90m\]\D{%I:%M:%S} \[\e[97m\]${__dotfiles_venv}\[\e[0;90m\]\u@\h \[\e[0;36m\]\W\[\e[38;5;240m\]${__dotfiles_branch}\n\[\e[38;5;${__dotfiles_status_color}m\]❯ \[\e[0;1m\]'
   }
   PROMPT_COMMAND=__dotfiles_prompt
   PS0='\[\e[0m\]'
