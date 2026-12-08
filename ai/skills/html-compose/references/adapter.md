@@ -1,4 +1,7 @@
-# Existing collection adapter
+# Legacy collection adapter
+
+Use only for staging or faithful conversion. For semantic composition, follow the
+main SKILL.md object plan and add the production objects.css / objects.js assets.
 
 The bundled [design-system.html](../assets/design-system.html) is the shared visual reference. It loads the same assets required by every implementation of this skill. The adapter retains the Linux collection's shell conventions; adapt its branding for another collection without recreating the shared theme. Each output bundle keeps local copies of the shared assets so its pages remain standalone.
 
@@ -7,7 +10,7 @@ The bundled [design-system.html](../assets/design-system.html) is the shared vis
 `scripts/convert.py` uses the installed Python `markdown_it` package with CommonMark and tables. It accepts distinct sibling Markdown sources in lesson order and requires a template containing this UI's head, site header, and sidebar. Prepare that template in a staging directory with an `assets/` subdirectory containing the skill's `design-system.css`, `theme.js`, and `design-system.js`. Use the reference shell with its head paths rebased to `assets/`, or update an approved lesson shell to load those files. The converter copies the assets referenced by the template; it does not select a theme itself. Raw HTML is preserved only with `--trusted-html`; use that option only after inspecting the source's trust.
 
 ```bash
-python3 /path/to/md-to-html/scripts/convert.py \
+python3 /path/to/html-compose/scripts/convert.py \
   --template 01-linux-overview.html \
   --output-dir /tmp/lesson-preview \
   --trusted-html \
@@ -31,7 +34,7 @@ Raster figures are capped at 675px with automatic height. The current vector com
 ## Browser checks
 
 ```bash
-node /path/to/md-to-html/scripts/check.mjs /tmp/lesson-preview
+node /path/to/html-compose/scripts/check.mjs /tmp/lesson-preview
 ```
 
 The checker expects this UI's controls and palette and enumerates only top-level HTML files in the supplied directory. It checks desktop and 390px layouts, navigation, table filters, themes, storage denial, SVG accessibility references and text bounds, image loading, contrast, overflow, local files/anchors, and no-JavaScript reading. For nested pages or different markup, use the project's checks or drive the installed browser over the explicit output paths. Inspect screenshots of the diagrams themselves; a hero screenshot is not a diagram review.

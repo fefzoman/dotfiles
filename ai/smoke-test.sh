@@ -89,7 +89,7 @@ check "Codex agent-feedback-analysis skill and metadata match the repository" \
   agent_config skill-matches "$SCRIPT_DIR/skills/agent-feedback-analysis" "$HOME/.agents/skills/agent-feedback-analysis"
 
 for profile in "$HOME/.codex" "$HOME/.claude"; do
-  for skill in natural-article navigation-retrieval md-to-html ui-engineering; do
+  for skill in natural-article navigation-retrieval html-compose ui-engineering; do
     check "$skill skill matches the repository in $profile" "$skill skill is missing or stale in $profile" \
       agent_config skill-matches "$SCRIPT_DIR/skills/$skill" "$profile/skills/$skill"
   done

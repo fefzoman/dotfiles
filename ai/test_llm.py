@@ -169,7 +169,7 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertFalse(agent_config.skill_matches(source, target))
 
     def test_module_map_references_are_separate_objects(self):
-        root = SCRIPT_DIR / "skills/md-to-html/references/html"
+        root = SCRIPT_DIR / "skills/html-compose/references/html"
         markers = {
             "diagram-request-flow": 'class="diagram-panel"',
             "steps-with-code-disclosures": 'class="step-body"',
@@ -184,7 +184,7 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 
     def test_html_effectiveness_examples_are_flat_and_share_one_stylesheet(self):
-        root = SCRIPT_DIR / "skills/md-to-html/references/html"
+        root = SCRIPT_DIR / "skills/html-compose/references/html"
         pages = set(root.glob("*.html"))
         self.assertEqual(pages, set(root.rglob("*.html")))
         self.assertEqual(list(root.rglob("*.css")), [root / "reference.css"])
@@ -200,13 +200,13 @@ class AgentInstallationTests(unittest.TestCase):
         self.assertEqual(groups, set(re.findall(r':where\(\[data-reference="([0-9]{2})"\]', css)))
 
     def test_mapping_table_links_every_html_reference(self):
-        root = SCRIPT_DIR / "skills/md-to-html/references"
-        table = "\n".join(line for line in (root / "mapping.md").read_text().splitlines() if line.startswith("|"))
+        root = SCRIPT_DIR / "skills/html-compose/references"
+        table = "\n".join(line for line in (root / "legacy-mapping.md").read_text().splitlines() if line.startswith("|"))
         links = set(re.findall(r"\]\((html/[^)]+\.html)\)", table))
         self.assertEqual(links, {path.relative_to(root).as_posix() for path in (root / "html").rglob("*.html")})
 
     def test_status_report_chart_is_named_by_form(self):
-        report = SCRIPT_DIR / "skills/md-to-html/references/html"
+        report = SCRIPT_DIR / "skills/html-compose/references/html"
         self.assertFalse((report / "velocity.html").exists())
         chart = (report / "bar-chart.html").read_text()
         self.assertIn("<title>Bar chart</title>", chart)
@@ -366,7 +366,7 @@ class AgentInstallationTests(unittest.TestCase):
                         str(home / profile / "config.toml"), str(SCRIPT_DIR / "codex-model-instructions.md")))
                     self.assertEqual(agent_config.load_toml(str(home / profile / "config.toml"))["model_instructions_file"],
                                      str((home / profile / "model-instructions.md").resolve()))
-                for skill in ("natural-article", "navigation-retrieval", "md-to-html", "ui-engineering"):
+                for skill in ("natural-article", "navigation-retrieval", "html-compose", "ui-engineering"):
                     self.assertEqual(
                         (home / profile / f"skills/{skill}/SKILL.md").read_text(),
                         (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text(),
@@ -402,14 +402,14 @@ class AgentInstallationTests(unittest.TestCase):
                                      (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
                 policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()
                 self.assertNotIn("agent-feedback-analysis", policy)
-                for skill in ("ui-engineering", "md-to-html"):
+                for skill in ("ui-engineering", "html-compose"):
                     self.assertNotIn(skill, policy)
                     installed = profile / "skills" / skill
                     self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills" / skill, installed))
-                    self.assertIn("disable-model-invocation: true",
-                                  (installed / "SKILL.md").read_text())
-                    self.assertEqual((installed / "agents/openai.yaml").read_text(),
-                                     "policy:\n  allow_implicit_invocation: false\n")
+                ui = profile / "skills/ui-engineering"
+                self.assertIn("disable-model-invocation: true", (ui / "SKILL.md").read_text())
+                self.assertEqual((ui / "agents/openai.yaml").read_text(),
+                                 "policy:\n  allow_implicit_invocation: false\n")
                 self.assertEqual((profile / "config.toml").read_text(), 'model="custom"\n')
                 self.assertFalse((profile / "model-instructions.md").exists())
                 self.assertFalse((profile / "system-prompt.md").exists())

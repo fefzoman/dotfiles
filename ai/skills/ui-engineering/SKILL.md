@@ -10,7 +10,7 @@ The objective is coherent, accessible production UI without hand-rolling control
 
 For new applications without an established stack or an explicit user preference, default to **React + Tailwind + shadcn/ui**. Add Sonner, Vaul, cmdk and NumberFlow only where their interactions are useful; do not install every specialist by default. Existing applications keep their established stack and design system.
 
-Use this for application UI, not document conversion covered by `md-to-html`. Resolve bundled paths relative to this skill's directory. The [setup guide](references/setup.md) covers optional tools; do not install or reconfigure them during an unrelated UI task.
+Use this for application UI, not HTML documents covered by `html-compose`. Resolve bundled paths relative to this skill's directory. The [setup guide](references/setup.md) covers optional tools; do not install or reconfigure them during an unrelated UI task.
 
 ## 1. Inspect before modifying
 

@@ -20,7 +20,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Local LSP | Retrieval | Definitions and references at a source position | [Neovim helper](skills/navigation-retrieval/scripts/lsp.lua) | Both | AVAILABLE | Explicit headless Neovim call; servers are external |
 | natural-article | Skill | Write and revise connected documentation | [Skill](skills/natural-article/SKILL.md) | Both | AVAILABLE | Default homes; not copied in inspected Orca home |
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
-| md-to-html | Skill | Publish styled, verified HTML and diagrams | [Skill](skills/md-to-html/SKILL.md) | Both | AVAILABLE | Explicit request; default homes only in inspected copies |
+| html-compose | Skill | Compose and verify HTML documents, lessons, and diagrams | [Skill](skills/html-compose/SKILL.md) | Both | AVAILABLE | Installed in both default homes; use for HTML deliverables |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
 | agent-feedback-analysis | Skill | Screen a compact Agent Feedback report and qualify at most one incident | [Skill](skills/agent-feedback-analysis/SKILL.md) | Codex | AVAILABLE | Explicit `$agent-feedback-analysis`; shared Codex skill root |
 | pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand nested reference; separate default-home copies are unmanaged |

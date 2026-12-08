@@ -106,7 +106,7 @@ native hook discovery and trust, and keep unrelated settings intact.
 
 The [full installer](install.sh) manages the default `~/.codex` and
 `~/.claude` homes. It installs base prompts, the shared policy and four
-shared skills (natural-article, navigation-retrieval, md-to-html and
+shared skills (natural-article, navigation-retrieval, html-compose and
 ui-engineering), plus a Codex-only analysis skill in the shared
 `~/.agents/skills/` root. It installs Smart Read and Agent Feedback through `uv tool`,
 and puts Token Profiler in `~/.local/bin`. `~/.config/dotfiles/ai-install.sh`
