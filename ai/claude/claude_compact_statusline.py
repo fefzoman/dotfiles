@@ -21,12 +21,19 @@ def percent(value: float) -> str:
     return color(f"{value:.0f}%", "3E8F4E" if value < 40 else "B3A93A" if value <= 75 else "B04A30")
 
 
+def compact(count: int | float) -> str:
+    for scale, suffix in ((1_000_000, "M"), (1_000, "K")):
+        if count >= scale:
+            return f"{count / scale:.1f}".removesuffix(".0") + suffix
+    return str(count)
+
+
 def render(data: dict[str, Any]) -> str:
     context = data.get("context_window", {})
     input_tokens = context.get("total_input_tokens")
     used = context.get("used_percentage")
     parts = [
-        f"Context: {input_tokens / 1000:.0f}K - {percent(used)}"
+        f"Context: {compact(input_tokens)} - {percent(used)}"
         if isinstance(used, int | float) and isinstance(input_tokens, int | float)
         else "Context: --"
     ]
@@ -37,9 +44,9 @@ def render(data: dict[str, Any]) -> str:
         parts.insert(0, f"{model_name}/{effort}" if effort is not None else model_name)
 
     usage = context.get("current_usage") or {}
-    for key, label in (("input_tokens", "Last in"), ("output_tokens", "Last out")):
+    for key, label in (("input_tokens", "In"), ("output_tokens", "Out")):
         if isinstance(count := usage.get(key), int):
-            parts.append(f"{label}: {count:,}")
+            parts.append(f"{label}: {compact(count)}")
 
     quota_used = []
     for label, key in (("5h", "five_hour"), ("7d", "seven_day")):

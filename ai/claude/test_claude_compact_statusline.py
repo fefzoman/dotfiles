@@ -20,8 +20,8 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
     def test_warns_for_large_context_and_nearly_exhausted_quota(self) -> None:
         output = statusline.render(
             {
-                "context_window": {"total_input_tokens": 130_000, "used_percentage": 65,
-                                   "current_usage": {"input_tokens": 800, "output_tokens": 125}},
+                "context_window": {"total_input_tokens": 130_240, "used_percentage": 65,
+                                   "current_usage": {"input_tokens": 1_270, "output_tokens": 125}},
                 "rate_limits": {
                     "five_hour": {"used_percentage": 90},
                     "seven_day": {"used_percentage": 40},
@@ -31,7 +31,7 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         )
 
         plain = re.sub(r"\033\[[0-9;]*m", "", output)
-        self.assertIn("Context: 130K - 65% | Last in: 800 | Last out: 125 | 5h 90% | 7d 40% | cache cold | WARNING", plain)
+        self.assertIn("Context: 130.2K - 65% | In: 1.3K | Out: 125 | 5h 90% | 7d 40% | cache cold | WARNING", plain)
         self.assertIn(statusline.color("65%", "B3A93A"), output)
         self.assertIn(statusline.color("90%", "B04A30"), output)
         self.assertIn(statusline.color("cache cold", "4CBFD4"), output)
