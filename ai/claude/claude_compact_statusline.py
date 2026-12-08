@@ -9,16 +9,6 @@ from typing import Any
 
 CONTEXT_THRESHOLD = 120_000
 QUOTA_USED_THRESHOLD = 85.0
-BOLD, RESET = "\033[1m", "\033[0m"
-
-
-def color(text: str, hex_rgb: str) -> str:
-    r, g, b = bytes.fromhex(hex_rgb)
-    return f"\033[38;2;{r};{g};{b}m{text}\033[39m"
-
-
-def percent(value: float) -> str:
-    return color(f"{value:.0f}%", "3E8F4E" if value < 40 else "B3A93A" if value <= 75 else "B04A30")
 
 
 def compact(count: int | float) -> str:
@@ -33,7 +23,7 @@ def render(data: dict[str, Any]) -> str:
     input_tokens = context.get("total_input_tokens")
     used = context.get("used_percentage")
     parts = [
-        f"Context: {compact(input_tokens)} - {percent(used)}"
+        f"Context: {compact(input_tokens)} - {used:.0f}%"
         if isinstance(used, int | float) and isinstance(input_tokens, int | float)
         else "Context: --"
     ]
@@ -53,11 +43,11 @@ def render(data: dict[str, Any]) -> str:
         value = data.get("rate_limits", {}).get(key, {}).get("used_percentage")
         if isinstance(value, int | float):
             quota_used.append(float(value))
-            parts.append(f"{label} {percent(value)}")
+            parts.append(f"{label} {value:.0f}%")
 
     cache = data.get("prompt_cache", {})
     if cache.get("caching_observed"):
-        stats = [color("cache warm", "E35812") if cache.get("warm") else color("cache cold", "4CBFD4")]
+        stats = ["cache warm" if cache.get("warm") else "cache cold"]
         if isinstance(hit := cache.get("hit_ratio"), int | float):
             stats.append(f"{hit * 100:.0f}%")
         if isinstance(misses := cache.get("misses"), int):
@@ -66,15 +56,14 @@ def render(data: dict[str, Any]) -> str:
             stats.append(f"{size / 1000:.0f}k")
         parts.append(" ".join(stats))
 
-    line = BOLD + " | ".join(parts) + RESET
     if (
         isinstance(input_tokens, int | float)
         and input_tokens >= CONTEXT_THRESHOLD
         and quota_used
         and max(quota_used) >= QUOTA_USED_THRESHOLD
     ):
-        line += " | " + color("WARNING: run /compact before a long pause or quota reset", "D4CB24")
-    return line
+        parts.append("WARNING: run /compact before a long pause or quota reset")
+    return " | ".join(parts)
 
 
 def main() -> int:
