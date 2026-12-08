@@ -14,10 +14,39 @@ from unittest import mock
 
 from ai import agent_config, idle_compact as ic
 from ai.agent_config import CODEX_STATUSLINE, codex_statusline
-from ai.codex import codex_compact_warning as compact_warning
+from ai.codex import codex_compact_warning as compact_warning, codex_statusline as statusline_provider
 
 
 class CodexStatuslineTest(unittest.TestCase):
+    def test_custom_provider_advertises_and_renders_thread_snapshot(self):
+        usage = {
+            "context": {"used_tokens": 52_647, "used_percentage": 5, "context_window_size": 475_000},
+            "total": {"total_input_tokens": 740_091, "cache_read_input_tokens": 652_416, "output_tokens": 4050},
+        }
+        state = {"thread": {"model": {"display_name": "Sol", "reasoning_level": "high"}, "usage": usage},
+                 "account": {"rate_limits": [{"limit_id": "codex", "primary_limit": {"window_minutes": 300, "used_percent": 10},
+                                              "secondary_limit": {"window_minutes": 10080, "used_percent": 20}}]}}
+        requests = [
+            ("initialize", {}), ("tools/list", {}),
+            ("resources/read", {"uri": statusline_provider.URI, "_meta": {"com.openai/codex-statusline-state": state}}),
+            ("resources/read", {"uri": statusline_provider.URI}),
+            ("resources/read", {"uri": "ui://another/footer"}),
+        ]
+        result = subprocess.run(
+            [sys.executable, statusline_provider.__file__], capture_output=True, text=True, check=True, timeout=5,
+            input="".join(json.dumps({"jsonrpc": "2.0", "id": i, "method": method, "params": params}) + "\n"
+                          for i, (method, params) in enumerate(requests)),
+        )
+        init, inventory, populated, empty, invalid = map(json.loads, result.stdout.splitlines())
+        self.assertEqual(init["result"]["protocolVersion"], "2025-06-18")
+        entrypoint, = inventory["result"]["tools"][0]["_meta"]["openai/ui"]["entrypoints"]
+        self.assertEqual(entrypoint, {"type": "statusline", "resourceUri": statusline_provider.URI})
+        self.assertEqual(json.loads(populated["result"]["contents"][0]["text"])["children"],
+                         ["Sol/high", "Context: 52.6K - 5%", "In (uncached): 87.7K", "Out: 4K",
+                          "475K window", "5h 90% left", "weekly 80% left"])
+        self.assertEqual(json.loads(empty["result"]["contents"][0]["text"])["children"], ["Codex/default", "Context: --"])
+        self.assertEqual(invalid["error"]["code"], -32602)
+
     def test_upgrades_default_with_used_tokens(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.toml"

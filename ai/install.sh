@@ -209,7 +209,7 @@ install_codex_hooks() {
   local config_dir="$HOME/.config/dotfiles" profile="$HOME/.codex"
 
   mkdir -p "$config_dir"
-  install -m 0755 "$SCRIPT_DIR/codex/codex_compact_warning.py" "$config_dir/"
+  install -m 0755 "$SCRIPT_DIR/codex/codex_compact_warning.py" "$SCRIPT_DIR/codex/codex_statusline.py" "$config_dir/"
   mkdir -p "$profile"
   agent_config codex-hooks "$profile/hooks.json" "$SCRIPT_DIR/codex/codex-hooks.json"
   agent_config codex-statusline "$profile/config.toml"

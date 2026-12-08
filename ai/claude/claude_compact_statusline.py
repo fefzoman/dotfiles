@@ -26,15 +26,20 @@ def render(data: dict[str, Any]) -> str:
     input_tokens = context.get("total_input_tokens")
     used = context.get("used_percentage")
     parts = [
-        f"Context {input_tokens / 1000:.0f}k/{percent(used)} used"
+        f"Context: {input_tokens / 1000:.0f}K - {percent(used)}"
         if isinstance(used, int | float) and isinstance(input_tokens, int | float)
-        else "Context --"
+        else "Context: --"
     ]
     model = data.get("model", {})
     model_name = model.get("display_name") or model.get("id")
     effort = data.get("effort", {}).get("level")
     if model_name:
         parts.insert(0, f"{model_name}/{effort}" if effort is not None else model_name)
+
+    usage = context.get("current_usage") or {}
+    for key, label in (("input_tokens", "Last in (uncached)"), ("output_tokens", "Last out")):
+        if isinstance(count := usage.get(key), int):
+            parts.append(f"{label}: {count:,}")
 
     quota_used = []
     for label, key in (("5h", "five_hour"), ("7d", "seven_day")):

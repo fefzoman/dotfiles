@@ -129,6 +129,12 @@ Close clients before applying updates, then restart them.
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
 | `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |
 
+For the optional Codex footer with an absolute context count and split token
+totals, run `codex mcp add dotfiles-statusline -- python3 -u "$HOME/.config/dotfiles/codex_statusline.py"`
+after installation. Run `codex features enable tui_extensions_statusline`,
+restart Codex, and select **Dotfiles status line** in `/statusline`. The input
+total excludes cache reads. Choose **Default status line** to switch back.
+
 Retrieval-only refresh preserves effort, native permissions and unrelated
 hooks. It does not reinstall Smart Read; see its
 [installation guide](smart-read/README.md#installation). The

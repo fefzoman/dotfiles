@@ -74,7 +74,7 @@ done
 
 check "Installed AI shell config matches the repository" "Installed AI shell config is missing or stale" \
   cmp -s "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
-for file in codex/codex_compact_warning.py idle_compact.py \
+for file in codex/codex_compact_warning.py codex/codex_statusline.py idle_compact.py \
   claude/claude_compact_statusline.py; do
   check "Installed $file matches the repository" "Installed $file is missing or stale" \
     cmp -s "$SCRIPT_DIR/$file" "$HOME/.config/dotfiles/${file##*/}"
