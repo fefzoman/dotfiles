@@ -25,6 +25,7 @@ The dotfiles leave Alacritty’s keyboard shortcuts at their defaults.
 | `Tab` | Complete a command, path, or supported command argument |
 | `Ctrl+r` | Search command history backward |
 | `Ctrl+a` / `Ctrl+e` | Move to the start / end of the command line |
+| `Ctrl+_` or `Ctrl+x`, then `Ctrl+u` | Undo a paste or other edit at the Bash prompt before pressing `Enter` (default Emacs mode) |
 
 ## Neovim
 
@@ -56,6 +57,9 @@ The dotfiles leave Alacritty’s keyboard shortcuts at their defaults.
 Deleted text is stored in a register and can normally be pasted with `p`.
 
 ### Undo and Redo
+
+To undo a paste, press `u` in Normal mode. If you pasted in Insert mode,
+press `Esc` first, then `u`.
 
 | Keybinding | Action |
 |---|---|
@@ -191,11 +195,15 @@ and pane numbering starts at `1`, and mouse support is enabled.
 
 ### Panes
 
+Splits inside a tmux window are called panes. To switch to a neighboring pane,
+press `Ctrl+b`, release both keys, then press the arrow toward that pane.
+
 | Keybinding | Action |
 |---|---|
 | `Ctrl+b %` | Split left/right (tmux default) |
 | `Ctrl+b "` | Split top/bottom (tmux default) |
-| `Ctrl+b`, then arrow | Move to the pane in that direction; keeping `Ctrl` held also works |
+| `Ctrl+b`, then `Left` / `Right` / `Up` / `Down` | Focus the pane in that direction; keeping `Ctrl` held for the arrow also works |
+| `Ctrl+b`, then `o` | Cycle to the next pane in the current window |
 | `Ctrl+b x` | Kill pane |
 | `Ctrl+b z` | Toggle pane zoom |
 | `Ctrl+b {` / `Ctrl+b }` | Move pane left / right |
@@ -235,4 +243,5 @@ Space lg  Git UI
 Ctrl+b c  new window      
 Ctrl+b %  left/right split
 Ctrl+b "  top/bottom split
+Ctrl+b, then arrow  switch panes
 ```
