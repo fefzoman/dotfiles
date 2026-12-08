@@ -42,7 +42,7 @@ class CodexStatuslineTest(unittest.TestCase):
         entrypoint, = inventory["result"]["tools"][0]["_meta"]["openai/ui"]["entrypoints"]
         self.assertEqual(entrypoint, {"type": "statusline", "resourceUri": statusline_provider.URI})
         self.assertEqual(json.loads(populated["result"]["contents"][0]["text"])["children"],
-                         ["Sol/high", "Context: 52.6K - 5%", "In (uncached): 87.7K", "Out: 4K",
+                         ["Sol/high", "Context: 52.6K - 5%", "In: 87.7K", "Out: 4K",
                           "475K window", "5h 90% left", "weekly 80% left"])
         self.assertEqual(json.loads(empty["result"]["contents"][0]["text"])["children"], ["Codex/default", "Context: --"])
         self.assertEqual(invalid["error"]["code"], -32602)

@@ -37,7 +37,7 @@ def render(data: dict[str, Any]) -> str:
         parts.insert(0, f"{model_name}/{effort}" if effort is not None else model_name)
 
     usage = context.get("current_usage") or {}
-    for key, label in (("input_tokens", "Last in (uncached)"), ("output_tokens", "Last out")):
+    for key, label in (("input_tokens", "Last in"), ("output_tokens", "Last out")):
         if isinstance(count := usage.get(key), int):
             parts.append(f"{label}: {count:,}")
 

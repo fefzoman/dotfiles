@@ -29,7 +29,7 @@ def render(state):
                  (f" - {used}%" if used is not None else ""))
     if total := usage.get("total"):
         fresh = total["total_input_tokens"] - total["cache_read_input_tokens"]
-        parts += [f"In (uncached): {compact(fresh)}", f"Out: {compact(total['output_tokens'])}"]
+        parts += [f"In: {compact(fresh)}", f"Out: {compact(total['output_tokens'])}"]
     if window := context.get("context_window_size"):
         parts.append(f"{compact(window)} window")
     for limit in state.get("account", {}).get("rate_limits", []):

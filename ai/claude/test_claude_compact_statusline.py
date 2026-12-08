@@ -31,7 +31,7 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         )
 
         plain = re.sub(r"\033\[[0-9;]*m", "", output)
-        self.assertIn("Context: 130K - 65% | Last in (uncached): 800 | Last out: 125 | 5h 90% | 7d 40% | cache cold | WARNING", plain)
+        self.assertIn("Context: 130K - 65% | Last in: 800 | Last out: 125 | 5h 90% | 7d 40% | cache cold | WARNING", plain)
         self.assertIn(statusline.color("65%", "B3A93A"), output)
         self.assertIn(statusline.color("90%", "B04A30"), output)
         self.assertIn(statusline.color("cache cold", "4CBFD4"), output)
