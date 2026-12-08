@@ -171,10 +171,10 @@ class AgentInstallationTests(unittest.TestCase):
     def test_module_map_references_are_separate_objects(self):
         root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
         markers = {
-            "request-path": 'class="diagram-panel"',
-            "walkthrough": 'class="step-body"',
-            "key-files": 'class="key-files"',
-            "gotchas-callout": 'class="gotchas"',
+            "diagram-request-flow": 'class="diagram-panel"',
+            "steps-with-code-disclosures": 'class="step-body"',
+            "list-file-descriptions": 'class="key-files"',
+            "callout-gotchas": 'class="gotchas"',
         }
         for name, marker in markers.items():
             with self.subTest(object=name):
