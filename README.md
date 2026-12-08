@@ -39,27 +39,38 @@ not make model or API requests.
 
 ## Installed tools
 
-The base setup supplies familiar CLI tools such as Git, ripgrep, ast-grep,
-Python, Terraform and kubectl. AWS CLI, Helm and Minikube get completions if
-already installed. See [keybindings](keybindings.md) for the terminal,
-editor and agent shortcuts.
+`./activate.sh` runs the platform's base installer and then installs the AI
+tooling. This list covers tools and support packages the scripts select
+directly, not everything the package managers pull in as dependencies.
 
-| Command | Use |
+| Base setup | Tools |
 |---|---|
-| `term` | Open Alacritty, which attaches to tmux |
-| `v`, `tf`, `k` | Neovim, Terraform and kubectl |
-| `glow README.md` | Render Markdown in the terminal |
-| `codex`, `claude` | Native clients with shared policy and opt-in skills |
-| `?? QUESTION` | Short read-only Codex answer with its own model and effort override |
-| `smart-read search QUERY --lexical` | Bounded local code discovery in a Git repository |
-| `token-profiler codex short` / `token-profiler claude short` | Summarize recorded usage locally |
-| `agent-feedback scan` | Diagnose recurring failures from saved local transcripts |
+| Shell and terminal | Bash, Bash completion, Alacritty, tmux, BlexMono and JetBrainsMono Nerd Fonts |
+| Files, search and help | `fd`, `fzf`, `ripgrep` (`rg`), `tree`, `ranger`, `ast-grep`, Glow (`glow`) and `tldr` |
+| Git, downloads and monitoring | Git, LazyGit, `curl`, `btop` (best effort on Debian/Ubuntu) |
+| Editor and language tooling | Neovim with vim-plug, [configured plugins](config/nvim/init.vim) and Tree-sitter parsers; `tree-sitter-cli`, `clangd` and `basedpyright` |
+| Runtimes and infrastructure | Python 3.13 with `pip`, Node.js with `npm` and `npx` (Node.js 22 on Debian/Ubuntu, with `corepack` linked if present), `kubectl`, Terraform and `yq` |
 
-Everyday retrieval uses **Configuration C**: native direct reads, scoped
-ripgrep, structural search and local language servers, plus bounded lexical
-Smart Read. The shared policy advises the agent which route to use; the
-optional retrieval guard is off by default. For profile refreshes and
-tool-specific commands, see the operational guide.
+On macOS, the base installer bootstraps Homebrew if needed, installs LLVM
+and `pstree`, and uses `uv` if Homebrew's Python fails its runtime check.
+On Debian/Ubuntu, it uses `uv` for Python and also installs
+`build-essential`, `ca-certificates`, `dconf-cli`, `fd-find` (linked as `fd`),
+`fontconfig`, `libc-bin`, `psmisc`, `unzip`, `wget`, `xclip` and `xz-utils`.
+Activation also requests `wget` and `dconf-cli` through the package manager.
+AWS CLI, Helm and Minikube are not installed; Bash adds completions when
+`aws_completer`, `helm` or `minikube` are available.
+
+| AI setup | Tools |
+|---|---|
+| Coding agents and plugin | Codex (`codex`), Claude Code (`claude`) and Ponytail for both |
+| Language servers | `bash-language-server` and `sqllens-language-server` |
+| Local retrieval and diagnostics | `smart-read`, `agent-feedback`, `agent-feedback-install-hooks`, `token-profiler` and `token-count` (with `tiktoken`) |
+
+The AI installer ensures `uv` and Homebrew's Node.js formula on macOS; on
+Debian/Ubuntu it uses the tools from the base setup. See the
+[AI toolchain inventory](ai/INVENTORY.md) for installed skills and hooks, and
+[keybindings](keybindings.md) for shortcuts such as `term` (Alacritty) and
+`??` (a short, read-only Codex answer).
 
 ## Documentation
 
