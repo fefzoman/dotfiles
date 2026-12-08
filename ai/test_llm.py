@@ -169,7 +169,7 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertFalse(agent_config.skill_matches(source, target))
 
     def test_module_map_references_are_separate_objects(self):
-        root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
+        root = SCRIPT_DIR / "skills/md-to-html/references/html"
         markers = {
             "diagram-request-flow": 'class="diagram-panel"',
             "steps-with-code-disclosures": 'class="step-body"',
@@ -184,7 +184,7 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertEqual([part for part in markers.values() if part in page], [marker])
 
     def test_html_effectiveness_examples_are_flat_and_share_one_stylesheet(self):
-        root = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
+        root = SCRIPT_DIR / "skills/md-to-html/references/html"
         pages = set(root.glob("*.html"))
         self.assertEqual(pages, set(root.rglob("*.html")))
         self.assertEqual(list(root.rglob("*.css")), [root / "reference.css"])
@@ -200,7 +200,7 @@ class AgentInstallationTests(unittest.TestCase):
         self.assertEqual(groups, set(re.findall(r':where\(\[data-reference="([0-9]{2})"\]', css)))
 
     def test_status_report_chart_is_named_by_form(self):
-        report = SCRIPT_DIR / "skills/md-to-html/references/html-effectiveness"
+        report = SCRIPT_DIR / "skills/md-to-html/references/html"
         self.assertFalse((report / "velocity.html").exists())
         chart = (report / "bar-chart.html").read_text()
         self.assertIn("<title>Bar chart</title>", chart)

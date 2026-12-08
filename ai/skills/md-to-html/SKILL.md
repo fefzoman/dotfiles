@@ -22,11 +22,9 @@ Prefer installed renderers and existing project components. The bundled `scripts
 
 By default, redraw explanatory schematics in the HTML output, including those supplied as SVG or raster images, and render Mermaid diagrams. Use semantic HTML and CSS where they can show the relationships clearly. Use inline SVG only when the geometry warrants it and the requested format allows it; for an HTML/CSS-only request use no SVG for the diagrams. An image link, embedded SVG file, or code fence alone is not a completed redesign.
 
-Use the [figure mapping guide](references/diagram-mapping.md) to choose the form for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. The same six-box source layout can conceal a hierarchy, a decision path, or a sequence of messages. Reuse typography, color, and components, not a single layout for different relationships.
+Use the [figure mapping table](references/diagram-mapping.md#map-before-drawing) to choose an HTML object for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. Use the linked examples as references for structure, not as sources of data or styling.
 
 Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
-
-Browse the HTML files in `references/html-effectiveness/` and choose an object by what it shows and how it works. For example, use the [bar chart](references/html-effectiveness/bar-chart.html) to compare counts, the [queue diagram](references/html-effectiveness/diagram-queue.html) to show ordered work, or the [annotated flowchart](references/html-effectiveness/flowchart-annotated.html) to show a decision path with step details. Their sample data is not evidence about the user's material, and their styles are not the shared theme.
 
 ## Build and preserve
 
@@ -34,7 +32,7 @@ Start every implementation from the local [design reference](assets/design-syste
 
 Keep explanations visible by default; add interactions only when they serve a requested task. Use semantic HTML and native disclosures for optional answers. Avoid frameworks, remote fonts, or new dependencies when existing tools suffice.
 
-Keep the local design reference in sync when shared components change; it loads the same assets as output pages. The [type scale](references/html-effectiveness/type-scale.html) and [button variants](references/html-effectiveness/buttons.html) illustrate how to present tokens and components, not a theme to copy. Preserve the references' [source license](references/html-effectiveness/LICENSE) and notices when reusing them.
+Keep the local design reference in sync when shared components change; it loads the same assets as output pages. Preserve the HTML references' [source license](references/html/LICENSE) and notices when reusing them.
 
 Make desktop, phone, print, and no-JavaScript reading usable. Keep labels readable and overflow local to wide diagrams, tables, or code. Controls need accessible names, visible focus, and usable touch targets. Keep both themes legible: aim for at least 4.5:1 for normal text and 3:1 for meaningful control boundaries. Do not invert raster images to imitate a dark theme.
 

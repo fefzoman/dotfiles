@@ -4,26 +4,31 @@ Use this workflow when replacing document images, converting Mermaid diagrams, o
 
 ## Map before drawing
 
-Inventory each figure by document path, source resource path or figure ID, caption, and alt text. Open the original image and read its surrounding explanation. Record its entities, edges and direction, ordering, nesting, labels, example values, units, exceptions, and warnings. Distinguish meaning from presentation: a decorative reading-order arrow can go away, but a credential handoff or a diagnostic branch cannot. Text extraction or OCR can assist transcription, but cannot establish what arrows and spatial groupings mean.
+Inventory each figure by document path, source resource path or figure ID, caption, and alt text. Open the original image and read its surrounding explanation. Record its entities, edges and direction, ordering, nesting, labels, example values, units, exceptions, and warnings. Remove decoration only when it carries no meaning. Text extraction or OCR can assist transcription, but cannot establish what arrows and spatial groupings mean.
 
 Match replacements by that stable identity, not by list position, image filename alone across different documents, or a guessed topic. If the same image occurs in multiple contexts, verify each use. Keep a concise mapping in the working notes; a saved mapping file is useful only when regeneration actually needs it.
 
-For each schematic, note what question the reader should be able to answer, then choose the representation that exposes that relationship:
+For each schematic, identify the relationship the reader needs to understand and match it to a target below. Linked objects show how to present the relationship, not what data or styles to copy. Unlinked targets have no matching bundled example; build them with the shared design assets.
 
-| Source relationship | Useful representation |
+| Source semantic object | Target HTML object(s) |
 | --- | --- |
 | Composition, layers, or trust boundaries | Nested regions or stacked bands with labelled crossings |
-| Hierarchy or shared ownership | Connected tree, branching graph, or converging edges |
-| State changes and decisions | Directed state graph or decision flow with labelled branches and return paths |
-| Prerequisites without a fixed execution order | Dependency map or grouped checks without sequential arrows |
-| Repetition or expiry | Lifecycle with a labelled return edge and the condition that triggers it |
-| Events or scheduled work | Timeline or lanes; mark illustrative timing rather than inventing measurements |
-| Communication between participants | Sequence diagram with lifelines and explicit arrow direction |
-| Wrapping, memory, or address structure | Nested envelopes, segmented maps, or proportioned bit fields |
-| Independent alternatives or categories | Comparison table or grouped panels, not artificial sequential arrows |
-| Measured values | Chart or table with source units and scale; no quantitative encoding without source values |
+| Parent–child hierarchy | Nested list or connected tree |
+| Parallel branches with a shared origin or join | [Fan-out / fan-in diagram](html/diagram-fan-out.html) |
+| Conditional decisions or state transitions | [Annotated flowchart](html/flowchart-annotated.html) with labelled conditions and return paths where present |
+| Prerequisites without a fixed order | [Dependency callout](html/callout-dependency.html) for a single dependency; dependency map or grouped checks for several |
+| Ordered steps or queued work | [Numbered list](html/list-numbered.html) for steps; [queue diagram](html/diagram-queue.html) for queued work |
+| Retries with changing delays | [Backoff diagram](html/diagram-backoff.html) |
+| Lifecycle or expiry | Lifecycle diagram with a labelled return edge and trigger where present |
+| Events or scheduled work | [Incident timeline](html/timeline-incident.html) or [milestone timeline](html/timeline-milestone.html) |
+| Requests or data moving between components | [Request flow](html/diagram-request-flow.html) or [data flow](html/diagram-data-flow.html) |
+| Ordered messages between participants | Sequence diagram with participant lanes and directed, labelled messages |
+| Wrapping, memory, or address structure | Nested regions, segmented map, or proportioned bit field |
+| Independent alternatives or categories | [Comparison table](html/table-comparison.html) or grouped panels without sequential arrows |
+| Change between two states | [Before-and-after panels](html/panels-before-and-after.html) or [before-and-after diagram](html/diagram-before-and-after.html) |
+| Measured values | [Bar chart](html/bar-chart.html) for comparable magnitudes or a data table; preserve source units and scale |
 
-For example, three sources may all show numbered boxes. An account hierarchy wants a nested tree, a sign-in trace wants participant lanes and named handoffs, and a policy diagnosis wants a branch that shows when to stop. Keep a numbered path where the order actually matters. Change relationships only when the source explanation supports the change, and keep the qualification visible when a sequence is illustrative rather than literal. Don't add branches, timings, or examples just to make the diagram look richer.
+Preserve relationships supported by the source. Keep illustrative timing visibly qualified; don't invent branches, timings, or values.
 
 Photographs, screenshots, scans, and visual evidence often should remain images with useful alt text and captions. Do not replace them with invented reconstructions. Preserve original resources even when a schematic is replaced.
 
@@ -49,7 +54,7 @@ Use restrained fills, consistent strokes, and selective emphasis. Color should i
 
 ## Author native figures
 
-For an HTML/CSS figure, use a labelled `figure` and `figcaption`, then choose elements that retain their meaning without styling: nested lists for hierarchy, ordered lists for sequences, or tables with headers for comparisons. Keep text selectable and DOM reading order meaningful on desktop and phone. Treat CSS-drawn connectors as decoration and express their direction or branch condition in the visible labels and structure. Prefer reflow to scrolling where the relationship remains clear; for example, participant lanes can become a labeled event list on phones.
+For an HTML/CSS figure, use a labelled `figure` and `figcaption`, then choose elements that retain their meaning without styling. Keep text selectable and DOM reading order meaningful on desktop and phone. Treat CSS-drawn connectors as decoration and express their direction or branch condition in the visible labels and structure. Prefer reflow to scrolling where the relationship remains clear.
 
 ### When inline SVG fits
 
