@@ -199,6 +199,12 @@ class AgentInstallationTests(unittest.TestCase):
                     groups.add(match[1])
         self.assertEqual(groups, set(re.findall(r':where\(\[data-reference="([0-9]{2})"\]', css)))
 
+    def test_mapping_table_links_every_html_reference(self):
+        root = SCRIPT_DIR / "skills/md-to-html/references"
+        table = "\n".join(line for line in (root / "mapping.md").read_text().splitlines() if line.startswith("|"))
+        links = set(re.findall(r"\]\((html/[^)]+\.html)\)", table))
+        self.assertEqual(links, {path.relative_to(root).as_posix() for path in (root / "html").rglob("*.html")})
+
     def test_status_report_chart_is_named_by_form(self):
         report = SCRIPT_DIR / "skills/md-to-html/references/html"
         self.assertFalse((report / "velocity.html").exists())

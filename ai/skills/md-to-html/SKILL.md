@@ -22,7 +22,7 @@ Prefer installed renderers and existing project components. The bundled `scripts
 
 By default, redraw explanatory schematics in the HTML output, including those supplied as SVG or raster images, and render Mermaid diagrams. Use semantic HTML and CSS where they can show the relationships clearly. Use inline SVG only when the geometry warrants it and the requested format allows it; for an HTML/CSS-only request use no SVG for the diagrams. An image link, embedded SVG file, or code fence alone is not a completed redesign.
 
-Use the [figure mapping table](references/mapping.md#map-before-drawing) to choose an HTML object for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. Use the linked examples as references for structure, not as sources of data or styling.
+Use the [mapping table](references/mapping.md#map-before-drawing) to choose an HTML object for **each** figure from its meaning and surrounding explanation, not its original styling or source file type. The same table covers other content blocks, such as code examples and checklists. Use the linked examples as references for structure, not as sources of data or styling.
 
 Keep original artwork embedded when the user asks for faithful formatting only. Preserve photographs, screenshots, and other evidence that a schematic would not faithfully replace. If meaning or syntax remains unclear after inspecting the source, keep the original image or definition readable and report that figure as unresolved; do not guess or silently omit it.
 

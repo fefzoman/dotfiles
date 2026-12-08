@@ -1,4 +1,4 @@
-# Figure mapping and native diagram design
+# HTML object mapping and native diagram design
 
 Use this workflow when replacing document images, converting Mermaid diagrams, or redesigning existing figures. Automate mechanical checks; keep semantic mapping and layout decisions tied to the inspected source. A universal card renderer or a copied subject-specific builder does not solve this task.
 
@@ -8,7 +8,7 @@ Inventory each figure by document path, source resource path or figure ID, capti
 
 Match replacements by that stable identity, not by list position, image filename alone across different documents, or a guessed topic. If the same image occurs in multiple contexts, verify each use. Keep a concise mapping in the working notes; a saved mapping file is useful only when regeneration actually needs it.
 
-For each schematic, identify the relationship the reader needs to understand and match it to a target below. Linked objects show how to present the relationship, not what data or styles to copy. Unlinked targets have no matching bundled example; build them with the shared design assets.
+For each schematic or content block, identify what the reader needs to understand or do and match it to a target below. Linked examples show how to present the content, not what data or styles to copy. Unlinked targets have no matching bundled example; build them with the shared design assets.
 
 | Source semantic object | Target HTML object(s) |
 | --- | --- |
@@ -27,6 +27,30 @@ For each schematic, identify the relationship the reader needs to understand and
 | Independent alternatives or categories | [Comparison table](html/table-comparison.html) or grouped panels without sequential arrows |
 | Change between two states | [Before-and-after panels](html/panels-before-and-after.html) or [before-and-after diagram](html/diagram-before-and-after.html) |
 | Measured values | [Bar chart](html/bar-chart.html) for comparable magnitudes or a data table; preserve source units and scale |
+| Process stages, user journeys, or implementation walkthroughs | [Process steps](html/process-steps.html), [user flow steps](html/user-flow-steps.html), [expandable walkthrough](html/accordion-walkthrough.html), or [steps with code disclosures](html/steps-with-code-disclosures.html) |
+| Rollout phases, filterable events, or animation timing | [Rollout timeline](html/timeline-rollout.html), [filterable timeline](html/timeline-filterable.html), or [keyframe timeline](html/timeline-keyframe.html) |
+| Expectations versus findings | [Expectation-versus-reality panels](html/panels-expectation-vs-reality.html) |
+| Headline metrics, incident impact, or operational monitoring | [Metric cards](html/cards-metric.html), [impact table](html/table-impact.html), or [dashboard with metrics and a table](html/dashboard-metrics.html) |
+| Terms and definitions | [Glossary](html/glossary.html) for a reference list or [term cards](html/cards-term.html) for definitions with examples |
+| Key takeaways or brief metadata | [Inline summary callout](html/summary-callout-inline.html), [stacked summary callout](html/summary-callout-stacked.html), [dark summary callout](html/summary-callout-dark.html), or [compact metadata cards](html/cards-short.html) |
+| Highlights, changes, or preserved behavior | [Highlights list](html/list-highlights.html), [change summary](html/list-change-summary.html), or [change classification cards](html/cards-change-classification.html) |
+| Findings, caveats, or recommendations | [Finding cards](html/cards-finding.html), [gotchas list](html/list-gotchas.html), [gotchas callout](html/callout-gotchas.html), or [recommendation callout](html/callout-recommendation.html) |
+| Behavior, rationale, or interaction details | [Behavior list](html/list-behavior.html), [behavior cards](html/cards-behavior.html), or [interaction notes](html/list-interaction-notes.html) |
+| File inventories or guided source reviews | [File paths](html/list-file-paths.html), [files with descriptions](html/list-file-descriptions.html), [expandable file tour](html/list-file-expandable.html), or [numbered review list](html/list-numbered-review.html) |
+| Open questions or anticipated objections | [Open questions list](html/list-open-questions.html), [open question cards](html/cards-open-questions.html), or [objection accordion](html/accordion-objection.html) |
+| Questions that need a reply or a score | [Questionnaire with reply builder](html/questionnaire-with-reply.html) or [scored quiz](html/quiz-scored.html) |
+| Verification criteria or action items | [Checklist](html/checklist.html), [interactive checklist](html/checklist-interactive.html), [checklist with status](html/checklist-status.html), or [checklist with assignees and due dates](html/checklist-assignees-and-due-dates.html) |
+| Work status, optional task detail, or user-defined order | [Status list](html/list-status.html), [expandable task list](html/list-task-expandable.html), or [reorderable list](html/list-reorderable.html) |
+| Risks, mitigations, or rollout sign-off | [Risk chips with legend](html/chips-risk-legend.html), [risk and mitigation table](html/table-risk-mitigation.html), or [rollout sign-off cards](html/cards-rollout-sign-off.html) |
+| Specifications or schema alternatives | [Specification table](html/table-specification.html) or [toggleable schema](html/schema-toggleable.html) |
+| Release contents, edge-case comparisons, or compact queues | [Release table](html/table-release.html), [edge-case comparison table](html/table-comparison-edge-case.html), or [terminal-style table](html/table-terminal-style.html) |
+| Code examples that stand alone | [CSS snippet](html/snippet-css.html), [inline effect](html/code-card-inline-effect.html), [shared hook](html/code-card-shared-hook.html), or [library integration](html/code-card-library-integration.html) |
+| Code that needs comparison, switching, or commentary | [Side-by-side code panels](html/code-panels-side-by-side.html), [linked code comparison](html/code-comparison-linked.html), [tabbed code examples](html/code-examples-tabbed.html), or [code panel with margin notes](html/code-panel-with-margin-notes.html) |
+| Changes shown in context | [Annotated diffs](html/diffs-annotated.html) or [diff with explanation](html/diff-with-explanation.html) |
+| Suggested wording, follow-ups, or feedback to reuse | [Copyable prompt](html/prompt-copyable.html), [follow-up prompts](html/prompts-follow-up.html), [copyable feedback prompts](html/prompts-feedback-copyable.html), or [copyable numbered list](html/list-numbered-copyable.html) |
+| Component variants or control states | [Card variant matrix](html/card-matrix.html), [badges](html/badges.html), [buttons](html/buttons.html), [checkboxes](html/checkboxes.html), or [input states](html/inputs.html) |
+| Editing feature flags with dependencies | [Feature flag editor](html/editor-flag.html) |
+| A view with no content yet | [Minimal empty state](html/empty-state-minimal.html), [illustrated empty state](html/empty-state-illustrated.html), [instructional empty state](html/empty-state-instructional.html), or [animated empty state](html/empty-state-animated.html) |
 
 Preserve relationships supported by the source. Keep illustrative timing visibly qualified; don't invent branches, timings, or values.
 
