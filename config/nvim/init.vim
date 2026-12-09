@@ -35,6 +35,7 @@ Plug 'nvim-telescope/telescope.nvim', { 'tag': '*' }
 Plug 'kdheepak/lazygit.nvim'
 Plug 'MunifTanjim/nui.nvim'
 Plug 'nvim-tree/nvim-web-devicons'
+Plug 'akinsho/bufferline.nvim', { 'tag': '*' }
 Plug 'nvim-neo-tree/neo-tree.nvim', { 'branch': 'v3.x' }
 Plug 'stephpy/vim-yaml'
 Plug 'andrewstuart/vim-kubernetes'
@@ -57,6 +58,24 @@ end
 
 setup_plugin('mini.pairs')
 setup_plugin('mini.surround')
+
+local ok_bufferline, bufferline = pcall(require, 'bufferline')
+if ok_bufferline then
+  bufferline.setup({ options = {
+    mode = 'buffers',
+    separator_style = 'slant',
+    always_show_bufferline = true,
+    show_buffer_close_icons = true,
+    show_close_icon = false,
+    diagnostics = 'nvim_lsp',
+    close_command = 'bdelete %d',
+    right_mouse_command = 'bdelete %d',
+  } })
+  vim.keymap.set('n', '<Tab>', '<cmd>BufferLineCycleNext<CR>', { desc = 'Next buffer' })
+  vim.keymap.set('n', '<S-Tab>', '<cmd>BufferLineCyclePrev<CR>', { desc = 'Previous buffer' })
+  vim.keymap.set('n', '<leader>x', '<cmd>bdelete<CR>', { desc = 'Close buffer' })
+  vim.keymap.set('n', '<leader>bp', '<cmd>BufferLineTogglePin<CR>', { desc = 'Toggle buffer pin' })
+end
 
 local ok_treesitter, treesitter = pcall(require, 'nvim-treesitter')
 if ok_treesitter then

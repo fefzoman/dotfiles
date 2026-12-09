@@ -147,6 +147,14 @@ Equivalent commands are `:Telescope find_files`, `:Telescope live_grep`,
 | `Enter` / `Esc` | Open / close |
 | `Ctrl+x` / `Ctrl+v` / `Ctrl+t` | Open in horizontal split / vertical split / tab |
 
+### Buffers
+
+| Normal-mode keybinding | Action |
+|---|---|
+| `Tab` / `Shift+Tab` | Next / previous buffer |
+| `Space x` | Close the current buffer (unsaved changes are protected) |
+| `Space bp` | Pin / unpin the current buffer |
+
 ### Neo-tree
 
 | Keybinding or command | Action |
