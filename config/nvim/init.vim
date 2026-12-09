@@ -110,7 +110,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     map('gd', vim.lsp.buf.definition, 'Go to definition')
     map('gr', vim.lsp.buf.references, 'Show references')
-    map('K', vim.lsp.buf.hover, 'Show documentation')
+    map('k', vim.lsp.buf.hover, 'Show documentation')
     map('<leader>rn', vim.lsp.buf.rename, 'Rename symbol')
     map('<leader>ca', vim.lsp.buf.code_action, 'Code action')
     map('<leader>f', function() vim.lsp.buf.format({ async = true }) end, 'Format buffer')
