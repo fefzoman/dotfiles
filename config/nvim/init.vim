@@ -93,6 +93,7 @@ if ok_neotree then
 end
 
 vim.diagnostic.config({ virtual_text = true, signs = true, underline = true })
+vim.lsp.inlay_hint.enable(true)
 
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
@@ -109,6 +110,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('<leader>f', function() vim.lsp.buf.format({ async = true }) end, 'Format buffer')
     map('[d', function() vim.diagnostic.jump({ count = -1, float = true }) end, 'Previous diagnostic')
     map(']d', function() vim.diagnostic.jump({ count = 1, float = true }) end, 'Next diagnostic')
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client:supports_method('textDocument/inlayHint', args.buf) then
+      map('Q', function()
+        local filter = { bufnr = args.buf }
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+      end, 'Toggle inlay hints')
+    end
     vim.bo[args.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
     local function completion_key(menu_key, fallback)
