@@ -479,6 +479,79 @@ Shell rounds (+10.6 ms Codex, +9.9 ms Claude), Claude startup (0.57 s) and
 Claude's removable read-only context (1,873 local tokens) stayed below
 their gates.
 
+### CA04 — Core within-session cache feasibility
+
+**FAIL — stopped at the tool-evidence equivalence gate.** One matched pair on
+Codex 0.174.0 showed that a cold Core first response can be followed by a warm
+second response. The reversed pair did not qualify, so the experiment did not
+establish the required replicated result. This was an evidence-equivalence
+failure, not a cache miss or a wrong final answer.
+
+CA03b distinguished first requests in separate sessions, as tested by
+Research 8, from later requests in the same native session. In its 12 saved
+local engineering turns (179 responses), all 12 Full sessions read cache on
+response two, including the four that started cold. If Core recovered on
+response two, the local-size projection saved 182,498 weighted input tokens
+(2.12% at W=5), with 8/12 workflows breaking even at their existing response
+counts. One extra fully cold response reversed the aggregate gain. This was
+the reason to test recovery on response two, not to revisit cross-session
+affinity or test workflow performance.
+
+**Frozen protocol.** Fresh native `codex exec --json` sessions on the
+existing ChatGPT route, with `gpt-6.2-sol` / Medium / default tier, full access
+and approval `never` in both arms. The order was Full → Core, then Core →
+Full. Core used only `-c agents.enabled=false --disable goals`. No-turn
+`config/read` and feature inspection confirmed only those two settings
+changed and `multi_agent_v2` was off. Saved offers confirmed the removal of
+collaboration and nested Goals, with web, image viewing and generation,
+MCP/Apps discovery and Ponytail retained. The fixture required one exact
+local `cat` and a verbatim final answer independently checked against the
+file. The gate required two completed responses per session, equivalent
+model-facing tool evidence, a cache read on each second response, at least
+10% less Core first input in both pairs, at most 128 additional Core uncached
+tokens on response two in either pair, and at least one cold Core first
+response followed by recovery. The budget was four sessions, eight intended
+responses and a 120,000 observed-input stop ceiling, not a hard provider cap
+between responses.
+
+| Pair / arm | Response | Input | Cached | Uncached | Cache read | Output / reasoning | Gap from previous response | Native action and verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 / Full | 1 | 11,727 | 0 | 11,727 | 0% | 57 / 0 | — | One `exec` → `cat`; exact stdout |
+| 1 / Full | 2 | 11,830 | 11,648 | 182 | 98.46% | 26 / 0 | 7.702 s | No tool; exact final answer, warm |
+| 1 / Core | 1 | 9,598 | 0 | 9,598 | 0% | 112 / 36 | — | One `exec` → `cat`; equivalent stdout-only result |
+| 1 / Core | 2 | 9,756 | 9,600 | 156 | 98.40% | 26 / 0 | 7.969 s | No tool; exact final answer, warm; pair passed |
+| 2 / Core | 1 | 9,598 | 0 | 9,598 | 0% | 66 / 0 | — | One `exec` → `cat`; model-facing result failed equivalence |
+| 2 / Core | 2 | 9,742 | 9,600 | 142 | 98.54% | 26 / 0 | 8.434 s | No tool; exact final answer, warm; unpaired |
+| 2 / Full | — | — | — | — | — | — | — | Not launched after the mandatory failure |
+
+Pair 1 Core minus Full: first input **−2,129 (−18.15%)**, all uncached;
+second input **−2,074**, comprising **−2,048 cached and −26 uncached**.
+Second-response cache-read share fell 0.06 percentage points, and the gap
+increased 0.267 s. The tool results delivered identical stdout, with normal
+timing metadata; wrapper login mode differed and Core emitted a commentary
+message, not another tool action or completed response.
+
+In pair 2 Core, the underlying command again produced identical stdout and
+exited zero. This time the Code Mode call printed the entire shell result
+object, adding a chunk ID, elapsed time, exit status and token count to the
+evidence for response two. The exact answer and cache read do not repair
+that mismatch. The failure was observable after the native turn completed.
+No retry, substitution, priming or later gate followed. The local observer
+initially flagged pair 1 commentary and the shell wrapper as extra work;
+native message phases, the single command event and the actual result
+resolved those flags without relaxing the model-facing evidence gate.
+
+All six unique response IDs reconcile with native turn, thread and CLI
+totals and Token Profiler: **62,251 input** (30,848 cached; 31,403 uncached),
+**313 output**, including **36 reasoning tokens**. The private record at
+`~/.local/state/ca04-codex-cache-pjvgx24b/` retains the protocol, per-response
+IDs and timings, projected preflight, native CLI exports and checks;
+`SHA256SUMS` digest
+`bc291f3f08faa72034e9ddd62dbfe7f0a8489b72290d50fb55f8d2367049d50b`.
+The matched result is a narrow observation, not approval to rescale CA03b's
+economic projections or start integration. Configuration C, installed
+profiles, `??` and all previous research verdicts are unchanged.
+
 ### Production eligibility and secondary accounting
 
 The decision-layer screens used different populations. DL01 required
