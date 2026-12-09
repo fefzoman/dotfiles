@@ -118,7 +118,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map(']d', function() vim.diagnostic.jump({ count = 1, float = true }) end, 'Next diagnostic')
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if client:supports_method('textDocument/inlayHint', args.buf) then
-      map('Q', function()
+      map('q', function()
         local filter = { bufnr = args.buf }
         vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
       end, 'Toggle inlay hints')
