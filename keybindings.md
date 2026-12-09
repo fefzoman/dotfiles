@@ -54,7 +54,9 @@ Alacritty’s copy shortcut also copies tmux selections.
 | `cc` / `cw` | Replace line / word by deleting and entering insert mode |
 | `"+y` / `"+p` | Copy to / paste from the system clipboard |
 
-Deleted text is stored in a register and can normally be pasted with `p`.
+Plain yanks also copy to the system clipboard when a clipboard provider is
+available. Deletes leave the clipboard alone; `p` still pastes from Neovim's
+default register.
 
 ### Undo and Redo
 

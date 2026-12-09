@@ -21,6 +21,12 @@ EOF
 set guicursor=n-v-c-sm-i-ci-ve:ver10,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor
 syntax on
 
+augroup ClipboardYank
+  autocmd!
+  autocmd TextYankPost * if v:event.operator ==# 'y' && empty(v:event.regname) && has('clipboard')
+        \ | call setreg('+', v:event.regcontents, v:event.regtype) | endif
+augroup END
+
 call plug#begin('~/.local/share/nvim/plugged')
 Plug 'ryanoasis/vim-devicons'
 Plug 'nvim-lua/plenary.nvim'
