@@ -80,7 +80,7 @@ end
 
 local ok_neotree, neotree = pcall(require, 'neo-tree')
 if ok_neotree then
-  neotree.setup({})
+  neotree.setup({ filesystem = { use_libuv_file_watcher = true } })
   -- Let :quit check for unsaved changes after closing the tree.
   vim.api.nvim_create_autocmd('QuitPre', {
     callback = function()
