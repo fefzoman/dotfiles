@@ -152,6 +152,9 @@ Equivalent commands are `:Telescope find_files`, `:Telescope live_grep`,
 | Keybinding or command | Action |
 |---|---|
 | `Space e` | Toggle Neo-tree |
+| `Ctrl+w`, then `h` | Focus Neo-tree when it is open on the left |
+| `Ctrl+w`, then `l` | Move focus from Neo-tree back to the editor on the right |
+| `Ctrl+w`, then `p` | Return to the previously focused window |
 | `:Neotree` / `:Neotree toggle` | Open / toggle |
 | `:Neotree reveal` / `:Neotree close` | Reveal current file / close |
 | `Enter` | Open file or folder |
