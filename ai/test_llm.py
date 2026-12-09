@@ -388,6 +388,8 @@ class AgentInstallationTests(unittest.TestCase):
             result = subprocess.run(["bash", str(SCRIPT_DIR / "install.sh"), "--docs-only"],
                                     env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("==> Refreshing Codex and Claude policies and skills", result.stdout)
+            self.assertIn("==> Docs refresh complete.", result.stdout)
             self.assertFalse((home / ".config/dotfiles/ai-install.sh").exists())
             feedback = home / ".agents/skills/agent-feedback-analysis"
             self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills/agent-feedback-analysis", feedback))

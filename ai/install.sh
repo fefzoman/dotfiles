@@ -281,7 +281,9 @@ fi
 
 if [[ "${1:-}" == --docs-only ]]; then
   warn_live_sessions || exit 1
+  echo "==> Refreshing Codex and Claude policies and skills in the default homes..."
   install_global_agents --docs-only
+  echo "==> Docs refresh complete. Restart Codex and Claude to load the updates."
   exit 0
 fi
 
