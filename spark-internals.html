@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Follow a classic PySpark application from submission and query planning through stages, shuffle, spilling and the result."><meta name="theme-color" content="#f7f5ef"><title>Apache Spark Execution Internals</title><script>
+let initialTheme = new URLSearchParams(location.search).get('theme');
+if (initialTheme !== 'light' && initialTheme !== 'dark') {
+  try {
+    initialTheme = localStorage.getItem('linux-theme');
+  } catch {}
+}
+document.documentElement.dataset.theme = initialTheme === 'dark' ? 'dark' : 'light';
+</script><style>
+
+:root { color-scheme: light; --paper:#f7f5ef; --card:#fffefb; --ink:#202c35; --muted:#56656a; --line:#dcded5; --green:#245c48; --mint:#e5eee5; --orange:#b74626; --navy:#172e37; --inline-code:#e9ece5; --on-accent:#fff; --lab-line:#c4d7c7; --serif:ui-serif,Georgia,"Times New Roman",Times,serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --radius-sm:8px; --radius-md:10px; --radius-lg:12px; }
+@media screen { :root[data-theme="dark"] { color-scheme:dark; --paper:#151c20; --card:#1d272d; --ink:#e6ece8; --muted:#adbbb8; --line:#647a7d; --green:#9ed7bd; --mint:#243b34; --orange:#ffb38a; --navy:#10191f; --inline-code:#2d3b40; --on-accent:#14251e; --lab-line:#647a7d; } }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:2rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--green); text-underline-offset:4px; }
+a:hover { color:var(--orange); }
+button,input { font:inherit; }
+button,summary { cursor:pointer; }
+button { border:1px solid var(--line); border-radius:var(--radius-md); padding:.65rem 1rem; background:var(--card); color:var(--ink); }
+button:hover { border-color:var(--green); background:var(--mint); }
+:focus-visible { outline:3px solid var(--orange); outline-offset:5px; }
+.skip { position:fixed; top:1rem; left:1rem; z-index:10; padding:.5rem 1rem; background:var(--card); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+.site-header { max-width:1400px; margin:auto; padding:1.4rem 9rem 1.4rem 3rem; position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:1rem; }
+.theme-toggle { position:absolute; top:1.15rem; right:3rem; height:44px; padding:4px; gap:4px; border-radius:24px; }
+html.enhanced .theme-toggle.js-only { display:flex; align-items:center; }
+.theme-toggle[aria-pressed] { background:var(--card); color:var(--muted); border-color:var(--line); }
+.theme-toggle:hover { border-color:var(--green); }
+.theme-toggle svg { padding:6px; border-radius:50%; flex-shrink:0; }
+.theme-sun { background:var(--mint); color:var(--ink); }
+[data-theme="dark"] .theme-sun { background:transparent; color:var(--muted); }
+[data-theme="dark"] .theme-moon { background:var(--mint); color:var(--ink); }
+.brand { font-weight:750; letter-spacing:-.04em; text-decoration:none; color:var(--ink); font-size:1.2rem; }
+.brand span { color:var(--orange); }
+.edition,.eyebrow { font:500 .72rem/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.edition { color:var(--muted); }
+.layout { max-width:1400px; margin:auto; display:grid; grid-template-columns:235px minmax(0,1fr); gap:3.5rem; padding:3rem; }
+.layout.menu-hidden { grid-template-columns:44px minmax(0,1fr); }
+.menu-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
+.menu-toggle { width:44px; height:44px; padding:11px; border-color:transparent; background:transparent; color:var(--muted); flex-shrink:0; }
+.menu-toggle svg { display:block; }
+.menu-toggle[aria-expanded="false"] .menu-chevron { transform:rotate(180deg); transform-origin:center; }
+.menu-hidden .nav-title { display:none; }
+aside { align-self:start; position:sticky; top:2rem; font-size:.84rem; }
+.nav-title { margin:0; color:var(--muted); }
+nav ol { padding:0; list-style:none; margin:0; }
+nav li { margin:.25rem 0; }
+nav a { display:block; position:relative; padding:.6rem .7rem .6rem 2.7rem; text-decoration:none; border-radius:7px; color:var(--muted); line-height:1.45; border-left:2px solid transparent; }
+nav a span { position:absolute; top:.6rem; left:.7rem; color:var(--orange); font: .72rem/1.7 var(--mono); }
+nav a[aria-current="location"] { color:var(--green); background:var(--mint); border-left-color:var(--green); font-weight:650; }
+main { min-width:0; }
+.hero { padding:1rem 0 3rem; }
+.eyebrow { color:var(--orange); }
+h1,h2,h3,h4 { font-family:var(--serif); font-weight:500; line-height:1.2; letter-spacing:-.018em; text-wrap:balance; }
+h1 { font-size:clamp(38px,5.4vw,62px); line-height:1.06; margin:1rem 0 1.5rem; max-width:850px; }
+h1 em { font-style:italic; color:var(--green); }
+.lede { color:var(--muted); font-size:1.03rem; max-width:640px; }
+.hero-meta { display:flex; flex-wrap:wrap; gap:.65rem; margin:1.8rem 0; }
+.pill { border:1px solid var(--line); border-radius:100px; padding:.25rem .8rem; font-size:.75rem; color:var(--muted); }
+.hero-bottom { display:flex; gap:1.3rem; align-items:center; flex-wrap:wrap; }
+.primary { display:inline-block; background:var(--green); color:var(--on-accent); padding:.65rem 1.1rem; border-radius:var(--radius-sm); text-decoration:none; font-weight:650; font-size:.87rem; }
+.primary:hover { color:white; background:var(--navy); }
+.quiet { font-size:.82rem; color:var(--muted); }
+.overview { display:grid; grid-template-columns:repeat(3,1fr); margin:0 0 3rem; border:1px solid var(--line); border-radius:15px; overflow:hidden; background:var(--card); }
+.overview div { padding:1.3rem; }
+.overview div+div { border-left:1px solid var(--line); }
+.overview b { display:block; font-size:.95rem; }
+.overview p { font-size:.8rem; line-height:1.6; color:var(--muted); margin:.4rem 0 0; }
+.chapter { padding:2.5rem 0; border-top:1px solid var(--line); }
+.chapter-number { color:var(--orange); font:500 .72rem var(--mono); letter-spacing:.12em; }
+h2 { font-size:clamp(26px,3vw,32px); margin:.65rem 0 1.7rem; }
+h3 { font-size:1.35rem; margin:2.5rem 0 1rem; }
+h4 { font-size:1.1rem; margin:2rem 0 1rem; }
+p { margin:1rem 0; }
+li { padding-left:.2rem; margin:.45rem 0; }
+strong { font-weight:680; }
+code { font: .86em/1.6 var(--mono); background:var(--inline-code); padding:.16em .35em; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:var(--navy); color:#e7f0eb; padding:1.35rem 1.5rem; border-radius:12px; overflow-x:auto; font-size:.87rem; line-height:1.8; }
+pre code { background:none; padding:0; border-radius:0; color:inherit; overflow-wrap:normal; }
+blockquote { border-left:3px solid var(--green); background:var(--mint); padding:.5rem 1.3rem; margin:1.5rem 0; border-radius:0 10px 10px 0; }
+blockquote p { margin:.4rem 0; }
+.table-scroll { overflow-x:auto; margin:var(--space-5) 0; border:1px solid var(--line); border-radius:var(--radius-md); }
+table { border-collapse:collapse; width:100%; font-size:.87rem; background:var(--card); }
+th,td { padding:.85rem 1rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--mint); font-size:.76rem; }
+tr:last-child td { border-bottom:0; }
+figure { margin:1.8rem 0; padding:var(--space-4); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); text-align:center; }
+figure a { display:block; }
+figure img { display:block; width:675px; max-width:100%; height:auto; margin:auto; }
+figcaption { color:var(--muted); font-size:.75rem; margin-top:.8rem; }
+details { border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin:.8rem 0; background:var(--card); }
+summary { font-weight:650; line-height:1.5; }
+details[open] summary { color:var(--green); margin-bottom:.7rem; }
+details p:last-child { margin-bottom:0; }
+.lab { margin:2rem 0; padding:1.5rem; background:var(--mint); border:1px solid var(--lab-line); border-radius:14px; }
+.lab h3 { margin:.35rem 0 1rem; }
+.lab .eyebrow { color:var(--green); }
+.lab-intro { color:var(--muted); font-size:.9rem; }
+button[aria-pressed="true"] { background:var(--green); color:var(--on-accent); border-color:var(--green); }
+.role-buttons { display:flex; flex-wrap:wrap; gap:.6rem; }
+.permission-mode { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.2rem 0; font:700 1.7rem var(--mono); }
+.permission-mode span { border:1px solid var(--line); border-radius:7px; padding:.4rem .65rem; background:var(--card); }
+.permission-mode .selected { background:var(--green); color:var(--on-accent); }
+.permission-explanation { display:block; font-size:.95rem; min-height:3.5rem; }
+.checklist { list-style:none; padding:0; }
+.checklist label { display:flex; align-items:baseline; gap:.65rem; cursor:pointer; }
+.checklist input { width:1rem; height:1rem; accent-color:var(--green); flex-shrink:0; }
+.checklist label:has(input:checked) { color:var(--green); }
+.js-only { display:none; }
+html.enhanced .js-only { display:block; }
+.footer { border-top:1px solid var(--line); padding:2rem 0; color:var(--muted); font-size:.85rem; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; }
+@media(max-width:1050px) { .layout { grid-template-columns:190px minmax(0,1fr); gap:2rem; padding:2rem; } .site-header { padding:1.2rem 8rem 1.2rem 2rem; } .theme-toggle { right:2rem; } }
+@media(max-width:760px) { .layout { display:block; padding:1.25rem; } .site-header { padding:1rem 7.25rem 1rem 1.25rem; } .theme-toggle { top:.8rem; right:1.25rem; } aside { position:static; margin-bottom:2rem; } nav ol { display:flex; overflow-x:auto; padding-bottom:.6rem; } nav li { flex-shrink:0; } nav a { white-space:nowrap; } .overview { grid-template-columns:1fr; } .overview div+div { border-left:0; border-top:1px solid var(--line); } .overview div { padding:1rem 1.2rem; } .lab { padding:1rem; } .edition { font-size:.6rem; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media print { body { background:white; font-size:11pt; } .site-header,aside,.hero-bottom,.js-only,.skip { display:none!important; } .layout { display:block; padding:0; } .hero { padding:0; } h1 { font-size:30pt; } .chapter { padding:1rem 0; } pre { white-space:pre-wrap; color:black; background:#eee; } figure,pre,details { break-inside:avoid; } details:not([open])>*:not(summary) { display:block!important; } }
+
+nav { max-height:calc(100vh - 9rem); overflow-y:auto; scrollbar-width:thin; }
+.page-intro { margin-bottom:2rem; }
+@media print { nav { max-height:none; } }
+
+.lesson-diagram { text-align:left; }
+.lesson-diagram .diagram-title { display:block; margin-bottom:1rem; font-size:1rem; }
+.lesson-diagram .diagram-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:1rem; }
+.lesson-diagram .diagram-card { padding:1rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); min-width:0; }
+.lesson-diagram .diagram-card strong { display:block; }
+.lesson-diagram .diagram-card p { margin:.35rem 0 0; color:var(--muted); font-size:.85rem; }
+.lesson-diagram .diagram-kernel { background:var(--mint); border-color:var(--green); }
+.lesson-diagram .diagram-arrow { text-align:center; color:var(--muted); margin:.5rem 0; font-size:.85rem; }
+.lesson-diagram .diagram-note { margin:1rem 0 0; font-size:.85rem; }
+.lesson-diagram .diagram-flow { list-style:none; padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li { padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li + li::before { content:"↓"; display:block; text-align:center; color:var(--muted); padding:.3rem; }
+.lesson-diagram .diagram-tree, .lesson-diagram .diagram-tree ul { list-style:none; padding-left:1rem; }
+.lesson-diagram .diagram-tree { padding:0; margin:0; }
+.lesson-diagram .diagram-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.lesson-diagram .diagram-tree li { overflow-wrap:anywhere; }
+.lesson-diagram figcaption { text-align:center; }
+.lesson-diagram dd { margin:0; }
+.lesson-diagram .diagram-card, .lesson-diagram th, .lesson-diagram td { overflow-wrap:anywhere; }
+
+.lesson-diagram > .diagram-grid, .lesson-diagram > .diagram-card { margin-block:1rem; }
+
+.vector-figure { padding:var(--space-5) var(--space-4); }
+.vector-figure .diagram-title { font:500 1.25rem/1.3 var(--serif); }
+.vector-scroll { overflow-x:auto; overscroll-behavior-x:contain; }
+.vector-diagram { display:block; width:100%; min-width:600px; max-width:760px; height:auto; margin:auto; font:17px var(--sans); color:var(--ink); }
+.vector-diagram text { fill:var(--ink); }
+.vector-diagram .v-panel, .vector-diagram .v-file { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.vector-diagram .v-soft { fill:var(--inline-code); }
+.vector-diagram .v-surface { fill:var(--card); }
+.vector-diagram .v-core { fill:var(--mint); stroke:var(--green); stroke-width:1.5; }
+.vector-diagram .v-focus, .vector-diagram .v-decision { fill:var(--paper); stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-label { font-weight:650; }
+.vector-diagram .v-small { font-size:15px; }
+.vector-diagram .v-mono { font:13px var(--mono); }
+.vector-diagram .v-tag { font:12px var(--mono); letter-spacing:1px; fill:var(--muted); }
+.vector-diagram .v-accent { fill:var(--orange); }
+.vector-diagram .v-wire, .vector-diagram .v-bracket, .vector-diagram .v-boundary { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linejoin:round; }
+.vector-diagram .v-output, .vector-diagram .v-route { fill:none; stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-boundary { stroke-dasharray:5 5; }
+.vector-diagram .v-root { font:32px var(--serif); }
+.vector-diagram .v-terminal { fill:var(--navy); }
+.vector-diagram .v-terminal-label { font:14px var(--mono); fill:#e7f0eb; }
+.vector-diagram .v-terminal-rule { stroke:#647a7d; stroke-width:1; }
+.vector-hint { display:none; }
+@media (max-width:760px) { .vector-hint { display:block; margin:.5rem 0; font-size:.75rem; color:var(--muted); } }
+
+.specimen-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:var(--space-4); margin:var(--space-5) 0; }
+.specimen { border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); padding:var(--space-5); min-width:0; }
+.specimen h3 { margin:0 0 var(--space-3); }
+.specimen code { font-size:.75rem; }
+.specimen p:last-child { margin-bottom:0; }
+.color-chip { height:72px; border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:var(--space-3); }
+.token-value { display:block; font-family:var(--mono); font-size:.72rem; color:var(--muted); overflow-wrap:anywhere; margin-top:var(--space-2); }
+.type-label { display:block; font:500 .72rem var(--mono); color:var(--muted); margin:var(--space-5) 0 var(--space-2); }
+.type-specimen h1,.type-specimen h2,.type-specimen h3 { margin:0; }
+.type-specimen { margin:var(--space-6) 0; }
+.type-display { font:500 clamp(38px,5.4vw,62px)/1.06 var(--serif); letter-spacing:-.018em; margin:0; }
+.type-display em { color:var(--green); }
+.type-heading { font:500 clamp(26px,3vw,32px)/1.2 var(--serif); letter-spacing:-.018em; margin:0; }
+.spacing-list { padding:0; list-style:none; }
+.spacing-list li { display:flex; gap:var(--space-4); align-items:center; margin:var(--space-3) 0; }
+.space-bar { height:20px; background:var(--green); display:inline-block; border-radius:4px; flex-shrink:0; }
+.radius-sample { height:64px; border:1px solid var(--green); background:var(--mint); margin-bottom:var(--space-3); }
+.component-row { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; }
+.component-row button:disabled { opacity:.5; cursor:default; }
+.component-note { font-size:.8rem; color:var(--muted); }
+.component-row input[type="checkbox"] { accent-color:var(--green); width:1rem; height:1rem; }
+@media print { .specimen { break-inside:avoid; } }
+</style><style>
+/* Semantic objects, using the existing theme tokens. */
+[data-object] { margin-block: var(--space-5); min-width:0; overflow-wrap:anywhere; }
+[data-object] > :first-child { margin-top:0; }
+[data-object] > :last-child { margin-bottom:0; }
+.obj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--space-4); }
+.obj-panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius-md); padding:var(--space-4); background:var(--card); }
+.obj-panel > :first-child { margin-top:0; }
+.obj-panel > :last-child { margin-bottom:0; }
+.obj-panel h3,.obj-panel h4 { font-family:var(--sans); font-size:1rem; font-weight:650; }
+.obj-label { font:600 .78rem/1.5 var(--mono); color:var(--muted); }
+.obj-note { color:var(--muted); font-size:.85rem; }
+.obj-definitions dt { font-weight:650; margin-top:var(--space-3); }
+.obj-definitions dd { margin:0 0 var(--space-3) 0; }
+.obj-callout { border-left:3px solid var(--orange); padding:var(--space-3) var(--space-4); background:var(--card); }
+.obj-callout p { margin:.4rem 0; }
+.obj-steps { padding-left:1.5rem; }
+.obj-steps li { padding-left:.4rem; margin-block:var(--space-3); }
+.obj-steps li::marker { color:var(--green); font-weight:650; }
+.obj-flow { list-style:none; padding:0; text-align:left; }
+.obj-flow > li { margin:0; padding:0; }
+.obj-edge { display:block; padding:.45rem 0; text-align:center; font-size:.82rem; color:var(--muted); }
+.obj-tree,.obj-tree ul { text-align:left; list-style:none; padding-left:1rem; }
+.obj-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.obj-timeline { list-style:none; padding:0 0 0 1rem; border-left:2px solid var(--line); }
+.obj-timeline li { position:relative; margin:0 0 1rem; padding:0 0 0 .4rem; }
+.obj-timeline li::before { content:''; position:absolute; left:-1.42rem; top:.6rem; width:.65rem; height:.65rem; border-radius:50%; background:var(--green); border:2px solid var(--card); }
+.obj-memory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:.4rem; padding:0; list-style:none; text-align:center; }
+.obj-memory li { margin:0; padding:.55rem .3rem; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-sm); }
+.obj-memory code { display:block; font-size:1rem; }
+.obj-memory .obj-label { display:block; }
+.obj-changed { border:2px solid var(--green); }
+.obj-step-controls { display:none; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:1rem; }
+[data-step-ready] .obj-step-controls { display:flex; }
+.obj-step-controls button { min-height:44px; }
+.obj-step-controls button:disabled { opacity:.5; cursor:default; }
+.obj-step { margin-block:.6rem; }
+.obj-step[hidden] { display:none; }
+.obj-bars { list-style:none; padding:0; text-align:left; }
+.obj-bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .75rem; margin:.8rem 0; }
+.obj-bars meter { width:100%; grid-column:1/-1; height:1.1rem; accent-color:var(--green); }
+.obj-bars meter::-webkit-meter-optimum-value { background:var(--green); }
+.obj-bars meter::-moz-meter-bar { background:var(--green); }
+.obj-code { text-align:left; }
+.obj-code pre { margin:.5rem 0; }
+.obj-code pre:focus-visible { outline-offset:2px; }
+.obj-code .obj-note { margin:.5rem 0; }
+.obj-svg { display:block; width:100%; height:auto; min-width:var(--obj-svg-min,0px); font:16px var(--sans); }
+.obj-svg text { fill:var(--ink); }
+.obj-svg .node { fill:var(--paper); stroke:var(--muted); stroke-width:1.5; }
+.obj-svg .edge { fill:none; stroke:var(--green); stroke-width:2; }
+.obj-svg .edge-label { font-size:13px; fill:var(--muted); }
+.obj-svg .arrow { fill:var(--green); }
+.obj-scroll { overflow-x:auto; overscroll-behavior-x:contain; text-align:left; }
+.obj-scroll:focus-visible { outline-offset:2px; }
+.obj-table caption { text-align:left; padding:.75rem 1rem; font-weight:650; }
+.obj-table th[scope=row] { background:var(--card); }
+.obj-table td,.obj-table th { overflow-wrap:normal; }
+[data-object=flow],[data-object=memory],[data-object=bars],[data-object=topology] { text-align:left; }
+[data-object] [hidden] { display:none!important; }
+@media print {
+  .obj-step-controls { display:none!important; }
+  [data-object=stepper] .obj-step[hidden] { display:block!important; }
+  .obj-panel { break-inside:avoid; }
+  .obj-scroll { overflow:visible; }
+  .obj-svg { min-width:0; }
+}
+
+/* Visual state: stable entities, explicit values and meaningful changes. */
+.obj-state-view { margin-block:1rem; text-align:left; }
+.obj-state-view .state-cell { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.obj-state-view .state-change { fill:var(--mint); stroke:var(--green); stroke-width:2.5; }
+.obj-state-view .state-invalid { fill:none; stroke:var(--muted); stroke-dasharray:5 4; }
+.obj-state-view .state-label { font-size:13px; fill:var(--muted); }
+.obj-state-view .state-value { font:600 19px var(--mono); }
+.obj-state-view .state-caption { font-size:13px; fill:var(--green); font-weight:650; }
+.obj-state-view .obj-svg { max-width:640px; margin:auto; min-width:350px; }
+.obj-state-view .obj-scroll { border-radius:var(--radius-sm); }
+.obj-step h4 { margin:.3rem 0 .6rem; }
+</style><style>
+.spark-figure .obj-svg { --obj-svg-min:600px; max-width:760px; margin:auto; }
+.spark-figure .zone { fill:var(--mint); stroke:var(--green); }
+.spark-figure .workers { fill:var(--inline-code); stroke:var(--muted); }
+.spark-figure .tag { font-size:14px; font-weight:700; }
+.spark-figure .label { text-anchor:middle; }
+.spark-figure .value { font:14px var(--mono); }
+.spark-figure .data-edge { stroke:var(--orange); stroke-dasharray:5 4; }
+.spark-figure .data-arrow { fill:var(--orange); }
+@media print { .spark-figure .obj-svg { min-width:0; } }
+</style>
+</head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="#main">Spark <span>/</span> internals</a><span class="edition">Batch execution</span><button type="button" class="theme-toggle js-only" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><svg class="theme-sun" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg class="theme-moon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2a9 9 0 1 0 9.9 9.9Z"/></svg></button></header><div class="layout"><aside><div class="menu-heading"><p class="nav-title eyebrow">Contents</p><button type="button" class="menu-toggle js-only" id="menu-toggle" aria-label="Hide contents" title="Hide contents" aria-expanded="true" aria-controls="lesson-menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="menu-chevron" d="m16 9-3 3 3 3"/></svg></button></div><nav id="lesson-menu" aria-label="Contents"><ol>
+  <li><a href="#submit"><span>01</span>Submission</a></li>
+  <li><a href="#plan"><span>02</span>Planning</a></li>
+  <li><a href="#stages"><span>03</span>Stages and shuffle</a></li>
+  <li><a href="#spill"><span>04</span>Memory and spill</a></li>
+  <li><a href="#result"><span>05</span>Results</a></li>
+  <li><a href="#references"><span>06</span>Further reading</a></li>
+</ol></nav></aside><main id="main">
+<header class="hero">
+  <p class="eyebrow">Apache Spark · Execution walkthrough</p>
+  <h1>How Spark runs a <em>PySpark job</em></h1>
+  <p class="lede">Two input partitions contain sales for the same region. Each can be filtered on its own, but neither can produce the region’s full total. Follow that change in what each task needs to see: it explains where Spark can pipeline work, where it has to shuffle, and what finally comes back to Python.</p>
+  <p class="obj-note">Scope: classic PySpark DataFrames in batch mode, not Spark Connect or Structured Streaming. The walkthrough uses a Spark 4.0.1 reference and a deliberately small example.</p>
+</header>
+
+<section class="chapter" aria-labelledby="submit">
+  <h2 id="submit">01 · Submit the application</h2>
+  <p><code>spark-submit</code> launches your application with its configuration and dependencies. <code>--master</code> selects where Spark gets resources; <code>--deploy-mode</code> controls where the driver starts. In client mode, the driver runs on the submitting side. In cluster mode, the cluster framework launches it inside the cluster. Support depends on the manager; Spark standalone does not support cluster deploy mode for Python applications in this reference version.</p>
+
+  <figure class="spark-figure" data-object="topology" data-source="submit.processes">
+    <p class="vector-hint">Scroll the diagram horizontally to see all processes.</p>
+    <div class="obj-scroll" role="region" aria-label="Spark process and message diagram" tabindex="0">
+      <svg class="obj-svg" viewBox="0 0 672 326" role="img" aria-labelledby="process-title process-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="process-title">The driver schedules tasks; the cluster manager allocates resources</title>
+        <desc id="process-desc">Python and the driver JVM exchange calls and values. The driver JVM requests resources from the cluster manager, which allocates executors. The driver sends tasks to each executor, and each sends status and task results to the driver.</desc>
+        <defs>
+          <marker id="control-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0L8 4L0 8Z"/></marker>
+          <marker id="return-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="data-arrow" d="M0 0L8 4L0 8Z"/></marker>
+        </defs>
+        <rect class="zone" x="8" y="10" width="436" height="122" rx="10"/>
+        <text class="tag" x="22" y="36">Application driver</text>
+        <rect class="node" x="22" y="53" width="152" height="58" rx="7"/>
+        <text class="label" x="98" y="87">Python program</text>
+        <rect class="node" x="280" y="53" width="149" height="58" rx="7"/>
+        <text class="label" x="354" y="87">Driver JVM</text>
+        <path class="edge" d="M174 74H278" marker-end="url(#control-arrow)"/>
+        <text class="edge-label label" x="227" y="67">API calls</text>
+        <path class="edge data-edge" d="M280 92H176" marker-end="url(#return-arrow)"/>
+        <text class="edge-label label" x="227" y="109">Return values</text>
+        <rect class="node" x="524" y="53" width="140" height="58" rx="7"/>
+        <text class="label" x="594" y="77">Cluster</text>
+        <text class="label" x="594" y="97">manager</text>
+        <path class="edge" d="M429 82H522" marker-end="url(#control-arrow)"/>
+        <text class="edge-label label" x="477" y="70">Requests</text>
+        <text class="edge-label label" x="477" y="102">resources</text>
+        <rect class="zone workers" x="8" y="215" width="656" height="102" rx="10"/>
+        <text class="tag" x="526" y="241">Worker nodes</text>
+        <rect class="node" x="22" y="252" width="202" height="49" rx="7"/>
+        <text class="label" x="123" y="282">Executor A · JVM</text>
+        <rect class="node" x="273" y="252" width="202" height="49" rx="7"/>
+        <text class="label" x="374" y="282">Executor B · JVM</text>
+        <path class="edge" d="M306 111V163H102V250" marker-end="url(#control-arrow)"/>
+        <path class="edge data-edge" d="M138 252V184H327V113" marker-end="url(#return-arrow)"/>
+        <path class="edge" d="M367 111V250" marker-end="url(#control-arrow)"/>
+        <path class="edge data-edge" d="M404 252V113" marker-end="url(#return-arrow)"/>
+        <text class="edge-label" x="157" y="155">Tasks</text>
+        <text class="edge-label" x="155" y="203">Status and task results</text>
+        <path class="edge" d="M594 111V213" marker-end="url(#control-arrow)"/>
+        <text class="edge-label" x="604" y="156">Allocates</text>
+        <text class="edge-label" x="604" y="177">executors</text>
+      </svg>
+    </div>
+    <figcaption>The cluster manager allocates resources; it does not schedule individual Spark tasks or relay query results. Solid arrows show calls and control; dashed arrows show returns from the receiving process.</figcaption>
+  </figure>
+
+  <p>The Python driver program builds a <code>SparkSession</code>. In classic PySpark it calls into the driver JVM, which holds the Spark context, query planner and schedulers. <strong>Executors</strong> are application-specific JVM processes that run tasks and can hold cached data and shuffle files across tasks. A worker node is a machine, not an executor. An executor can run several tasks at once if it has the resources.</p>
+  <p>In this example, Python builds the query, but Spark’s built-in expressions run in the JVMs on the executors. A Python UDF is different: executor tasks hand data to separate Python workers to evaluate the Python function.</p>
+</section>
+
+<section class="chapter" aria-labelledby="plan">
+  <h2 id="plan">02 · Turn Python calls into a plan</h2>
+  <div class="obj-code" data-object="code" data-source="plan.application">
+    <p class="obj-label">sales.py · sum positive amounts by region</p>
+    <pre tabindex="0" aria-label="PySpark sales application"><code>import sys
+from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder.appName("sales-by-region").getOrCreate()
+try:
+    sales = spark.read.parquet(sys.argv[1])
+    totals = (
+        sales.where(F.col("amount") &gt; 0)
+        .groupBy("region_id")
+        .agg(F.sum("amount").alias("total"))
+    )
+    rows = totals.collect()
+    print(sorted(rows, key=lambda row: row.region_id))
+finally:
+    spark.stop()</code></pre>
+  </div>
+  <div class="obj-code" data-object="code" data-source="plan.command">
+    <p class="obj-label">Local launch · use an existing Parquet dataset</p>
+    <pre tabindex="0" aria-label="Example spark-submit command"><code>spark-submit --master 'local[2]' \
+  --conf spark.sql.shuffle.partitions=2 \
+  --conf spark.sql.adaptive.enabled=false \
+  sales.py /path/to/sales.parquet</code></pre>
+    <p class="obj-note">Use a 32-bit integer <code>region_id</code> and an integer <code>amount</code> for the example below. Local mode uses two execution threads, not two remote executor processes. A cluster launch needs a manager-specific master and an input path reachable from the workers.</p>
+  </div>
+  <p>Transformations describe the result without computing its rows. Reading Parquet can still do metadata work up front, such as discovering files or schemas. <code>collect()</code> is the <strong>action</strong> that asks Spark to compute and return the rows.</p>
+
+  <figure data-object="flow" data-source="plan.representations">
+    <ol class="obj-flow">
+      <li><div class="obj-panel"><strong>Logical plan</strong> · Read sales, filter positive amounts, group by region and sum.</div><span class="obj-edge">↓ Resolve names and types; apply Catalyst rewrites</span></li>
+      <li><div class="obj-panel"><strong>Optimized logical plan</strong> · Read only needed columns; push eligible filters toward the scan.</div><span class="obj-edge">↓ Select operators and satisfy their distribution requirements</span></li>
+      <li><div class="obj-panel"><strong>Physical plan</strong> · Scan and filter, compute partial sums, hash exchange by region, then compute final sums.</div></li>
+    </ol>
+    <figcaption>The logical plan says what to compute; the physical plan says how. This is a sketch, not literal <code>explain</code> output. Use <code>totals.explain("extended")</code> to inspect the parsed, analyzed and optimized logical plans and the physical plan.</figcaption>
+  </figure>
+
+  <p>The physical <code>Exchange</code> arranges for all partial sums for a region to reach the same destination partition. With Adaptive Query Execution (AQE) enabled, Spark can also revise parts of the physical plan using measured shuffle sizes, for example by coalescing small post-shuffle partitions. AQE is off in this launch so the stage trace is easier to follow.</p>
+</section>
+
+<section class="chapter" aria-labelledby="stages">
+  <h2 id="stages">03 · Split the work at the shuffle</h2>
+  <p>A <strong>job</strong> is scheduled work that an action needs. One action can cause multiple jobs; the example below isolates the main computation. The driver’s <strong>DAGScheduler</strong> follows partition dependencies, splitting the work into <strong>stages</strong> at shuffle boundaries. Once a stage’s dependencies are available, the <strong>TaskScheduler</strong> assigns its tasks to available executor slots. A <strong>task</strong> computes one partition for its stage; a failed task can be retried as another attempt.</p>
+
+  <figure class="spark-figure" data-object="topology" data-source="stages.partition-routing">
+    <p class="vector-hint">Scroll the diagram horizontally to follow the shuffle.</p>
+    <div class="obj-scroll" role="region" aria-label="Two-stage partition routing diagram" tabindex="0">
+      <svg class="obj-svg" viewBox="0 0 672 301" role="img" aria-labelledby="shuffle-title shuffle-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="shuffle-title">Two map tasks send partial sums to two result tasks</title>
+        <desc id="shuffle-desc">Input P0 contains region and amount pairs 1:4, 1:-2, 2:7. P1 contains 1:6, 2:3. Task M0 reads only P0 and emits 1:4 and 2:7. Task M1 reads only P1 and emits 1:6 and 2:3. Both tasks send their region 2 partial sums to R0, which outputs 2:10, and their region 1 partial sums to R1, which outputs 1:10.</desc>
+        <defs>
+          <marker id="narrow-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="arrow" d="M0 0L8 4L0 8Z"/></marker>
+          <marker id="shuffle-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="data-arrow" d="M0 0L8 4L0 8Z"/></marker>
+        </defs>
+        <rect class="zone" x="8" y="10" width="338" height="278" rx="10"/>
+        <rect class="zone" x="509" y="10" width="155" height="278" rx="10"/>
+        <text class="tag" x="22" y="36">Stage A · Shuffle map</text>
+        <text class="tag" x="522" y="36">Stage B · Result</text>
+        <text class="edge-label label" x="88" y="69">Scan input</text>
+        <text class="edge-label label" x="256" y="69">Filter + partial sum</text>
+        <text class="edge-label label" x="427" y="69">Hash exchange</text>
+        <text class="edge-label label" x="586" y="69">Fetch + final sum</text>
+        <rect class="node" x="22" y="94" width="132" height="67" rx="7"/>
+        <text class="label" x="88" y="121">Partition P0</text>
+        <text class="value label" x="88" y="142">1:4, 1:−2, 2:7</text>
+        <rect class="node" x="22" y="199" width="132" height="67" rx="7"/>
+        <text class="label" x="88" y="226">Partition P1</text>
+        <text class="value label" x="88" y="247">1:6, 2:3</text>
+        <rect class="node" x="181" y="94" width="150" height="67" rx="7"/>
+        <text class="label" x="256" y="121">Map task M0</text>
+        <text class="value label" x="256" y="142">1:4, 2:7</text>
+        <rect class="node" x="181" y="199" width="150" height="67" rx="7"/>
+        <text class="label" x="256" y="226">Map task M1</text>
+        <text class="value label" x="256" y="247">1:6, 2:3</text>
+        <rect class="node" x="523" y="94" width="127" height="67" rx="7"/>
+        <text class="label" x="586" y="121">Result task R0</text>
+        <text class="value label" x="586" y="142">2:7+3 = 2:10</text>
+        <rect class="node" x="523" y="199" width="127" height="67" rx="7"/>
+        <text class="label" x="586" y="226">Result task R1</text>
+        <text class="value label" x="586" y="247">1:4+6 = 1:10</text>
+        <path class="edge" d="M154 128H179" marker-end="url(#narrow-arrow)"/>
+        <path class="edge" d="M154 233H179" marker-end="url(#narrow-arrow)"/>
+        <path class="edge data-edge" d="M331 116H521" marker-end="url(#shuffle-arrow)"/>
+        <path class="edge data-edge" d="M331 244H521" marker-end="url(#shuffle-arrow)"/>
+        <path class="edge data-edge" d="M331 139C410 139 443 221 521 221" marker-end="url(#shuffle-arrow)"/>
+        <path class="edge data-edge" d="M331 221C410 221 443 139 521 139" marker-end="url(#shuffle-arrow)"/>
+        <text class="edge-label label" x="427" y="95">write → fetch</text>
+        <text class="edge-label label" x="427" y="269">wide dependency</text>
+      </svg>
+    </div>
+    <figcaption>Illustrative input with two scan partitions. Pairs are <code>region_id:amount</code> before aggregation and <code>region_id:sum</code> after it. Each solid edge stays in one partition’s task; each dashed edge routes a partial sum through the shuffle.</figcaption>
+  </figure>
+
+  <p><strong>Narrow dependency:</strong> each parent partition is needed by at most one child partition. Here each map task scans, filters and partially aggregates its own input without waiting for another partition; those operations can be pipelined inside the same task. <strong>Wide dependency:</strong> a parent partition can feed multiple children. Here both map outputs contribute to both destination partitions, so Spark needs a shuffle.</p>
+  <p>In a typical shuffle, each map task hashes its output keys to destination buckets and writes blocks to executor-local disk. It reports where its output is available to the driver. Once the required map outputs are available, each downstream task fetches its own bucket’s blocks from all relevant map outputs, locally or over the network. R1 reads the two partial sums for region 1 and adds them, never needing the raw rows for that region. The driver tracks locations and completion; it does not carry the shuffle payload. If Spark loses required shuffle blocks, it can rerun the upstream tasks that produced them.</p>
+
+  <h3>Partitioning sets the unit of work</h3>
+  <p>A partition is a logical slice of a dataset, not a machine or a permanent assignment to an executor. File scans plan input partitions from file splits and can group small files; that count is separate from the number of shuffle partitions. Hash partitioning sends equal keys to the same destination, range partitioning uses key boundaries, and a round-robin repartition spreads rows without grouping by key. <code>repartition()</code> introduces a shuffle; reducing partitions with <code>coalesce()</code> can avoid one, but may reduce parallelism.</p>
+  <p>Fewer partitions usually mean more data per task. Too many tiny partitions add scheduling and shuffle overhead. A hot key can send disproportionate work to one destination even when there are plenty of partitions: increasing the count does not, by itself, split that key’s work in this hash exchange.</p>
+</section>
+
+<section class="chapter" aria-labelledby="spill">
+  <h2 id="spill">04 · Spill when working memory runs short</h2>
+  <p>Execution memory holds working data for operators such as sort, shuffle and aggregation; storage memory holds persisted data. They share part of Spark’s managed JVM memory, and concurrent tasks compete for execution memory on the same executor. A large or skewed partition can pressure that memory even if the total dataset is well within the cluster’s combined capacity.</p>
+  <figure data-object="flow" data-source="spill.sort-buffer">
+    <ol class="obj-flow">
+      <li><div class="obj-panel"><strong>Executor memory</strong> · A spill-capable sorter fills its working buffer.</div><span class="obj-edge">↓ Buffer cannot grow; write a sorted run and free memory</span></li>
+      <li><div class="obj-panel"><strong>Executor-local disk</strong> · Temporary runs accumulate while the task continues.</div><span class="obj-edge">↓ Read and merge runs with the remaining in-memory data</span></li>
+      <li><div class="obj-panel"><strong>Operator output</strong> · The sorted stream continues downstream.</div></li>
+    </ol>
+    <figcaption>One spill path: an external sort preserves the result while trading memory for extra disk I/O. The small sales example does not require a spill.</figcaption>
+  </figure>
+  <p>Spill files are temporary working data, not cached partitions or completed shuffle outputs. A shuffle can write disk blocks even when nothing spills. Spilling cannot prevent every out-of-memory failure: not every allocation can spill, and a Python worker or the driver can still exhaust its separate memory.</p>
+  <p>In the Spark UI, start with the slow stage and compare tasks: large shuffle reads on a few tasks suggest skew; nonzero spill metrics indicate extra working data was written out. Check both before changing executor memory or partition counts.</p>
+</section>
+
+<section class="chapter" aria-labelledby="result">
+  <h2 id="result">05 · Bring the result back to Python</h2>
+  <p>Result tasks send serialized result data back to the driver JVM, which fetches it separately when needed. Classic PySpark then reads the collected rows through a local socket from the JVM and builds a Python list of <code>Row</code> objects. The example sorts only that small list before printing; without an explicit order, don’t rely on a DataFrame’s row order.</p>
+  <div class="obj-code" data-object="code" data-source="result.output">
+    <p class="obj-label">Expected printout for the illustrated partitions</p>
+    <pre tabindex="0" aria-label="Illustrative PySpark result"><code>[Row(region_id=1, total=10), Row(region_id=2, total=10)]</code></pre>
+  </div>
+  <p><code>collect()</code> returns data to the Python code running <em>on the driver</em>, not to a remote shell that submitted a cluster-mode application. The printed list appears in the driver’s output. If you need a large result outside the application, write it to shared storage with a DataFrame writer instead of materializing it in driver memory.</p>
+</section>
+
+<section class="chapter" aria-labelledby="references">
+  <h2 id="references">Further reading</h2>
+  <ul>
+    <li><a href="https://spark.apache.org/docs/4.0.1/submitting-applications.html">Submitting applications</a> and <a href="https://spark.apache.org/docs/4.0.1/cluster-overview.html">cluster processes and scheduling terms</a></li>
+    <li><a href="https://spark.apache.org/docs/4.0.1/sql-ref-syntax-qry-explain.html">Query plan inspection</a> and <a href="https://spark.apache.org/docs/4.0.1/sql-performance-tuning.html">SQL partitioning and AQE</a></li>
+    <li><a href="https://spark.apache.org/docs/4.0.1/rdd-programming-guide.html#shuffle-operations">Shuffle mechanics</a> and <a href="https://spark.apache.org/docs/4.0.1/tuning.html#memory-management-overview">execution and storage memory</a></li>
+    <li><a href="https://spark.apache.org/docs/4.0.1/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.collect.html">PySpark collect API and driver-memory caveat</a></li>
+  </ul>
+</section>
+</main></div><script>
+const themeToggle = document.querySelector('#theme-toggle');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeToggle.title = label;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151c20' : '#f7f5ef';
+  try {
+    localStorage.setItem('linux-theme', theme);
+  } catch {}
+  const current = new URL(location.href);
+  current.searchParams.set('theme', theme);
+  try {
+    history.replaceState(null, '', current);
+  } catch {}
+  // File pages may have separate storage, so lesson links carry the selected theme.
+  document.querySelectorAll('a[href]').forEach(link => {
+    if (link.getAttribute('href').startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin === location.origin && url.pathname.endsWith('.html')) {
+      url.searchParams.set('theme', theme);
+      link.href = url.href;
+    }
+  });
+}
+themeToggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+setTheme(document.documentElement.dataset.theme);
+
+if ('IntersectionObserver' in window) {
+  const links = [...document.querySelectorAll('nav a')];
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!visible.length) return;
+    const identifier = visible[0].target.id || visible[0].target.getAttribute('aria-labelledby');
+    links.forEach(link => {
+      if (link.hash === '#' + identifier) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-5% 0px -65% 0px', threshold: 0 });
+  document.querySelectorAll('.chapter').forEach(section => observer.observe(section));
+}
+const menuToggle = document.querySelector('#menu-toggle');
+const lessonMenu = document.querySelector('#lesson-menu');
+menuToggle.addEventListener('click', () => {
+  lessonMenu.hidden = !lessonMenu.hidden;
+  document.querySelector('.layout').classList.toggle('menu-hidden', lessonMenu.hidden);
+  menuToggle.setAttribute('aria-expanded', String(!lessonMenu.hidden));
+  const label = lessonMenu.hidden ? 'Show contents' : 'Hide contents';
+  menuToggle.setAttribute('aria-label', label);
+  menuToggle.title = label;
+});
+document.documentElement.classList.add('enhanced');
+
+function reflectDesignTokens() {
+  const tokens = getComputedStyle(document.documentElement);
+  document.querySelectorAll('[data-token]').forEach(element => {
+    element.textContent = tokens.getPropertyValue(element.dataset.token).trim();
+  });
+}
+reflectDesignTokens();
+new MutationObserver(reflectDesignTokens).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-theme']
+});
+</script>
+<script>
+/* Progressive enhancement: all snapshots are readable before JS runs. */
+for (const root of document.querySelectorAll('[data-object="stepper"]')) {
+  const steps = [...root.querySelectorAll(':scope > .obj-step[data-step]')];
+  const controls = root.querySelector(':scope > .obj-step-controls');
+  if (steps.length < 2 || !controls) continue;
+  const prev = controls.querySelector('[data-action="prev"]');
+  const next = controls.querySelector('[data-action="next"]');
+  const reset = controls.querySelector('[data-action="reset"]');
+  const status = controls.querySelector('[data-step-status]');
+  if (!prev || !next || !reset || !status) continue;
+  let current = 0;
+  function render() {
+    steps.forEach((step, i) => { step.hidden = i !== current; });
+    prev.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+    status.textContent = `Step ${current + 1} of ${steps.length}`;
+  }
+  prev.addEventListener('click', () => { if (current > 0) { current--; render(); } });
+  next.addEventListener('click', () => { if (current < steps.length - 1) { current++; render(); } });
+  reset.addEventListener('click', () => { current = 0; render(); });
+  render();
+  root.setAttribute('data-step-ready', '');
+}
+</script>
+</body></html>
