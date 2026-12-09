@@ -108,7 +108,7 @@ def observe_session(sessions, provider, session):
             pass
 
 
-def claude(path, stats, billed, since, counts, sessions, *, native=None):
+def claude(path, stats, billed, since, counts, sessions, *, native=None, incident_metadata=False):
     calls, cwd, turn = {}, None, None
     for record in records(path, counts=counts, claude_sessions=sessions, native=native):
         session = record.get("sessionId")
@@ -165,6 +165,10 @@ def claude(path, stats, billed, since, counts, sessions, *, native=None):
                 call = calls[ident]
                 call.update(end=stamp(record.get("timestamp")), failed=block.get("is_error") is True,
                             output_bytes=text_size(block.get("content")))
+                if incident_metadata:
+                    status = block.get("is_error")
+                    call["inspection"] = result_metadata(call, record, block.get("content"),
+                                                         is_error=status if type(status) is bool else None)
                 if call["failed"] and isinstance(block.get("content"), str):
                     call["error"] = block["content"][:TEXT_LIMIT]
     return list(calls.values())
@@ -184,7 +188,7 @@ def exit_code(output, *, header_only=False):
         return int(match.group(1)) if match else None
 
 
-def codex(path, stats, billed, since, counts, sessions, *, native=None):
+def codex(path, stats, billed, since, counts, sessions, *, native=None, incident_metadata=False):
     calls, pending, session, cwd, turn = {}, [], None, None, None
     for record in records(path, counts=counts, native=native):
         payload = record.get("payload")
@@ -253,11 +257,24 @@ def codex(path, stats, billed, since, counts, sessions, *, native=None):
                 code = exit_code(output, header_only=native is not None)
             calls[call_id].update(end=stamp(record.get("timestamp")), exit_code=code,
                                   output_bytes=text_size(output))
+            if incident_metadata:
+                call = calls[call_id]
+                recorded = exit_code(output, header_only=True) if call["name"] in ("Bash", "write_stdin") else None
+                call["inspection"] = result_metadata(call, record, output, exit_code=recorded)
             if code and isinstance(output, str):
                 calls[call_id]["error"] = output[:TEXT_LIMIT]
         elif counts is not None:
             counts["unhandled_records"] += 1
     return list(calls.values())
+
+
+def result_metadata(call, record, output, **status):
+    return {
+        "timestamp": datetime.fromisoformat(record["timestamp"]).isoformat() if call["end"] is not None else None,
+        "result_length": {"value": call["output_bytes"], "unit": OUTPUT_UNIT}
+        if isinstance(output, (str, list)) else None,
+        "terminal": status if any(value is not None for value in status.values()) else None,
+    }
 
 
 def time_steps(calls):
@@ -345,7 +362,8 @@ def repository(cwd):
         return f"path:{cwd}"
 
 
-def events(home, labels, stats, repo_calls, details=False, since=None, coverage=None, contributors=None):
+def events(home, labels, stats, repo_calls, details=False, since=None, coverage=None, contributors=None, *,
+           incident_metadata=False):
     """Yield normalized events; fill labels (repository_id -> identity) and stats as a side effect.
 
     With since (epoch seconds), only calls and model replies from then on count."""
@@ -364,7 +382,8 @@ def events(home, labels, stats, repo_calls, details=False, since=None, coverage=
                 counts["files_before_cutoff"] += 1
             continue
         stats["transcripts"] += 1
-        parsed = (claude if provider == "claude" else codex)(path, stats, billed, since, counts, sessions)
+        parsed = (claude if provider == "claude" else codex)(
+            path, stats, billed, since, counts, sessions, incident_metadata=incident_metadata)
         calls = [call for call in parsed if (provider, call["id"]) not in seen]
         if counts is not None:
             counts["duplicate_calls"] += len(parsed) - len(calls)
@@ -404,6 +423,8 @@ def events(home, labels, stats, repo_calls, details=False, since=None, coverage=
                     event["tool"].update({key: call[key] for key in ("tokens", "seconds", "output_bytes")
                                           if call.get(key) is not None})
                     event["local"] = local(call, details)
+                    if incident_metadata:
+                        event["inspection"] = call["inspection"]
                 yield event
     if counts is not None:
         coverage.update(counts, admitted_files=stats["transcripts"], recognized_sessions=len(sessions),

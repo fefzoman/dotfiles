@@ -9,7 +9,7 @@ import sqlite3
 import subprocess
 import sys
 
-from . import diagnosis, exec_trace, scan, screening
+from . import diagnosis, exec_trace, inspection, scan, screening
 from .hooks import MAX_MESSAGE_BYTES, PROVIDERS, normalize, repository_id
 from .remediation import ProposalError, propose
 from .report import markdown, summarize
@@ -35,6 +35,16 @@ def parser():
     evidence = commands.add_parser("locate", help="locate one private native transcript evidence reference")
     evidence.add_argument("ref", metavar="REF", help="provider/session/event or a full evidence JSON object")
     evidence.add_argument("--transcript", type=Path, metavar="PATH", help="read only this native JSONL transcript")
+    show = commands.add_parser("show", help="inspect one exact transcript issue")
+    show.set_defaults(hooks=False, details=False)
+    show.add_argument("issue", metavar="ISSUE-ID")
+    show.add_argument("--incidents", action="store_true", help="list every flagged incident")
+    show.add_argument("--format", choices=("compact", "json"), default="compact")
+    show.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    show.add_argument("--repo", type=Path, help="limit native analysis to this Git repository")
+    source = show.add_mutually_exclusive_group()
+    source.add_argument("--since", type=datetime.fromisoformat, metavar="DATE", help="native transcript lower cutoff")
+    source.add_argument("--from-report", type=Path, metavar="PATH", help="read existing native transcript scan/analyze JSON")
     for name in ("scan", "analyze", "propose"):
         command = commands.add_parser(name)
         if name == "scan":
@@ -80,10 +90,14 @@ def bounded_lines(stream):
 
 
 def workflow(args):
+    show = args.command == "show"
+    if show and args.from_report is not None:
+        finding, window = inspection.load(args.from_report, args.issue)
+        return inspection.display(args, finding, window, source="report")
     repo = root(args.repo or Path.cwd()) if args.repo or args.hooks else None
     exports = getattr(args, "exec_trace", None)
     coverage = contributors = selected = denominator = None
-    compact = args.format == "compact"
+    compact = not show and args.format == "compact"
     if exports:
         labels, stats = {}, dict(source=exec_trace.SOURCE, transcripts=0, tool_calls=0, seconds=None,
                                  command_executions=0, completed_turns=0,
@@ -115,18 +129,24 @@ def workflow(args):
         if args.command == "scan" or compact:
             coverage, contributors = {"normalization_gaps": Counter()}, defaultdict(Counter)
         since = args.since.timestamp() if args.since else None
-        events = scan.events(Path.home(), labels, stats, repo_calls, args.details, since, coverage, contributors)
+        incident_issue = args.issue if show and args.incidents else None
+        events = scan.events(Path.home(), labels, stats, repo_calls, args.details, since, coverage, contributors,
+                             incident_metadata=incident_issue is not None)
         if repo is not None:
             selected = repository_id(scan.repository(str(repo)))
             events = (event for event in events if event["repository_id"] == selected)
-        findings = diagnosis.analyze(events, account=repo is None, output_unit=scan.OUTPUT_UNIT, group_examples=compact)
+        findings = diagnosis.analyze(events, account=repo is None, output_unit=scan.OUTPUT_UNIT,
+                                     group_examples=compact or show, incident_issue=incident_issue)
 
-    if not args.hooks and args.command in ("scan", "analyze"):
+    if not args.hooks and args.command in ("scan", "analyze", "show"):
         scope, total = ("saved-export", stats["tool_calls"]) if exports else (
             ("repository", repo_calls[selected]) if repo is not None else ("account-wide", stats["tool_calls"]))
         denominator = {"scope": scope, "tool_calls": total}
         for finding in findings:
             finding["rate_denominator"] = denominator
+    if show:
+        return inspection.display(args, inspection.select(findings, args.issue),
+                                  {"since": args.since.isoformat() if args.since else None})
 
     if coverage is not None:
         scan.finish_coverage(coverage, contributors, repo_calls, findings, getattr(args, "coverage_sessions", False))
@@ -188,6 +208,8 @@ def workflow(args):
 def main(argv=None):
     command_line = parser()
     args = command_line.parse_args(argv)
+    if args.command == "show" and args.from_report is not None and args.repo is not None:
+        command_line.error("--from-report does not support --repo")
     if getattr(args, "exec_trace", None) and (args.since or args.details):
         command_line.error("--exec-trace does not support --since or --details")
     if args.command == "scan" and args.repair_candidates and not args.exec_trace:
@@ -217,7 +239,7 @@ def main(argv=None):
             raw = sys.stdin.buffer.read(MAX_MESSAGE_BYTES + 1)
             if args.scope_root and (len(raw) > MAX_MESSAGE_BYTES or not in_scope(raw, args.scope_root)):
                 return 0
-        elif args.command in ("scan", "analyze", "propose"):
+        elif args.command in ("scan", "analyze", "propose", "show"):
             return workflow(args)
         store = Store(args.state_dir)
         if args.command == "report":
@@ -231,7 +253,7 @@ def main(argv=None):
                 cursor = f"{args.source_id}:{offset}"
                 store.append(normalize(raw, args.provider, args.repository, store.installation_id, cursor))
         return 0
-    except ProposalError as error:
+    except (ProposalError, inspection.InspectionError) as error:
         print(f"agent-feedback: {error}", file=sys.stderr)
         return 1
     except (OSError, sqlite3.Error, ValueError, RecursionError, subprocess.SubprocessError):

@@ -49,6 +49,7 @@ The package requires Python 3.12+; the full `ai/install.sh` uses Python 3.13 and
 | Compact screening | Add `--format compact` to transcript `scan` or `analyze` |
 | Detailed machine-readable output | `--format json` |
 | Private session reconciliation | `agent-feedback scan --since DATE --format json --coverage-sessions` |
+| Inspect one issue | `agent-feedback show ISSUE-ID [--incidents] [--format json]` |
 | Locate native evidence | `agent-feedback locate REF [--transcript PATH]` |
 | More descriptive suggestions | `--details` on transcript diagnostics |
 | Conditional instruction draft | `agent-feedback propose --repo PATH --since DATE --issue ID` |
@@ -62,7 +63,22 @@ Compact output groups findings by repository (short name plus identity digest), 
 
 `--color auto` (default) styles compact output on a color-capable terminal when `NO_COLOR` is unset or empty. Pipes, redirects and unsupported terminals get plain text. Explicit `--color never|always` overrides terminal detection and `NO_COLOR`; use `always` only with ANSI-aware destinations. Markdown (default) and JSON are never styled.
 
-Use detailed output only when needed. Each invocation reads current records; reusing the source, repository and cutoff does not freeze the evidence.
+Use `show` to inspect a native finding without searching a full report.
+
+### Inspect one issue
+
+```sh
+agent-feedback show ISSUE-ID --since DATE
+agent-feedback show ISSUE-ID --repo PATH --since DATE --incidents
+agent-feedback show ISSUE-ID --incidents --format json
+agent-feedback show ISSUE-ID --from-report /private/scan.json --incidents
+```
+
+Copy the exact ID and reuse the original scope and cutoff. Without `--repo`, the denominator is account-wide even for a repository finding; with `--repo`, both evidence and denominator are scoped to that Git identity. Missing or ambiguous IDs fail. The default terminal output uses compact colors (`--color auto|always|never`); JSON is unstyled. A fresh inspection runs one analysis of current retained records, not an immutable historical snapshot.
+
+`--incidents` lists every flag, ordered by provider, hashed session ID and event ID, with no limit or pagination. A long-turn finding lists the flagged calls in the affected turns; oversized-output findings list results. Native incidents include a result timestamp, tool/operation classification, length and recorded status when available, without rereading evidence. Copy a full terminal reference or the JSON `reference` object into `locate` to inspect another incident. Keep these references private.
+
+`--from-report` accepts detailed native `scan --format json` objects and native `analyze --format json` arrays. It does not read transcripts or revalidate attribution. Existing reports have references and suggestion counts, but no per-incident metadata or compact suggestion labels; an `analyze` array also lacks its cutoff. These values remain unknown or omitted. `--from-report` cannot be combined with `--since` or `--repo`. Compact and Markdown reports, hook reports and saved Codex exports are unsupported by `show`.
 
 ### Locate one native result
 
@@ -120,7 +136,7 @@ Use only when an instruction treatment has been independently justified. Reposit
 
 ## Evidence sources and coverage
 
-Transcript `scan`, `analyze` and `propose` read supported local Claude (`~/.claude*/projects`) and Codex (`~/.codex*/sessions`, `archived_sessions`) transcripts in memory, not other users' accounts. Repository selection filters by recorded call Git identity, not profile, session or workload, and still reads recognized profiles. Hook collection is separately worktree-scoped; saved exports read explicitly named sources only.
+Transcript `scan`, `analyze`, `show` and `propose` read supported local Claude (`~/.claude*/projects`) and Codex (`~/.codex*/sessions`, `archived_sessions`) transcripts in memory, not other users' accounts. Repository selection filters by recorded call Git identity, not profile, session or workload, and still reads recognized profiles. Hook collection is separately worktree-scoped; saved exports read explicitly named sources only.
 
 `--since` is a lower bound, not an end date or snapshot. Dates without offsets mean local midnight; use ISO timestamps with offsets for fixed cutoffs. Cutoff-crossing turns count only in-window activity.
 

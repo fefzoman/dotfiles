@@ -53,10 +53,14 @@ def cells(text):
                for char in SGR.sub("", text) if not unicodedata.combining(char))
 
 
+def paint_style(style, text, color):
+    return f"\x1b[{STYLES[style]}m{text}\x1b[0m" if color and style else text
+
+
 def compact(findings, stats, labels, *, since=None, repository=None, source="transcripts", denominator=None,
             color=False, width=DEFAULT_WIDTH):
     def paint(style, text):
-        return f"\x1b[{STYLES[style]}m{text}\x1b[0m" if color and style else text
+        return paint_style(style, text, color)
 
     def number(value):
         return paint("secondary", "unknown") if value is None else paint("number", f"{value:,}")
@@ -198,9 +202,11 @@ def compact(findings, stats, labels, *, since=None, repository=None, source="tra
         for repo in quiet:
             flow([paint("heading", repo_label(repo)), *repo_summary(repo)], indent="  ")
     lines.append("")
+    evidence_help = ("Use agent-feedback show ISSUE-ID --incidents for full native evidence." if source == "transcripts"
+                     else "Locate the issue ID in detailed Markdown or JSON for full evidence.")
     caveats = ("Flags can overlap; account rollups are omitted. Missing telemetry does not establish success. "
                "Turns and sessions are affected; step s means recorded tool-step seconds. "
                "Finding tokens are associated issuance-reply usage (first call in a batch), not output size, later cost, or savings. "
-               "Locate the issue ID in detailed Markdown or JSON for full evidence. Keep private reference prefixes local.")
+               f"{evidence_help} Keep private references local.")
     flow(caveats.split(), style="secondary")
     return "\n".join(lines) + "\n"

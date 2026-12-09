@@ -10,6 +10,9 @@ LONG_TURN_CALLS = 50
 EVIDENCE_LINES = 10
 SUGGESTION_LINES = 15
 ACCOUNT = "account-wide"
+LIMITATIONS = ("Signals do not establish an instruction defect or avoidable waste.",
+               "Ordering, policy/environment versions and task intent may be missing.",
+               "No correctness, regression or causal improvement has been established.")
 RULES = {
     "missing_executable": {
         "category": "environment", "classification": "suspected_cause",
@@ -88,7 +91,16 @@ def reference(event):
     return result
 
 
-def analyze(events, *, account=False, output_unit=None, group_examples=False):
+def issue_id(repo, rule, command):
+    return "ISSUE-" + fingerprint(f"{repo}:{rule}:{command}")[:16]
+
+
+def incident_unit(rule):
+    return ("results" if rule == "oversized_output" else "events"
+            if rule in ("permission_friction", "collection_gap") else "calls")
+
+
+def analyze(events, *, account=False, output_unit=None, group_examples=False, incident_issue=None):
     calls, terminal, auxiliary = {}, {}, defaultdict(list)
     for event in events:
         key = tuple(event.get(field) for field in ("installation_id", "provider", "repository_id", "session_id"))
@@ -155,7 +167,7 @@ def analyze(events, *, account=False, output_unit=None, group_examples=False):
         sessions = {(row["installation_id"], row["provider"], row["session_id"]) for row in evidence}
         identified_turns = {(row["installation_id"], row["provider"], row["session_id"], row["turn_id"])
                             for row in evidence if row.get("turn_id")}
-        issue = "ISSUE-" + fingerprint(f"{repo}:{rule}:{command}")[:16]
+        issue = issue_id(repo, rule, command)
         measured = cost(evidence)
         suggestions = ([{"target": "account", "change": spec["recommendation"], "incidents": len(evidence),
                          "tokens": measured["tokens"]}] if repo == ACCOUNT else suggest(rule, evidence))
@@ -164,13 +176,11 @@ def analyze(events, *, account=False, output_unit=None, group_examples=False):
                 label, event = suggestion.pop("_group")
                 if group_examples:
                     suggestion.update(group=label, example=reference(event))
-        unit = ("results" if rule == "oversized_output" else "events"
-                if rule in ("permission_friction", "collection_gap") else "calls")
         findings.append({
             "issue_id": issue, "repository_id": repo, "rule": rule,
             **{key: spec[key] for key in ("category", "classification", "description", "recommendation")},
             "command_fingerprint": command, "incidents": len(evidence), "sessions": len(sessions),
-            "incident_unit": unit, "affected_turns": len(identified_turns) if identified_turns else None,
+            "incident_unit": incident_unit(rule), "affected_turns": len(identified_turns) if identified_turns else None,
             "evidence_without_turn": sum(not row.get("turn_id") for row in evidence),
             **({"output_threshold": {"value": OVERSIZED_LIMIT, "unit": output_unit}} if rule == "oversized_output" else {}),
             "cost": measured,
@@ -179,10 +189,14 @@ def analyze(events, *, account=False, output_unit=None, group_examples=False):
             "evidence": [reference(row) for row in evidence],
             "task_outcome": "unknown", "coverage": "metadata_only",
             "eligible_for_draft": repo != ACCOUNT and "instruction" in spec and len(evidence) >= 3 and len(sessions) >= 2,
-            "limitations": ["Signals do not establish an instruction defect or avoidable waste.",
-                            "Ordering, policy/environment versions and task intent may be missing.",
-                            "No correctness, regression or causal improvement has been established."],
+            "limitations": list(LIMITATIONS),
         })
+        if issue == incident_issue:
+            findings[-1]["incident_details"] = [{
+                "reference": reference(row), "turn_id": row.get("turn_id"),
+                "tool": {"name": row["tool"]["name"], "family": row["local"]["family"]},
+                **row["inspection"],
+            } for row in evidence]
     return sorted(findings, key=lambda row: -(row["cost"]["tokens"] or 0))
 
 
