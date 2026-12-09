@@ -1,0 +1,2 @@
+.capacity-path .obj-svg { --obj-svg-min:620px; max-width:760px; margin:auto; }
+.capacity-path .leader { fill:var(--mint); stroke:var(--green); }

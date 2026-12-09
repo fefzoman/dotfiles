@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A technical decision report on AWS Glue, EMR Serverless, and ECS Fargate with PyIceberg for a five-minute Iceberg processing SLA.">
+<meta name="theme-color" content="#f7f5ef">
+<title>Iceberg in five minutes | AWS technical decision report</title>
+<script>
+let initialTheme = new URLSearchParams(location.search).get('theme');
+if (initialTheme !== 'light' && initialTheme !== 'dark') {
+  try {
+    initialTheme = localStorage.getItem('linux-theme');
+  } catch {}
+}
+document.documentElement.dataset.theme = initialTheme === 'dark' ? 'dark' : 'light';
+</script>
+<style>
+
+:root { color-scheme: light; --paper:#f7f5ef; --card:#fffefb; --ink:#202c35; --muted:#56656a; --line:#dcded5; --green:#245c48; --mint:#e5eee5; --orange:#b74626; --navy:#172e37; --inline-code:#e9ece5; --on-accent:#fff; --lab-line:#c4d7c7; --serif:ui-serif,Georgia,"Times New Roman",Times,serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --radius-sm:8px; --radius-md:10px; --radius-lg:12px; }
+@media screen { :root[data-theme="dark"] { color-scheme:dark; --paper:#151c20; --card:#1d272d; --ink:#e6ece8; --muted:#adbbb8; --line:#647a7d; --green:#9ed7bd; --mint:#243b34; --orange:#ffb38a; --navy:#10191f; --inline-code:#2d3b40; --on-accent:#14251e; --lab-line:#647a7d; } }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:2rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--green); text-underline-offset:4px; }
+a:hover { color:var(--orange); }
+button,input { font:inherit; }
+button,summary { cursor:pointer; }
+button { border:1px solid var(--line); border-radius:var(--radius-md); padding:.65rem 1rem; background:var(--card); color:var(--ink); }
+button:hover { border-color:var(--green); background:var(--mint); }
+:focus-visible { outline:3px solid var(--orange); outline-offset:5px; }
+.skip { position:fixed; top:1rem; left:1rem; z-index:10; padding:.5rem 1rem; background:var(--card); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+.site-header { max-width:1400px; margin:auto; padding:1.4rem 9rem 1.4rem 3rem; position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:1rem; }
+.theme-toggle { position:absolute; top:1.15rem; right:3rem; height:44px; padding:4px; gap:4px; border-radius:24px; }
+html.enhanced .theme-toggle.js-only { display:flex; align-items:center; }
+.theme-toggle[aria-pressed] { background:var(--card); color:var(--muted); border-color:var(--line); }
+.theme-toggle:hover { border-color:var(--green); }
+.theme-toggle svg { padding:6px; border-radius:50%; flex-shrink:0; }
+.theme-sun { background:var(--mint); color:var(--ink); }
+[data-theme="dark"] .theme-sun { background:transparent; color:var(--muted); }
+[data-theme="dark"] .theme-moon { background:var(--mint); color:var(--ink); }
+.brand { font-weight:750; letter-spacing:-.04em; text-decoration:none; color:var(--ink); font-size:1.2rem; }
+.brand span { color:var(--orange); }
+.edition,.eyebrow { font:500 .72rem/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.edition { color:var(--muted); }
+.layout { max-width:1400px; margin:auto; display:grid; grid-template-columns:235px minmax(0,1fr); gap:3.5rem; padding:3rem; }
+.layout.menu-hidden { grid-template-columns:44px minmax(0,1fr); }
+.menu-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
+.menu-toggle { width:44px; height:44px; padding:11px; border-color:transparent; background:transparent; color:var(--muted); flex-shrink:0; }
+.menu-toggle svg { display:block; }
+.menu-toggle[aria-expanded="false"] .menu-chevron { transform:rotate(180deg); transform-origin:center; }
+.menu-hidden .nav-title { display:none; }
+aside { align-self:start; position:sticky; top:2rem; font-size:.84rem; }
+.nav-title { margin:0; color:var(--muted); }
+nav ol { padding:0; list-style:none; margin:0; }
+nav li { margin:.25rem 0; }
+nav a { display:block; position:relative; padding:.6rem .7rem .6rem 2.7rem; text-decoration:none; border-radius:7px; color:var(--muted); line-height:1.45; border-left:2px solid transparent; }
+nav a span { position:absolute; top:.6rem; left:.7rem; color:var(--orange); font: .72rem/1.7 var(--mono); }
+nav a[aria-current="location"] { color:var(--green); background:var(--mint); border-left-color:var(--green); font-weight:650; }
+main { min-width:0; }
+.hero { padding:1rem 0 3rem; }
+.eyebrow { color:var(--orange); }
+h1,h2,h3,h4 { font-family:var(--serif); font-weight:500; line-height:1.2; letter-spacing:-.018em; text-wrap:balance; }
+h1 { font-size:clamp(38px,5.4vw,62px); line-height:1.06; margin:1rem 0 1.5rem; max-width:850px; }
+h1 em { font-style:italic; color:var(--green); }
+.lede { color:var(--muted); font-size:1.03rem; max-width:640px; }
+.hero-meta { display:flex; flex-wrap:wrap; gap:.65rem; margin:1.8rem 0; }
+.pill { border:1px solid var(--line); border-radius:100px; padding:.25rem .8rem; font-size:.75rem; color:var(--muted); }
+.hero-bottom { display:flex; gap:1.3rem; align-items:center; flex-wrap:wrap; }
+.primary { display:inline-block; background:var(--green); color:var(--on-accent); padding:.65rem 1.1rem; border-radius:var(--radius-sm); text-decoration:none; font-weight:650; font-size:.87rem; }
+.primary:hover { color:white; background:var(--navy); }
+.quiet { font-size:.82rem; color:var(--muted); }
+.overview { display:grid; grid-template-columns:repeat(3,1fr); margin:0 0 3rem; border:1px solid var(--line); border-radius:15px; overflow:hidden; background:var(--card); }
+.overview div { padding:1.3rem; }
+.overview div+div { border-left:1px solid var(--line); }
+.overview b { display:block; font-size:.95rem; }
+.overview p { font-size:.8rem; line-height:1.6; color:var(--muted); margin:.4rem 0 0; }
+.chapter { padding:2.5rem 0; border-top:1px solid var(--line); }
+.chapter-number { color:var(--orange); font:500 .72rem var(--mono); letter-spacing:.12em; }
+h2 { font-size:clamp(26px,3vw,32px); margin:.65rem 0 1.7rem; }
+h3 { font-size:1.35rem; margin:2.5rem 0 1rem; }
+h4 { font-size:1.1rem; margin:2rem 0 1rem; }
+p { margin:1rem 0; }
+li { padding-left:.2rem; margin:.45rem 0; }
+strong { font-weight:680; }
+code { font: .86em/1.6 var(--mono); background:var(--inline-code); padding:.16em .35em; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:var(--navy); color:#e7f0eb; padding:1.35rem 1.5rem; border-radius:12px; overflow-x:auto; font-size:.87rem; line-height:1.8; }
+pre code { background:none; padding:0; border-radius:0; color:inherit; overflow-wrap:normal; }
+blockquote { border-left:3px solid var(--green); background:var(--mint); padding:.5rem 1.3rem; margin:1.5rem 0; border-radius:0 10px 10px 0; }
+blockquote p { margin:.4rem 0; }
+.table-scroll { overflow-x:auto; margin:var(--space-5) 0; border:1px solid var(--line); border-radius:var(--radius-md); }
+table { border-collapse:collapse; width:100%; font-size:.87rem; background:var(--card); }
+th,td { padding:.85rem 1rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--mint); font-size:.76rem; }
+tr:last-child td { border-bottom:0; }
+figure { margin:1.8rem 0; padding:var(--space-4); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); text-align:center; }
+figure a { display:block; }
+figure img { display:block; width:675px; max-width:100%; height:auto; margin:auto; }
+figcaption { color:var(--muted); font-size:.75rem; margin-top:.8rem; }
+details { border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin:.8rem 0; background:var(--card); }
+summary { font-weight:650; line-height:1.5; }
+details[open] summary { color:var(--green); margin-bottom:.7rem; }
+details p:last-child { margin-bottom:0; }
+.lab { margin:2rem 0; padding:1.5rem; background:var(--mint); border:1px solid var(--lab-line); border-radius:14px; }
+.lab h3 { margin:.35rem 0 1rem; }
+.lab .eyebrow { color:var(--green); }
+.lab-intro { color:var(--muted); font-size:.9rem; }
+button[aria-pressed="true"] { background:var(--green); color:var(--on-accent); border-color:var(--green); }
+.role-buttons { display:flex; flex-wrap:wrap; gap:.6rem; }
+.permission-mode { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.2rem 0; font:700 1.7rem var(--mono); }
+.permission-mode span { border:1px solid var(--line); border-radius:7px; padding:.4rem .65rem; background:var(--card); }
+.permission-mode .selected { background:var(--green); color:var(--on-accent); }
+.permission-explanation { display:block; font-size:.95rem; min-height:3.5rem; }
+.checklist { list-style:none; padding:0; }
+.checklist label { display:flex; align-items:baseline; gap:.65rem; cursor:pointer; }
+.checklist input { width:1rem; height:1rem; accent-color:var(--green); flex-shrink:0; }
+.checklist label:has(input:checked) { color:var(--green); }
+.js-only { display:none; }
+html.enhanced .js-only { display:block; }
+.footer { border-top:1px solid var(--line); padding:2rem 0; color:var(--muted); font-size:.85rem; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; }
+@media(max-width:1050px) { .layout { grid-template-columns:190px minmax(0,1fr); gap:2rem; padding:2rem; } .site-header { padding:1.2rem 8rem 1.2rem 2rem; } .theme-toggle { right:2rem; } }
+@media(max-width:760px) { .layout { display:block; padding:1.25rem; } .site-header { padding:1rem 7.25rem 1rem 1.25rem; } .theme-toggle { top:.8rem; right:1.25rem; } aside { position:static; margin-bottom:2rem; } nav ol { display:flex; overflow-x:auto; padding-bottom:.6rem; } nav li { flex-shrink:0; } nav a { white-space:nowrap; } .overview { grid-template-columns:1fr; } .overview div+div { border-left:0; border-top:1px solid var(--line); } .overview div { padding:1rem 1.2rem; } .lab { padding:1rem; } .edition { font-size:.6rem; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media print { body { background:white; font-size:11pt; } .site-header,aside,.hero-bottom,.js-only,.skip { display:none!important; } .layout { display:block; padding:0; } .hero { padding:0; } h1 { font-size:30pt; } .chapter { padding:1rem 0; } pre { white-space:pre-wrap; color:black; background:#eee; } figure,pre,details { break-inside:avoid; } details:not([open])>*:not(summary) { display:block!important; } }
+
+nav { max-height:calc(100vh - 9rem); overflow-y:auto; scrollbar-width:thin; }
+.page-intro { margin-bottom:2rem; }
+@media print { nav { max-height:none; } }
+
+.lesson-diagram { text-align:left; }
+.lesson-diagram .diagram-title { display:block; margin-bottom:1rem; font-size:1rem; }
+.lesson-diagram .diagram-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:1rem; }
+.lesson-diagram .diagram-card { padding:1rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); min-width:0; }
+.lesson-diagram .diagram-card strong { display:block; }
+.lesson-diagram .diagram-card p { margin:.35rem 0 0; color:var(--muted); font-size:.85rem; }
+.lesson-diagram .diagram-kernel { background:var(--mint); border-color:var(--green); }
+.lesson-diagram .diagram-arrow { text-align:center; color:var(--muted); margin:.5rem 0; font-size:.85rem; }
+.lesson-diagram .diagram-note { margin:1rem 0 0; font-size:.85rem; }
+.lesson-diagram .diagram-flow { list-style:none; padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li { padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li + li::before { content:"↓"; display:block; text-align:center; color:var(--muted); padding:.3rem; }
+.lesson-diagram .diagram-tree, .lesson-diagram .diagram-tree ul { list-style:none; padding-left:1rem; }
+.lesson-diagram .diagram-tree { padding:0; margin:0; }
+.lesson-diagram .diagram-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.lesson-diagram .diagram-tree li { overflow-wrap:anywhere; }
+.lesson-diagram figcaption { text-align:center; }
+.lesson-diagram dd { margin:0; }
+.lesson-diagram .diagram-card, .lesson-diagram th, .lesson-diagram td { overflow-wrap:anywhere; }
+
+.lesson-diagram > .diagram-grid, .lesson-diagram > .diagram-card { margin-block:1rem; }
+
+.vector-figure { padding:var(--space-5) var(--space-4); }
+.vector-figure .diagram-title { font:500 1.25rem/1.3 var(--serif); }
+.vector-scroll { overflow-x:auto; overscroll-behavior-x:contain; }
+.vector-diagram { display:block; width:100%; min-width:600px; max-width:760px; height:auto; margin:auto; font:17px var(--sans); color:var(--ink); }
+.vector-diagram text { fill:var(--ink); }
+.vector-diagram .v-panel, .vector-diagram .v-file { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.vector-diagram .v-soft { fill:var(--inline-code); }
+.vector-diagram .v-surface { fill:var(--card); }
+.vector-diagram .v-core { fill:var(--mint); stroke:var(--green); stroke-width:1.5; }
+.vector-diagram .v-focus, .vector-diagram .v-decision { fill:var(--paper); stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-label { font-weight:650; }
+.vector-diagram .v-small { font-size:15px; }
+.vector-diagram .v-mono { font:13px var(--mono); }
+.vector-diagram .v-tag { font:12px var(--mono); letter-spacing:1px; fill:var(--muted); }
+.vector-diagram .v-accent { fill:var(--orange); }
+.vector-diagram .v-wire, .vector-diagram .v-bracket, .vector-diagram .v-boundary { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linejoin:round; }
+.vector-diagram .v-output, .vector-diagram .v-route { fill:none; stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-boundary { stroke-dasharray:5 5; }
+.vector-diagram .v-root { font:32px var(--serif); }
+.vector-diagram .v-terminal { fill:var(--navy); }
+.vector-diagram .v-terminal-label { font:14px var(--mono); fill:#e7f0eb; }
+.vector-diagram .v-terminal-rule { stroke:#647a7d; stroke-width:1; }
+.vector-hint { display:none; }
+@media (max-width:760px) { .vector-hint { display:block; margin:.5rem 0; font-size:.75rem; color:var(--muted); } }
+
+.specimen-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:var(--space-4); margin:var(--space-5) 0; }
+.specimen { border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); padding:var(--space-5); min-width:0; }
+.specimen h3 { margin:0 0 var(--space-3); }
+.specimen code { font-size:.75rem; }
+.specimen p:last-child { margin-bottom:0; }
+.color-chip { height:72px; border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:var(--space-3); }
+.token-value { display:block; font-family:var(--mono); font-size:.72rem; color:var(--muted); overflow-wrap:anywhere; margin-top:var(--space-2); }
+.type-label { display:block; font:500 .72rem var(--mono); color:var(--muted); margin:var(--space-5) 0 var(--space-2); }
+.type-specimen h1,.type-specimen h2,.type-specimen h3 { margin:0; }
+.type-specimen { margin:var(--space-6) 0; }
+.type-display { font:500 clamp(38px,5.4vw,62px)/1.06 var(--serif); letter-spacing:-.018em; margin:0; }
+.type-display em { color:var(--green); }
+.type-heading { font:500 clamp(26px,3vw,32px)/1.2 var(--serif); letter-spacing:-.018em; margin:0; }
+.spacing-list { padding:0; list-style:none; }
+.spacing-list li { display:flex; gap:var(--space-4); align-items:center; margin:var(--space-3) 0; }
+.space-bar { height:20px; background:var(--green); display:inline-block; border-radius:4px; flex-shrink:0; }
+.radius-sample { height:64px; border:1px solid var(--green); background:var(--mint); margin-bottom:var(--space-3); }
+.component-row { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; }
+.component-row button:disabled { opacity:.5; cursor:default; }
+.component-note { font-size:.8rem; color:var(--muted); }
+.component-row input[type="checkbox"] { accent-color:var(--green); width:1rem; height:1rem; }
+@media print { .specimen { break-inside:avoid; } }
+</style>
+<style>
+/* Semantic objects, using the existing theme tokens. */
+[data-object] { margin-block: var(--space-5); min-width:0; overflow-wrap:anywhere; }
+[data-object] > :first-child { margin-top:0; }
+[data-object] > :last-child { margin-bottom:0; }
+.obj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--space-4); }
+.obj-panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius-md); padding:var(--space-4); background:var(--card); }
+.obj-panel > :first-child { margin-top:0; }
+.obj-panel > :last-child { margin-bottom:0; }
+.obj-panel h3,.obj-panel h4 { font-family:var(--sans); font-size:1rem; font-weight:650; }
+.obj-label { font:600 .78rem/1.5 var(--mono); color:var(--muted); }
+.obj-note { color:var(--muted); font-size:.85rem; }
+.obj-definitions dt { font-weight:650; margin-top:var(--space-3); }
+.obj-definitions dd { margin:0 0 var(--space-3) 0; }
+.obj-callout { border-left:3px solid var(--orange); padding:var(--space-3) var(--space-4); background:var(--card); }
+.obj-callout p { margin:.4rem 0; }
+.obj-steps { padding-left:1.5rem; }
+.obj-steps li { padding-left:.4rem; margin-block:var(--space-3); }
+.obj-steps li::marker { color:var(--green); font-weight:650; }
+.obj-flow { list-style:none; padding:0; text-align:left; }
+.obj-flow > li { margin:0; padding:0; }
+.obj-edge { display:block; padding:.45rem 0; text-align:center; font-size:.82rem; color:var(--muted); }
+.obj-tree,.obj-tree ul { text-align:left; list-style:none; padding-left:1rem; }
+.obj-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.obj-timeline { list-style:none; padding:0 0 0 1rem; border-left:2px solid var(--line); }
+.obj-timeline li { position:relative; margin:0 0 1rem; padding:0 0 0 .4rem; }
+.obj-timeline li::before { content:''; position:absolute; left:-1.42rem; top:.6rem; width:.65rem; height:.65rem; border-radius:50%; background:var(--green); border:2px solid var(--card); }
+.obj-memory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:.4rem; padding:0; list-style:none; text-align:center; }
+.obj-memory li { margin:0; padding:.55rem .3rem; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-sm); }
+.obj-memory code { display:block; font-size:1rem; }
+.obj-memory .obj-label { display:block; }
+.obj-changed { border:2px solid var(--green); }
+.obj-step-controls { display:none; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:1rem; }
+[data-step-ready] .obj-step-controls { display:flex; }
+.obj-step-controls button { min-height:44px; }
+.obj-step-controls button:disabled { opacity:.5; cursor:default; }
+.obj-step { margin-block:.6rem; }
+.obj-step[hidden] { display:none; }
+.obj-bars { list-style:none; padding:0; text-align:left; }
+.obj-bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .75rem; margin:.8rem 0; }
+.obj-bars meter { width:100%; grid-column:1/-1; height:1.1rem; accent-color:var(--green); }
+.obj-bars meter::-webkit-meter-optimum-value { background:var(--green); }
+.obj-bars meter::-moz-meter-bar { background:var(--green); }
+.obj-code { text-align:left; }
+.obj-code pre { margin:.5rem 0; }
+.obj-code pre:focus-visible { outline-offset:2px; }
+.obj-code .obj-note { margin:.5rem 0; }
+.obj-svg { display:block; width:100%; height:auto; min-width:var(--obj-svg-min,0px); font:16px var(--sans); }
+.obj-svg text { fill:var(--ink); }
+.obj-svg .node { fill:var(--paper); stroke:var(--muted); stroke-width:1.5; }
+.obj-svg .edge { fill:none; stroke:var(--green); stroke-width:2; }
+.obj-svg .edge-label { font-size:13px; fill:var(--muted); }
+.obj-svg .arrow { fill:var(--green); }
+.obj-scroll { overflow-x:auto; overscroll-behavior-x:contain; text-align:left; }
+.obj-scroll:focus-visible { outline-offset:2px; }
+.obj-table caption { text-align:left; padding:.75rem 1rem; font-weight:650; }
+.obj-table th[scope=row] { background:var(--card); }
+.obj-table td,.obj-table th { overflow-wrap:normal; }
+[data-object=flow],[data-object=memory],[data-object=bars],[data-object=topology] { text-align:left; }
+[data-object] [hidden] { display:none!important; }
+@media print {
+  .obj-step-controls { display:none!important; }
+  [data-object=stepper] .obj-step[hidden] { display:block!important; }
+  .obj-panel { break-inside:avoid; }
+  .obj-scroll { overflow:visible; }
+  .obj-svg { min-width:0; }
+}
+
+/* Visual state: stable entities, explicit values and meaningful changes. */
+.obj-state-view { margin-block:1rem; text-align:left; }
+.obj-state-view .state-cell { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.obj-state-view .state-change { fill:var(--mint); stroke:var(--green); stroke-width:2.5; }
+.obj-state-view .state-invalid { fill:none; stroke:var(--muted); stroke-dasharray:5 4; }
+.obj-state-view .state-label { font-size:13px; fill:var(--muted); }
+.obj-state-view .state-value { font:600 19px var(--mono); }
+.obj-state-view .state-caption { font-size:13px; fill:var(--green); font-weight:650; }
+.obj-state-view .obj-svg { max-width:640px; margin:auto; min-width:350px; }
+.obj-state-view .obj-scroll { border-radius:var(--radius-sm); }
+.obj-step h4 { margin:.3rem 0 .6rem; }
+</style>
+<style>
+.decision-matrix table { min-width: 48rem; }
+.decision-matrix th[scope="row"] { width: 14%; }
+.matrix-hint { display: none; }
+@media screen and (max-width: 1050px) {
+  .matrix-hint { display: block; }
+  .decision-matrix th:first-child { position: sticky; left: 0; border-right: 1px solid var(--line); }
+}
+.budget .obj-panel { display: flex; align-items: baseline; gap: 1rem; padding: .65rem .8rem; }
+.budget .obj-label { flex: 0 0 4rem; color: var(--green); }
+@media print {
+  .decision-matrix { overflow: visible; }
+  .decision-matrix table { min-width: 0; font-size: 9pt; }
+  .decision-matrix th, .decision-matrix td { padding: .4rem; }
+  .decision-matrix tr { break-inside: avoid; }
+}
+</style>
+<style>
+.decision-lab {border:1px solid var(--line);padding:1rem;border-radius:var(--radius-lg);background:var(--card);}
+.decision-lab h3 {margin:0 0 .7rem;} .decision-lab fieldset {min-width:0;border:0;padding:0;margin:1rem 0;}
+.decision-lab legend {font-weight:650;margin-bottom:.5rem;} .decision-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.8rem;}
+.decision-inputs label {display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;}
+.decision-inputs input {width:100%;min-width:0;padding:.45rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums;}
+.budget-track {position:relative;height:34px;display:flex;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:var(--paper);}
+.budget-track span {height:100%;min-width:0;} .seg-wait {background:#8d9fa2}.seg-start {background:#c7894b}.seg-work {background:#43896f}.seg-commit {background:#687eb3}.seg-reserve {background:repeating-linear-gradient(135deg,var(--paper) 0 5px,var(--line) 5px 7px)}
+.budget-track .sla-line {position:absolute;top:0;bottom:0;width:3px;background:var(--ink);transform:translateX(-2px);}
+.budget-key {display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.8rem;margin:.65rem 0;} .budget-key span {display:inline-flex;align-items:center;gap:.3rem}.budget-key i {display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:2px;}
+.calc-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.65rem;margin-top:1rem;} .calc-results div {padding:.65rem;border-top:1px solid var(--line);} .calc-results strong {display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;} .calc-results small {color:var(--muted);}
+.calc-status {font-weight:650;} .calc-status[data-over="true"] {color:var(--orange);} .decision-lab .obj-note {margin:.65rem 0;} .calc-controls[hidden] {display:none;} @media print {.calc-controls {display:none!important;} .budget-track {-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="#main">Data engineering <span>/</span> decisions</a>
+  <span class="edition">09 Dec 2026</span>
+  <button type="button" class="theme-toggle js-only" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+    <svg class="theme-sun" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    <svg class="theme-moon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 13.1A9 9 0 1 1 10.9 3.2a9 9 0 0 0 9.9 9.9Z"/></svg>
+  </button>
+</header>
+<div class="layout">
+<aside>
+  <div class="menu-heading">
+    <p class="nav-title eyebrow">Contents</p>
+    <button type="button" class="menu-toggle js-only" id="menu-toggle" aria-label="Hide contents" title="Hide contents" aria-expanded="true" aria-controls="lesson-menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="menu-chevron" d="m16 9-3 3 3 3"/></svg></button>
+  </div>
+  <nav id="lesson-menu" aria-label="Contents">
+    <ol>
+      <li><a href="#decision"><span>01</span>Decision</a></li>
+      <li><a href="#comparison"><span>02</span>Platform comparison</a></li>
+      <li><a href="#sla"><span>03</span>Five-minute budget</a></li>
+      <li><a href="#maintenance"><span>04</span>Maintenance &amp; recovery</a></li>
+      <li><a href="#cost"><span>05</span>Cost model</a></li>
+      <li><a href="#validation"><span>06</span>Measurement plan</a></li>
+    </ol>
+  </nav>
+</aside>
+<main id="main">
+<header class="hero">
+  <p class="eyebrow">Technical decision report · AWS lakehouse</p>
+  <h1>Can your Iceberg table stay <em>five minutes fresh?</em></h1>
+  <p class="lede">AWS Glue, EMR Serverless and ECS Fargate with PyIceberg can all write to Iceberg. The decision is which one can keep records visible to readers within five minutes, even when traffic spikes or a worker restarts.</p>
+  <div class="hero-meta"><span class="pill">Scope: Iceberg on Amazon S3</span><span class="pill">Recommendation: provisional</span><span class="pill">No benchmark measurements</span></div>
+</header>
+<section class="chapter" aria-labelledby="decision">
+  <span class="chapter-number">01 / DECISION</span>
+  <h2 id="decision">Pilot a continuous AWS Glue job first</h2>
+  <p>Assuming a steady feed, a team already using the Glue Data Catalog, and transformations that suit Spark, start with <strong>AWS Glue Streaming</strong>. Keeping the job running removes per-batch provisioning from the normal path, and eligible tables can use managed Iceberg maintenance. If the workload needs heavy joins, skewed shuffles, large merges, or more control over Spark sizing and configuration, pilot <strong>EMR Serverless</strong> alongside Glue. For bounded batches that mostly validate, enrich and append, pilot a <strong>running ECS Fargate service with PyIceberg</strong> if the team can own the consumer and its recovery logic.</p>
+  <p><strong>Evidence key:</strong> <em>Documented</em> means the linked project or vendor describes a capability or billing rule. <em>Assessment</em> means an engineering judgment to test. <em>Illustrative</em> means a design assumption, not observed behavior. <em>Measured</em>: no workload was deployed or benchmarked for this report. No platform has been shown here to meet the SLA.</p>
+</section>
+<section class="chapter" aria-labelledby="comparison">
+  <span class="chapter-number">02 / COMPARISON</span>
+  <h2 id="comparison">Where the three platforms differ</h2>
+  <p>Hold the source, input mix, S3 table layout, Glue Data Catalog and downstream reader constant. In this comparison, Glue and EMR use Spark; Fargate runs a Python application using PyIceberg and Arrow, not a distributed Spark engine. The Glue Data Catalog is shared infrastructure: <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/using-iceberg.html">EMR</a> and <a href="https://py.iceberg.apache.org/configuration/#glue-catalog">PyIceberg</a> can use it without running Glue ETL.</p>
+  <p class="matrix-hint quiet">Scroll the table horizontally to compare all three platforms.</p>
+  <div class="table-scroll obj-table decision-matrix" data-object="comparison" data-source="platform-criteria" role="region" aria-label="Platform comparison table, scroll horizontally if needed" tabindex="0">
+    <table>
+      <caption>Documented capabilities and workload-dependent assessments</caption>
+      <thead><tr><th scope="col">Criterion</th><th scope="col">AWS Glue</th><th scope="col">EMR Serverless</th><th scope="col">ECS Fargate + PyIceberg</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Startup latency</th>
+        <td><a href="https://docs.aws.amazon.com/glue/latest/dg/add-job.html">Standard</a> targets time-sensitive runs; Flex is for less time-sensitive work. <a href="https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html">Streaming jobs</a> run continuously, but first start and restart still count.</td>
+        <td>On-demand jobs provision workers. <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/pre-init-capacity.html">Pre-initialized capacity</a> keeps driver and worker capacity ready while the application is started; idle auto-stop can release it. Warm capacity is not a running Spark job.</td>
+        <td>New tasks need provisioning, an <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-pull-behavior.html">image pull</a> and app initialization. A running ECS service avoids launching a task for each batch; replacements and scale-out still launch tasks.</td>
+      </tr>
+      <tr><th scope="row">Execution performance</th>
+        <td><strong>Assessment:</strong> Distributed Spark is a good fit for joins and aggregations. For tiny batches, driver, task and serialization overhead may dominate.</td>
+        <td><strong>Assessment:</strong> Distributed Spark and <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html">configurable workers</a> give room to tune shuffle-heavy workloads. Benchmark skew, spill and commit time before assuming it is faster than Glue.</td>
+        <td><strong>Assessment:</strong> Arrow-based <a href="https://py.iceberg.apache.org/api/">appends and upserts</a> avoid Spark driver startup. A batch must fit the task’s resource envelope; upserts can scan and rewrite existing data. Test them separately from appends.</td>
+      </tr>
+      <tr><th scope="row">Operational complexity</th>
+        <td>Managed Spark ETL with <a href="https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html">streaming checkpoints</a>. Own job code, IAM, monitoring, replay behavior and runtime upgrades.</td>
+        <td>Managed Spark infrastructure and <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-streaming.html">streaming job mode</a>. Also own release, worker sizing, capacity limits, checkpointing and Spark settings.</td>
+        <td>Managed container compute. Own the Python consumer, image and deployments, source offsets, backpressure, replay, commit retries and monitoring.</td>
+      </tr>
+      <tr><th scope="row">Scalability</th>
+        <td><a href="https://docs.aws.amazon.com/glue/latest/dg/auto-scaling.html">Worker auto scaling</a> is available for supported modes and versions. Source partitioning, skew and quotas can cap useful parallelism.</td>
+        <td><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html">Scales workers</a> with Spark parallelism; application capacity and account quotas still bound concurrency. More executors do not fix a hot partition.</td>
+        <td><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html">ECS scales task count</a>, not a single Python operation. Partition source work explicitly and test contention when multiple tasks write to the same table.</td>
+      </tr>
+      <tr><th scope="row">Cost structure</th>
+        <td><a href="https://aws.amazon.com/glue/pricing/">DPU-hours</a>, billed per second with a one-minute job minimum for Glue 2.0+. Streaming jobs accrue compute charges while running; table optimization is billed separately.</td>
+        <td><a href="https://aws.amazon.com/emr/pricing/">Worker vCPU, memory and storage</a>, per second with a one-minute minimum. Pre-initialized workers cost money even when idle.</td>
+        <td><a href="https://aws.amazon.com/fargate/pricing/">Task vCPU, memory and billable storage</a>, from image pull through termination, per second with a one-minute Linux minimum. Running services pay through idle time.</td>
+      </tr>
+      <tr><th scope="row">Iceberg maintenance</th>
+        <td><a href="https://docs.aws.amazon.com/glue/latest/dg/table-optimizers.html">Data Catalog optimizers</a> can compact files, expire snapshots and delete orphan files on eligible tables.</td>
+        <td>Schedule supported <a href="https://iceberg.apache.org/docs/latest/spark-procedures/">Iceberg Spark procedures</a> for data-file or manifest rewrites, snapshot expiry and orphan cleanup, or use eligible Glue optimizers.</td>
+        <td><a href="https://py.iceberg.apache.org/api/#table-maintenance">PyIceberg documents snapshot expiry</a>; <a href="https://py.iceberg.apache.org/configuration/#table-behavior-options">write-time manifest merging</a> is not data-file compaction. Use eligible Glue optimizers or separate Spark maintenance for compaction and orphan cleanup.</td>
+      </tr>
+      <tr><th scope="row">Five-minute SLA fit</th>
+        <td><strong>Assessment:</strong> First pilot for a steady, Glue-centric feed. Tune the streaming window and test recovery; accept cold batch only if its measured tail fits.</td>
+        <td><strong>Assessment:</strong> Strong candidate for heavier Spark work. Compare continuous streaming with pre-initialized batch; test both warm pool exhaustion and restart.</td>
+        <td><strong>Assessment:</strong> Strong candidate for bounded Python-friendly work on running tasks. Validate memory, catch-up and writer contention before relying on it.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="chapter" aria-labelledby="sla">
+  <span class="chapter-number">03 / LATENCY</span>
+  <h2 id="sla">Start the clock at ingestion, not job start</h2>
+  <p>Define freshness as the time from durable source arrival to the first successful downstream read that includes the record or its expected effect. A successful job or an S3 file alone does not prove visibility. If analysts use a cached reader, include its refresh delay. If the business clock starts at producer event time instead, measure upstream delay too.</p>
+  <figure class="budget" data-object="flow" data-source="arrival-to-reader-budget">
+    <ol class="obj-flow">
+      <li><div class="obj-panel"><span class="obj-label">60 s</span><strong>Wait for a batch</strong></div><span class="obj-edge"><span aria-hidden="true">↓ </span>Work becomes eligible</span></li>
+      <li><div class="obj-panel"><span class="obj-label">45 s</span><strong>Queue or start</strong></div><span class="obj-edge"><span aria-hidden="true">↓ </span>Worker starts reading</span></li>
+      <li><div class="obj-panel"><span class="obj-label">120 s</span><strong>Read, transform and write files</strong></div><span class="obj-edge"><span aria-hidden="true">↓ </span>Files ready to commit</span></li>
+      <li><div class="obj-panel"><span class="obj-label">45 s</span><strong>Commit and verify visibility</strong></div></li>
+    </ol>
+    <figcaption><strong>Illustrative allocation, not measured:</strong> 270 s allocated + 30 s reserve = 300 s. Stages show order, not duration to scale. Do not add stage percentiles to estimate the end-to-end percentile.</figcaption>
+  </figure>
+<div class="decision-lab" data-object="custom" data-source="sla/latency-budget-calculator" id="latency-lab">
+<h3>Explore the 300-second budget</h3><p class="obj-note">Illustrative scenario, not measured. Change each stage to test the remaining headroom. The chart uses a common seconds scale and expands when total time exceeds 300 s.</p>
+<div class="calc-controls" hidden><fieldset><legend>Stage duration (seconds)</legend><div class="decision-inputs">
+<label>Batch wait<input type="number" min="0" max="86400" step="any" value="60" data-stage></label>
+<label>Queue / startup<input type="number" min="0" max="86400" step="any" value="45" data-stage></label>
+<label>Transform / write<input type="number" min="0" max="86400" step="any" value="120" data-stage></label>
+<label>Commit / visibility<input type="number" min="0" max="86400" step="any" value="45" data-stage></label>
+</div></fieldset><button type="button" data-reset>Reset to illustrative budget</button></div>
+<figure style="text-align:left;margin:1rem 0;padding:1rem"><div class="budget-track" role="img" aria-label="270 seconds used, 30 seconds remaining, 300-second SLA"><span class="seg-wait" style="width:20%"></span><span class="seg-start" style="width:15%"></span><span class="seg-work" style="width:40%"></span><span class="seg-commit" style="width:15%"></span><span class="seg-reserve" style="width:10%"></span><span class="sla-line" style="left:100%"></span></div>
+<div class="budget-key"><span><i class="seg-wait"></i>Wait</span><span><i class="seg-start"></i>Startup</span><span><i class="seg-work"></i>Work</span><span><i class="seg-commit"></i>Commit / visibility</span><span><i class="seg-reserve"></i>Reserve</span></div>
+<figcaption data-axis>Scale: 0–300 s · vertical marker: 300 s target.</figcaption></figure>
+<div class="calc-results"><div><small>Total duration</small><strong data-total>270 s</strong></div><div><small>Headroom (+) / overrun (−)</small><strong data-margin>30 s</strong></div></div><p class="calc-status" role="status" data-lat-status>Within illustrative budget; 30 s remaining.</p><p class="obj-note">This is a serial deterministic budget, not a percentile calculation or proof of SLA attainment. Measure the full path and include backlog and retries where applicable.</p></div>
+  <p>A five-minute polling interval can consume almost the entire SLA before processing starts. That is also the <a href="https://docs.aws.amazon.com/glue/latest/dg/monitor-data-warehouse-schedule.html">shortest native Glue cron interval</a>. Glue’s separate <a href="https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html">default 100-second streaming window</a> is configurable, not a latency bound. Shorter windows can raise the commit rate and create smaller files. A running worker saves start time but cannot eliminate backlog or commit conflicts.</p>
+</section>
+<section class="chapter" aria-labelledby="maintenance">
+  <span class="chapter-number">04 / TABLE OPERATIONS</span>
+  <h2 id="maintenance">Keep compaction off the critical path</h2>
+  <p>Use one maintenance owner per table. Compact small files asynchronously; expire snapshots only after the required rollback, replay and long-reader window; handle orphan cleanup as a separate, destructive operation. An Iceberg snapshot expiry API is not proof that unreferenced S3 objects have been reclaimed. Check the <a href="https://docs.aws.amazon.com/glue/latest/dg/optimizer-notes.html">Glue optimizer limitations</a> and permissions, and pin the Spark/Iceberg or PyIceberg versions before choosing the maintenance path.</p>
+  <p>Give each table its own S3 location. Use an orphan age threshold longer than the longest in-flight write, including retries, and inspect a dry run where supported. Test maintenance concurrently with ingestion: it is not a freshness dependency, but it can still compete for I/O and catalog commits.</p>
+  <div class="obj-callout" data-object="callout" data-source="commit-checkpoint-invariant">
+    <strong>An Iceberg commit and a source checkpoint are separate state changes.</strong>
+    <p>Do not acknowledge input before the table commit succeeds. If a worker dies after commit but before acknowledgement, replay can duplicate a plain append. Use stable source identities or offsets and a tested idempotency strategy; reconcile records after retries, including when the commit outcome is unknown.</p>
+  </div>
+</section>
+<section class="chapter" aria-labelledby="cost">
+  <span class="chapter-number">05 / COST</span>
+  <h2 id="cost">Compare the cost of meeting the same target</h2>
+  <p>For each candidate, multiply its billed resource-hours by the applicable regional rates, including the minimums and start rules in the <a href="#comparison">comparison</a>. Then add S3 requests and storage, catalog usage, streaming source, monitoring, network charges where applicable, retries and separate maintenance. Include the cost of extra reads and rewrites for upserts and compaction; a cheap ingest job can still leave an expensive table.</p>
+  <p><strong>Illustrative only:</strong> a continuously allocated worker or task is provisioned for about 720 hours in a 30-day month before any scale-out. A one-per-minute schedule creates up to 43,200 launches in the same period if no triggers are skipped or coalesced. Billing minimums and overlap can erode the savings from stopping between batches. Price active and idle periods separately and compare both monthly spend and cost per million correct, on-time records. No rates or dollar totals are assumed.</p>
+<div class="decision-lab" data-object="custom" data-source="cost/compute-scenario-calculator" id="cost-lab">
+<h3>Compare continuous and scheduled compute</h3><p class="obj-note">Illustrative compute-only model. Defaults of 30 days, a 10-minute cadence, 180-second active duration and 60-second billing minimum are editable assumptions, not vendor measurements. Enter regional effective hourly rates for each allocation (sum of billed resources at fixed size). No rates are prefilled.</p>
+<div class="calc-controls" hidden><fieldset><legend>Billing assumptions</legend><div class="decision-inputs">
+<label>Days<input type="number" min="1" max="366" step="any" value="30" data-cost="days"></label><label>Launch interval (min)<input type="number" min="1" max="1440" step="any" value="10" data-cost="intervalMinutes"></label><label>Billable active time / launch (s)<input type="number" min="0" max="86400" step="any" value="180" data-cost="activeSeconds"></label><label>Billing minimum / launch (s)<input type="number" min="0" max="86400" step="any" value="60" data-cost="minimumSeconds"></label><label>Continuous allocation ($/h)<input type="number" min="0" max="1000000" step="any" placeholder="Enter rate" data-cost="runningRate"></label><label>Scheduled allocation ($/h)<input type="number" min="0" max="1000000" step="any" placeholder="Enter rate" data-cost="scheduledRate"></label></div></fieldset><button type="button" data-cost-reset>Reset assumptions</button></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Calculated compute comparison"><table><caption>Compute allocation scenario</caption><thead><tr><th scope="col">Metric</th><th scope="col">Continuous</th><th scope="col">Scheduled</th></tr></thead><tbody><tr><th scope="row">Billed allocation-hours</th><td data-hours>720</td><td data-scheduled>216</td></tr><tr><th scope="row">Launches</th><td>Not modeled</td><td data-launches>4,320</td></tr><tr><th scope="row">Billed time per launch</th><td>—</td><td data-billed>180 s</td></tr><tr><th scope="row">Compute cost</th><td data-running-cost>Rate required</td><td data-scheduled-cost>Rate required</td></tr></tbody></table></div><p role="status" class="calc-status" data-cost-status>Enter rates to compare compute cost.</p><p class="obj-note">Launches = floor(days × 24 × 60 / interval). Scheduled hours = launches × max(active seconds, minimum seconds) / 3600. Continuous hours = days × 24. Assumes identical fixed resources within each mode, full launches, no coalescing, no scale-out or retries. For EMR worker-specific durations, heterogeneous Glue workers or Fargate tasks, calculate each resource separately. Excludes S3, network, maintenance and other charges. Lower compute cost does not establish SLA feasibility.</p></div>
+</section>
+<section class="chapter" aria-labelledby="validation">
+  <span class="chapter-number">06 / VALIDATION</span>
+  <h2 id="validation">What would justify an SLA commitment?</h2>
+  <ol class="obj-steps" data-object="steps" data-source="pilot-measurement-protocol">
+    <li><strong>Agree on the contract.</strong> An illustrative acceptance rule is at least 99% of durably accepted records visible within 300 s over a representative test window. Count missing records as misses; check duplicates and incorrect results separately. Confirm the percentile, window and treatment of outages with the SLA owner. A p99 target is not a hard 300 s maximum.</li>
+    <li><strong>Run equivalent workloads.</strong> Replay the same timestamped input against isolated copies of the same table. Pin region, runtime and workload shape; record task and worker settings, table size, partition skew, batch bytes and append versus upsert mix. Test steady load, bursts, idle-to-active transitions, cold starts, running consumers and maintenance overlap.</li>
+    <li><strong>Measure the full path.</strong> Record arrival, batch eligibility, worker readiness, file-write end, catalog commit and first reader visibility with synchronized clocks. Report sample sizes, p50/p95/p99 and miss rate by scenario, startup separately from execution, throughput, peak backlog, time to drain it, commit retries, file sizes and billed usage. Record the reader probe interval so its measurement resolution is clear.</li>
+    <li><strong>Prove recovery and then choose.</strong> Restart a worker, inject a failure between commit and acknowledgement, and test contention and scale-out under burst load. Reconcile source IDs with the table. Choose the lowest-cost operationally acceptable option that meets the agreed freshness and correctness targets; if none does, change capacity, cadence or write design and retest.</li>
+  </ol>
+  <p class="quiet"><strong>Measurement status:</strong> Not run. Startup distributions, throughput, recovery time, costs and five-minute attainment remain unknown for the target workload.</p>
+</section>
+</main>
+</div>
+<script>
+const themeToggle = document.querySelector('#theme-toggle');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeToggle.title = label;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151c20' : '#f7f5ef';
+  try {
+    localStorage.setItem('linux-theme', theme);
+  } catch {}
+  const current = new URL(location.href);
+  current.searchParams.set('theme', theme);
+  try {
+    history.replaceState(null, '', current);
+  } catch {}
+  // File pages may have separate storage, so lesson links carry the selected theme.
+  document.querySelectorAll('a[href]').forEach(link => {
+    if (link.getAttribute('href').startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin === location.origin && url.pathname.endsWith('.html')) {
+      url.searchParams.set('theme', theme);
+      link.href = url.href;
+    }
+  });
+}
+themeToggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+setTheme(document.documentElement.dataset.theme);
+
+if ('IntersectionObserver' in window) {
+  const links = [...document.querySelectorAll('nav a')];
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!visible.length) return;
+    const identifier = visible[0].target.id || visible[0].target.getAttribute('aria-labelledby');
+    links.forEach(link => {
+      if (link.hash === '#' + identifier) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-5% 0px -65% 0px', threshold: 0 });
+  document.querySelectorAll('.chapter').forEach(section => observer.observe(section));
+}
+const menuToggle = document.querySelector('#menu-toggle');
+const lessonMenu = document.querySelector('#lesson-menu');
+menuToggle.addEventListener('click', () => {
+  lessonMenu.hidden = !lessonMenu.hidden;
+  document.querySelector('.layout').classList.toggle('menu-hidden', lessonMenu.hidden);
+  menuToggle.setAttribute('aria-expanded', String(!lessonMenu.hidden));
+  const label = lessonMenu.hidden ? 'Show contents' : 'Hide contents';
+  menuToggle.setAttribute('aria-label', label);
+  menuToggle.title = label;
+});
+document.documentElement.classList.add('enhanced');
+
+function reflectDesignTokens() {
+  const tokens = getComputedStyle(document.documentElement);
+  document.querySelectorAll('[data-token]').forEach(element => {
+    element.textContent = tokens.getPropertyValue(element.dataset.token).trim();
+  });
+}
+reflectDesignTokens();
+new MutationObserver(reflectDesignTokens).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-theme']
+});
+</script>
+<script>
+/* Progressive enhancement: all snapshots are readable before JS runs. */
+for (const root of document.querySelectorAll('[data-object="stepper"]')) {
+  const steps = [...root.querySelectorAll(':scope > .obj-step[data-step]')];
+  const controls = root.querySelector(':scope > .obj-step-controls');
+  if (steps.length < 2 || !controls) continue;
+  const prev = controls.querySelector('[data-action="prev"]');
+  const next = controls.querySelector('[data-action="next"]');
+  const reset = controls.querySelector('[data-action="reset"]');
+  const status = controls.querySelector('[data-step-status]');
+  if (!prev || !next || !reset || !status) continue;
+  let current = 0;
+  function render() {
+    steps.forEach((step, i) => { step.hidden = i !== current; });
+    prev.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+    status.textContent = `Step ${current + 1} of ${steps.length}`;
+  }
+  prev.addEventListener('click', () => { if (current > 0) { current--; render(); } });
+  next.addEventListener('click', () => { if (current < steps.length - 1) { current++; render(); } });
+  reset.addEventListener('click', () => { current = 0; render(); });
+  render();
+  root.setAttribute('data-step-ready', '');
+}
+</script>
+<script>
+/* Pure illustrative calculations; no vendor rates or benchmark data. */
+(function(root){
+'use strict';
+function bounded(n,min,max){if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max)throw new RangeError('Input outside supported range');return n;}
+function latency(stages, target=300){
+ if(!Array.isArray(stages)||stages.length!==4)throw new RangeError('Four stages required');
+ bounded(target,1,86400); const values=stages.map(n=>bounded(n,0,86400));
+ const total=values.reduce((a,b)=>a+b,0), margin=target-total;
+ return {total,margin,within:margin>=0,scale:Math.max(target,total),reserve:Math.max(0,margin)};
+}
+function cost({days,intervalMinutes,activeSeconds,minimumSeconds,runningRate,scheduledRate}){
+ bounded(days,1,366); bounded(intervalMinutes,1,1440); bounded(activeSeconds,0,86400);bounded(minimumSeconds,0,86400);
+ for(const rate of [runningRate,scheduledRate])if(rate!==null)bounded(rate,0,1000000);
+ const hours=days*24, launches=Math.floor(hours*60/intervalMinutes), billedSeconds=Math.max(activeSeconds,minimumSeconds), scheduledHours=launches*billedSeconds/3600;
+ return {hours,launches,billedSeconds,scheduledHours,overlap:activeSeconds>intervalMinutes*60,runningCost:runningRate===null?null:hours*runningRate,scheduledCost:scheduledRate===null?null:scheduledHours*scheduledRate};
+}
+const api={latency,cost}; if(typeof module==='object'&&module.exports)module.exports=api;else root.DecisionModel=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+(function(){const $=(r,s)=>r.querySelector(s), fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n), money=n=>n===null?'Rate required':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const l=document.getElementById('latency-lab'), stages=[...l.querySelectorAll('[data-stage]')], stat=$(l,'[data-lat-status]');
+function drawLatency(){try {const v=stages.map(x=>x.valueAsNumber),r=DecisionModel.latency(v);const widths=[...v,r.reserve];[...l.querySelectorAll('.budget-track span:not(.sla-line)')].forEach((x,i)=>x.style.width=(widths[i]/r.scale*100)+'%');$(l,'.sla-line').style.left=(300/r.scale*100)+'%';$(l,'.budget-track').setAttribute('aria-label',fmt(r.total)+' seconds total, '+fmt(r.margin)+' seconds headroom, 300-second target');$(l,'[data-axis]').textContent='Scale: 0–'+fmt(r.scale)+' s · vertical marker: 300 s target.';$(l,'[data-total]').textContent=fmt(r.total)+' s';$(l,'[data-margin]').textContent=fmt(r.margin)+' s';stat.dataset.over=String(!r.within);stat.textContent=r.margin===0?'Exactly at the illustrative target; no reserve.':r.within?'Within illustrative budget; '+fmt(r.margin)+' s remaining.':'Exceeds illustrative budget by '+fmt(-r.margin)+' s.';}catch(e){stat.textContent='Enter four valid nonnegative durations. Previous valid result retained.';stat.dataset.over='true';}}
+stages.forEach(x=>x.addEventListener('input',drawLatency));$(l,'[data-reset]').addEventListener('click',()=>{stages.forEach((x,i)=>x.value=[60,45,120,45][i]);drawLatency();});$(l,'.calc-controls').hidden=false;drawLatency();
+const c=document.getElementById('cost-lab'), inputs=[...c.querySelectorAll('[data-cost]')], cs=$(c,'[data-cost-status]');
+function drawCost(){try{const args=Object.fromEntries(inputs.map(x=>[x.dataset.cost,x.value===''&&x.dataset.cost.endsWith('Rate')?null:x.valueAsNumber]));const r=DecisionModel.cost(args);for(const [key,value] of Object.entries({'hours':fmt(r.hours),'scheduled':fmt(r.scheduledHours),'launches':fmt(r.launches),'billed':fmt(r.billedSeconds)+' s','running-cost':money(r.runningCost),'scheduled-cost':money(r.scheduledCost)}))$(c,'[data-'+key+']').textContent=value;cs.dataset.over=String(r.overlap);cs.textContent=(r.overlap?'Warning: active duration exceeds cadence; launches overlap if independent. ':'')+(r.runningCost===null||r.scheduledCost===null?'Enter both rates to compare compute cost.':r.runningCost===r.scheduledCost?'Compute costs are equal in this scenario.':(r.runningCost<r.scheduledCost?'Continuous':'Scheduled')+' compute is lower by '+money(Math.abs(r.runningCost-r.scheduledCost))+' in this scenario.');}catch(e){cs.textContent='Enter valid inputs. Previous valid result retained.';cs.dataset.over='true';}}
+inputs.forEach(x=>x.addEventListener('input',drawCost));$(c,'[data-cost-reset]').addEventListener('click',()=>{inputs.forEach(x=>x.value=x.defaultValue);drawCost();});$(c,'.calc-controls').hidden=false;drawCost();})();
+
+</script>
+</body>
+</html>

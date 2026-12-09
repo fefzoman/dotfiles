@@ -12,7 +12,8 @@ Review the task-relative diff (including relevant untracked files) and run all a
 - Get authorization before installing tools, downloading models or indexing. Index in the foreground; monitor until exit and stop on cancellation.
 - For broad Git inspections, start with --stat or --name-only, then show only relevant paths or hunks.
 - For unresolved unfamiliar/version-sensitive APIs, check the project's pinned version and installed source/help, then matching official documentation. Verify the source version; report unresolved gaps. Local search does not replace API evidence. Do not require MCP, credentials or sign-in.
-- Use natural-article for substantive documentation. Brainstorming, plans, worktrees and subagents run only on request; keep plans inline unless a document is requested.
+- Use natural-article for substantive prose documentation. When html-compose is explicitly invoked, use its composition and writing instructions instead. Do not load natural-article unless additional prose-specific editing is required. 
+- Use brainstorming, plans, worktrees and subagents run only on request; keep plans inline unless a document is requested.
 - Keep model, effort, tools, plugins and skills stable during a conversation; apply configuration before a new session. Ponytail is enabled. Never suggest changing model/effort mid-session.
 - Prefer native resume while context is warm; reserve checkpoint/pitstop for handoffs or long idle gaps. For token and hook diagnostics, prefer the local `token-count`, `token-profiler` and `agent-feedback` CLIs over parsing raw logs.
 - Retain running process/session IDs and use native waits (about 30 seconds, then 60 if unchanged); preserve cancellation and exit status. Gate dependent actions on success; do not let later commands hide earlier failures. Report changed progress or completion.

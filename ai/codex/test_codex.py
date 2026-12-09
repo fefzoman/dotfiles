@@ -20,7 +20,7 @@ from ai.codex import codex_compact_warning as compact_warning, codex_statusline 
 class CodexStatuslineTest(unittest.TestCase):
     def test_custom_provider_advertises_and_renders_thread_snapshot(self):
         usage = {
-            "context": {"used_tokens": 52_647, "used_percentage": 5, "context_window_size": 475_000},
+            "context": {"used_tokens": 33_300, "used_percentage": 5, "context_window_size": 475_000},
             "total": {"total_input_tokens": 740_091, "cache_read_input_tokens": 652_416, "output_tokens": 4050},
         }
         state = {"thread": {"model": {"display_name": "Sol", "reasoning_level": "high"}, "usage": usage},
@@ -42,14 +42,17 @@ class CodexStatuslineTest(unittest.TestCase):
         entrypoint, = inventory["result"]["tools"][0]["_meta"]["openai/ui"]["entrypoints"]
         self.assertEqual(entrypoint, {"type": "statusline", "resourceUri": statusline_provider.URI})
         footer = json.loads(populated["result"]["contents"][0]["text"])
+        self.assertEqual(footer["props"], {"gap": 1, "wrap": "wrap"})
 
         def colored(text, color):
-            return {"type": "text", "props": {"color": color}, "children": [text]}
+            return {"type": "text", "children": [{"type": "text", "props": {"color": color}, "children": [text]}, " ·"]}
 
         self.assertEqual(footer["children"],
-                         [colored("Sol/high", "#928374"), "Context: 52.6K - 5%",
+                         [colored("Sol/high", "#928374"), "Context: 33.3K/475K - 5% ·",
                           colored("In: 87.7K", "#928374"), colored("Out: 4K", "cyan"),
-                          "475K window", "5h 90% left", "weekly 80% left"])
+                          {"type": "text", "children": [
+                              "Limit: 5h ", {"type": "text", "props": {"color": "#C23E73"}, "children": ["90%"]},
+                              ", weekly ", {"type": "text", "props": {"color": "#C23E73"}, "children": ["80%"]}]}])
         self.assertEqual(json.loads(empty["result"]["contents"][0]["text"])["children"],
                          [colored("Codex/default", "#928374"), "Context: --"])
         self.assertEqual(invalid["error"]["code"], -32602)

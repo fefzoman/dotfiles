@@ -31,14 +31,15 @@ def render(state):
     usage = thread.get("usage", {})
     context = usage.get("context", {})
     size, used = context.get("used_tokens"), context.get("used_percentage")
+    window = context.get("context_window_size")
     parts.append(f"Context: {compact(size) if size is not None else '--'}" +
+                 (f"/{compact(window)}" if window else "") +
                  (f" - {used}%" if used is not None else ""))
     if total := usage.get("total"):
         fresh = total["total_input_tokens"] - total["cache_read_input_tokens"]
         parts += [colored(f"In: {compact(fresh)}", PROMPT_GRAY),
                   colored(f"Out: {compact(total['output_tokens'])}", "cyan")]
-    if window := context.get("context_window_size"):
-        parts.append(f"{compact(window)} window")
+    limits = []
     for limit in state.get("account", {}).get("rate_limits", []):
         if limit.get("limit_id") != "codex":
             continue
@@ -47,8 +48,14 @@ def render(state):
                 minutes = quota.get("window_minutes")
                 label = {300: "5h", 10080: "weekly"}.get(minutes, f"{minutes}m" if minutes else key.replace("_", " "))
                 remaining = min(100, max(0, 100 - quota["used_percent"]))
-                parts.append(f"{label} {remaining:.0f}% left")
-    return {"type": "row", "props": {"gap": 3, "wrap": "wrap"}, "children": parts}
+                limits.extend([f", {label} " if limits else f"Limit: {label} ", colored(f"{remaining:.0f}%", "#C23E73")])
+    if limits:
+        parts.append({"type": "text", "children": limits})
+    children = [
+        part + " ·" if isinstance(part, str) else {"type": "text", "children": [part, " ·"]}
+        for part in parts[:-1]
+    ] + parts[-1:]
+    return {"type": "row", "props": {"gap": 1, "wrap": "wrap"}, "children": children}
 
 
 def respond(method, params):

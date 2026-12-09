@@ -22,8 +22,10 @@ def render(data: dict[str, Any]) -> str:
     context = data.get("context_window", {})
     input_tokens = context.get("total_input_tokens")
     used = context.get("used_percentage")
+    window = context.get("context_window_size")
+    capacity = f"/{compact(window)}" if type(window) is int and window > 0 else ""
     parts = [
-        f"Context: {compact(input_tokens)} - {used:.0f}%"
+        f"Context: {compact(input_tokens)}{capacity} - {used:.0f}%"
         if isinstance(used, int | float) and isinstance(input_tokens, int | float)
         else "Context: --"
     ]
@@ -39,12 +41,15 @@ def render(data: dict[str, Any]) -> str:
         if isinstance(count := usage.get(key), int):
             parts.append(f"\033[{color}m{label}: {compact(count)}\033[39m")
 
-    quota_used = []
-    for label, key in (("5h", "five_hour"), ("7d", "seven_day")):
+    quota_used, limits = [], []
+    for label, key in (("5h", "five_hour"), ("weekly", "seven_day")):
         value = data.get("rate_limits", {}).get(key, {}).get("used_percentage")
         if isinstance(value, int | float):
             quota_used.append(float(value))
-            parts.append(f"{label} {value:.0f}%")
+            remaining = min(100, max(0, 100 - value))
+            limits.append(f"{label} \033[38;2;194;62;115m{remaining:.0f}%\033[39m")
+    if limits:
+        parts.append("Limit: " + ", ".join(limits))
 
     cache = data.get("prompt_cache", {})
     if cache.get("caching_observed"):
@@ -64,7 +69,7 @@ def render(data: dict[str, Any]) -> str:
         and max(quota_used) >= QUOTA_USED_THRESHOLD
     ):
         parts.append("WARNING: run /compact before a long pause or quota reset")
-    return " | ".join(parts)
+    return " · ".join(parts)
 
 
 def main() -> int:

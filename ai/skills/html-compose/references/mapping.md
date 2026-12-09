@@ -44,7 +44,7 @@ HTML and upgrade only when structure, geometry, or interaction adds information.
    answer or task status. A static object is better if clicking conveys no insight.
 5. If no component fits, design a custom native figure or control. Mark it
    `data-object="custom"` and document its reader question and validation; use the
-   shared theme and the [diagram rules](legacy-mapping.md).
+   shared theme and the [diagram rules](diagram-design.md).
 
 ## Plan template (working notes, not necessarily delivered)
 
@@ -53,6 +53,4 @@ HTML and upgrade only when structure, geometry, or interaction adds information.
 | chapter-2/paragraph-3 | Where does the pointer point? | variable and pointee are distinct objects; address stored by value | topology | arrow points from pointer value to actual object |
 
 See [component contracts](components.md), [worked mappings](worked-mappings.md),
-and [rendered examples](../assets/components.html). The [original reference index
-and figure rules](legacy-mapping.md) remain useful for unusual layouts, but its
-reference classes are not production components.
+and [rendered examples](../assets/components.html). See [native diagram design](diagram-design.md) for SVG geometry and faithful Mermaid mapping.

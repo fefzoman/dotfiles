@@ -13,12 +13,12 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         ):
             with self.subTest(model=model, effort=effort):
                 output = statusline.render({"model": model, "effort": {"level": effort}})
-                self.assertEqual(output, f"\033[90m{expected}\033[39m | Context: --")
+                self.assertEqual(output, f"\033[90m{expected}\033[39m · Context: --")
 
     def test_warns_for_large_context_and_nearly_exhausted_quota(self) -> None:
         output = statusline.render(
             {
-                "context_window": {"total_input_tokens": 130_240, "used_percentage": 65,
+                "context_window": {"total_input_tokens": 130_240, "used_percentage": 65, "context_window_size": 200_000,
                                    "current_usage": {"input_tokens": 1_270, "output_tokens": 125}},
                 "rate_limits": {
                     "five_hour": {"used_percentage": 90},
@@ -28,15 +28,15 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
             }
         )
 
-        self.assertEqual(output, "Context: 130.2K - 65% | \033[90mIn: 1.3K\033[39m | \033[36mOut: 125\033[39m"
-                         " | 5h 90% | 7d 40% | cache cold"
-                         " | WARNING: run /compact before a long pause or quota reset")
+        self.assertEqual(output, "Context: 130.2K/200K - 65% · \033[90mIn: 1.3K\033[39m · \033[36mOut: 125\033[39m"
+                         " · Limit: 5h \033[38;2;194;62;115m10%\033[39m, weekly \033[38;2;194;62;115m60%\033[39m · cache cold"
+                         " · WARNING: run /compact before a long pause or quota reset")
 
     def test_shows_cache_stats(self) -> None:
         cache = {"caching_observed": True, "warm": True, "hit_ratio": 0.912, "misses": 2, "recache_tokens_if_cold": 45_000}
-        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- | cache warm 91% 2 miss 45k")
+        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- · cache warm 91% 2 miss 45k")
         cache.update(hit_ratio=None, recache_tokens_if_cold=None)
-        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- | cache warm 2 miss")
+        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- · cache warm 2 miss")
 
     def test_does_not_warn_without_both_signals(self) -> None:
         self.assertNotIn(

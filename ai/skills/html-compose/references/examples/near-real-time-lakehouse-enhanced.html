@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A near-real-time lakehouse reference architecture: Kafka on MSK, Glue, Iceberg on S3, Athena and Airflow."><meta name="theme-color" content="#f7f5ef"><title>Near-real-time lakehouse</title>
+<script>
+let initialTheme = new URLSearchParams(location.search).get('theme');
+if (initialTheme !== 'light' && initialTheme !== 'dark') {
+  try {
+    initialTheme = localStorage.getItem('linux-theme');
+  } catch {}
+}
+document.documentElement.dataset.theme = initialTheme === 'dark' ? 'dark' : 'light';
+</script>
+
+<style>
+
+:root { color-scheme: light; --paper:#f7f5ef; --card:#fffefb; --ink:#202c35; --muted:#56656a; --line:#dcded5; --green:#245c48; --mint:#e5eee5; --orange:#b74626; --navy:#172e37; --inline-code:#e9ece5; --on-accent:#fff; --lab-line:#c4d7c7; --serif:ui-serif,Georgia,"Times New Roman",Times,serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --radius-sm:8px; --radius-md:10px; --radius-lg:12px; }
+@media screen { :root[data-theme="dark"] { color-scheme:dark; --paper:#151c20; --card:#1d272d; --ink:#e6ece8; --muted:#adbbb8; --line:#647a7d; --green:#9ed7bd; --mint:#243b34; --orange:#ffb38a; --navy:#10191f; --inline-code:#2d3b40; --on-accent:#14251e; --lab-line:#647a7d; } }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:2rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--green); text-underline-offset:4px; }
+a:hover { color:var(--orange); }
+button,input { font:inherit; }
+button,summary { cursor:pointer; }
+button { border:1px solid var(--line); border-radius:var(--radius-md); padding:.65rem 1rem; background:var(--card); color:var(--ink); }
+button:hover { border-color:var(--green); background:var(--mint); }
+:focus-visible { outline:3px solid var(--orange); outline-offset:5px; }
+.skip { position:fixed; top:1rem; left:1rem; z-index:10; padding:.5rem 1rem; background:var(--card); transform:translateY(-200%); }
+.skip:focus { transform:none; }
+.site-header { max-width:1400px; margin:auto; padding:1.4rem 9rem 1.4rem 3rem; position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:1rem; }
+.theme-toggle { position:absolute; top:1.15rem; right:3rem; height:44px; padding:4px; gap:4px; border-radius:24px; }
+html.enhanced .theme-toggle.js-only { display:flex; align-items:center; }
+.theme-toggle[aria-pressed] { background:var(--card); color:var(--muted); border-color:var(--line); }
+.theme-toggle:hover { border-color:var(--green); }
+.theme-toggle svg { padding:6px; border-radius:50%; flex-shrink:0; }
+.theme-sun { background:var(--mint); color:var(--ink); }
+[data-theme="dark"] .theme-sun { background:transparent; color:var(--muted); }
+[data-theme="dark"] .theme-moon { background:var(--mint); color:var(--ink); }
+.brand { font-weight:750; letter-spacing:-.04em; text-decoration:none; color:var(--ink); font-size:1.2rem; }
+.brand span { color:var(--orange); }
+.edition,.eyebrow { font:500 .72rem/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.edition { color:var(--muted); }
+.layout { max-width:1400px; margin:auto; display:grid; grid-template-columns:235px minmax(0,1fr); gap:3.5rem; padding:3rem; }
+.layout.menu-hidden { grid-template-columns:44px minmax(0,1fr); }
+.menu-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
+.menu-toggle { width:44px; height:44px; padding:11px; border-color:transparent; background:transparent; color:var(--muted); flex-shrink:0; }
+.menu-toggle svg { display:block; }
+.menu-toggle[aria-expanded="false"] .menu-chevron { transform:rotate(180deg); transform-origin:center; }
+.menu-hidden .nav-title { display:none; }
+aside { align-self:start; position:sticky; top:2rem; font-size:.84rem; }
+.nav-title { margin:0; color:var(--muted); }
+nav ol { padding:0; list-style:none; margin:0; }
+nav li { margin:.25rem 0; }
+nav a { display:block; position:relative; padding:.6rem .7rem .6rem 2.7rem; text-decoration:none; border-radius:7px; color:var(--muted); line-height:1.45; border-left:2px solid transparent; }
+nav a span { position:absolute; top:.6rem; left:.7rem; color:var(--orange); font: .72rem/1.7 var(--mono); }
+nav a[aria-current="location"] { color:var(--green); background:var(--mint); border-left-color:var(--green); font-weight:650; }
+main { min-width:0; }
+.hero { padding:1rem 0 3rem; }
+.eyebrow { color:var(--orange); }
+h1,h2,h3,h4 { font-family:var(--serif); font-weight:500; line-height:1.2; letter-spacing:-.018em; text-wrap:balance; }
+h1 { font-size:clamp(38px,5.4vw,62px); line-height:1.06; margin:1rem 0 1.5rem; max-width:850px; }
+h1 em { font-style:italic; color:var(--green); }
+.lede { color:var(--muted); font-size:1.03rem; max-width:640px; }
+.hero-meta { display:flex; flex-wrap:wrap; gap:.65rem; margin:1.8rem 0; }
+.pill { border:1px solid var(--line); border-radius:100px; padding:.25rem .8rem; font-size:.75rem; color:var(--muted); }
+.hero-bottom { display:flex; gap:1.3rem; align-items:center; flex-wrap:wrap; }
+.primary { display:inline-block; background:var(--green); color:var(--on-accent); padding:.65rem 1.1rem; border-radius:var(--radius-sm); text-decoration:none; font-weight:650; font-size:.87rem; }
+.primary:hover { color:white; background:var(--navy); }
+.quiet { font-size:.82rem; color:var(--muted); }
+.overview { display:grid; grid-template-columns:repeat(3,1fr); margin:0 0 3rem; border:1px solid var(--line); border-radius:15px; overflow:hidden; background:var(--card); }
+.overview div { padding:1.3rem; }
+.overview div+div { border-left:1px solid var(--line); }
+.overview b { display:block; font-size:.95rem; }
+.overview p { font-size:.8rem; line-height:1.6; color:var(--muted); margin:.4rem 0 0; }
+.chapter { padding:2.5rem 0; border-top:1px solid var(--line); }
+.chapter-number { color:var(--orange); font:500 .72rem var(--mono); letter-spacing:.12em; }
+h2 { font-size:clamp(26px,3vw,32px); margin:.65rem 0 1.7rem; }
+h3 { font-size:1.35rem; margin:2.5rem 0 1rem; }
+h4 { font-size:1.1rem; margin:2rem 0 1rem; }
+p { margin:1rem 0; }
+li { padding-left:.2rem; margin:.45rem 0; }
+strong { font-weight:680; }
+code { font: .86em/1.6 var(--mono); background:var(--inline-code); padding:.16em .35em; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:var(--navy); color:#e7f0eb; padding:1.35rem 1.5rem; border-radius:12px; overflow-x:auto; font-size:.87rem; line-height:1.8; }
+pre code { background:none; padding:0; border-radius:0; color:inherit; overflow-wrap:normal; }
+blockquote { border-left:3px solid var(--green); background:var(--mint); padding:.5rem 1.3rem; margin:1.5rem 0; border-radius:0 10px 10px 0; }
+blockquote p { margin:.4rem 0; }
+.table-scroll { overflow-x:auto; margin:var(--space-5) 0; border:1px solid var(--line); border-radius:var(--radius-md); }
+table { border-collapse:collapse; width:100%; font-size:.87rem; background:var(--card); }
+th,td { padding:.85rem 1rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--mint); font-size:.76rem; }
+tr:last-child td { border-bottom:0; }
+figure { margin:1.8rem 0; padding:var(--space-4); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); text-align:center; }
+figure a { display:block; }
+figure img { display:block; width:675px; max-width:100%; height:auto; margin:auto; }
+figcaption { color:var(--muted); font-size:.75rem; margin-top:.8rem; }
+details { border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin:.8rem 0; background:var(--card); }
+summary { font-weight:650; line-height:1.5; }
+details[open] summary { color:var(--green); margin-bottom:.7rem; }
+details p:last-child { margin-bottom:0; }
+.lab { margin:2rem 0; padding:1.5rem; background:var(--mint); border:1px solid var(--lab-line); border-radius:14px; }
+.lab h3 { margin:.35rem 0 1rem; }
+.lab .eyebrow { color:var(--green); }
+.lab-intro { color:var(--muted); font-size:.9rem; }
+button[aria-pressed="true"] { background:var(--green); color:var(--on-accent); border-color:var(--green); }
+.role-buttons { display:flex; flex-wrap:wrap; gap:.6rem; }
+.permission-mode { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.2rem 0; font:700 1.7rem var(--mono); }
+.permission-mode span { border:1px solid var(--line); border-radius:7px; padding:.4rem .65rem; background:var(--card); }
+.permission-mode .selected { background:var(--green); color:var(--on-accent); }
+.permission-explanation { display:block; font-size:.95rem; min-height:3.5rem; }
+.checklist { list-style:none; padding:0; }
+.checklist label { display:flex; align-items:baseline; gap:.65rem; cursor:pointer; }
+.checklist input { width:1rem; height:1rem; accent-color:var(--green); flex-shrink:0; }
+.checklist label:has(input:checked) { color:var(--green); }
+.js-only { display:none; }
+html.enhanced .js-only { display:block; }
+.footer { border-top:1px solid var(--line); padding:2rem 0; color:var(--muted); font-size:.85rem; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; }
+@media(max-width:1050px) { .layout { grid-template-columns:190px minmax(0,1fr); gap:2rem; padding:2rem; } .site-header { padding:1.2rem 8rem 1.2rem 2rem; } .theme-toggle { right:2rem; } }
+@media(max-width:760px) { .layout { display:block; padding:1.25rem; } .site-header { padding:1rem 7.25rem 1rem 1.25rem; } .theme-toggle { top:.8rem; right:1.25rem; } aside { position:static; margin-bottom:2rem; } nav ol { display:flex; overflow-x:auto; padding-bottom:.6rem; } nav li { flex-shrink:0; } nav a { white-space:nowrap; } .overview { grid-template-columns:1fr; } .overview div+div { border-left:0; border-top:1px solid var(--line); } .overview div { padding:1rem 1.2rem; } .lab { padding:1rem; } .edition { font-size:.6rem; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media print { body { background:white; font-size:11pt; } .site-header,aside,.hero-bottom,.js-only,.skip { display:none!important; } .layout { display:block; padding:0; } .hero { padding:0; } h1 { font-size:30pt; } .chapter { padding:1rem 0; } pre { white-space:pre-wrap; color:black; background:#eee; } figure,pre,details { break-inside:avoid; } details:not([open])>*:not(summary) { display:block!important; } }
+
+nav { max-height:calc(100vh - 9rem); overflow-y:auto; scrollbar-width:thin; }
+.page-intro { margin-bottom:2rem; }
+@media print { nav { max-height:none; } }
+
+.lesson-diagram { text-align:left; }
+.lesson-diagram .diagram-title { display:block; margin-bottom:1rem; font-size:1rem; }
+.lesson-diagram .diagram-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:1rem; }
+.lesson-diagram .diagram-card { padding:1rem; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); min-width:0; }
+.lesson-diagram .diagram-card strong { display:block; }
+.lesson-diagram .diagram-card p { margin:.35rem 0 0; color:var(--muted); font-size:.85rem; }
+.lesson-diagram .diagram-kernel { background:var(--mint); border-color:var(--green); }
+.lesson-diagram .diagram-arrow { text-align:center; color:var(--muted); margin:.5rem 0; font-size:.85rem; }
+.lesson-diagram .diagram-note { margin:1rem 0 0; font-size:.85rem; }
+.lesson-diagram .diagram-flow { list-style:none; padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li { padding:0; margin:0; }
+.lesson-diagram .diagram-flow > li + li::before { content:"↓"; display:block; text-align:center; color:var(--muted); padding:.3rem; }
+.lesson-diagram .diagram-tree, .lesson-diagram .diagram-tree ul { list-style:none; padding-left:1rem; }
+.lesson-diagram .diagram-tree { padding:0; margin:0; }
+.lesson-diagram .diagram-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.lesson-diagram .diagram-tree li { overflow-wrap:anywhere; }
+.lesson-diagram figcaption { text-align:center; }
+.lesson-diagram dd { margin:0; }
+.lesson-diagram .diagram-card, .lesson-diagram th, .lesson-diagram td { overflow-wrap:anywhere; }
+
+.lesson-diagram > .diagram-grid, .lesson-diagram > .diagram-card { margin-block:1rem; }
+
+.vector-figure { padding:var(--space-5) var(--space-4); }
+.vector-figure .diagram-title { font:500 1.25rem/1.3 var(--serif); }
+.vector-scroll { overflow-x:auto; overscroll-behavior-x:contain; }
+.vector-diagram { display:block; width:100%; min-width:600px; max-width:760px; height:auto; margin:auto; font:17px var(--sans); color:var(--ink); }
+.vector-diagram text { fill:var(--ink); }
+.vector-diagram .v-panel, .vector-diagram .v-file { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.vector-diagram .v-soft { fill:var(--inline-code); }
+.vector-diagram .v-surface { fill:var(--card); }
+.vector-diagram .v-core { fill:var(--mint); stroke:var(--green); stroke-width:1.5; }
+.vector-diagram .v-focus, .vector-diagram .v-decision { fill:var(--paper); stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-label { font-weight:650; }
+.vector-diagram .v-small { font-size:15px; }
+.vector-diagram .v-mono { font:13px var(--mono); }
+.vector-diagram .v-tag { font:12px var(--mono); letter-spacing:1px; fill:var(--muted); }
+.vector-diagram .v-accent { fill:var(--orange); }
+.vector-diagram .v-wire, .vector-diagram .v-bracket, .vector-diagram .v-boundary { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linejoin:round; }
+.vector-diagram .v-output, .vector-diagram .v-route { fill:none; stroke:var(--orange); stroke-width:2; }
+.vector-diagram .v-boundary { stroke-dasharray:5 5; }
+.vector-diagram .v-root { font:32px var(--serif); }
+.vector-diagram .v-terminal { fill:var(--navy); }
+.vector-diagram .v-terminal-label { font:14px var(--mono); fill:#e7f0eb; }
+.vector-diagram .v-terminal-rule { stroke:#647a7d; stroke-width:1; }
+.vector-hint { display:none; }
+@media (max-width:760px) { .vector-hint { display:block; margin:.5rem 0; font-size:.75rem; color:var(--muted); } }
+
+.specimen-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:var(--space-4); margin:var(--space-5) 0; }
+.specimen { border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); padding:var(--space-5); min-width:0; }
+.specimen h3 { margin:0 0 var(--space-3); }
+.specimen code { font-size:.75rem; }
+.specimen p:last-child { margin-bottom:0; }
+.color-chip { height:72px; border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:var(--space-3); }
+.token-value { display:block; font-family:var(--mono); font-size:.72rem; color:var(--muted); overflow-wrap:anywhere; margin-top:var(--space-2); }
+.type-label { display:block; font:500 .72rem var(--mono); color:var(--muted); margin:var(--space-5) 0 var(--space-2); }
+.type-specimen h1,.type-specimen h2,.type-specimen h3 { margin:0; }
+.type-specimen { margin:var(--space-6) 0; }
+.type-display { font:500 clamp(38px,5.4vw,62px)/1.06 var(--serif); letter-spacing:-.018em; margin:0; }
+.type-display em { color:var(--green); }
+.type-heading { font:500 clamp(26px,3vw,32px)/1.2 var(--serif); letter-spacing:-.018em; margin:0; }
+.spacing-list { padding:0; list-style:none; }
+.spacing-list li { display:flex; gap:var(--space-4); align-items:center; margin:var(--space-3) 0; }
+.space-bar { height:20px; background:var(--green); display:inline-block; border-radius:4px; flex-shrink:0; }
+.radius-sample { height:64px; border:1px solid var(--green); background:var(--mint); margin-bottom:var(--space-3); }
+.component-row { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; }
+.component-row button:disabled { opacity:.5; cursor:default; }
+.component-note { font-size:.8rem; color:var(--muted); }
+.component-row input[type="checkbox"] { accent-color:var(--green); width:1rem; height:1rem; }
+@media print { .specimen { break-inside:avoid; } }
+</style>
+
+<style>
+/* Semantic objects, using the existing theme tokens. */
+[data-object] { margin-block: var(--space-5); min-width:0; overflow-wrap:anywhere; }
+[data-object] > :first-child { margin-top:0; }
+[data-object] > :last-child { margin-bottom:0; }
+.obj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--space-4); }
+.obj-panel { min-width:0; border:1px solid var(--line); border-radius:var(--radius-md); padding:var(--space-4); background:var(--card); }
+.obj-panel > :first-child { margin-top:0; }
+.obj-panel > :last-child { margin-bottom:0; }
+.obj-panel h3,.obj-panel h4 { font-family:var(--sans); font-size:1rem; font-weight:650; }
+.obj-label { font:600 .78rem/1.5 var(--mono); color:var(--muted); }
+.obj-note { color:var(--muted); font-size:.85rem; }
+.obj-definitions dt { font-weight:650; margin-top:var(--space-3); }
+.obj-definitions dd { margin:0 0 var(--space-3) 0; }
+.obj-callout { border-left:3px solid var(--orange); padding:var(--space-3) var(--space-4); background:var(--card); }
+.obj-callout p { margin:.4rem 0; }
+.obj-steps { padding-left:1.5rem; }
+.obj-steps li { padding-left:.4rem; margin-block:var(--space-3); }
+.obj-steps li::marker { color:var(--green); font-weight:650; }
+.obj-flow { list-style:none; padding:0; text-align:left; }
+.obj-flow > li { margin:0; padding:0; }
+.obj-edge { display:block; padding:.45rem 0; text-align:center; font-size:.82rem; color:var(--muted); }
+.obj-tree,.obj-tree ul { text-align:left; list-style:none; padding-left:1rem; }
+.obj-tree ul { border-left:1px solid var(--green); margin-left:.5rem; }
+.obj-timeline { list-style:none; padding:0 0 0 1rem; border-left:2px solid var(--line); }
+.obj-timeline li { position:relative; margin:0 0 1rem; padding:0 0 0 .4rem; }
+.obj-timeline li::before { content:''; position:absolute; left:-1.42rem; top:.6rem; width:.65rem; height:.65rem; border-radius:50%; background:var(--green); border:2px solid var(--card); }
+.obj-memory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:.4rem; padding:0; list-style:none; text-align:center; }
+.obj-memory li { margin:0; padding:.55rem .3rem; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-sm); }
+.obj-memory code { display:block; font-size:1rem; }
+.obj-memory .obj-label { display:block; }
+.obj-changed { border:2px solid var(--green); }
+.obj-step-controls { display:none; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:1rem; }
+[data-step-ready] .obj-step-controls { display:flex; }
+.obj-step-controls button { min-height:44px; }
+.obj-step-controls button:disabled { opacity:.5; cursor:default; }
+.obj-step { margin-block:.6rem; }
+.obj-step[hidden] { display:none; }
+.obj-bars { list-style:none; padding:0; text-align:left; }
+.obj-bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .75rem; margin:.8rem 0; }
+.obj-bars meter { width:100%; grid-column:1/-1; height:1.1rem; accent-color:var(--green); }
+.obj-bars meter::-webkit-meter-optimum-value { background:var(--green); }
+.obj-bars meter::-moz-meter-bar { background:var(--green); }
+.obj-code { text-align:left; }
+.obj-code pre { margin:.5rem 0; }
+.obj-code pre:focus-visible { outline-offset:2px; }
+.obj-code .obj-note { margin:.5rem 0; }
+.obj-svg { display:block; width:100%; height:auto; min-width:var(--obj-svg-min,0px); font:16px var(--sans); }
+.obj-svg text { fill:var(--ink); }
+.obj-svg .node { fill:var(--paper); stroke:var(--muted); stroke-width:1.5; }
+.obj-svg .edge { fill:none; stroke:var(--green); stroke-width:2; }
+.obj-svg .edge-label { font-size:13px; fill:var(--muted); }
+.obj-svg .arrow { fill:var(--green); }
+.obj-scroll { overflow-x:auto; overscroll-behavior-x:contain; text-align:left; }
+.obj-scroll:focus-visible { outline-offset:2px; }
+.obj-table caption { text-align:left; padding:.75rem 1rem; font-weight:650; }
+.obj-table th[scope=row] { background:var(--card); }
+.obj-table td,.obj-table th { overflow-wrap:normal; }
+[data-object=flow],[data-object=memory],[data-object=bars],[data-object=topology] { text-align:left; }
+[data-object] [hidden] { display:none!important; }
+@media print {
+  .obj-step-controls { display:none!important; }
+  [data-object=stepper] .obj-step[hidden] { display:block!important; }
+  .obj-panel { break-inside:avoid; }
+  .obj-scroll { overflow:visible; }
+  .obj-svg { min-width:0; }
+}
+
+/* Visual state: stable entities, explicit values and meaningful changes. */
+.obj-state-view { margin-block:1rem; text-align:left; }
+.obj-state-view .state-cell { fill:var(--paper); stroke:var(--line); stroke-width:1.5; }
+.obj-state-view .state-change { fill:var(--mint); stroke:var(--green); stroke-width:2.5; }
+.obj-state-view .state-invalid { fill:none; stroke:var(--muted); stroke-dasharray:5 4; }
+.obj-state-view .state-label { font-size:13px; fill:var(--muted); }
+.obj-state-view .state-value { font:600 19px var(--mono); }
+.obj-state-view .state-caption { font-size:13px; fill:var(--green); font-weight:650; }
+.obj-state-view .obj-svg { max-width:640px; margin:auto; min-width:350px; }
+.obj-state-view .obj-scroll { border-radius:var(--radius-sm); }
+.obj-step h4 { margin:.3rem 0 .6rem; }
+</style>
+<style>
+.lake-map { --obj-svg-min: 745px; }
+.replay-map { --obj-svg-min: 600px; }
+.obj-svg .lane { fill: var(--card); stroke: var(--line); }
+.obj-svg .data-node { fill: var(--mint); stroke: var(--green); }
+.obj-svg .control { stroke-dasharray: 5 4; }
+@media print { figure[data-object="topology"] { break-inside: avoid; } }
+</style>
+<style>.recovery-lab select{font:inherit;max-width:100%;color:var(--ink);background:var(--card);padding:.5rem;border:1px solid var(--line);border-radius:6px}.replay-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:1rem 0}.replay-cells span,.replay-cells small{display:block}.replay-cells .durable{border-color:var(--green);background:var(--mint)}.replay-cells small{color:var(--muted)}@media print{#replay-controls{display:none}}</style></head>
+<body>
+<a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="#main">Architecture <span>/</span> notes</a><span class="edition">Lakehouse</span><button type="button" class="theme-toggle js-only" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><svg class="theme-sun" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg class="theme-moon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2a9 9 0 1 0 9.9 9.9Z"/></svg></button></header>
+<div class="layout"><aside><div class="menu-heading"><p class="nav-title eyebrow">Contents</p><button type="button" class="menu-toggle js-only" id="menu-toggle" aria-label="Hide contents" title="Hide contents" aria-expanded="true" aria-controls="lesson-menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="menu-chevron" d="m16 9-3 3 3 3"/></svg></button></div><nav id="lesson-menu" aria-label="Contents"><ol>
+<li><a href="#architecture"><span>01</span>The architecture</a></li>
+<li><a href="#flow"><span>02</span>Follow an order event</a></li>
+<li><a href="#orchestration"><span>03</span>Orchestration</a></li>
+<li><a href="#recovery"><span>04</span>Failure and replay</a></li>
+<li><a href="#governance"><span>05</span>Governance</a></li>
+<li><a href="#tradeoffs"><span>06</span>Trade-offs</a></li>
+</ol></nav></aside>
+<main id="main">
+<header class="hero">
+  <p class="eyebrow">Reference architecture · Streaming analytics</p>
+  <h1>From Kafka events to queryable tables</h1>
+  <p class="lede">A near-real-time lakehouse on Amazon MSK, AWS Glue and Apache Iceberg. Follow an order event from its Kafka partition to an Athena query, then see what happens if the pipeline fails halfway through.</p>
+</header>
+
+<section class="chapter" aria-labelledby="architecture">
+  <h2 id="architecture">01. The architecture</h2>
+  <p>A producer needs to publish an order without waiting for a reporting query, while analysts need fresh data they can trust. Kafka, hosted by Amazon MSK, provides the buffer between those two jobs. A continuously running AWS Glue Spark job reads the log in micro-batches and writes Iceberg tables on Amazon S3. Athena reads committed table snapshots. Airflow coordinates finite jobs off the ingestion path.</p>
+  <figure aria-labelledby="architecture-caption" data-object="topology" data-source="architecture/data-and-control">
+    <div class="obj-scroll" role="region" aria-label="Architecture diagram; scroll horizontally if needed" tabindex="0">
+      <svg class="obj-svg lake-map" role="img" aria-labelledby="lake-title lake-desc" viewBox="0 0 820 450" xmlns="http://www.w3.org/2000/svg">
+        <title id="lake-title">Lakehouse data and control paths</title>
+        <desc id="lake-desc">Producers publish to Kafka on MSK. The Glue streaming job reads offset ranges, commits Bronze and Silver Iceberg tables on S3, and stores its checkpoint separately on S3. A scheduled Glue batch job reads Silver and publishes Gold. Athena reads Silver and Gold files using metadata located through the Glue Data Catalog. Glue writers publish table metadata through the same catalog. Airflow schedules the batch job and supervises stream health; it does not carry events.</desc>
+        <defs><marker id="lake-arrow" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" viewBox="0 0 8 8" markerUnits="userSpaceOnUse"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+        <rect class="lane" x="8" y="8" width="804" height="78" rx="10"/>
+        <rect class="lane" x="8" y="100" width="804" height="340" rx="10"/>
+        <text class="edge-label" x="24" y="34">CONTROL</text>
+        <text class="edge-label" x="24" y="125">DATA &amp; TABLE ACCESS</text>
+        <g text-anchor="middle">
+          <rect class="node" x="314" y="24" width="146" height="47" rx="8"/><text x="387" y="53">Apache Airflow</text>
+          <rect class="node" x="24" y="152" width="122" height="54" rx="8"/><text x="85" y="185">Producers</text>
+          <rect class="node" x="204" y="152" width="136" height="54" rx="8"/><text x="272" y="175">Kafka on MSK</text><text class="edge-label" x="272" y="192">Partitioned log</text>
+          <rect class="node" x="422" y="152" width="162" height="54" rx="8"/><text x="503" y="175">AWS Glue streaming</text><text class="edge-label" x="503" y="192">Spark micro-batches</text>
+          <rect class="node" x="668" y="152" width="126" height="54" rx="8"/><text x="731" y="175">S3 checkpoint</text><text class="edge-label" x="731" y="192">Stream progress</text>
+          <rect class="node" x="24" y="298" width="179" height="58" rx="8"/><text x="113" y="322">Glue Data Catalog</text><text class="edge-label" x="113" y="341">Table metadata pointer</text>
+          <rect class="node data-node" x="293" y="286" width="227" height="82" rx="8"/><text x="406" y="316">Iceberg on Amazon S3</text><text class="edge-label" x="406" y="338">Bronze · Silver · Gold</text><text class="edge-label" x="406" y="355">Parquet + Iceberg metadata</text>
+          <rect class="node" x="637" y="298" width="157" height="58" rx="8"/><text x="715" y="322">AWS Glue batch</text><text class="edge-label" x="715" y="341">Bounded transforms</text>
+          <rect class="node" x="333" y="391" width="146" height="36" rx="8"/><text x="406" y="414">Amazon Athena</text>
+        </g>
+        <g marker-end="url(#lake-arrow)">
+          <path class="edge control" d="M460 47 H503 V152"/><path class="edge control" d="M460 37 H802 V326 H794"/>
+          <path class="edge" d="M146 179 H204"/><path class="edge" d="M340 179 H422"/><path class="edge" d="M584 179 H668"/>
+          <path class="edge" d="M490 206 V255 H408 V286"/><path class="edge control" d="M461 206 V220 H113 V298"/>
+          <path class="edge" d="M520 310 H637"/><path class="edge" d="M637 345 H520"/>
+          <path class="edge control" d="M715 356 V431 H71 V356"/>
+          <path class="edge" d="M406 391 V368"/><path class="edge control" d="M333 409 H166 V356"/>
+        </g>
+        <g class="edge-label" text-anchor="middle">
+          <text x="555" y="110">supervise</text><text x="671" y="29">schedule</text>
+          <text x="175" y="171">events</text><text x="381" y="171">read offsets</text><text x="626" y="171">progress</text>
+          <text x="310" y="240">publish metadata</text><text x="492" y="272">commit Bronze, Silver</text>
+          <text x="578" y="302">read Silver</text><text x="578" y="337">commit Gold</text>
+          <text x="610" y="424">publish metadata</text><text x="475" y="384">scan files</text><text x="206" y="402">find tables</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption id="architecture-caption"><strong>Read the map.</strong> Solid arrows show event, file or checkpoint I/O; dashed arrows show scheduling, supervision or catalog operations. Storage is shared, but stream progress is not table state. Athena uses the catalog to locate an Iceberg snapshot, then scans the files on S3; it does not read Kafka or the checkpoint. On narrow screens, scroll the diagram sideways.</figcaption>
+  </figure>
+  <p><strong>Deployment baseline:</strong> one AWS Region, private Glue-to-MSK connectivity, a three-AZ MSK Provisioned cluster with Standard brokers, and general-purpose S3 buckets. Use Iceberg format v2 with Parquet, Glue Data Catalog optimistic locking and Athena engine v3. Pin a compatible Glue runtime and test reads, writes, schema changes and maintenance across both engines before upgrading. Multi-AZ is not cross-Region disaster recovery. <a href="https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices.html">MSK guidance</a> · <a href="https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-iceberg.html">Glue Iceberg integration</a> · <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">Athena Iceberg limits</a></p>
+</section>
+
+<section class="chapter" aria-labelledby="flow">
+  <h2 id="flow">02. Follow an order event</h2>
+  <p>Suppose an application sends an immutable <code>order_placed</code> event. It keys the record by <code>order_id</code> and supplies a stable event ID, schema version and event timestamp. A stable key-to-partition mapping gives order within a partition, not across the topic; changing the partition count can change that mapping. Use producer idempotence with <code>acks=all</code>, replication factor 3 and minimum in-sync replicas 2 in this baseline. That reduces producer retry duplicates; it does not deduplicate application resends. Retain the log long enough for the longest expected capture outage and catch-up, accounting for both age and size limits. <a href="https://kafka.apache.org/40/configuration/producer-configs/">Kafka producer settings</a> · <a href="https://docs.aws.amazon.com/msk/latest/developerguide/msk-configuration-properties.html">MSK topic configuration</a></p>
+  <p>Glue reads a bounded offset range from each partition per micro-batch. It decodes and validates records against versioned contracts, then commits Bronze before Silver. It reports batch success only after both writes succeed. Both are <em>logical</em> layers; the streaming job derives Silver rows from the same input batch, not by polling the Bronze table. <a href="https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html">Glue streaming ETL and checkpoints</a></p>
+<figure data-object="topology" data-source="layer-lineage" aria-labelledby="layer-lineage-caption"><div class="obj-scroll" role="region" aria-label="Layer lineage and independent commits; scroll horizontally if needed" tabindex="0"><svg class="obj-svg" style="--obj-svg-min:680px" viewBox="0 0 790 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layer-lineage-title layer-lineage-desc">
+<title id="layer-lineage-title">Layer lineage and independent commits</title><desc id="layer-lineage-desc">The Glue stream reads Kafka once. It writes Bronze first and Silver second from the same batch. The scheduled Glue batch reads a pinned Silver snapshot and publishes Gold. Athena queries Silver or Gold.</desc><defs><marker id="layer-lineage-arrow" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" viewBox="0 0 8 8" markerUnits="userSpaceOnUse"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<path class="edge" d="M135 127 H180" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="157" y="118" text-anchor="middle">read</text>
+<path class="edge" d="M330 113 H352 V64 H395" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="355" y="52" text-anchor="middle">1. commit</text>
+<path class="edge" d="M330 141 H352 V160 H395" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="355" y="183" text-anchor="middle">2. commit</text>
+<path class="edge" d="M540 160 H600" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="570" y="151" text-anchor="middle">read</text>
+<path class="edge" d="M687 188 V220" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="720" y="207" text-anchor="middle">publish</text>
+<path class="edge" d="M467 188 V220" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="491" y="207" text-anchor="middle">query</text>
+<path class="edge" d="M600 245 H540" marker-end="url(#layer-lineage-arrow)"/>
+<text class="edge-label" x="570" y="236" text-anchor="middle">query</text>
+<rect class="node" x="15" y="100" width="120" height="54" rx="7"/>
+<text  x="75.0" y="122.5" text-anchor="middle">Kafka / MSK</text>
+<text class="edge-label" x="75.0" y="141.5" text-anchor="middle">offset range</text>
+<rect class="node" x="180" y="100" width="150" height="54" rx="7"/>
+<text  x="255.0" y="122.5" text-anchor="middle">Glue streaming</text>
+<text class="edge-label" x="255.0" y="141.5" text-anchor="middle">same micro-batch</text>
+<rect class="node data-node" x="395" y="37" width="145" height="55" rx="7"/>
+<text  x="467.5" y="60.0" text-anchor="middle">Bronze</text>
+<text class="edge-label" x="467.5" y="79.0" text-anchor="middle">raw source rows</text>
+<rect class="node data-node" x="395" y="133" width="145" height="55" rx="7"/>
+<text  x="467.5" y="156.0" text-anchor="middle">Silver</text>
+<text class="edge-label" x="467.5" y="175.0" text-anchor="middle">validated events</text>
+<rect class="node" x="600" y="133" width="175" height="55" rx="7"/>
+<text  x="687.5" y="156.0" text-anchor="middle">Glue batch</text>
+<text class="edge-label" x="687.5" y="175.0" text-anchor="middle">pinned Silver snapshot</text>
+<rect class="node data-node" x="600" y="220" width="175" height="50" rx="7"/>
+<text  x="687.5" y="240.5" text-anchor="middle">Gold</text>
+<text class="edge-label" x="687.5" y="259.5" text-anchor="middle">replaced day slices</text>
+<rect class="node" x="395" y="220" width="145" height="50" rx="7"/>
+<text  x="467.5" y="240.5" text-anchor="middle">Athena</text>
+<text class="edge-label" x="467.5" y="259.5" text-anchor="middle">query tables</text>
+</svg></div><figcaption id="layer-lineage-caption">Bronze and Silver are separate commits from the same input batch, not a Bronze-to-Silver polling chain. Gold reads a pinned Silver snapshot. The arrows show data lineage, not control requests.</figcaption></figure>
+  <div class="table-scroll obj-table" role="region" aria-label="Processing layer comparison" tabindex="0" data-object="comparison" data-source="flow/layer-contracts">
+    <table>
+      <caption>What each layer promises</caption>
+      <thead><tr><th scope="col">Layer</th><th scope="col">Record and write contract</th><th scope="col">Primary use</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Bronze · raw</th><td>One row per source offset, including malformed records. Preserve payload bytes, headers, timestamps and validation outcome. Insert only when the source identity, partition and offset are new; source identity distinguishes recreated topics or a replacement cluster.</td><td>Restricted evidence and replay. A restricted quarantine view shows invalid rows and reason codes without another sink.</td></tr>
+        <tr><th scope="row">Silver · validated</th><td>One normalized row per immutable business event. Collapse identical repeats within the batch; merge on namespaced event ID, inserting only new IDs. Flag conflicting bodies for investigation instead of replacing the accepted event.</td><td>Fresh event-level analytics. Keep event time for reporting and commit/ingestion time for freshness and diagnosis.</td></tr>
+        <tr><th scope="row">Gold · serving</th><td>Glue batch computes metrics such as order count by UTC day and region from a pinned Silver snapshot. Recompute and atomically replace the affected day slices rather than incrementing totals on retry.</td><td>Stable reporting with its own refresh cadence. Athena can query Silver when a dashboard needs fresher detail.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The latest Silver commit is queryable by a new Athena query once the snapshot is published; a query already reading an older snapshot need not see it. Iceberg’s commit is atomic <em>per table</em>: Bronze and Silver can temporarily disagree, and Gold can lag both. If a report needs cross-table consistency, publish an explicit set of validated snapshot IDs and make the report use that set.</p>
+</section>
+
+<section class="chapter" aria-labelledby="orchestration">
+  <h2 id="orchestration">03. Run the stream; schedule the rest</h2>
+  <p>Keep the streaming job running independently of Airflow’s scheduler. An operational DAG can check job status and allow one controlled restart using the same checkpoint; prevent concurrent launches of the same query. Airflow schedules bounded Glue jobs for Gold, data checks, backfills and Iceberg maintenance. The schedule never advances Kafka offsets. <a href="https://airflow.apache.org/docs/apache-airflow/stable/index.html">Airflow’s batch workflow model</a></p>
+<figure data-object="topology" data-source="gold-dag-view" aria-labelledby="gold-dag-view-caption"><div class="obj-scroll" role="region" aria-label="Logical Gold orchestration dependencies; scroll horizontally if needed" tabindex="0"><svg class="obj-svg" style="--obj-svg-min:650px" viewBox="0 0 760 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gold-dag-view-title gold-dag-view-desc">
+<title id="gold-dag-view-title">Logical Gold orchestration dependencies</title><desc id="gold-dag-view-desc">Airflow chooses scope and pins a snapshot, then launches a bounded Glue compute job and validates the staged result. Failed validation blocks publication; a successful gate permits publication and run logging. Retries reuse the recorded scope.</desc><defs><marker id="gold-dag-view-arrow" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" viewBox="0 0 8 8" markerUnits="userSpaceOnUse"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<path class="edge" d="M170 83 H205" marker-end="url(#gold-dag-view-arrow)"/>
+<path class="edge" d="M355 83 H390" marker-end="url(#gold-dag-view-arrow)"/>
+<path class="edge" d="M545 83 H580" marker-end="url(#gold-dag-view-arrow)"/>
+<text class="edge-label" x="562" y="73" text-anchor="middle">pass</text>
+<path class="edge control" d="M467 116 V174" marker-end="url(#gold-dag-view-arrow)"/>
+<text class="edge-label" x="485" y="150" text-anchor="middle">fail</text>
+<path class="edge" d="M664 116 V174" marker-end="url(#gold-dag-view-arrow)"/>
+<rect class="node" x="12" y="50" width="158" height="66" rx="7"/>
+<text  x="91.0" y="78.5" text-anchor="middle">Choose scope</text>
+<text class="edge-label" x="91.0" y="97.5" text-anchor="middle">pin snapshot + days</text>
+<rect class="node" x="205" y="50" width="150" height="66" rx="7"/>
+<text  x="280.0" y="78.5" text-anchor="middle">Glue compute</text>
+<text class="edge-label" x="280.0" y="97.5" text-anchor="middle">rebuild slices</text>
+<rect class="node data-node" x="390" y="50" width="155" height="66" rx="7"/>
+<text  x="467.5" y="78.5" text-anchor="middle">Quality gate</text>
+<text class="edge-label" x="467.5" y="97.5" text-anchor="middle">validate staging</text>
+<rect class="node data-node" x="580" y="50" width="168" height="66" rx="7"/>
+<text  x="664.0" y="78.5" text-anchor="middle">Publish Gold</text>
+<text class="edge-label" x="664.0" y="97.5" text-anchor="middle">serialize commit</text>
+<rect class="node" x="580" y="174" width="168" height="58" rx="7"/>
+<text  x="664.0" y="198.5" text-anchor="middle">Record run</text>
+<text class="edge-label" x="664.0" y="217.5" text-anchor="middle">snapshot IDs + checks</text>
+<rect class="node" x="390" y="174" width="155" height="58" rx="7"/>
+<text  x="467.5" y="198.5" text-anchor="middle">Stop / repair</text>
+<text class="edge-label" x="467.5" y="217.5" text-anchor="middle">no publication</text>
+</svg></div><figcaption id="gold-dag-view-caption">Illustrative logical DAG, not deployed task IDs. Retry compute or publication with the persisted scope and pinned input. The continuously running streaming job is supervised separately; it is not a task in this DAG.</figcaption></figure>
+  <ol class="obj-steps" data-object="steps" data-source="orchestration/gold-dag">
+    <li><strong>Choose the scope.</strong> Use the run’s logical data interval, not wall-clock time. For a normal run, include a rolling lookback for late events. Persist the affected UTC days and pinned Silver snapshot ID for retries. Treat events outside the lookback as reconciliation work, not as silently dropped data.</li>
+    <li><strong>Compute and check.</strong> Read that snapshot in a bounded Glue job, rebuild the full affected slices, and validate keys, counts and business invariants in staging. Represent empty slices explicitly so an old total cannot survive an empty replacement.</li>
+    <li><strong>Publish and record.</strong> Replace the selected slices in one Gold commit. Record run ID, interval, input and output snapshot IDs and quality results. Serialize overlapping publishes and reject an older run that would replace a newer result; deliberately re-run historical intervals with the intended input. <a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html">Airflow backfill controls</a></li>
+  </ol>
+  <p><strong>Measure freshness end to end.</strong> Track p95 time from Kafka acceptance to Silver query visibility; measure Gold separately against its scheduled intervals and latest complete coverage. Break Silver delay into offset backlog, wait for a trigger, processing and commit time, and reader observation. Watch per-partition lag against the checkpointed offset, time since a successful batch, commit conflicts, invalid-record rates, S3 file sizes and Athena bytes scanned. A p95 Silver target of two minutes is an illustrative starting point, not a benchmark. Set the actual SLO, trigger interval and worker capacity after measuring steady-state load and catch-up.</p>
+</section>
+
+<section class="chapter" aria-labelledby="recovery">
+  <h2 id="recovery">04. Recover without double-counting</h2>
+  <p>A Kafka offset identifies input; an Iceberg snapshot identifies a committed table version. Neither advances the other. Spark’s <code>foreachBatch</code> callback can run again after a failure, so every sink operation must be safe to repeat, including after a new checkpoint or a historical replay. A batch ID alone is not a durable business key. <a href="https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#using-foreach-and-foreachbatch">Spark sink guarantees</a> · <a href="https://iceberg.apache.org/docs/1.10.0/spark-writes/">Iceberg Spark writes</a></p>
+  <figure aria-labelledby="recovery-caption" data-object="topology" data-source="recovery/commit-and-replay">
+    <div class="obj-scroll" role="region" aria-label="Recovery diagram; scroll horizontally if needed" tabindex="0">
+      <svg class="obj-svg replay-map" role="img" aria-labelledby="replay-title replay-desc" viewBox="0 0 670 224" xmlns="http://www.w3.org/2000/svg">
+        <title id="replay-title">Two commits followed by a checkpoint; crashes can replay both writes</title>
+        <desc id="replay-desc">Glue reads the offset range, commits Bronze, commits Silver, then marks the range complete in the checkpoint. A crash before completion, even after either table commit, can cause the same offset range to be read again. Keys in the table merges prevent duplicate rows.</desc>
+        <defs><marker id="replay-arrow" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" viewBox="0 0 8 8" markerUnits="userSpaceOnUse"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+        <g text-anchor="middle">
+          <rect class="node" x="15" y="36" width="130" height="57" rx="8"/><text x="80" y="62">Read range</text><text class="edge-label" x="80" y="80">Kafka offsets</text>
+          <rect class="node" x="179" y="36" width="130" height="57" rx="8"/><text x="244" y="62">Commit Bronze</text><text class="edge-label" x="244" y="80">Raw offsets visible</text>
+          <rect class="node" x="343" y="36" width="130" height="57" rx="8"/><text x="408" y="62">Commit Silver</text><text class="edge-label" x="408" y="80">Valid events visible</text>
+          <rect class="node data-node" x="507" y="36" width="148" height="57" rx="8"/><text x="581" y="62">Mark complete</text><text class="edge-label" x="581" y="80">S3 checkpoint</text>
+          <rect class="node" x="170" y="150" width="312" height="57" rx="8"/><text x="326" y="175">Restart from same checkpoint</text><text class="edge-label" x="326" y="193">Merge by stable keys; existing rows remain</text>
+        </g>
+        <g marker-end="url(#replay-arrow)">
+          <path class="edge" d="M145 64 H179"/><path class="edge" d="M309 64 H343"/><path class="edge" d="M473 64 H507"/>
+          <path class="edge control" d="M326 64 V150"/><path class="edge control" d="M490 64 V139 H417 V150"/>
+          <path class="edge control" d="M170 177 H80 V93"/>
+        </g>
+        <text class="edge-label" x="410" y="125" text-anchor="middle">crash before completion</text>
+        <text class="edge-label" x="125" y="170" text-anchor="middle">reread</text>
+      </svg>
+    </div>
+    <figcaption id="recovery-caption"><strong>The retry window.</strong> A failure after Bronze leaves raw records visible but may leave Silver unchanged. A failure after Silver can replay both writes. Only a completed checkpoint advances the restart position; an uncertain or failed commit must never be treated as success.</figcaption>
+  </figure>
+<div class="obj-panel recovery-lab" data-object="custom" data-source="recovery/failure-boundary-experiment">
+<h3>Inspect a failure boundary</h3><p>One valid immutable event, initially absent from both tables. Assume the Kafka range and checkpoint remain available, a single coordinated writer, durable successful commits, correct stable-key merges, and successful recovery. An uncertain commit must be reconciled first.</p>
+<div id="replay-controls" hidden><label for="replay-boundary">Crash after</label> <select id="replay-boundary"><option value="0">Read range, before Bronze</option><option value="1" selected>Bronze commit</option><option value="2">Silver commit</option><option value="3">Completed checkpoint</option></select>
+<div class="replay-cells" aria-live="polite"><div id="replay-bronze" class="obj-panel"><b>Bronze</b><span data-result="bronze"></span><small data-result="bronzeAction"></small></div><div id="replay-silver" class="obj-panel"><b>Silver</b><span data-result="silver"></span><small data-result="silverAction"></small></div><div id="replay-checkpoint" class="obj-panel"><b>Checkpoint</b><span data-result="complete"></span><small data-result="replay"></small></div></div><p id="replay-outcome" role="status"></p></div>
+<div class="table-scroll"><table><caption>All four boundaries (reference and no-JS fallback)</caption><thead><tr><th scope="col">Last completed operation</th><th scope="col">Bronze</th><th scope="col">Silver</th><th scope="col">Replay range?</th></tr></thead><tbody><tr><th scope="row">Read only</th><td>Absent</td><td>Absent</td><td>Yes</td></tr><tr><th scope="row">Bronze commit</th><td>Present</td><td>Absent</td><td>Yes</td></tr><tr><th scope="row">Silver commit</th><td>Present</td><td>Present</td><td>Yes</td></tr><tr><th scope="row">Checkpoint complete</th><td>Present</td><td>Present</td><td>No</td></tr></tbody></table></div><p class="obj-note">After successful recovery under these assumptions, both tables contain one row for the example. Iceberg does not itself enforce uniqueness; this is a model of the stated write contract, not a guarantee for arbitrary jobs or concurrent writers.</p></div>
+  <ul>
+    <li><strong>Job or transient dependency failure:</strong> restart from the intact checkpoint; verify committed offsets and input-to-output counts. On an ambiguous commit, refresh table metadata and reconcile the affected keys before retrying. Back off on retryable commit conflicts; replan against the latest snapshot rather than forcing a stale write. Coordinate streaming merges, maintenance and overlapping repairs; Iceberg does not enforce uniqueness.</li>
+    <li><strong>Missing checkpoint or Kafka offset:</strong> stop and identify the last reconciled per-partition range. If Kafka still has the range, replay explicitly with isolated checkpoint state. If it does not, rebuild Silver from the retained Bronze records and reconcile against source coverage. If only part of the missing range ever made it to Bronze, recover the rest from an upstream archive if available; otherwise record the gap. Never reset to latest just to restore a green status.</li>
+    <li><strong>Bad logic or schema:</strong> pause the affected writer; use a retained snapshot as a known-good read point and recover forward from Bronze into staged output. Review and publish a bounded repair, then rebuild affected Gold slices. A table rollback does not rewind Glue’s checkpoint or undo downstream queries. Keep poison records for authorized inspection; fail the batch for systemic decode or contract failures rather than quarantining a whole feed by accident.</li>
+  </ul>
+</section>
+
+<section class="chapter" aria-labelledby="governance">
+  <h2 id="governance">05. Govern the table and its underlying files</h2>
+  <p>The <a href="#architecture-caption">catalog path</a> is where analysts discover tables, but access controls must also cover the S3 path. In production, keep producers, Glue writers, Airflow operators and Athena readers on separate least-privilege roles. Use TLS and authenticated access to MSK, private connectivity, encryption at rest with scoped KMS permissions, and S3 public-access blocks. Keep checkpoints, raw data, curated data and Athena results in separate access scopes.</p>
+<figure data-object="topology" data-source="access-view" aria-labelledby="access-view-caption"><div class="obj-scroll" role="region" aria-label="Reader and writer trust boundaries; scroll horizontally if needed" tabindex="0"><svg class="obj-svg" style="--obj-svg-min:690px" viewBox="0 0 780 325" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="access-view-title access-view-desc">
+<title id="access-view-title">Reader and writer trust boundaries</title><desc id="access-view-desc">The analyst uses an Athena workgroup with an authorized catalog and Lake Formation policy path. Athena accesses curated data subject to supported controls. Analyst direct access to warehouse objects is denied. A separate Glue role writes tables and checkpoints. Airflow uses an operator role to manage jobs.</desc><defs><marker id="access-view-arrow" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" viewBox="0 0 8 8" markerUnits="userSpaceOnUse"><path class="arrow" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<path class="edge" d="M165 69 H220" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="192" y="59" text-anchor="middle">query</text>
+<path class="edge control" d="M380 69 H450" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="415" y="59" text-anchor="middle">authorize</text>
+<path class="edge" d="M380 84 H410 V149 H625" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="516" y="140" text-anchor="middle">governed read</text>
+<path class="edge control" d="M165 241 H220" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="192" y="231" text-anchor="middle">manage</text>
+<path class="edge" d="M380 228 H425 V241 H450" marker-end="url(#access-view-arrow)"/>
+<path class="edge" d="M380 252 H405 V304 H695 V297" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="535" y="316" text-anchor="middle">write raw</text>
+<path class="edge" d="M380 241 H400 V190 H695 V182" marker-end="url(#access-view-arrow)"/>
+<text class="edge-label" x="518" y="181" text-anchor="middle">write curated</text>
+<rect class="node" x="20" y="40" width="145" height="58" rx="7"/>
+<text  x="92.5" y="64.5" text-anchor="middle">Analyst role</text>
+<text class="edge-label" x="92.5" y="83.5" text-anchor="middle">no raw access</text>
+<rect class="node" x="20" y="212" width="145" height="58" rx="7"/>
+<text  x="92.5" y="236.5" text-anchor="middle">Airflow role</text>
+<text class="edge-label" x="92.5" y="255.5" text-anchor="middle">job operations</text>
+<rect class="node" x="220" y="40" width="160" height="58" rx="7"/>
+<text  x="300.0" y="64.5" text-anchor="middle">Athena workgroup</text>
+<text class="edge-label" x="300.0" y="83.5" text-anchor="middle">query + results policy</text>
+<rect class="node" x="220" y="212" width="160" height="58" rx="7"/>
+<text  x="300.0" y="236.5" text-anchor="middle">Glue writer role</text>
+<text class="edge-label" x="300.0" y="255.5" text-anchor="middle">separate permissions</text>
+<rect class="node data-node" x="450" y="40" width="150" height="58" rx="7"/>
+<text  x="525.0" y="64.5" text-anchor="middle">Catalog + LF</text>
+<text class="edge-label" x="525.0" y="83.5" text-anchor="middle">authorized read path</text>
+<rect class="node data-node" x="450" y="212" width="150" height="58" rx="7"/>
+<text  x="525.0" y="236.5" text-anchor="middle">S3 checkpoints</text>
+<text class="edge-label" x="525.0" y="255.5" text-anchor="middle">restricted</text>
+<rect class="node data-node" x="625" y="116" width="140" height="66" rx="7"/>
+<text  x="695.0" y="144.5" text-anchor="middle">Curated S3</text>
+<text class="edge-label" x="695.0" y="163.5" text-anchor="middle">Iceberg files</text>
+<rect class="node data-node" x="625" y="231" width="140" height="66" rx="7"/>
+<text  x="695.0" y="259.5" text-anchor="middle">Raw S3</text>
+<text class="edge-label" x="695.0" y="278.5" text-anchor="middle">restricted</text>
+</svg></div><figcaption id="access-view-caption">Logical authorization and I/O view, not an IAM policy or credential-exchange sequence. Analysts must not have direct S3 permissions that bypass Lake Formation. Raw data, checkpoints and Athena results need separately scoped permissions.</figcaption></figure>
+  <ul>
+    <li><strong>Control access:</strong> use Lake Formation for supported table, column or row-level Athena read controls where needed; do not give analysts direct file permissions that bypass those controls. Keep raw and quarantine access restricted. Protect Athena result locations and query history; workgroups can enforce result settings and scan limits. Keep Iceberg maintenance and DDL in a validated Glue execution path rather than assuming Athena DDL works on Lake Formation–registered tables. <a href="https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html">Athena governance limitations</a></li>
+    <li><strong>Own schemas and lineage:</strong> assign an owner per topic and table, gate producer schema changes, and test compatibility through Glue and Athena. Track source offset ranges, transform version, job run and table snapshot ID without logging raw sensitive payloads. Alert owners on failed checks, unexpected schema versions or stalled freshness.</li>
+    <li><strong>Make retention explicit:</strong> align Kafka and Bronze replay horizons with incident response, while enforcing privacy and deletion requirements. Plan approved deletions across derived tables, retained snapshots, replay sources and query results. Kafka’s retention log does not offer selective erasure by event ID: minimize sensitive fields at capture, bound retention, and enforce deletion or suppression in downstream reads and replays as required. Run compaction, snapshot expiration and orphan cleanup through Iceberg-aware operations. Keep snapshots needed by active reads and rollback, and set an orphan age older than the longest in-flight write; never age out live warehouse files by prefix. <a href="https://iceberg.apache.org/docs/1.10.2/maintenance/">Iceberg maintenance guidance</a></li>
+  </ul>
+</section>
+
+<section class="chapter" aria-labelledby="tradeoffs">
+  <h2 id="tradeoffs">06. Choose the trade-offs deliberately</h2>
+  <div class="table-scroll obj-table" role="region" aria-label="Architecture trade-offs" tabindex="0" data-object="comparison" data-source="tradeoffs/decision-matrix">
+    <table>
+      <caption>What the baseline buys, and when to change it</caption>
+      <thead><tr><th scope="col">Decision</th><th scope="col">What it buys</th><th scope="col">Cost and revisit signal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Micro-batch to Iceberg</th><td>Fresh, durable analytical snapshots with replayable inputs.</td><td>Short triggers create small files and many commits. Tune using batch duration and file sizes; compact when needed. A hard sub-second or request-serving SLA calls for a separate serving path.</td></tr>
+        <tr><th scope="row">Bronze and Silver in one stream</th><td>One Kafka read, fast validation, and raw input durable before Silver publish.</td><td>A stuck Silver commit can stall capture. Split capture from transformation if that threatens the Kafka retention budget; give each stage its own durable progress and replay contract.</td></tr>
+        <tr><th scope="row">S3 + Iceberg + Athena</th><td>Open-format storage, independent compute, snapshot isolation and SQL without a serving cluster.</td><td>Merge and maintenance cost, cross-engine compatibility and variable scan latency. Start with coarse time transforms and column pruning; measure before adding buckets or a serving cache.</td></tr>
+        <tr><th scope="row">Scheduled Gold and Airflow</th><td>Bounded retries, reproducible inputs and checked reporting snapshots.</td><td>Gold is only as fresh as its refresh and reconciliation policy. Query Silver for low-latency detail; if scheduled rebuilds dominate spend, measure whether incremental Gold is worth extra state.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Before rollout, load-test steady state and catch-up under skew, inject failures on each side of the checkpoint, rehearse an offset-gap recovery, and verify that Athena readers cannot bypass policy through S3. These checks establish the actual latency, recovery point and recovery time for your workload; the architecture does not promise those numbers by itself.</p>
+</section>
+</main></div>
+<script>
+const themeToggle = document.querySelector('#theme-toggle');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeToggle.title = label;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151c20' : '#f7f5ef';
+  try {
+    localStorage.setItem('linux-theme', theme);
+  } catch {}
+  const current = new URL(location.href);
+  current.searchParams.set('theme', theme);
+  try {
+    history.replaceState(null, '', current);
+  } catch {}
+  // File pages may have separate storage, so lesson links carry the selected theme.
+  document.querySelectorAll('a[href]').forEach(link => {
+    if (link.getAttribute('href').startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin === location.origin && url.pathname.endsWith('.html')) {
+      url.searchParams.set('theme', theme);
+      link.href = url.href;
+    }
+  });
+}
+themeToggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+setTheme(document.documentElement.dataset.theme);
+
+if ('IntersectionObserver' in window) {
+  const links = [...document.querySelectorAll('nav a')];
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!visible.length) return;
+    const identifier = visible[0].target.id || visible[0].target.getAttribute('aria-labelledby');
+    links.forEach(link => {
+      if (link.hash === '#' + identifier) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-5% 0px -65% 0px', threshold: 0 });
+  document.querySelectorAll('.chapter').forEach(section => observer.observe(section));
+}
+const menuToggle = document.querySelector('#menu-toggle');
+const lessonMenu = document.querySelector('#lesson-menu');
+menuToggle.addEventListener('click', () => {
+  lessonMenu.hidden = !lessonMenu.hidden;
+  document.querySelector('.layout').classList.toggle('menu-hidden', lessonMenu.hidden);
+  menuToggle.setAttribute('aria-expanded', String(!lessonMenu.hidden));
+  const label = lessonMenu.hidden ? 'Show contents' : 'Hide contents';
+  menuToggle.setAttribute('aria-label', label);
+  menuToggle.title = label;
+});
+document.documentElement.classList.add('enhanced');
+
+function reflectDesignTokens() {
+  const tokens = getComputedStyle(document.documentElement);
+  document.querySelectorAll('[data-token]').forEach(element => {
+    element.textContent = tokens.getPropertyValue(element.dataset.token).trim();
+  });
+}
+reflectDesignTokens();
+new MutationObserver(reflectDesignTokens).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-theme']
+});
+</script>
+
+<script>
+/* Progressive enhancement: all snapshots are readable before JS runs. */
+for (const root of document.querySelectorAll('[data-object="stepper"]')) {
+  const steps = [...root.querySelectorAll(':scope > .obj-step[data-step]')];
+  const controls = root.querySelector(':scope > .obj-step-controls');
+  if (steps.length < 2 || !controls) continue;
+  const prev = controls.querySelector('[data-action="prev"]');
+  const next = controls.querySelector('[data-action="next"]');
+  const reset = controls.querySelector('[data-action="reset"]');
+  const status = controls.querySelector('[data-step-status]');
+  if (!prev || !next || !reset || !status) continue;
+  let current = 0;
+  function render() {
+    steps.forEach((step, i) => { step.hidden = i !== current; });
+    prev.disabled = current === 0;
+    next.disabled = current === steps.length - 1;
+    status.textContent = `Step ${current + 1} of ${steps.length}`;
+  }
+  prev.addEventListener('click', () => { if (current > 0) { current--; render(); } });
+  next.addEventListener('click', () => { if (current < steps.length - 1) { current++; render(); } });
+  reset.addEventListener('click', () => { current = 0; render(); });
+  render();
+  root.setAttribute('data-step-ready', '');
+}
+</script>
+<script>
+function replayWindow(stage) {
+  if (!Number.isInteger(stage) || stage < 0 || stage > 3) throw new RangeError('Invalid failure boundary');
+  const bronze = stage >= 1, silver = stage >= 2, complete = stage >= 3;
+  return {bronze, silver, complete, replay: !complete,
+    bronzeAction: complete ? 'No replay' : bronze ? 'Match existing key' : 'Insert missing row',
+    silverAction: complete ? 'No replay' : silver ? 'Match existing key' : 'Insert missing row',
+    finalBronze: Number(bronze) + Number(!complete && !bronze),
+    finalSilver: Number(silver) + Number(!complete && !silver)};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = replayWindow;
+
+const boundary = document.getElementById('replay-boundary');
+const controls = document.getElementById('replay-controls');
+function renderReplay() {
+ const result = replayWindow(Number(boundary.value));
+ const labels = {bronze: result.bronze?'Durable':'Not committed',silver:result.silver?'Durable':'Not committed',complete:result.complete?'Complete':'Incomplete',replay:result.replay?'Replay same range':'Resume at next range',bronzeAction:result.bronzeAction,silverAction:result.silverAction};
+ for (const [key,value] of Object.entries(labels)) controls.querySelector('[data-result="'+key+'"]').textContent=value;
+ for (const [id,active] of [['bronze',result.bronze],['silver',result.silver],['checkpoint',result.complete]]) document.getElementById('replay-'+id).classList.toggle('durable',active);
+ document.getElementById('replay-outcome').textContent='After recovery: '+result.finalBronze+' Bronze row and '+result.finalSilver+' Silver row.';
+}
+boundary.addEventListener('change',renderReplay); renderReplay(); controls.hidden=false;
+
+</script>
+</body></html>

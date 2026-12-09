@@ -20,12 +20,6 @@ It does not bypass passwords: privileged steps are skipped with an error if
 non-interactive administrator access is unavailable. Run `sudo -v` first if
 those steps are needed.
 
-Only activation switches the login shell to Bash and backs up old shell
-files. It verifies the switch before resetting shell configuration.
-Backups are under `~/.shell-reset-backup/`; existing Alacritty, Neovim and
-tmux configurations get timestamped backups. Restart Alacritty and any
-affected tmux shells; log out and back in after a login-shell change.
-
 The base installer targets Python 3.13, updates user-level CLI packages,
 and migrates top-level Python packages to the selected runtime. On macOS
 it may remove unused older Python versions; review the base installer
@@ -33,9 +27,6 @@ before running it on a machine with other Python workflows.
 
 For a targeted install, run `bash ./base-macos.sh` or `bash ./base-linux.sh`
 for system tooling, or `bash ./ai/install.sh` for the default AI profiles.
-The AI installer runs a read-only smoke check; run
-`bash ./ai/smoke-test.sh --strict` separately to make warnings fail. It does
-not make model or API requests.
 
 ## Installed tools
 

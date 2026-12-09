@@ -318,3 +318,11 @@ change to the architectural constraints. Every new proposal must still pass
 the opportunity gate. Normal engineering does not require reopening research.
 Use [optimization operations](OPTIMIZATION-OPERATIONS.md) to review new
 evidence from ordinary work without restarting a research cycle.
+
+## Match execution capability to task requirements
+
+The cost of available capabilities can be incurred even when those capabilities are never invoked. Evaluate persistent tool definitions, discovery metadata, instructions and runtime context independently of actual tool execution.
+
+Prefer explicit task-scoped activation over universal capability exposure. Use deterministic task selection where the required operation is already known. Do not introduce additional inference solely to select an execution environment unless its net benefit is demonstrated.
+
+For model-facing capability changes, account for cache reuse, discovery overhead, capability escalation, response rounds and the complete affected workflow. A smaller initial context does not necessarily establish lower operational consumption.

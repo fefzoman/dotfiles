@@ -36,4 +36,21 @@ class ObjectTests(unittest.TestCase):
         html = (ROOT/'assets/components.html').read_text().replace('class="obj-edge"','class="not-an-edge"',1)
         self.assertTrue(any('transitions' in e for e in inspect(html)[1]))
 
+    def test_linux_table_shortcut_rejected(self):
+        html = (ROOT/'tests/linux-processes-table-only.html').read_text()
+        for encoding in ('graph', 'matrix', 'spatial', 'ordered'):
+            with self.subTest(encoding=encoding):
+                attempt = html.replace('data-step-kind="visual"', f'data-step-kind="visual" data-encoding="{encoding}" data-encoding-reason="resource comparison"')
+                self.assertTrue(inspect(attempt)[1])
+    def test_graph_invalid_endpoint(self):
+        html = (ROOT/'assets/components.html').read_text().replace('data-state-edge="p:x"','data-state-edge="p:missing"')
+        self.assertTrue(any('endpoints' in e for e in inspect(html)[1]))
+    def test_graph_edge_requires_geometry(self):
+        html = (ROOT/'assets/components.html').read_text().replace('marker-end="url(#gallery-state-2-arrow)"','')
+        self.assertTrue(any('arrow marker' in e for e in inspect(html)[1]))
+    def test_full_examples(self):
+        for path in (ROOT/'references/examples').glob('*.html'):
+            with self.subTest(path=path):
+                self.assertEqual(inspect(path.read_text(), True)[1], [])
+
 if __name__ == '__main__': unittest.main()

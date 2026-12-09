@@ -131,6 +131,10 @@ def inspect(source, require_objects=False):
             if kind == 'narrative':
                 need(bool(n.attrs.get('data-step-reason', '').strip()), 'narrative stepper needs a specific reason')
             if kind == 'visual':
+                encoding = n.attrs.get('data-encoding', '')
+                need(encoding in ('graph', 'ordered', 'spatial', 'matrix'), 'declare data-encoding=graph, ordered, spatial or matrix')
+                if encoding == 'matrix':
+                    need(bool(n.attrs.get('data-encoding-reason', '').strip()), 'matrix requires a specific reader-task rationale')
                 signatures = []
                 entity_sets = []
                 for step in steps:
@@ -142,10 +146,26 @@ def inspect(source, require_objects=False):
                     need(bool(ids) and all(ids) and len(ids) == len(set(ids)), 'state view needs unique nonempty entity IDs')
                     need(all('data-state-value' in e.attrs and e.text() for e in entities), 'entities need values and visible content')
                     entity_sets.append(set(ids))
-                    edges = [e.attrs['data-state-edge'] for e in views[0].find(attr='data-state-edge')]
+                    edge_nodes = views[0].find(attr='data-state-edge')
+                    edges = [e.attrs['data-state-edge'] for e in edge_nodes]
+                    if edges:
+                        need(encoding == 'graph', 'reference edges require graph encoding, not a table or other text substitute')
+                    if encoding == 'graph':
+                        svgs = views[0].find('svg', 'obj-svg')
+                        need(bool(svgs), 'graph state requires a technical SVG (not a table-only state view)')
+                        for e in edge_nodes:
+                            ends = e.attrs['data-state-edge'].split(':')
+                            need(len(ends) == 2 and all(x in ids for x in ends), 'edge endpoints must identify entities in this snapshot')
+                            need(e.tag in ('path','line','polyline') and bool(e.attrs.get('marker-end') or e.attrs.get('marker-start')) and any(e in g.find(attr='data-state-edge') for g in svgs), 'reference edge requires rendered SVG geometry and an arrow marker')
+                        need(all(any(e in g.find(attr='data-state-entity') for g in svgs) for e in entities), 'graph entities must be in the SVG, not only a text table')
+                    if encoding in ('ordered', 'spatial'):
+                        need(bool(views[0].find('svg', 'obj-svg') or views[0].find(cls='obj-memory') or views[0].find(attr='data-spatial-layout')), 'ordered/spatial model needs actual geometric layout')
+                    if encoding == 'matrix':
+                        need(bool(views[0].find('table')), 'matrix state requires an actual table')
                     signatures.append((tuple(sorted((e.attrs['data-state-entity'], e.attrs.get('data-state-value','')) for e in entities)), tuple(sorted(edges))))
                 need(not entity_sets or all(x == entity_sets[0] for x in entity_sets), 'entity IDs must remain stable across snapshots')
                 need(len(set(signatures)) >= 2, 'visual stepper must encode a state or relationship change')
+                if encoding == 'graph': need(any(edges for _, edges in signatures), 'graph trace needs at least one rendered relationship')
             if controls:
                 buttons = controls[0].find('button')
                 need(sorted(b.attrs.get('data-action','') for b in buttons) == ['next','prev','reset'] and all(b.text() and b.attrs.get('type') == 'button' for b in buttons), 'needs named prev/next/reset buttons')

@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const {latency,cost}=require('../references/examples/decision-model.js');
+assert.deepEqual(latency([60,45,120,45]),{total:270,margin:30,within:true,scale:300,reserve:30});
+assert.equal(latency([60,75,120,45]).margin,0);
+assert.deepEqual(latency([60,142,120,45]),{total:367,margin:-67,within:false,scale:367,reserve:0});
+assert.equal(latency([0,0,0,0]).reserve,300);
+for(const x of [[1,2,3],[-1,2,3,4],[NaN,2,3,4],['1',2,3,4]])assert.throws(()=>latency(x),RangeError);
+const base={days:30,intervalMinutes:10,activeSeconds:180,minimumSeconds:60,runningRate:null,scheduledRate:null};
+assert.deepEqual(cost(base),{hours:720,launches:4320,billedSeconds:180,scheduledHours:216,overlap:false,runningCost:null,scheduledCost:null});
+assert.equal(cost({...base,activeSeconds:20}).scheduledHours,72);
+assert.equal(cost({...base,intervalMinutes:1,activeSeconds:60}).scheduledHours,720);
+assert.equal(cost({...base,activeSeconds:601}).overlap,true);
+assert.equal(cost({...base,runningRate:2,scheduledRate:3}).scheduledCost,648);
+assert.equal(cost({...base,runningRate:0}).runningCost,0);
+for(const patch of [{days:0},{intervalMinutes:0},{activeSeconds:-1},{minimumSeconds:NaN},{runningRate:-1},{scheduledRate:'3'}])assert.throws(()=>cost({...base,...patch}),RangeError);
+console.log('10 outcome cases and 10 invalid-input cases passed.');
