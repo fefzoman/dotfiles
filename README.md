@@ -10,6 +10,10 @@ Claude Code.
 Review [the AI profile permissions](ai/TOOLCHAIN.md#permissions) before a
 full install. Close running coding agents before changing their profiles.
 
+On macOS, install the Xcode Command Line Tools (`xcode-select --install`) first.
+Setup installs Homebrew if needed, then uses it to install Bash and other tools.
+On Debian/Ubuntu, setup uses apt for system packages.
+
 ```bash
 chmod +x ./activate.sh
 ./activate.sh
@@ -20,10 +24,9 @@ It does not bypass passwords: privileged steps are skipped with an error if
 non-interactive administrator access is unavailable. Run `sudo -v` first if
 those steps are needed.
 
-The base installer targets Python 3.13, updates user-level CLI packages,
-and migrates top-level Python packages to the selected runtime. On macOS
-it may remove unused older Python versions; review the base installer
-before running it on a machine with other Python workflows.
+The base installer uses Homebrew Python 3.13 on macOS, with a uv fallback if
+that Python fails its runtime check. On Debian/Ubuntu it uses uv-managed
+Python 3.13. It migrates top-level packages without uninstalling older Python versions.
 
 For a targeted install, run `bash ./base-macos.sh` or `bash ./base-linux.sh`
 for system tooling, or `bash ./ai/install.sh` for the default AI profiles.
@@ -31,8 +34,7 @@ for system tooling, or `bash ./ai/install.sh` for the default AI profiles.
 ## Installed tools
 
 `./activate.sh` runs the platform's base installer and then installs the AI
-tooling. This list covers tools and support packages the scripts select
-directly, not everything the package managers pull in as dependencies.
+tooling. The base setup installs or uses the following:
 
 | Base setup | Tools |
 |---|---|
@@ -40,14 +42,15 @@ directly, not everything the package managers pull in as dependencies.
 | Files, search and help | `fd`, `fzf`, `ripgrep` (`rg`), `tree`, `ranger`, `ast-grep`, Glow (`glow`) and `tldr` |
 | Git, downloads and monitoring | Git, LazyGit, `curl`, `btop` (best effort on Debian/Ubuntu) |
 | Editor and language tooling | Neovim with vim-plug, [configured plugins](config/nvim/init.vim) and Tree-sitter parsers; `tree-sitter-cli`, `clangd` and `basedpyright` |
-| Runtimes and infrastructure | Python 3.13 with `pip`, Node.js with `npm` and `npx` (Node.js 22 on Debian/Ubuntu, with `corepack` linked if present), `kubectl`, Terraform and `yq` |
+| Runtimes and infrastructure | Python 3.13 with `pip`, Node.js with `npm` and `npx`, `kubectl`, Terraform and `yq` |
 
-On macOS, the base installer bootstraps Homebrew if needed, installs LLVM
-and `pstree`, and uses `uv` if Homebrew's Python fails its runtime check.
-On Debian/Ubuntu, it uses `uv` for Python and also installs
+On macOS, setup uses Homebrew for LLVM, `pstree`, fonts and other tools,
+and installs Alacritty from its checksum-verified upstream disk image.
+On Debian/Ubuntu, setup uses upstream builds for Node.js 22, Neovim 0.13.0,
+`kubectl`, Terraform, `yq`, LazyGit and Glow.
+On Debian/Ubuntu, the base installer also installs
 `build-essential`, `ca-certificates`, `dconf-cli`, `fd-find` (linked as `fd`),
 `fontconfig`, `libc-bin`, `psmisc`, `unzip`, `wget`, `xclip` and `xz-utils`.
-Activation also requests `wget` and `dconf-cli` through the package manager.
 AWS CLI, Helm and Minikube are not installed; Bash adds completions when
 `aws_completer`, `helm` or `minikube` are available.
 
@@ -57,8 +60,9 @@ AWS CLI, Helm and Minikube are not installed; Bash adds completions when
 | Language servers | `bash-language-server` and `sqllens-language-server` |
 | Local retrieval and diagnostics | `smart-read`, `agent-feedback`, `agent-feedback-install-hooks`, `token-profiler` and `token-count` (with `tiktoken`) |
 
-The AI installer ensures `uv` and Homebrew's Node.js formula on macOS; on
-Debian/Ubuntu it uses the tools from the base setup. See the
+On macOS, the standalone AI installer uses Homebrew to install Node.js and
+`uv` if needed. On Debian/Ubuntu, it expects `npm` and `uv` on `PATH`.
+Both platforms require `python` on `PATH`. See the
 [AI toolchain inventory](ai/INVENTORY.md) for installed skills and hooks, and
 [keybindings](keybindings.md) for shortcuts such as `term` (Alacritty) and
 `??` (a short, read-only Codex answer).

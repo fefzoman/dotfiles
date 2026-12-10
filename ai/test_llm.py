@@ -130,9 +130,10 @@ class AgentInstallationTests(unittest.TestCase):
                 (bins / name).symlink_to(sys.executable)
             fixtures = {
                 "pgrep": "exit 1",
+                "brew": 'printf "%s\\n" "$*" >> "$HOME/brew-calls"; [ "$1" != list ]',
                 "codex": 'if [ "$1" = --version ]; then echo "codex-cli 0.172.0"; fi',
                 "claude": 'if [ "$1" = --version ]; then echo "2.1.332 (Claude Code)"; fi',
-                **dict.fromkeys(("brew", "npm", "curl", "uv", "node", "smart-read", "agent-feedback",
+                **dict.fromkeys(("npm", "curl", "uv", "node", "smart-read", "agent-feedback",
                                  "agent-feedback-install-hooks", "fixture-pip"), "exit 0"),
             }
             for name, body in fixtures.items():
@@ -144,6 +145,13 @@ class AgentInstallationTests(unittest.TestCase):
                    "CLAUDE_CONFIG_DIR": str(home / "unused-custom")}
             result = subprocess.run(["bash", SCRIPT_DIR / "install.sh"], env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            if sys.platform == "darwin":
+                self.assertEqual((home / "brew-calls").read_text().splitlines(), [
+                    "shellenv bash", "list --formula node", "install node",
+                    "list --formula uv", "install uv",
+                ])
+            else:
+                self.assertFalse((home / "brew-calls").exists())
             self.assertFalse((home / "unused-custom").exists())
             for agent in ("codex", "claude"):
                 (home / f".{agent}/skills/navigation-retrieval/references/local.md").write_text("Local reference\n")

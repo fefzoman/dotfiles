@@ -20,35 +20,6 @@ run_root() {
   fi
 }
 
-install_pkgs() {
-  if have apt-get; then
-    run_root env DEBIAN_FRONTEND=noninteractive apt-get update -y || true
-    run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@" || true
-  elif have dnf; then
-    run_root dnf install -y "$@" || true
-  elif have pacman; then
-    run_root pacman -Sy --noconfirm "$@" || true
-  elif have zypper; then
-    run_root zypper install -y "$@" || true
-  elif have brew; then
-    brew install "$@" || true
-  else
-    warn "No supported package manager; install manually: $*"
-  fi
-}
-
-latest_bash_path() {
-  local prefix
-  if have brew; then
-    brew install bash >/dev/null 2>&1 || true
-    brew upgrade bash >/dev/null 2>&1 || true
-    prefix="$(brew --prefix bash 2>/dev/null || true)"
-    if [[ -n $prefix && -x $prefix/bin/bash ]]; then echo "$prefix/bin/bash"; return; fi
-  fi
-  if [[ $OS == Linux && -x /bin/bash ]]; then echo /bin/bash; return; fi
-  command -v bash || true
-}
-
 account_login_shell() {
   if [[ $OS == Darwin ]] && have dscl; then
     dscl . -read "/Users/$LOGIN_USER" UserShell 2>/dev/null | awk '{print $2}'
@@ -100,29 +71,19 @@ esac
 echo "==> Running base install ($(basename "$BASE_INSTALL"))..."
 bash "$BASE_INSTALL"
 
-if ! command -v brew >/dev/null 2>&1; then
-  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    [[ -x "$brew_bin" ]] || continue
-    eval "$("$brew_bin" shellenv)"
-    break
-  done
-fi
-
-echo "==> Resetting to Bash..."
-BASH_BIN="$(command -v bash || true)"
-if command -v brew >/dev/null 2>&1; then
-  BREW_BASH_PREFIX="$(brew --prefix bash 2>/dev/null || true)"
-  [[ -n "$BREW_BASH_PREFIX" && -x "${BREW_BASH_PREFIX}/bin/bash" ]] && BASH_BIN="${BREW_BASH_PREFIX}/bin/bash"
-fi
-
-[[ -x "$BASH_BIN" ]] || { echo "bash not found in PATH." >&2; exit 1; }
-
+export PATH="$HOME/.local/bin:$PATH"
 DOTFILES_AUTO_APPROVE=${DOTFILES_AUTO_APPROVE:-0}
 LOGIN_USER="${SUDO_USER:-${USER:-$(id -un)}}"
 
 bold "=== 1) Switch login shell to Bash ==="
-BASH_PATH="$(latest_bash_path)"
-[[ -n $BASH_PATH ]] || { warn "bash not found in PATH."; exit 1; }
+BASH_PATH=/bin/bash
+if [[ $OS == Darwin ]]; then
+  source "$SCRIPT_DIR/brew-env.sh"
+  load_brew || { warn "Could not load the Homebrew environment."; exit 1; }
+  BASH_PATH="$(brew --prefix bash)/bin/bash"
+  BREW_PREFIX="$(brew --prefix)"
+fi
+[[ -x "$BASH_PATH" ]] || { warn "bash not found in PATH."; exit 1; }
 CURRENT_SHELL="$(account_login_shell)"
 
 if [[ $CURRENT_SHELL == "$BASH_PATH" ]]; then
@@ -159,18 +120,13 @@ done
 warn "If you use chezmoi (or similar), it may re-apply old dotfiles after this."
 
 bold $'\n=== 3) Install Bash prompt and shell settings ==='
-install_pkgs git curl wget dconf-cli
-cp "$SCRIPT_DIR/config/bash/bash_profile" "$HOME/.bash_profile"
-cp "$SCRIPT_DIR/config/bash/bashrc" "$HOME/.bashrc"
-
-if [[ $OS == Darwin ]]; then
-  if have brew; then
-    bold "Installing JetBrainsMono Nerd Font via Homebrew..."
-    brew install --cask font-jetbrains-mono-nerd-font || true
-  else
-    warn "Homebrew not found. Install JetBrainsMono Nerd Font manually."
+{
+  if [[ $OS == Darwin ]]; then
+    printf 'export PATH=%q:$PATH\n' "$BREW_PREFIX/bin:$BREW_PREFIX/sbin"
   fi
-fi
+  cat "$SCRIPT_DIR/config/bash/bash_profile"
+} > "$HOME/.bash_profile"
+cp "$SCRIPT_DIR/config/bash/bashrc" "$HOME/.bashrc"
 
 touch "$HOME/.hushlogin"
 
@@ -179,7 +135,7 @@ ok "Close all terminals, log out and back in, then verify with: echo \$SHELL; ba
 ok "Backups are in $BACKUP_DIR; copy files back into \$HOME to restore."
 
 echo "==> Installing AI tooling..."
-"$BASH_BIN" "$AI_INSTALL"
+"$BASH_PATH" "$AI_INSTALL"
 
 echo "==> Combined setup complete."
 echo "==> Restart Alacritty to load the new shell configuration."
