@@ -203,11 +203,12 @@ outside any agent session. This is not a scheduled review.
 When you want Codex to help review a report, explicitly select
 [`$agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md). Pass
 the existing report or a selected reference to avoid another scan. Fresh
-screening is account-wide unless you explicitly request a repository. The
-dotfiles checkout locates the [operating guide](OPTIMIZATION-OPERATIONS.md),
-not the findings; provide its path if the skill doesn't know it. The review
-can qualify at most one incident; it never authorizes implementation. Manual
-CLI screening remains the inference-free option.
+screening is account-wide unless you explicitly request a repository. The skill
+reads the [operating guide](OPTIMIZATION-OPERATIONS.md) at
+`$HOME/dotfiles/ai/OPTIMIZATION-OPERATIONS.md` from any directory. It ranks
+leads and can inspect one incident before deciding whether the investigation
+gate is met. It never authorizes implementation. Manual CLI screening remains
+the inference-free option.
 
 Use `token-profiler codex` or `token-profiler claude` for saved usage
 (`short` for a compact view, `sessions` to list sessions). The profiler

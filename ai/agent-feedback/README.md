@@ -6,7 +6,7 @@ The CLI has no external runtime dependencies and makes no network or model reque
 
 ## Quick start
 
-**Screen → select → locate → inspect → qualify → stop or authorize a treatment.** Use the [maintainer operating guide](../OPTIMIZATION-OPERATIONS.md) for investigation budgets, opportunity gates and reopening conditions. No qualifying opportunity is a valid result.
+**Screen → triage → investigate if needed → qualify → stop.** Use the [maintainer operating guide](../OPTIMIZATION-OPERATIONS.md) for investigation budgets, opportunity gates and reopening conditions. No qualifying opportunity is a valid result; implementation needs separate approval.
 
 ```sh
 # Account-wide screening (macOS: cutoff seven calendar days ago)
@@ -21,14 +21,14 @@ Run manual screening outside agent sessions for zero additional inference. Selec
 
 ### Delegated Codex analysis
 
-If the optional `agent-feedback-analysis` skill has been integrated and installed, explicitly invoke it from the maintained dotfiles checkout:
+If the optional `agent-feedback-analysis` skill is installed, explicitly invoke it from any directory:
 
 ```text
 $agent-feedback-analysis
 $agent-feedback-analysis screen-only
 ```
 
-The prepared skill runs one compact scan by default, selects at most one candidate and qualifies it only when the operating guide permits. `screen-only` stops before native evidence inspection. Delegation consumes model inference, unlike manual screening; it never authorizes implementation. Keep private data within applicable access and provider-data boundaries. See [Storage and privacy](#storage-and-privacy).
+The skill reads the guide directly from `$HOME/dotfiles/ai/OPTIMIZATION-OPERATIONS.md`, then defaults to one account-wide compact scan. It ranks up to three leads and uses bounded native evidence for at most one case before applying the formal investigation gate. `screen-only` stops before native evidence inspection. This review consumes model inference, unlike manual screening; it never authorizes implementation. Keep private data within applicable access and provider-data boundaries. See [Storage and privacy](#storage-and-privacy).
 
 ## Install
 

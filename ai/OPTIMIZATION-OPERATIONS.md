@@ -51,15 +51,33 @@ convert them to savings, or count flags as independent cases.
 
 ## From observation to decision
 
-1. **Screen.** When ordinary work surfaces a plausible costly repeat, unexplained
-   failure or decision-relevant evidence gap, run one scoped CLI check on
-   existing records. No review calendar, collection expansion or historical sweep.
-   A flag is a lead; a **suspected inefficiency** also needs a plausible explanation.
-2. **Investigate only if needed.** Resolve what you can locally. If a material
-   question remains, apply the [investigation entry gate](#investigation-entry-gate)
-   before starting any agent. This is separate from the opportunity gate.
-3. **Qualify.** Check the native order, what changed, what was known before the
-   decision, and the real task outcome using the final diff, required checks
+1. **Deterministic screening.** When ordinary work surfaces a plausible costly
+   repeat, unexplained failure or decision-relevant evidence gap, run one compact
+   CLI check on existing records. Manual screening uses a scoped check outside
+   any agent session. Explicit [`$agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md)
+   invocation instead defaults to one account-wide compact scan from any directory
+   (or reuses a supplied report; a selected reference needs no scan). It authorizes
+   bounded model-assisted ranking and triage, not a review calendar, collection
+   expansion or historical sweep. Rank up to three leads by repository frequency,
+   affected turns and sessions, associated usage, possible materiality, workload
+   relevance and prior decisions. A flag is a lead, not proof of a recurring
+   mechanism or an inefficiency.
+2. **Preliminary evidence triage.** Unless screening-only, select the strongest
+   specific lead that can be checked within scope. Start the shared case budget,
+   then [locate and read](#verify-only-the-selected-evidence) the minimum native
+   records for that one case. Identify task intent, ordinary-work or research
+   provenance, what the tool did, what might have been unnecessary and which
+   independent correctness evidence exists. Unknown provenance or avoidability
+   does not bar this read; discovering them is its purpose. Do not reopen
+   previously closed incidents without the required new evidence, inspect
+   unrelated history, or retry a failed lookup without a trusted path that
+   resolves the stated problem.
+3. **Formal investigation.** After triage, apply the
+   [investigation entry gate](#investigation-entry-gate) before deeper analysis.
+   Ask one unresolved question that could change a decision. If the gate fails,
+   report the specific missing prerequisite or why no further work is needed.
+4. **Opportunity qualification.** Check the native order, what changed, what
+   was known before the decision, and the real task outcome using the final diff, required checks
    or another independent oracle. Identify a specific, supported alternative
    that was feasible then and would have preserved the same required outcome,
    evidence, permissions and failure handling. Exclude freshness checks,
@@ -67,7 +85,8 @@ convert them to savings, or count flags as independent cases.
    expansion. Record **independently verified avoidable work** only for the
    bounded action the comparison supports. An equivalent alternative verified
    now does not prove it was available then. Missing evidence stays unknown.
-4. **Select.** A **qualified opportunity** additionally has materially new
+
+   A **qualified opportunity** additionally has materially new
    evidence for any prior decision, measured eligible frequency with a
    denominator, a supported control and credible positive net benefit over
    a declared horizon. Name the primary category, metric, matched baseline,
@@ -77,8 +96,9 @@ convert them to savings, or count flags as independent cases.
    validation, rollout and maintenance costs. Freeze the threshold, secondary
    limits, budget and stop rule before proposing a change. If a gate is missing,
    defer rather than enrolling more work just to fill it.
-5. **Validate.** For a separately approved candidate, compare matched inputs
-   with independent correctness and negative controls (L1), then check
+5. **Implementation and adoption.** Qualification is not approval. For a
+   separately approved candidate, compare matched inputs with independent
+   correctness and negative controls (L1), then check
    consumers, permissions, lifecycle costs and net value (L2). Use existing
    offline checks where sufficient. Record why workflow evaluation (L3) is
    inapplicable for an external mechanical change only if the effective model
@@ -89,6 +109,12 @@ convert them to savings, or count flags as independent cases.
    separate L1/L2/L3 verdicts and the specific evidence that would change the
    decision. Stop when a mandatory gate cannot be met, evidence is unavailable,
    or review costs more than it can plausibly recover. Resume normal work.
+
+The analysis skill stops before implementation. Its report names the main
+patterns and ranked leads, any native evidence and actual operation, the
+hypothesis (or why none is justified), applicable category target, verdict,
+next action and review cost and limits. When a plausible lead exists,
+explain the case-specific result rather than just recommending observation.
 
 For example, a flagged second file read after an edit is expected if it checks
 the final state. An identical pre-edit read may be avoidable if the first
@@ -120,16 +146,18 @@ permission or collector evidence use
 where collection and its store already exist. Hook and transcript evidence
 are separate; join them only with reliable correlation.
 
-Check provenance before selecting a lead. Exclude research, benchmarks and
+Use known provenance when selecting a lead. Exclude research, benchmarks and
 optimization work (including screening and investigations) from ordinary-work
-findings and denominators. Unattributed records are not ordinary evidence.
-If the evidence needed to answer the question is unavailable, stop immediately
-without expanding the search or starting an agent. A missing record alone
-does not establish a diagnostic defect.
+findings and denominators. Unattributed records are not ordinary evidence,
+but may be checked in preliminary triage. Manual triage can also be done
+locally without inference. If the evidence needed to answer the question is
+unavailable after bounded triage, stop without expanding the search. A missing
+record alone does not establish a diagnostic defect.
 
 ## Investigation entry gate
 
-Start an agent investigation only when you can name all three:
+Start a formal model-assisted investigation only when you can name all three.
+This gate does not apply to preliminary evidence triage:
 
 - One specific incident surfaced by ordinary engineering.
 - Existing native evidence attributable to that incident, with a private
@@ -142,7 +170,9 @@ question. Consult only the relevant category or historical condition, not the
 full optimization framework. Passing this gate permits investigation, not
 qualification, research or implementation.
 
-Set a case budget before starting. Default ceilings are **100,000 cumulative
+Set a case budget before preliminary triage (or before investigation if the
+prerequisites were supplied). Triage, formal investigation and qualification
+draw from the same budget. Default ceilings are **100,000 cumulative
 provider input tokens** (cache reads included), **4 completed model responses**,
 **4 native top-level tool calls** and **5 minutes of engineering effort**
 where observable. Lower them for a smaller question. Use any existing native
@@ -158,8 +188,8 @@ Stop immediately if required evidence is unavailable or the question is answered
 
 For a selected transcript result, run `agent-feedback locate REF` with its
 private reference. If filename discovery cannot narrow the search, use
-`--transcript` with the known private JSONL file; don't widen the scan just
-to find it. See the [CLI guide](agent-feedback/README.md#locate-one-native-result)
+`--transcript` only with a trusted, already identified private JSONL file;
+don't widen the scan just to find it. See the [CLI guide](agent-feedback/README.md#locate-one-native-result)
 for full identities and provider limits.
 
 Read only the selected evidence in its private native record. Compare ordered
@@ -180,8 +210,10 @@ For a recurrence check, keep task mix and settings comparable, note coverage,
 and report verified incidents per eligible task or invocation, with sample
 size. Scan-level rates per 1,000 calls and shares can screen unequal windows,
 not prove a change helped. Reuse the same source, repo and cutoff within a
-review; repeated commands reread current records. Use `--format json` only
-when more evidence references are needed, and leave `--details` off by default.
+review; repeated commands reread current records. The analysis skill does not
+scan again for references or open unrelated transcripts. In manual reviews, use
+`--format json` only when more evidence references are needed, and leave
+`--details` off by default.
 
 A draft is optional, not a review step. If useful,
 `agent-feedback propose --repo /path/to/repo --since YYYY-MM-DD --issue ISSUE-ID`
