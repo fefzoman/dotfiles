@@ -83,7 +83,7 @@ press `Esc` first, then `u`.
 | `Space t`, then a path | Open a file with `:tabedit` |
 | `Space tn` | Open an empty tab |
 | `Space tw` | Close the current tab |
-| `gh` / `gj` | Next / previous tab |
+| `Space`, then `Ctrl+Left` / `Ctrl+Right` | Previous / next tab |
 | `:tabe PATH` | Open a file in a new tab |
 | `:tabnew` | Open an empty tab |
 | `gt` / `gT` | Next / previous tab |
