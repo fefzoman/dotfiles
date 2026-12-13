@@ -27,17 +27,31 @@ try {
   for(let i=0;i<100;i++){if(startupError)fail(startupError.message);if(chrome.exitCode!==null)fail('Chrome exited before connection: '+log.slice(-800));endpoint=log.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];if(endpoint)break;await sleep(100);}
   if(!endpoint)fail('Browser connection unavailable');
   ws=new WebSocket(endpoint);await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('WebSocket timeout')),5000);ws.onopen=()=>{clearTimeout(t);res()};ws.onerror=()=>{clearTimeout(t);rej(new Error('WebSocket failed'))}});
-  let id=0;const pending=new Map();
-  ws.onmessage=e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result)};
+  let id=0;const pending=new Map(),loaded=new Set();
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data),p=pending.get(m.id);
+    if(m.sessionId===session&&m.method==='Page.lifecycleEvent'&&m.params.name==='load')loaded.add(m.params.loaderId);
+    if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);
+  };
   command=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{pending.delete(n);reject(new Error(method+' timed out'))},12000);pending.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params,...(sessionId?{sessionId}:{})}));});
   const {targetId}=await command('Target.createTarget',{url:'about:blank'});session=(await command('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   const send=(m,p={})=>command(m,p,session);
   const ev=async(expression)=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)fail(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
   await send('Page.enable');
+  await send('Page.setLifecycleEventsEnabled',{enabled:true});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.__verifyErrors=[];addEventListener("error",e=>window.__verifyErrors.push(e.message));addEventListener("unhandledrejection",e=>window.__verifyErrors.push(String(e.reason)));'});
   const url=pathToFileURL(page);url.searchParams.set('theme','light');
   let loadNumber=0;
-  async function load(){url.searchParams.set('verify_run',String(++loadNumber));const r=await send('Page.navigate',{url:url.href});if(r.errorText)fail('Navigation failed: '+r.errorText);const ready=await ev(`(async()=>{for(let i=0;i<100;i++){if(location.href===${JSON.stringify(url.href)}&&document.readyState==='complete')return true;await new Promise(r=>setTimeout(r,50))}return false})()`);if(!ready)fail('Page load timeout');}
+  async function load() {
+    loaded.clear();
+    url.searchParams.set('verify_run',String(++loadNumber));
+    const r=await send('Page.navigate',{url:url.href});
+    if(r.errorText||!r.loaderId)fail('Navigation failed: '+(r.errorText||'missing loader ID'));
+    // Wait in Node; page timers can stop when JavaScript is disabled.
+    const deadline=performance.now()+5000;
+    while(!loaded.has(r.loaderId)&&performance.now()<deadline)await sleep(50);
+    if(!loaded.has(r.loaderId))fail('Page load timeout');
+  }
   const visible=`e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'`;
   for(const width of [1440,390]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:1000,deviceScaleFactor:1,mobile:false});await load();

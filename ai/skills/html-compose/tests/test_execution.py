@@ -1,7 +1,9 @@
-"""Execution-only orchestration contracts; no browser infrastructure changes."""
+"""Build and browser verification contracts."""
 import contextlib
 import io
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,6 +38,20 @@ class ExecutionTests(unittest.TestCase):
                     status = exc.code
                 commands = [c.args[0] for c in run.call_args_list]
             return status, commands, output.exists()
+
+    @unittest.skipUnless(shutil.which('node') and shutil.which(os.getenv('CHROME_BIN') or
+                         ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+                          if sys.platform == 'darwin' else 'chromium')), 'Node and Chrome required')
+    def test_verify_loads_with_javascript_disabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fragment = root / 'content.html'
+            fragment.write_text('<h2 id="a">A</h2><p>Content.</p>')
+            run = subprocess.run([sys.executable, str(ROOT / 'scripts/build.py'), str(fragment),
+                                  str(root / 'result.html'), '--title', 'Test', '--bundle', '--verify'],
+                                 capture_output=True, text=True, timeout=45)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn('0 failures', run.stdout)
 
     def test_unchanged_default(self):
         status, calls, exists = self.invoke()
