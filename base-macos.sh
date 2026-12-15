@@ -53,7 +53,7 @@ brew tap hashicorp/tap
 brew trust --formula hashicorp/tap/terraform
 brew install bash bash-completion@2 tmux neovim git curl btop kubectl lazygit ripgrep fd ranger fzf node \
   "python@$PY_VERSION" uv basedpyright llvm pstree tree tree-sitter-cli hashicorp/tap/terraform yq ast-grep glow
-brew install --cask font-blex-mono-nerd-font font-jetbrains-mono-nerd-font
+brew install --cask font-blex-mono-nerd-font font-jetbrains-mono-nerd-font vscodium
 
 python_bin="$(brew --prefix "python@$PY_VERSION")/bin/python$PY_VERSION"
 [[ -x $python_bin ]] || die "Expected Python binary is missing: $python_bin"
