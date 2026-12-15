@@ -55,6 +55,11 @@ brew install bash bash-completion@2 tmux neovim git curl btop kubectl lazygit ri
   "python@$PY_VERSION" uv basedpyright llvm pstree tree tree-sitter-cli hashicorp/tap/terraform yq ast-grep glow
 brew install --cask font-blex-mono-nerd-font font-jetbrains-mono-nerd-font vscodium
 
+clang_tidy="$(brew --prefix llvm)/bin/clang-tidy"
+[[ -x $clang_tidy ]] || die "Expected clang-tidy binary is missing: $clang_tidy"
+[[ ! -e $BIN/clang-tidy || -L $BIN/clang-tidy ]] || die "Refusing to overwrite $BIN/clang-tidy"
+ln -sfn "$clang_tidy" "$BIN/clang-tidy"
+
 python_bin="$(brew --prefix "python@$PY_VERSION")/bin/python$PY_VERSION"
 [[ -x $python_bin ]] || die "Expected Python binary is missing: $python_bin"
 if "$python_bin" -c 'import platform, xml.parsers.expat; raise SystemExit(not platform.mac_ver()[0])' >/dev/null 2>&1; then

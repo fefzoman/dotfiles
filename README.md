@@ -41,7 +41,7 @@ tooling. The base setup installs or uses the following:
 | Shell and terminal | Bash, Bash completion, Alacritty, tmux, BlexMono and JetBrainsMono Nerd Fonts |
 | Files, search and help | `fd`, `fzf`, `ripgrep` (`rg`), `tree`, `ranger`, `ast-grep`, Glow (`glow`) and `tldr` |
 | Git, downloads and monitoring | Git, LazyGit, `curl`, `btop` (best effort on Debian/Ubuntu) |
-| Editor and language tooling | [VSCodium](https://github.com/VSCodium/vscodium/releases/latest) (Homebrew on macOS, upstream `.deb` on Debian/Ubuntu); Neovim with vim-plug, [configured plugins](config/nvim/init.vim) and Tree-sitter parsers; `tree-sitter-cli`, `clangd` and `basedpyright` |
+| Editor and language tooling | [VSCodium](https://github.com/VSCodium/vscodium/releases/latest) (Homebrew on macOS, upstream `.deb` on Debian/Ubuntu); Neovim with vim-plug, [configured plugins](config/nvim/init.vim) and Tree-sitter parsers; `tree-sitter-cli`, `clangd`, `clang-tidy` and `basedpyright` |
 | Runtimes and infrastructure | Python 3.13 with `pip`, Node.js with `npm` and `npx`, `kubectl`, Terraform and `yq` |
 
 On macOS, setup uses Homebrew for LLVM, `pstree`, fonts and other tools,
