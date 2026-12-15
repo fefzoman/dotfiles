@@ -107,6 +107,24 @@ class BaseInstallTests(unittest.TestCase):
                     self.assertIn(f"Checksum mismatch for {asset}.", result.stderr)
                     self.assertEqual(result.stdout, "")
 
+    def test_base_setup_installs_vscodium_formatters(self):
+        with tempfile.TemporaryDirectory() as home:
+            result = self.run_base("""
+                source "$1"
+                git() { :; }
+                curl() { :; }
+                nvim() { :; }
+                tmux() { :; }
+                codium() { printf 'codium %s\\n' "$*"; }
+                finish_setup Full "$BIN/clangd" /bin/bash 'exit 0'
+            """, home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(
+                "codium --install-extension llvm-vs-code-extensions.vscode-clangd "
+                "--install-extension charliermarsh.ruff",
+                result.stdout.splitlines(),
+            )
+
     def test_macos_activation_uses_homebrew_bash_and_applies_presets(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

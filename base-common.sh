@@ -259,5 +259,9 @@ finish_setup() {
   echo "==> Writing tmux config..."
   backup "$HOME/.tmux.conf"
   { printf 'set -g default-shell "%s"\n' "$tmux_shell"; cat "$CONFIG_DIR/tmux.conf"; } > "$HOME/.tmux.conf"
+
+  echo "==> Installing VSCodium formatters..."
+  codium --install-extension llvm-vs-code-extensions.vscode-clangd --install-extension charliermarsh.ruff
+
   echo "==> Basic installation complete."
 }

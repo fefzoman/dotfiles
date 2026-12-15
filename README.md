@@ -56,6 +56,9 @@ On Debian/Ubuntu, the base installer also installs
 AWS CLI, Helm and Minikube are not installed; Bash adds completions when
 `aws_completer`, `helm` or `minikube` are available.
 
+The base installer adds the VSCodium clangd extension for C/C++ formatting
+and Ruff for Python formatting. Reload VSCodium if it was already open.
+
 | AI setup | Tools |
 |---|---|
 | Coding agents and plugin | Codex (`codex`), Claude Code (`claude`) and Ponytail for both |
