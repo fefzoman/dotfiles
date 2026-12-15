@@ -34,6 +34,35 @@ class BaseInstallTests(unittest.TestCase):
                     f"glow_1.2.3_Linux_{arch}.tar.gz",
                 ])
 
+    def test_vscodium_deb_checks_latest_asset_before_apt_install(self):
+        digest = hashlib.sha256(b"package").hexdigest()
+        for machine, arch, checksum in (("x86_64", "amd64", digest), ("aarch64", "arm64", digest),
+                                        ("aarch64", "arm64", "0" * 64)):
+            with self.subTest(machine=machine, valid=checksum == digest), tempfile.TemporaryDirectory() as home:
+                asset = f"codium_1.2.3_{arch}.deb"
+                result = self.run_base("""
+                    uname() { if [[ $1 == -m ]]; then echo "$target_machine"; else command uname "$@"; fi; }
+                    target_machine=$2; asset=$3; checksum=$4
+                    source "$1"
+                    curl() {
+                        case "${!#}" in
+                            https://github.com/VSCodium/vscodium/releases/latest) echo https://github.com/VSCodium/vscodium/releases/tag/1.2.3 ;;
+                            "https://github.com/VSCodium/vscodium/releases/download/1.2.3/$asset") printf package > "$3" ;;
+                            "https://github.com/VSCodium/vscodium/releases/download/1.2.3/$asset.sha256") printf '%s  %s\\n' "$checksum" "$asset" > "$3" ;;
+                            *) return 1 ;;
+                        esac
+                    }
+                    apt_get() { printf '%s %s %s\\n' "$1" "$2" "${3##*/}"; }
+                    install_vscodium_deb
+                """, home, machine, asset, checksum)
+                if checksum == digest:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), f"install -y {asset}")
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"Checksum mismatch for {asset}.", result.stderr)
+                    self.assertEqual(result.stdout, "")
+
     def test_macos_activation_uses_homebrew_bash_and_persists_path(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

@@ -183,6 +183,17 @@ install_cli_releases() {
     "$asset.tar.gz" checksums.txt "$asset/glow"
 }
 
+install_vscodium_deb() {
+  local repo=VSCodium/vscodium tag asset url
+  tag="$(release_tag "$repo")"
+  asset="codium_${tag#v}_$GO_ARCH.deb"
+  url="https://github.com/$repo/releases/download/$tag/$asset"
+  curl -fsSL -o "$WORK/$asset" "$url"
+  curl -fsSL -o "$WORK/$asset.sha256" "$url.sha256"
+  verify_sha "$WORK/$asset" "$WORK/$asset.sha256"
+  apt_get install -y "$WORK/$asset"
+}
+
 install_fonts() {
   local blex="$WORK/IBMPlexMono.tar.xz" url=https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1
   curl -fsSL -o "$WORK/JetBrainsMono.zip" "$url/JetBrainsMono.zip"

@@ -29,6 +29,7 @@ install_linux() {
   apt_get install -y alacritty bash bash-completion build-essential ca-certificates clangd curl dconf-cli \
     fd-find fontconfig fzf git libc-bin psmisc ranger ripgrep tmux tree unzip wget xclip xz-utils
   apt_get install -y btop || true
+  install_vscodium_deb
 
   ln -sfn "$(command -v fdfind)" "$BIN/fd"
   install_linux_tools
