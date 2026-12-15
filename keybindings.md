@@ -42,12 +42,14 @@ Alacritty’s copy shortcut also copies tmux selections.
 | `0` / `$` | Start / end of line | `x` | Delete character |
 | `gg` / `G` | Top / bottom | `Ctrl+d` / `Ctrl+u` | Half-page down / up |
 
-### Copy, Paste, and Delete
+### Copy, Cut, Paste, and Delete
 
 | Keybinding | Action |
 |---|---|
 | `yy` / `yw` / `y$` | Copy line / word / to end of line |
 | `v`, select, `y` | Copy selected text |
+| `v`, select, `Space d` | Cut selected text to the system clipboard |
+| `Space dd` / `Space dw` / `Space d$` | Cut line / word / to end of line to the system clipboard |
 | `p` / `P` | Paste after / before cursor |
 | `dd` / `dw` / `d$` | Delete line / word / to end of line |
 | `v`, select, `d` | Delete selected text |
@@ -55,8 +57,8 @@ Alacritty’s copy shortcut also copies tmux selections.
 | `"+y` / `"+p` | Copy to / paste from the system clipboard |
 
 Plain yanks also copy to the system clipboard when a clipboard provider is
-available. Deletes leave the clipboard alone; `p` still pastes from Neovim's
-default register.
+available. Plain deletes leave the system clipboard alone; `p` pastes from
+Neovim's default register.
 
 ### Undo and Redo
 

@@ -180,6 +180,8 @@ nnoremap <leader>tw :tabclose<CR>
 nnoremap <leader>tn :tabnew<CR>
 nnoremap <leader><C-Left> :tabprevious<CR>
 nnoremap <leader><C-Right> :tabnext<CR>
+nnoremap <leader>d "+d
+xnoremap <leader>d "+d
 
 let g:terraform_fmt_on_save = 1
 let g:terraform_align = 1
