@@ -17,7 +17,7 @@
   "breadcrumbs.enabled": false,
   "terminal.integrated.fontSize": 14,
   "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
-  "terminal.integrated.fontWeight": "100",
+  "terminal.integrated.fontWeight": "200",
   "terminal.integrated.fontWeightBold": "400",
   "terminal.integrated.cursorStyle": "line",
   "terminal.integrated.cursorStyleInactive": "line",
