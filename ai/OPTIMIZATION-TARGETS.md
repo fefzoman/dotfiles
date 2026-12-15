@@ -267,3 +267,191 @@ historical investigation remains closed.
 
 For measured achievements, compatibility blockers and final research decisions,
 see the [category-level findings](OPTIMIZATION-RESEARCH.md#category-level-findings-and-adoption-status).
+
+## 6. Prospective engineering-practice protocols
+
+These are independent applications of the common gates, not a sequence or
+authorization. Keep Configuration C, Ponytail full, installed profiles,
+permissions and existing collection as the baseline. None of the candidates
+below currently qualifies. Check a naturally surfaced lead within the existing
+[case budget](OPTIMIZATION-OPERATIONS.md#investigation-entry-gate), without
+starting a research session. Before any separately approved comparison, freeze
+the workload and matching, oracle, minimum absolute benefit, secondary limits,
+break-even horizon, and numeric time, provider-input, response and call ceilings
+as applicable. Include setup, independent review and failed or incomplete
+attempts in the budget. Stop before the next step cannot be bounded or if the
+oracle, isolation, mandatory contract or plausible payback fails.
+
+Where native L3 is required, change one factor in matched disposable workloads
+with the same effective settings. Counterbalance order and account for cache
+conditions and all attempts; report correctness and completion separately
+from metrics per correct task. At most two initial matched pairs across
+independent tasks check feasibility, not adoption. Any confirmation requires
+a fresh, separately approved, replicated cohort sized before execution.
+
+### EP-01 — Stage-specific context delivery
+
+- **Evidence and entry.** Existing scoped policy, skill references and
+  on-demand retrieval show available routes, not a placement gain. The
+  [startup](OPTIMIZATION-RESEARCH.md#startup-instructions),
+  [Policy](OPTIMIZATION-RESEARCH.md#policy-footprint-optimization-closeout)
+  and [Skill](OPTIMIZATION-RESEARCH.md#skill-optimization-closeout) closeouts
+  did not establish a safe generic reduction. Wait for independently verified,
+  recurring waste from the placement of one named information item in ordinary
+  work: show when it was delivered, first needed or not needed, and what cost
+  or rework the placement caused. Require measured prevalence and a supported
+  route that delivers equivalent information in time. If it is a
+  [KNO-03](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout)
+  candidate, also require an independently validated, owner-approved fact with
+  observed reuse and at least two applicable ordinary tasks missing it through
+  delivery or discovery, not error or disregard.
+- **Hypothesis and comparison.** Delivery at the first stage that needs the
+  item reduces cumulative provider input without delaying required evidence.
+  Compare the actual delivery mechanism against one equivalent existing scoped
+  or on-demand route on the same tasks; change placement only. Keep authority,
+  precedence, freshness and persistent obligations intact. Compare existing
+  references, skill loading and native scope where supported; no new injection.
+- **Measures and controls.** **Integration:** cumulative provider input per
+  independently correct eligible workflow, through final verification and
+  continuation if affected. Reconcile fresh/cache-creation input and cache
+  reads, warm/cold conditions, output, responses, calls, retrieval work and
+  end-to-end latency. A smaller local payload is not a provider saving. An
+  independent evidence-and-stage map and final-state checks must catch late,
+  missing or stale facts and lost obligations. Include tasks needing the item
+  at startup, tasks never needing it, and lookup failure or wrong-scope cases.
+- **Levels and decision.** L1 checks composition, scope and evidence parity;
+  L2 checks timely native delivery, fallback, permissions and prevalence.
+  L3 requires replicated native results with at least 10% median paired input
+  reduction, the predeclared absolute floor, no missed required evidence or
+  correctness loss, and no aggregate regression in uncached input, responses,
+  calls or end-to-end latency. Charge added retrieval, cache effects and
+  review/rollout/upkeep against eligible workflow savings over the frozen
+  horizon. Stop if the route is unreliable or extra rounds erase credible
+  payback. Adopt only the tested scope after all three levels pass. Reopen only
+  with a new verified placement case or a supported control that resolves the
+  specific blocker, and all applicable historical gates. This does not reopen
+  generic policy compression or skill catalog suppression.
+
+### EP-02 — Consequential ambiguity resolution
+
+- **Evidence and entry.** This extends
+  [ENG-01](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout),
+  still deferred. The shared-retry fixture qualified a boundary and oracle,
+  not an ordinary cohort or a workflow effect. Start with a real upcoming
+  edit with a materially unclear acceptance boundary and an independent
+  correctness check. Retain the original request and exact clarification;
+  use available gross edit history after required final-state checks. Propose
+  a separately authorized comparison across two independent task families
+  only after two comparable baseline tasks each show at least 20 avoidable lines.
+- **Hypothesis and comparison.** A minimal clarification of a consequential
+  invariant or exclusion before implementation reduces avoidable edits. Compare
+  the original ordinary request to that same request plus the exact
+  clarification. Keep the required behavior, hidden oracle, settings and
+  verification identical. No new features, implementation hints, template,
+  mandatory planning round or persistent content. Count any real exchange
+  needed to establish the clarification as specification cost.
+- **Measures and controls.** **Policy** (task-local, not footprint):
+  independently adjudicated unnecessary gross production/test lines per correct
+  eligible task. Use a reviewer blind to arm where feasible, independent
+  acceptance and regression checks, and ordered edit records. Distinguish
+  necessary work, unrelated edits, discarded or replaced work and opaque edits
+  (unknown); don't double-count discarded lines or use net diff as a proxy.
+  Count owner specification/review time, added prompt and provider input,
+  responses, calls and final correctness. Controls include a clear request
+  where clarification is unwarranted and a smaller patch that omits required
+  code or tests; neither is a clarification gain.
+- **Levels and decision.** L1 qualifies the boundary, oracle and scoring; L2
+  verifies task-local fit, unchanged obligations and credible net value after
+  specification and review costs. L3 requires replicated native comparison:
+  at least 20% fewer unnecessary gross lines and a meaningful absolute
+  reduction, no new unnecessary abstractions or dependencies, all required
+  behavior and tests, and no aggregate increase in input, responses or calls
+  without an explicitly accepted net trade-off. Zero baseline waste cannot
+  support a percentage claim. Stop if the clarification changes the task,
+  discarded work cannot be scored, or authoring and evaluation cost outweigh
+  plausible recurring savings. Adopt only selective use on supported task
+  families after these gates pass. Reopen on the real task and oracle above;
+  do not activate the comparison before the original two-task screen passes.
+
+### EP-03 — Architectural complexity optimization
+
+- **Evidence and entry.** Existing principles account for complexity and
+  mediation costs; they do not measure recurring application maintenance.
+  The current evidence does not pair verified recurrence with a specific
+  simplification.
+  Require at least two independently corroborated ordinary maintenance cases
+  where the same architectural mechanism imposed material tracing, coordinated
+  edits or verification cost beyond what the functional contract requires.
+  Name one simplification, affected callers and invariants, an equivalent
+  control, eligible frequency and credible payback. Layer counts or a single
+  difficult edit do not qualify.
+- **Hypothesis and comparison.** The named simplification lowers recurring
+  maintenance effort for the same future work. On matched current and
+  simplified snapshots, execute the same preselected future maintenance tasks;
+  hold contract, task mix, verification and relevant environment constant.
+  Don't use the initial refactoring or the tasks that motivated it as evidence
+  of future savings. Include its implementation and verification as costs.
+- **Measures and controls.** **Research** owns this cross-cutting evaluation;
+  attribute any toolchain change to its existing category, not a new inventory
+  category. Primary: active engineering minutes (including tracing, review and
+  verification) per independently correct eligible maintenance task. Also
+  record rework, provider use where applicable, one-time refactoring/migration
+  and recurring upkeep. Use independent functional and compatibility checks
+  and final-state review, including a task not crossing the boundary and cases
+  exercising failure, security or compatibility behavior the old boundary protects.
+- **Levels and decision.** L1 proves the simplified implementation's contract;
+  L2 verifies callers, migration, regression and rollback behavior and matched
+  maintenance cost. Require at least 20% less active engineering time and the
+  frozen absolute floor, without displaced verification, correctness loss or
+  unaccepted regressions. L3 requires replicated matched native tasks for
+  agent-assisted maintenance claims or adoption affecting model-facing work;
+  an evidence-backed maintainer-only scope may stop at L2 with an explicit
+  L3-inapplicability rationale. Adopt only after the applicable levels pass and
+  conservative recurrence repays refactoring, verification, rollout and upkeep
+  within the horizon. Stop if parity or scoped isolation fails, friction shifts
+  to another owner, or conservative payback fails. Reopen only with new
+  recurring, attributable friction and a contract-preserving simplification
+  with a credible cost case. Revisit the inventory only if current ownership
+  cannot represent a demonstrated need.
+
+### EP-04 — Friction-driven optimization
+
+- **Evidence and entry.** [AF-Q01](OPTIMIZATION-RESEARCH.md#agent-feedback-operational-qualification-closeout)
+  demonstrated bounded screening through an inconclusive stop, not comparative
+  accuracy or savings. No discovery gap or scoreable cohort is established.
+  Require a naturally available semantic observation from ordinary engineering
+  that could change a missed, misranked or wrongly escalated decision, with
+  independently verifiable evidence of the baseline gap. Require enough
+  already available eligible cases and controls for a matched comparison. No
+  new capture or broad historical search to fill gaps.
+- **Hypothesis and comparison.** Considering an already available semantic
+  clue at lead selection lowers cost per valid decision without reducing
+  screening accuracy. Compare the current
+  [procedure](OPTIMIZATION-OPERATIONS.md#from-observation-to-decision) with the
+  same procedure plus that clue at selection only, on identical cases and
+  budgets. Don't remove evidence the current procedure already considers.
+  Hold all downstream gates constant; use independent reviewers or
+  counterbalanced assignment to limit carryover. Reuse Agent Feedback, selected
+  native records, supported Token Profiler accounting and independent checks.
+- **Measures and controls.** **Research:** total active screening and triage
+  minutes, including unsuccessful attempts, per independently validated decision
+  on the fixed cohort. An independent reviewer adjudicates which leads warrant
+  selection or escalation using task requirements, native evidence and final
+  checks, not flags or the clue alone. Score misses and false escalations as well
+  as justified stops and unknowns. Controls include necessary expensive work,
+  plausible but misleading clues, missing evidence and closed cases without new
+  evidence. Keep the case mix fixed so extra easy stops cannot improve the score.
+- **Levels and decision.** L1 checks agreement with independent case labels and
+  controls; L2 compares both procedures in one fixed, prebudgeted tranche of
+  already available cases under the existing per-case limits. Require at least
+  20% less time per valid decision and the frozen absolute floor, no loss of
+  screening precision or recall, and no false escalations on negative controls.
+  Include time to find and verify clues; require savings to repay evaluation and
+  any recurring maintenance at measured review frequency. L3 is inapplicable
+  to the manual-only comparison with unchanged model inputs and execution; no
+  workflow savings claim. Stop if attribution, accuracy or payback cannot be
+  established within that tranche. Adopt only optional use in the tested
+  manual scope after L1/L2 pass, with no mandatory reports, automatic logging,
+  added model responses, scheduled reviews or instrumentation. Reopen only on
+  a new independently checkable gap with an existing clue and a scoreable
+  cohort that can change the decision within budget.

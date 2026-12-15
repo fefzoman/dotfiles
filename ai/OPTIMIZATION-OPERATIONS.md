@@ -122,6 +122,18 @@ result was available and sufficient for the same decision. Neither observation
 justifies changing retrieval defaults without eligible frequency and a safe
 way to eliminate the repeat.
 
+When ordinary work already exposes a decision-relevant detail that the compact
+report cannot express, a maintainer can consider that detail alongside the
+report for lead selection. For example, a change review may already show
+which acceptance boundary caused discarded work or which architectural
+boundary repeatedly forced unrelated edits. Check only the selected case in
+native records and against independent correctness evidence; use Token
+Profiler for supported usage accounting, not to infer causality. This is an
+optional input to the same screen, not a new investigation route or a reason
+to solicit a note. [EP-04](OPTIMIZATION-TARGETS.md#ep-04--friction-driven-optimization)
+would test whether it improves screening without adding reports, automatic
+logging, model responses, scheduled reviews or instrumentation.
+
 ## Inference-free screening
 
 When ordinary work surfaces a lead, run one compact check from a terminal

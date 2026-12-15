@@ -2564,6 +2564,18 @@ the [operational reopening criteria](OPTIMIZATION-OPERATIONS.md#when-to-change-a
 This closeout does not change historical verdicts or authorize new capture,
 deployment, or benchmarks.
 
+### Engineering-practice protocol status
+
+The [four prospective protocols](OPTIMIZATION-TARGETS.md#6-prospective-engineering-practice-protocols)
+apply maintainer decision rules to future evidence. None is qualified,
+authorized, run or adopted. EP-01 has no demonstrated placement candidate;
+EP-02 is the deferred ENG-01, not a second study; EP-03 has no independently
+established recurring architectural cost paired with a simplification;
+EP-04 has no verified screening gap and scoreable comparison set. Existing
+delivery mechanisms, the ENG-01 fixture and the Agent Feedback results above
+are evidence only within their tested scope, not demonstrated effects of
+these protocols. Historical decisions and reopening conditions remain in force.
+
 ### External evidence retrieval optimization closeout
 
 **Final decision: no operational adoption.** Keep Configuration C, installed

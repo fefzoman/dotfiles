@@ -112,6 +112,27 @@ These are decision rules, not claims of savings. In the
 startup dominated the Claude formatter replay, but ordinary refresh
 frequency and checkpoint cost through continuation were not established.
 
+### Engineering practice
+
+- **Deliver information at the first stage that needs it.** Keep obligations
+  in force from the outset; use scoped or on-demand delivery for other
+  information only when it will reliably arrive before the affected decision.
+- **Resolve consequential ambiguity before implementation.** Settle the
+  smallest task-specific question that could change what is built or verified.
+  Don't spend inference or engineering time implementing competing readings,
+  or demand a clarification when the answer would not change the work.
+- **Treat architecture as a recurring engineering cost.** Judge an extra
+  layer by what future changes must trace, coordinate and verify, not just
+  what it costs to build today. Compare that burden with the contracts it
+  protects and the cost of simplifying it.
+- **Let observed friction surface candidates.** Start with concrete obstacles
+  from ordinary work, not a sweep for hypothetical waste. An observation is
+  a lead; independent evidence decides whether an alternative is worth testing.
+
+These are maintainer decision rules, not persistent agent instructions or
+claims of measured savings. The [prospective protocols](OPTIMIZATION-TARGETS.md#6-prospective-engineering-practice-protocols)
+say what evidence would justify testing each rule in practice.
+
 ## Optimization opportunity gate
 
 Apply this preliminary assessment before implementing a candidate.
