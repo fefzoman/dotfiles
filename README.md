@@ -67,15 +67,19 @@ Both platforms require `python` on `PATH`. See the
 [keybindings](keybindings.md) for shortcuts such as `term` (Alacritty) and
 `??` (a short, read-only Codex answer).
 
-Merge the [VSCodium settings](config/vscodium/settings.json) into your user settings JSON
-to apply the editor and terminal preferences, including the Neovim-inspired palette for **Visual Studio Dark**.
-On macOS, merge the [VSCodium shortcuts](config/vscodium/keybindings.json) into your user keyboard shortcuts JSON.
-For `EOF` and the standard C streams, link the local syntax extension from the repo root, then reload VSCodium:
+After activation, optionally run the manual terminal preset script:
 
 ```bash
-mkdir -p "$HOME/.vscode-oss/extensions"
-ln -s "$PWD/config/vscodium/c-highlights" "$HOME/.vscode-oss/extensions/dotfiles.c-highlights-0.0.1"
+python manual/apply-terminals.py
 ```
+
+It applies Alacritty, VSCodium, and (on macOS) Terminal and any local Orca profile.
+Review the [VSCodium settings](config/vscodium/settings.json) first: the preset
+disables Workspace Trust. The script merges settings and, on macOS, adds the
+[shortcuts](config/vscodium/keybindings.json) to the default VSCodium profile.
+Changed files are backed up. If your VSCodium files contain comments or trailing
+commas, the script rejects them without rewriting them; merge the presets in
+VSCodium instead.
 
 ## Documentation
 

@@ -1,13 +1,56 @@
 import hashlib
+import json
 import os
+import runpy
 import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 
 BASE = Path(__file__).with_name("base-common.sh").resolve()
+
+
+class TerminalPresetTests(unittest.TestCase):
+    def test_vscodium_merges_and_backs_up_configs(self):
+        main = runpy.run_path(str(BASE.parent / "manual/apply-terminals.py"))["main"]
+        other_presets = dict.fromkeys(("apply_alacritty", "apply_macos_terminal", "apply_orca"), lambda: None)
+        presets = BASE.parent / "config/vscodium"
+        for platform, relative in (("darwin", "Library/Application Support"), ("linux", "xdg")):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as temporary:
+                home = Path(temporary)
+                user = home / relative / "VSCodium/User"
+                user.mkdir(parents=True)
+                settings = user / "settings.json"
+                shortcuts = user / "keybindings.json"
+                old_settings = '{"editor.fontSize": 10, "workbench.colorCustomizations": {"other": "keep"}}'
+                old_shortcuts = '[{"key": "cmd+k", "command": "example"}]'
+                settings.write_text(old_settings)
+                shortcuts.write_text(old_shortcuts)
+                with patch("sys.platform", platform), patch.object(Path, "home", return_value=home), \
+                        patch.dict(os.environ, XDG_CONFIG_HOME=str(home / "xdg")), \
+                        patch.dict(main.__globals__, other_presets), redirect_stdout(StringIO()):
+                    self.assertEqual(main(), 0)
+                    self.assertEqual(main(), 0)
+                    updated = json.loads(settings.read_text())
+                    self.assertEqual(updated["editor.fontSize"], 14.7)
+                    self.assertEqual(updated["workbench.colorCustomizations"]["other"], "keep")
+                    self.assertEqual([p.read_text() for p in user.glob("settings.json.bak.*")], [old_settings])
+                    if platform == "darwin":
+                        expected = json.loads(old_shortcuts) + json.loads((presets / shortcuts.name).read_text())
+                        self.assertEqual(json.loads(shortcuts.read_text()), expected)
+                        self.assertEqual([p.read_text() for p in user.glob("keybindings.json.bak.*")], [old_shortcuts])
+                    else:
+                        self.assertEqual(shortcuts.read_text(), old_shortcuts)
+                    settings.write_text("{\n// keep comment\n}")
+                    with patch("sys.stderr", new_callable=StringIO) as errors:
+                        self.assertEqual(main(), 1)
+                    self.assertIn(f"INCOMPLETE VSCodium: {settings}:", errors.getvalue())
+                    self.assertEqual(settings.read_text(), "{\n// keep comment\n}")
 
 
 class BaseInstallTests(unittest.TestCase):

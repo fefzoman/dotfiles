@@ -47,13 +47,33 @@ def merge(target, updates):
 
 
 def apply_json(path, preset):
-    settings = json.loads(path.read_text()) if path.exists() else {}
-    if not isinstance(settings, dict):
-        raise ValueError(f"{path}: expected a JSON object")
+    # shortcut: strict JSON only; use a comment-preserving JSONC editor if needed.
+    try:
+        settings = json.loads(path.read_text()) if path.exists() else type(preset)()
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{path}: {error}") from error
+    if type(settings) is not type(preset):
+        raise ValueError(f"{path}: expected a JSON {'array' if isinstance(preset, list) else 'object'}")
     before = json.dumps(settings, sort_keys=True)
-    merge(settings, preset)
+    if isinstance(settings, list):
+        settings.extend(binding for binding in preset if binding not in settings)
+    else:
+        merge(settings, preset)
     if before != json.dumps(settings, sort_keys=True):
         write_config(path, (json.dumps(settings, indent=4) + "\n").encode())
+
+
+def apply_vscodium():
+    home = Path.home()
+    directory = home / "Library/Application Support"
+    if sys.platform != "darwin":
+        xdg = Path(os.environ.get("XDG_CONFIG_HOME", ""))
+        directory = xdg if xdg.is_absolute() else home / ".config"
+    user = directory / "VSCodium/User"
+    presets = ROOT / "config/vscodium"
+    apply_json(user / "settings.json", json.loads((presets / "settings.json").read_text()))
+    if sys.platform == "darwin":
+        apply_json(user / "keybindings.json", json.loads((presets / "keybindings.json").read_text()))
 
 
 def apply_alacritty():
@@ -105,7 +125,7 @@ def apply_orca():
 
 def main():
     failed = False
-    for name, apply in (("Alacritty", apply_alacritty), ("VS Code", apply_vscode),
+    for name, apply in (("Alacritty", apply_alacritty), ("VSCodium", apply_vscodium),
                         ("macOS Terminal", apply_macos_terminal), ("Orca", apply_orca)):
         print(f"Applying {name}...", flush=True)
         try:
@@ -113,7 +133,7 @@ def main():
         except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
             print(f"INCOMPLETE {name}: {error}", file=sys.stderr)
             failed = True
-    print("Open new VS Code terminals; reopen macOS Terminal if it was running.")
+    print("Open new VSCodium terminals; reopen macOS Terminal if it was running.")
     return int(failed)
 
 
