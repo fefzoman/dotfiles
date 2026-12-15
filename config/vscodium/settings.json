@@ -1,0 +1,59 @@
+{
+  "workbench.colorCustomizations": {
+    "[Visual Studio Dark]": {
+      "editor.background": "#1C1C1C",
+      "editor.foreground": "#BAB7AD",
+      "editorCursor.foreground": "#DADADA",
+      "editorLineNumber.foreground": "#585858",
+      "editorLineNumber.activeForeground": "#DADADA",
+      "editor.selectionBackground": "#1A3456",
+      "editor.findMatchBackground": "#5A4A45B3",
+      "editor.findMatchHighlightBackground": "#374A44B3",
+      "editorBracketMatch.border": "#87AFAF",
+      "editorBracketMatch.background": "#87AFAF33",
+      "editorBracketHighlight.foreground1": "#C7C7C7",
+      "editorBracketHighlight.foreground2": "#C7C7C7",
+      "editorBracketHighlight.foreground3": "#C7C7C7",
+      "editorBracketHighlight.foreground4": "#C7C7C7",
+      "editorBracketHighlight.foreground5": "#C7C7C7",
+      "editorBracketHighlight.foreground6": "#C7C7C7"
+    }
+  },
+  "editor.tokenColorCustomizations": {
+    "[Visual Studio Dark]": {
+      "comments": "#767676",
+      "strings": "#5FAF5F",
+      "numbers": "#F5C46B",
+      "keywords": "#AF87AF",
+      "types": "#6AB0AF",
+      "functions": "#C18652",
+      "variables": "#BAB7AD",
+      "textMateRules": [
+        { "scope": ["keyword.control", "keyword.operator", "storage.modifier"], "settings": { "foreground": "#AF87AF" } },
+        { "scope": "string.quoted.single.c", "settings": { "foreground": "#87D787" } },
+        { "scope": ["constant.language", "variable.other.enummember"], "settings": { "foreground": "#D75F87" } },
+        { "scope": ["keyword.control.directive", "entity.name.function.preprocessor"], "settings": { "foreground": "#AF875F" } },
+        { "scope": ["punctuation.section", "punctuation.separator", "punctuation.terminator", "punctuation.definition.arguments", "punctuation.definition.parameters"], "settings": { "foreground": "#C7C7C7" } }
+      ]
+    }
+  },
+  "editor.semanticTokenColorCustomizations": {
+    "[Visual Studio Dark]": {
+      "rules": {
+        "type": "#6AB0AF",
+        "class": "#6AB0AF",
+        "interface": "#6AB0AF",
+        "enum": "#6AB0AF",
+        "struct": "#6AB0AF",
+        "typeParameter": "#6AB0AF",
+        "function": "#C18652",
+        "method": "#C18652",
+        "variable": "#BAB7AD",
+        "parameter": "#BAB7AD",
+        "property": "#BAB7AD",
+        "number": "#F5C46B",
+        "enumMember": "#D75F87"
+      }
+    }
+  }
+}
