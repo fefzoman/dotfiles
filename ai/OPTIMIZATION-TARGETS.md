@@ -1,8 +1,8 @@
 # Optimization targets by category
 
 This document defines prospective engineering targets for the ten categories in
-[INVENTORY.md](INVENTORY.md). It complements the
-[optimization principles](OPTIMIZATION-PRINCIPLES.md), the operational
+[INVENTORY.md](INVENTORY.md) and a [provisional cross-category Workflow scope](#7-workflow-execution-optimization).
+It complements the [optimization principles](OPTIMIZATION-PRINCIPLES.md), the operational
 [toolchain guide](TOOLCHAIN.md) and the historical
 [optimization research record](OPTIMIZATION-RESEARCH.md). It is a maintainer
 reference, not agent startup policy, a backlog or authorization to run research.
@@ -455,3 +455,61 @@ a fresh, separately approved, replicated cohort sized before execution.
   added model responses, scheduled reviews or instrumentation. Reopen only on
   a new independently checkable gap with an existing clue and a scoreable
   cohort that can change the decision within budget.
+
+## 7. Workflow Execution Optimization
+
+**Provisional cross-category scope.** Evaluate how an engineering task is
+divided, verified and continued, not the efficiency of its individual tools.
+Keep existing component targets and historical verdicts. The [Workflow
+closeout](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
+records the deferred research and the unrun A/B/C comparison.
+
+**Primary measure:** cumulative recorded provider input across all attempts
+in an arm, divided by independently verified successful requested outcomes.
+Charge task preparation, human advancement, handoff, initialization, rereads,
+recovery, verification, integration and failed or incomplete attempts to the
+workflow. Count a recovered request as one success. Zero successes gives no
+finite cost per success. Reconcile native usage once, separate cached and
+uncached input (including cache creation where applicable), and keep human,
+local execution and research-only observer costs distinct. Use task, phase,
+attempt, session and artifact identities for supported joins; do not infer
+missing per-phase usage from wrapper calls or timestamps. If a required
+counter is unknown, report a defensible bound or withhold the affected verdict.
+
+**Prospective screening reference:** at least **10% and 20,000 fewer input
+tokens per verified outcome** against the immediate control. Compare secondary
+costs on the same all-attempt denominator; report raw counts and absolute and
+relative changes. These limits screen an exploratory result, not calibration
+or adoption:
+
+| Secondary measure | Maximum increase over control |
+|---|---|
+| Completed model responses | None |
+| Native top-level tool calls | None |
+| Uncached provider input | Both ≤10% and ≤10,000 tokens |
+| Active engineering time, including gates and handoffs | Both ≤10% and ≤5 minutes |
+| End-to-end wall time | Both ≤10% and ≤10 minutes |
+
+**Matched blocks:** if both arms verify, compare paired resource costs. If
+only one verifies, score a completion win only, not an efficiency win. If
+neither verifies, score two non-successes and no direction. Charge both arms
+in every case. Retain observer failures in the ledger, distinct from
+engineering failures; do not replace runs or silently shrink the denominator.
+The proposed four-block screen requires an input advantage in at least three
+scheduled blocks, the aggregate hurdle and secondary limits, and no loss of
+verified completions. A feasibility block cannot establish that result.
+
+**Independent verification:** preserve task requirements, caller and dependency
+coverage (including relevant untracked inputs), runtime wiring, security and
+permissions. Independently check the intermediate artifact and final behavior
+against frozen expectations. Require evidence that mandatory checks ran after
+the last relevant write, and independently verify that exact final state. A
+phase gate never substitutes for final verification.
+
+**Evaluation levels:** L1 checks artifact, gate and accounting mechanics with
+offline controls; L2 checks native parity, isolation, permissions, handoff and
+recovery compatibility and full transition cost; L3 requires a separately
+authorized, replicated matched native evaluation. Adoption additionally needs
+measured eligible volume and credible 90-day net benefit at the confirmed
+scope. Neither exploratory qualification nor a historical replay establishes
+prevalence or adoption eligibility.

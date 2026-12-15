@@ -275,6 +275,18 @@ the [category closeouts](OPTIMIZATION-RESEARCH.md#category-level-findings-and-ad
 for other areas with no direct Feedback signal. A quiet report does not rule
 out those opportunities.
 
+### When to reopen Workflow Execution Optimization
+
+Review the [deferred Workflow decision](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
+only when ordinary engineering naturally surfaces a real task with a clear
+contract, a checkable intermediate artifact and final outcome, and a credible
+reason a native phase boundary would repay its transition cost. Bring the
+existing task reference, baseline and independent check; a prior failure is
+not required. Qualify offline within the retained budget before requesting
+separate live approval. A lead is not evidence of prevalence or savings.
+Do not add a recurring screen, monitoring, startup instructions or a planning
+step to ordinary work, or search for more historical replay candidates.
+
 ## Keep only what the next decision needs
 
 A lead can end with no record. For a qualified, deferred or closed decision

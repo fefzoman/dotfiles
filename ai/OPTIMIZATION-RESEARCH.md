@@ -127,6 +127,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | LC02 recovery | Check Feedback SessionEnd declarations and installer convergence | Read-only default Codex and Orca inspection; disposable native discovery and merge | Both profiles declare and discover 3 s; installer preserves it | Collection on Codex 0.173.0 unverified | **No repair required.** Observe collection during ordinary usage | [Final recovery](#remaining-optimization-recovery) |
 | P2/D06 recovery and qualification | Compact evidence renderer with compatible Feedback parser | Offline parity; 3 of 8 planned native sessions | −14.3% local evidence tokens, 143/143 rows | Zero Smart Read invocations; workflow effect unmeasured | **Activation-blocked.** Retain both changes together in isolation | [Native qualification](#p2d06-native-adoption-qualification) |
 | P3 recovery | Recheck identifier preparation on two corpora | Exact parity checks and 120 matched CLI pairs | Component CPU −30.5% / −24.9% | Small cold CLI CPU gains; no consistent warm benefit or established materiality | **Reject operational adoption.** Retain mechanical evidence | [Final recovery](#remaining-optimization-recovery) |
+| Workflow Execution Optimization | Separate explicit task phases from fresh native context | M0–M2 design and offline controls; one historical replay candidate screened | Browser regression distinguished the pre-fix baseline from the completed fix | Original task contract, material benefit and replay isolation not established | **Deferred at workload qualification; hypothesis untested.** No live benchmark or adoption | [Workflow closeout](#workflow-execution-optimization-closeout) |
 
 ## D. Established quantitative findings
 
@@ -2624,6 +2625,113 @@ EP-04 has no verified screening gap and scoreable comparison set. Existing
 delivery mechanisms, the ENG-01 fixture and the Agent Feedback results above
 are evidence only within their tested scope, not demonstrated effects of
 these protocols. Historical decisions and reopening conditions remain in force.
+
+### Workflow Execution Optimization closeout
+
+**DEFERRED — experimental workload not qualified; optimization hypothesis
+untested.** The active investigation ended at workload qualification. No
+native benchmark, operational adoption, or configuration change followed.
+Keep Configuration C, Ponytail full, native Codex and Claude Code, and
+existing operational settings.
+
+**M0–M1 — mechanism and design.** The [workshop on phases and subagents](https://www.youtube.com/watch?v=hUCn9ZnXujQ&t=2539s)
+motivated a question: can a verified intermediate artifact prevent downstream
+rework or make a fresh context worth its transition cost? The [companion
+article](https://tej.as/blog/how-to-build-a-coding-agent-harness#step-5-phases-beat-a-bigger-model)
+combines fresh contexts, decomposition and retries in forecasts; neither
+those forecasts nor the demonstration establish effects on our workloads.
+The new control is where engineering work is divided and checked, not a
+change to runtime defaults, lifecycle hooks, skills, retrieval, or the
+ENG-01 task contract. Those investigations retain their verdicts.
+
+| Workflow arm | Execution and contrast |
+|---|---|
+| A — Native continuous | Ordinary task request and mandatory checks in one conversation; no imposed transition. |
+| B — Structured continuous | A human checks a coarse phase boundary and passes a bounded handoff in the same conversation. **B vs A** tests explicit structure with its gate costs. |
+| C — Structured isolated | Same briefs, gate, artifact access and recovery rules as B; start a fresh persisted native session at the boundary. **C vs B** tests context isolation with startup and cache costs; **C vs A** tests the complete workflow effect. B need not beat A to justify testing C. These arm labels are not retrieval configurations. |
+
+Start with one meaningful boundary, such as trace or reproduce before
+implementation. Check a revision-bound artifact independently: task and phase
+identity, invariants, evidence pointers, expected check results and blockers.
+Use 2 KiB as a handoff screening reference, not a cap that can hide required
+evidence. Prioritize context isolation and granularity (WE01–WE02); use
+intermediate verification and evidence selection (WE03–WE04) in both
+structured arms. Observe failure and recovery (WE05) without varying retries;
+keep deterministic execution (WE06) to existing checks with specified inputs.
+Assess context accumulation, decision reversals, repeated evidence
+acquisition, unnecessary scope, failure propagation, discarded work and
+recovery separately. A later read may be necessary; no natural failure means
+recovery was unexercised. Keep [outcome accounting, matched-block scoring and
+prospective thresholds](OPTIMIZATION-TARGETS.md#7-workflow-execution-optimization)
+separate from feasibility.
+
+**M2 and historical replay — qualification decisions.**
+
+| Path | Evidence and verdict |
+|---|---|
+| Retrospective ordinary work | **Not met.** No attributable, independently verified material waste in the available ordinary records. Stop without a broader search. The retained screen, only for a new natural lead, is one repository and client, up to 30 days, 12 task records, two detailed records and 30 active minutes with no inference; require at least six eligible tasks and two independent verified cases to support the initial recurrence screen. |
+| Prospective real task | **Not met.** No real upcoming edit was nominated or identified. A meaningful checkable boundary and credible net benefit can qualify an exploratory proposal without a prior failure; this does not establish prevalence. Two existing [shared-contract fixture controls](test_retrieval_guard.py#L446) passed for seeded behavior, protected state and final-check ordering, including rejection of a later edit. The fixture was not an eligible workload. |
+| Historical real-task replay | **NO-GO.** One completed real fix screened under a 30-active-minute limit, with no second candidate. A differentiating browser check qualified, but it did not recover the original task contract or make this a credible economic comparison. Replay cannot establish production prevalence or adoption eligibility. |
+
+**Verified historical finding.** The task was “Fix HTML verifier navigation
+with JavaScript disabled,” reference `28178b420a6650b47db82ccc242e3a167ab6710f`,
+pre-fix baseline `201a20f33ea9d03c9750eea79b3958b0ea2d7b06`. In separate
+temporary Git exports of `ai/skills/html-compose`, the reviewer used the test
+file from the reference in both exports. The same
+[reference test](skills/html-compose/tests/test_execution.py#L42)
+(`test_execution.ExecutionTests.test_verify_loads_with_javascript_disabled`)
+ran via `python3 -B -m unittest -v` from each exported `tests` directory,
+with Node 22.24.0 and installed Chrome. The baseline passed
+structural checks but browser verification returned 2 with `Runtime.evaluate
+timed out`; the regression failed. The reference regression passed without
+skipping, requiring exit 0 and `0 failures`. The test is a behavior oracle for
+that symptom, not a reconstruction of the original acceptance criteria.
+
+The proposed boundary was a read-only reproduction brief before the fix.
+The short defect path did not establish enough downstream avoidable work to
+support the materiality hurdle after transition costs. The original request,
+task-specific acceptance criteria and any relevant untracked inputs were not
+recovered. Proposed contamination controls were not verified: isolate the
+pre-fix snapshot from answer-bearing Git history, the fixed checkout,
+post-fix tests and prior conversations. Keep the reference and held-out oracle
+reviewer-only. Neither a fresh context nor an export proves those access
+controls.
+
+**L1:** existing fixture controls and the browser behavior contrast verified
+in scope, not a complete Workflow gate. **L2:** native, permission and
+contamination parity, handoff sufficiency and full transition costs not
+qualified. **L3:** not run; no measured Workflow savings or reliability effect.
+
+**Retained calibration protocol — not authorized to run.** After offline
+qualification and separate approval, run one matched block on one native
+client in the same invocation mode, with separate writable state per arm and
+equivalent requirements, effective policy, tools, model, effort and permissions.
+Freeze order, the task snapshot, oracle, required final checks, phase briefs
+and attempt/session/artifact joins. Use A/B if only structure qualifies; add C
+only for a separately credible context-isolation mechanism that justifies
+the research cost. Run serially, with no replacements: at most three workflow
+attempts, four planned native sessions (A: one, B: one, C: two), 30 active
+engineering minutes, 60 elapsed minutes, and 1M cumulative recorded provider
+input as a soft stop, not an enforceable cap. Include all transition and
+failed-attempt costs. Stop before an unbounded launch or on a missing required
+oracle, permission violation, broken accounting or unenforceable isolation.
+One block checks feasibility only. A separately approved exploratory screen
+uses four balanced blocks across two independent task families in one class.
+The proposed pairwise screen budget was eight attempts, 45 active engineering
+minutes, 90 elapsed minutes and a 2.5M recorded-input soft stop per comparison.
+Confirmation requires fresh replicated evidence, and adoption is separate.
+
+**Reopen only with new qualifying evidence.** Use the [ordinary-work trigger](OPTIMIZATION-OPERATIONS.md#when-to-reopen-workflow-execution-optimization)
+for a naturally surfaced real task with a recoverable baseline and requirements,
+an independently verifiable boundary and final oracle, and a credible material
+benefit after transition costs. Retrospective qualification additionally needs
+attributable ordinary-work evidence; the screened historical candidate would
+require recovery of its original contract and inputs, a credible cost case and
+verified answer isolation. Do not screen more historical candidates as a
+continuation of this cycle. Before seeking separate live approval, qualify the
+good artifact and stale, missing-obligation and invalidated-check controls,
+and confirm native parity, permissions, accounting and cancellation within
+budget. Return to ordinary engineering until these conditions change.
 
 ### External evidence retrieval optimization closeout
 

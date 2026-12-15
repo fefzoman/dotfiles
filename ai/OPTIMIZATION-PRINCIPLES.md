@@ -106,6 +106,11 @@ workloads; they are reasons to measure, not predictions for new workloads.
     token target. Its absolute saving or reliability benefit, frequency,
     integration cost and maintenance must justify adoption. Do not retroactively
     relax historical acceptance criteria or waive mandatory safety gates.
+21. **Optimize total resource consumption per independently verified successful
+    engineering outcome.** Charge failed and incomplete attempts to the work
+    that produced them, but count only independently verified outcomes in the
+    denominator. Compare resources in their own units; a gain in one does not
+    erase a regression in another.
 
 These are decision rules, not claims of savings. In the
 [lifecycle study](OPTIMIZATION-RESEARCH.md#lifecycle-optimization-closeout),
@@ -275,6 +280,7 @@ approval to adopt the patch.
 | Reduce inference frequency | Eliminate unnecessary model-response rounds |
 | Bypass inference | Execute explicitly specified mechanical operations directly |
 | Control native execution parameters | Use supported model and reasoning-effort settings when justified by evidence |
+| Restructure engineering execution | Change where work is divided, checked and handed off without replacing the native runtime |
 | Change execution architecture | Obtain greater control over context lifecycle, operation mediation or decision boundaries |
 
 ### Reduce inference cost
@@ -328,6 +334,16 @@ session settings are feasible in the native clients; changing a shared
 default is not justified by the [effort pilot](OPTIMIZATION-RESEARCH.md#native-reasoning-effort).
 Consider cache disruption, latency and quality as well as tokens.
 
+### Restructure engineering execution
+
+Use a boundary only where a verified intermediate artifact can inform the
+next decision or let recovery retain valid work. Test explicit decomposition
+in a continuous native context separately from moving the same phases into
+fresh contexts. A new session alone does not validate the artifact, isolate
+permissions, or prevent duplicate work. The [provisional Workflow scope](OPTIMIZATION-TARGETS.md#7-workflow-execution-optimization)
+defines how to test this strategy; it is not a planning requirement for
+ordinary work.
+
 ### Change execution architecture
 
 A trusted runtime can in principle own context lifecycle or mediate exact
@@ -356,7 +372,10 @@ Further research needs at least one of: a newly demonstrated recurring
 production inefficiency; a materially different supported client capability;
 a deterministic mechanism that eliminates measurable work; or a deliberate
 change to the architectural constraints. Every new proposal must still pass
-the opportunity gate. Normal engineering does not require reopening research.
+the opportunity gate for its claimed scope. The [Workflow closeout](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
+distinguishes bounded exploratory qualification from an operational opportunity;
+neither authorizes live execution. Normal engineering does not require
+reopening research.
 Use [optimization operations](OPTIMIZATION-OPERATIONS.md) to review new
 evidence from ordinary work without restarting a research cycle.
 
