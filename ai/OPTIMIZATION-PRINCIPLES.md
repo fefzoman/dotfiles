@@ -114,24 +114,34 @@ frequency and checkpoint cost through continuation were not established.
 
 ### Engineering practice
 
-- **Deliver information at the first stage that needs it.** Keep obligations
-  in force from the outset; use scoped or on-demand delivery for other
-  information only when it will reliably arrive before the affected decision.
-- **Resolve consequential ambiguity before implementation.** Settle the
-  smallest task-specific question that could change what is built or verified.
-  Don't spend inference or engineering time implementing competing readings,
-  or demand a clarification when the answer would not change the work.
-- **Treat architecture as a recurring engineering cost.** Judge an extra
-  layer by what future changes must trace, coordinate and verify, not just
-  what it costs to build today. Compare that burden with the contracts it
-  protects and the cost of simplifying it.
-- **Let observed friction surface candidates.** Start with concrete obstacles
-  from ordinary work, not a sweep for hypothetical waste. An observation is
-  a lead; independent evidence decides whether an alternative is worth testing.
+These are established maintainer decision rules. Apply them in ordinary work
+now, without new runtime mechanisms, mandatory procedures or persistent
+agent instructions:
 
-These are maintainer decision rules, not persistent agent instructions or
-claims of measured savings. The [prospective protocols](OPTIMIZATION-TARGETS.md#6-prospective-engineering-practice-protocols)
-say what evidence would justify testing each rule in practice.
+- **Deliver information at the first stage that needs it.** When creating or
+  maintaining instructions, skills or references, consider who needs the
+  information and when. Keep persistent obligations in force from the outset;
+  use scoped or on-demand delivery only if the information reliably arrives
+  before the decision that needs it.
+- **Resolve consequential ambiguity before implementation.** When specifying a
+  task, settle the smallest question that could change what is built or
+  verified. This does not require a clarification round or a planning artifact.
+- **Treat architecture as a recurring engineering cost.** When deciding on a
+  design, weigh what future changes will cost to understand, modify and verify
+  against the contracts the design protects and the cost of simplifying it.
+- **Let observed friction surface candidates.** Start with concrete obstacles
+  from ordinary work, not a sweep for hypothetical waste. A naturally observed
+  detail about what made the work harder can inform the existing
+  [screening process](OPTIMIZATION-OPERATIONS.md#from-observation-to-decision);
+  it is a lead, not proof of avoidable work.
+
+The [EP-01–EP-04 protocols](OPTIMIZATION-TARGETS.md#6-prospective-engineering-practice-protocols)
+are conditional experiments for specific optimization mechanisms. Their gates
+restrict experimental research and treatment implementation, not ordinary
+application of these practices. Neither a decision rule nor a proposed
+experiment demonstrates an efficiency improvement. Measured improvements
+belong in the [research record](OPTIMIZATION-RESEARCH.md), limited to what
+the evidence verified.
 
 ## Optimization opportunity gate
 

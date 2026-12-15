@@ -17,6 +17,12 @@ change here. There is no active optimization implementation backlog, recurring
 research assignment, new instrumentation, or live inference benchmark in this
 loop. Return to ordinary engineering after a stop decision.
 
+The [engineering practices](OPTIMIZATION-PRINCIPLES.md#engineering-practice)
+apply now in ordinary work, without starting a review or experiment.
+EP-01–EP-04 gates apply to experimental research and optimization treatments
+only. An observation can inform a decision before any experiment qualifies;
+it does not demonstrate an efficiency improvement.
+
 ## What Agent Feedback can establish
 
 | Evidence source | Maintained capability | Important limits |
@@ -122,16 +128,15 @@ result was available and sufficient for the same decision. Neither observation
 justifies changing retrieval defaults without eligible frequency and a safe
 way to eliminate the repeat.
 
-When ordinary work already exposes a decision-relevant detail that the compact
-report cannot express, a maintainer can consider that detail alongside the
-report for lead selection. For example, a change review may already show
+Naturally observed friction can already help surface or select a lead in this
+process, alongside compact screening. For example, a change review may show
 which acceptance boundary caused discarded work or which architectural
 boundary repeatedly forced unrelated edits. Check only the selected case in
 native records and against independent correctness evidence; use Token
 Profiler for supported usage accounting, not to infer causality. This is an
 optional input to the same screen, not a new investigation route or a reason
-to solicit a note. [EP-04](OPTIMIZATION-TARGETS.md#ep-04--friction-driven-optimization)
-would test whether it improves screening without adding reports, automatic
+to solicit a note. The conditional [EP-04 experiment](OPTIMIZATION-TARGETS.md#ep-04--friction-driven-optimization)
+would test whether this improves screening without adding reports, automatic
 logging, model responses, scheduled reviews or instrumentation.
 
 ## Inference-free screening
