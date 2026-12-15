@@ -2533,6 +2533,53 @@ installation, new runtime components, monitoring, scanning, learning or
 context injection was added. Reopening is an evidence review, not authorization
 to implement, deploy or run native experiments.
 
+### IEO-01 information environment optimization closeout
+
+**Closed under current evidence, constraints, and budget.** The hypothesis was
+that clearer repository information could reduce repeated reconstruction of
+stable engineering facts and thereby lower cumulative provider input, completed
+responses, native calls, and engineering work. The independent variable was
+the organization of authoritative repository information, not Configuration C,
+the retrieval mechanism, or executable behavior. The hypothesis remains
+**untested: neither validated nor rejected**.
+
+| Track or candidate | Evidence and disposition |
+|---|---|
+| **IEO-01A — Ordinary-work observational qualification: DEFERRED** | HTML verifier fix `28178b4` and its [browser regression](skills/html-compose/tests/test_execution.py#L39) identify a runtime defect and a product correctness check. The regression was inspected, not rerun. No attributable ordered native record was available to establish that repository information caused avoidable work. Eligible frequency and net value were unknown. |
+| **IEO-01B — Controlled mechanism preparation: DEFERRED** | Offline candidate qualification only. Neither candidate cleared all prerequisites. No treatment was qualified or implemented, and no native comparison or replication ran. |
+| **Neo-tree: DEFERRED at runtime readiness** | At `6c934e3`, the [Neovim config](../config/nvim/init.vim#L100) owns sidebar cleanup on `QuitPre`, a relationship absent from the [keybindings guide](../keybindings.md#neo-tree). The [headless regression](../config/nvim/test-quit.lua) exited `0` but reported a plugin setup error. Neo-tree 3.40.0 (`84c75e7`) registers `BufModifiedSet`; both available Neovim 0.13.0 binaries rejected that event in clean probes. No already-available compatible runtime was established, so the run did not satisfy the clean initialization and regression gate. |
+| **Python launchers: NO-GO at G2** | At `bed099a`, the [shared helper](../base-common.sh#L53) generates `python`, `python3`, `pip`, and `pip3` launchers for the same selected interpreter, a relationship missing from the [install guide](../README.md#install). `python3 -m unittest test_install` passed four tests in 3.958 s; the launcher regression checks Python argument forwarding and symlink-target preservation, not `pip3` execution or a full platform install. An exact `pip3` search exposed both launcher forms and a scoped search found the platform callers. No distinct avoidable discovery operation was established beyond required verification. |
+
+**Observed expenditure:** 19 top-level tool calls across M0 (4), controlled
+design (7), runtime readiness P0 (4), and alternative qualification P1 (4).
+These counts include unsuccessful lookups, the failed Docker API probe, and
+the P1 tool-script syntax error. P0 and P1 check windows were 27 s and 22 s
+respectively, not total engineering time. Provider input, completed research
+responses, and total engineering time were not measured. There was no pilot
+expenditure; treatment maintenance and break-even were not estimated.
+
+**Evaluation status:** L1 established baseline source facts and the limited
+test results above, not information-treatment correctness. L2 discoverability,
+authority, freshness, compatibility, and lifecycle value of a treatment were
+not qualified. L3 was not run. The untested workflow reference remains at
+least **10% lower aggregate and median paired cumulative provider input per
+independently verified correct eligible task**, with no aggregate increase in
+completed responses, native calls, or uncached input.
+
+**Reopen only with new evidence.** For IEO-01A, require a naturally surfaced
+ordinary incident with an attributable, ordered native record, independent
+correctness evidence, and a supported alternative feasible at the time that
+would avoid material reconstruction. Operational qualification still needs
+an eligible-task denominator and credible net benefit. For IEO-01B, require
+separate bounded authorization and a clean, compatible baseline with an
+independent oracle for Neo-tree, or materially new evidence of a distinct
+avoidable operation not already resolved by existing retrieval for Python
+launchers. Any new candidate faces both checks. Controlled results cannot
+qualify an ordinary-work opportunity; live execution requires separate
+authorization and any successful pilot requires independent replication before
+an L3 claim. No work is queued. Configuration C, KNO-01/02/03, Launch
+Evidence, and all previous decisions and reopening conditions remain unchanged.
+
 ### Agent Feedback operational qualification closeout
 
 **Closed — keep Configuration C and use the existing diagnostics during

@@ -92,6 +92,13 @@ convert them to savings, or count flags as independent cases.
    bounded action the comparison supports. An equivalent alternative verified
    now does not prove it was available then. Missing evidence stays unknown.
 
+   For an information-environment lead, a missing or unclear reference is not
+   enough to qualify or reopen an operational case. Require attributable
+   ordinary-work evidence of material semantic reconstruction and apply the
+   [information opportunity rules](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
+   A controlled mechanism study requires separate authorization and a bounded
+   opportunity assessment; it cannot substitute for ordinary-work evidence.
+
    A **qualified opportunity** additionally has materially new
    evidence for any prior decision, measured eligible frequency with a
    denominator, a supported control and credible positive net benefit over

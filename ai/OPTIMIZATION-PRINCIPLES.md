@@ -194,6 +194,16 @@ controllable. Reopen a closed decision only when materially new evidence, a
 changed operational requirement or a new native capability alters its basis.
 An unexamined area or an unmet target alone is not a reason to start research.
 
+For repository information, distinguish a factual gap from a demonstrated
+inefficiency. Before proposing more documentation, check whether existing
+retrieval already exposes the relationship and identify the specific discovery
+or reconstruction operation the change could eliminate. Required source,
+caller, dependency, and final-state verification still count as necessary work.
+Run an inexpensive independent correctness check on the baseline before
+investing in experimental preparation. These are prospective qualification
+rules, not measured performance effects; see the
+[IEO-01 closeout](OPTIMIZATION-RESEARCH.md#ieo-01-information-environment-optimization-closeout).
+
 ### Research cost and break-even
 
 Separate investigation (discovery through review and closeout) from benchmark
