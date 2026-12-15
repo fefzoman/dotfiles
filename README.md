@@ -69,6 +69,12 @@ Both platforms require `python` on `PATH`. See the
 
 To match Neovim's editor palette in VSCodium, merge the [color overrides](config/vscodium/settings.json)
 into your user settings JSON and select **Visual Studio Dark**.
+For `EOF` and the standard C streams, link the local syntax extension from the repo root, then reload VSCodium:
+
+```bash
+mkdir -p "$HOME/.vscode-oss/extensions"
+ln -s "$PWD/config/vscodium/c-highlights" "$HOME/.vscode-oss/extensions/dotfiles.c-highlights-0.0.1"
+```
 
 ## Documentation
 

@@ -33,6 +33,8 @@
         { "scope": ["storage.type.built-in.primitive.c", "storage.type.built-in.c"], "settings": { "foreground": "#6AB0AF" } },
         { "scope": "string.quoted.single.c", "settings": { "foreground": "#87D787" } },
         { "scope": ["constant.language", "variable.other.enummember"], "settings": { "foreground": "#D75F87" } },
+        { "scope": "constant.other.stdio-stream.c", "settings": { "foreground": "#5F8787" } },
+        { "scope": "constant.other.stdio-macro.c", "settings": { "foreground": "#D75F87" } },
         { "scope": ["keyword.control.directive", "entity.name.function.preprocessor"], "settings": { "foreground": "#AF875F" } },
         { "scope": ["punctuation.section", "punctuation.separator", "punctuation.terminator", "punctuation.definition.arguments", "punctuation.definition.parameters"], "settings": { "foreground": "#C7C7C7" } }
       ]

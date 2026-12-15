@@ -1,0 +1,8 @@
+{
+  "scopeName": "dotfiles.c.stdio",
+  "injectionSelector": "L:source.c - comment - string",
+  "patterns": [
+    { "match": "\\b(?:stdin|stdout|stderr)\\b", "name": "constant.other.stdio-stream.c" },
+    { "match": "\\bEOF\\b", "name": "constant.other.stdio-macro.c" }
+  ]
+}

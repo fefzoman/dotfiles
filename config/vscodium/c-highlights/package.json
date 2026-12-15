@@ -1,0 +1,12 @@
+{
+  "name": "c-highlights",
+  "displayName": "Dotfiles C Highlights",
+  "publisher": "dotfiles",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.0.0" },
+  "contributes": {
+    "grammars": [
+      { "scopeName": "dotfiles.c.stdio", "path": "./stdio.tmLanguage.json", "injectTo": ["source.c"] }
+    ]
+  }
+}
