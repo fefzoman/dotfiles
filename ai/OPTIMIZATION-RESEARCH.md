@@ -12,8 +12,8 @@ paths retain their original names for reproducibility.
 new evidence from ordinary work without changing these decisions.
 [External Evidence Retrieval](#external-evidence-retrieval-optimization-closeout)
 is closed at the current practical plateau, without operational adoption.
-The [adaptive reasoning plan](ADAPTIVE-REASONING-PLAN.md) proposes a scoped
-successor to Research 7 without reopening its verdict or authorizing live work.
+[Adaptive Reasoning Allocation](#adaptive-reasoning-allocation-closeout) is
+closed at the opportunity gate, with prospective observation only.
 
 ## A. Research objectives
 
@@ -459,6 +459,75 @@ which is not in this repository. That result cannot be rerun here. Alias
 has two frozen oracles: the runner's `TASKS` table expects exactly
 `worker.retry_backoff`, while the Research 7 patch accepts the two parts
 separately. The Research 7 verdict is unchanged.
+
+### Adaptive Reasoning Allocation closeout
+
+**Closed — continue prospective observation only.** No field qualified for
+live research or adoption. Keep the research sequence, Configuration C,
+models, reasoning effort and installed settings unchanged. [Research 7](#native-reasoning-effort)
+retains its original measurements, acceptance criteria and **incomplete**
+verdict. Its historical High/Medium contrast is not the later RA01 baseline.
+
+**RA01 remains deferred.** Its scope is a native Medium/Low comparison on
+standalone, bounded, exact-answer read-only tasks at the ordinary Codex model.
+Embedded lookups in edits or deployments do not qualify. On Codex 0.177.1,
+both settings resolved locally for `gpt-6.2-sol` without inference; that did
+not establish provider-effective effort. The corrected observer passed offline
+replay of the historical false rejection without accepting the original run.
+The maintained runner's version pin and workspace-write entry point did not
+qualify for this experiment's current-client, read-only scope. No runnable
+manifest or live treatment was staged.
+
+The [cross-workspace screen](RA01-READINESS.md#cross-workspace-follow-up)
+deduplicated **336 retained local rollouts** started in a 30-day window across
+client versions. Of the **27** started on 0.177.1, two used VS Code, 12 were
+optimization or research, and **13** were ordinary interactive CLI workflows.
+Only **one of those 13** qualified: the file-history lookup also found in the
+repository-only screen. The comparable rollouts spanned December 11–15,
+not 30 days of comparable activity. This retrospective sample does not
+establish prospective workload frequency or credible 90-day payback.
+
+The [reassessment](ADAPTIVE-REASONING-REASSESSMENT.md#what-the-cohort-establishes)
+reused those 13 workflows without a new discovery sweep. Token Profiler and
+unique native response records reconciled **28,560,611 cumulative input**
+(**27,396,480 cache reads**, **1,164,131 uncached**), **445 completed responses**,
+**403 top-level tool calls joined to results**, and **24,216 recorded reasoning
+tokens** (all 445 responses reported the counter, including zeros). The 42
+completed user turns were not independent tasks, and tool result records do
+not prove success or count nested operations. Work outside
+RA01 accounted for **99.75%** of input; three workflows accounted for **62.9%**.
+With **95.9%** of input read from cache, cumulative input is not fresh-token
+spend. The short cohort had one model and effort setting and no matched
+alternative or verified downstream engineering-time gain.
+
+Planning, editing, diagnosis, verification and continuation were distinguishable
+in selected workflows, but usage could be joined to turns, not reliably to
+finer phases. Long gaps did not attest native resume or cache expiry. Cost
+concentration identifies where to look; a native control and a plausible
+counterfactual identify a potential opportunity. Demonstrated avoidable work
+requires independent evidence that the alternative preserves the required
+outcome and verification. No measured workload met that bar for an effort
+change. RA02, RA04 and RA05 can pose independent questions without a successful
+RA01 result, but none qualified for a change in sequence.
+
+| Field | Evidence that could justify reopening |
+|---|---|
+| RA01 — native effort | Measured eligible frequency and credible payback for the unchanged standalone read-only class, plus a version-matched, read-only launch path with equivalent capabilities and authoritative verification/usage evidence. |
+| RA02 — complexity | A recurring matched task contrast with an independently validated intake-visible distinction, such as competing runtime routes at fixed obligations, and a viable net gain after classification and misrouting costs. |
+| RA03 — model interaction | A validated workload and one alternative model with equivalent capabilities and permissions on the same surface, measured eligible frequency and plausible payback. A matched effort bridge needs its own justification beyond the model-only comparison. |
+| RA04 — context and lifecycle | Recurring, material continuation cost plausibly addressable by effort, matched history and required evidence, and observable native settings, cache and recovery costs. Long gaps alone are insufficient. |
+| RA05 — phase allocation | A recurring decision boundary recognizable before the outcome, attributable rework an effort change could plausibly address, and qualified native transitions with a credible gain over fixed staged and ordinary unsplit work. |
+| RA06 — bounded delegation | A recurring, costly decision separable from the parent's tracing and verification, a native read-only boundary, independently checkable evidence and joinable parent/child usage. The benefit must exceed handoff, duplicate work and parent confirmation costs. |
+
+These are separate entry conditions, not research assignments. Reopen only
+through the [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate),
+with attributable ordinary evidence, measured prevalence and credible net
+benefit over the full workflow. Evidence from ordinary engineering remains
+eligible for the [existing diagnostic process](OPTIMIZATION-OPERATIONS.md#from-observation-to-decision);
+there is no scheduled review, implementation backlog or benchmark authorization.
+The [research plan](ADAPTIVE-REASONING-PLAN.md), [RA01 readiness report](RA01-READINESS.md)
+and [reassessment](ADAPTIVE-REASONING-REASSESSMENT.md) retain detailed methods,
+thresholds and case evidence as research artifacts.
 
 ### Research 8: read-only fixed overhead
 
@@ -2306,7 +2375,7 @@ visible overlap, not proven waste.
   Research 8's default-prefix cache warmth and the analytics exit wait
   under blocked egress (a measurement setting).
 - **Deferred:** production evidence sufficiency and delivery/round-reduction
-  claims, semantic routing scoring, and task-specific effort decisions.
+  claims, semantic routing scoring, and [task-specific effort decisions](#adaptive-reasoning-allocation-closeout).
   No automatic production enrollment or
   new instrumentation is required. Research 8 defers the production exit
   wait (L2), `??` prevalence on the production computer (L4) and Claude's
