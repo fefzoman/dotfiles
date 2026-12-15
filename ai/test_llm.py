@@ -374,7 +374,7 @@ class AgentInstallationTests(unittest.TestCase):
                         str(home / profile / "config.toml"), str(SCRIPT_DIR / "codex-model-instructions.md")))
                     self.assertEqual(agent_config.load_toml(str(home / profile / "config.toml"))["model_instructions_file"],
                                      str((home / profile / "model-instructions.md").resolve()))
-                for skill in ("natural-article", "navigation-retrieval", "html-compose", "ui-engineering"):
+                for skill in ("navigation-retrieval", "html-compose", "ui-engineering"):
                     self.assertEqual(
                         (home / profile / f"skills/{skill}/SKILL.md").read_text(),
                         (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text(),
@@ -407,7 +407,8 @@ class AgentInstallationTests(unittest.TestCase):
                 self.assertFalse((profile / "skills/agent-feedback-analysis").exists())
                 self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
                                 str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
-                for skill in ("natural-article", "navigation-retrieval", "ui-engineering"):
+                self.assertFalse((profile / "skills/natural-article").exists())
+                for skill in ("navigation-retrieval", "ui-engineering"):
                     self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                      (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
                 policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()

@@ -105,8 +105,8 @@ native hook discovery and trust, and keep unrelated settings intact.
 ## Configuration and refresh
 
 The [full installer](install.sh) manages the default `~/.codex` and
-`~/.claude` homes. It installs base prompts, the shared policy and four
-shared skills (natural-article, navigation-retrieval, html-compose and
+`~/.claude` homes. It installs base prompts, the shared policy and three
+shared skills (navigation-retrieval, html-compose and
 ui-engineering), plus a Codex-only analysis skill in the shared
 `~/.agents/skills/` root. It installs Smart Read and Agent Feedback through `uv tool`,
 and puts Token Profiler in `~/.local/bin`. `~/.config/dotfiles/ai-install.sh`
@@ -125,9 +125,14 @@ Close clients before applying updates, then restart them.
 
 | Command from repository root | Scope |
 |---|---|
-| `bash ai/install.sh --docs-only` | Refresh global policy and four shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
+| `bash ai/install.sh --docs-only` | Refresh global policy and three shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
 | `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |
+
+The writing guidance from `natural-article` now lives in `html-compose`.
+Refresh with `--docs-only`. The installer does not delete older skill copies;
+if you previously installed `natural-article`, remove or move its directory
+out of each client's skill search paths once you've checked for local edits.
 
 For the optional Codex footer with an absolute context count and split token
 totals, run `codex mcp add dotfiles-statusline -- python3 -u "$HOME/.config/dotfiles/codex_statusline.py"`

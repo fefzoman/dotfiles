@@ -146,7 +146,7 @@ install_ponytail() {
 
 install_global_agents() {
   local profile skill codex_profile="$HOME/.codex" claude_profile="$HOME/.claude"
-  local skills=(natural-article navigation-retrieval html-compose ui-engineering)
+  local skills=(navigation-retrieval html-compose ui-engineering)
   if [[ "${1:-}" == --retrieval-only ]]; then
     skills=(navigation-retrieval ui-engineering)
     codex_profile="${CODEX_HOME:-$codex_profile}"

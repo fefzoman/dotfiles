@@ -1,16 +1,18 @@
 ---
 name: html-compose
 description: >-
-  Create human-facing HTML documents, visual technical explanations, architecture,
-  analytical reports, references and runbooks from a topic or source; transform
-  Markdown or enhance existing HTML. Not for Markdown-only, ordinary chat, data
-  exports or unrelated website/application development.
+  Create human-facing HTML documents with connected prose and useful visuals:
+  lessons, technical explanations, architecture, analytical reports, references
+  and runbooks. Compose from a topic, transform Markdown or enhance existing
+  HTML. Not for Markdown-only, ordinary chat, data exports or unrelated
+  website/application development.
 ---
 
 # Semantic HTML composition
 
-Produce useful HTML, not a decorated Markdown rendering. Preserve facts, source
-code, qualifications and evidence. Choose representations by reader task, not quotas.
+Produce useful HTML with connected explanations, not a decorated Markdown
+rendering or a collection of summaries. Preserve facts, source code,
+qualifications and evidence. Choose representations by reader task, not quotas.
 
 ## 1. Scope and context budget
 
@@ -79,7 +81,33 @@ Analytical reports: measured/documented/illustrative/user-entered/derived/unknow
 keep units and provenance beside values, never invent scores or benchmarks.
 Use shared scales, meaningful zero and explicit thresholds; never add percentiles.
 
-## 3. Implement only content; assemble mechanically
+## 3. Write the explanation
+
+Establish who will read the document, what they already know and what they need
+to understand or do. When revising, read the surrounding passages first. Open
+with a concrete problem, observation or useful question. Introduce terms when
+the reader needs them instead of leading with a glossary, unless the page is
+meant for lookup.
+
+For each major explanation, connect cause, mechanism and consequence: what
+changes, how it happens and why it matters to the reader. When an idea stays
+abstract, walk through a specific example; show what happens at each meaningful
+step and explain the result or what would change it. Label hypothetical examples
+and keep caveats close to the claims they qualify.
+
+Develop one idea per paragraph and give the next paragraph a reason to follow.
+Use precise verbs, familiar words and varied sentence lengths. Use tables for
+comparisons and lists for steps or parallel items; write connected prose when
+the ideas depend on each other. Introduce diagrams, tables and interactions with
+the question they answer, then explain what the reader should notice or do,
+rather than repeating labels and values. Apply this throughout, not just in the
+introduction. Cut filler and repeated conclusions rather than padding for depth.
+
+For faithful conversions and targeted edits, apply this guidance only where
+rewriting is in scope. Preserve the source's facts, versions, caveats, examples
+and citations, and leave unrelated headings, tables, code and link targets intact.
+
+## 4. Implement only content; assemble mechanically
 
 Use exact registered IDs: definitions, comparison, cards, callout, steps,
 checklist, flow, topology, hierarchy, timeline, before-after, memory, stepper,
@@ -119,7 +147,7 @@ validated domains, one source of truth for results/marks, explicit assumptions,
 unknown/error states, keyboard access, reset and readable no-JS default. Test
 normal, boundary and invalid cases. No inert controls or fabricated values.
 
-## 4. Verify and deliver
+## 5. Verify and deliver
 
 Author content, model and cases together (normal, boundary, unknown, invalid,
 reset). Assemble and verify once:
@@ -139,9 +167,12 @@ For existing-page edits, batch `check_objects.py`, `check_diagrams.py` and
 static pages, add `--require-objects` when appropriate, `--before-dir` for
 figure-only edits. Never launch untrusted source HTML.
 
-Review actual output against original semantic inventory: coverage, source
-fidelity, relationships, values, fallback, IDs/links, keyboard, light/dark, 390px
-layout, scroll and print. Smoke tests do not prove semantic or visual correctness.
+Read the rendered prose in order: can the reader follow why each major idea
+matters, how it works and what follows? Check for abrupt jumps, repeated labels
+and lost qualifications. Review actual output against the original semantic
+inventory: coverage, source fidelity, relationships, values, fallback, IDs/links,
+keyboard, light/dark, 390px layout, scroll and print. Smoke tests do not prove
+semantic or visual correctness.
 Inspect only unresolved/high-risk areas; do not dump the assembled page. Fix
 material failures and rerun affected checks only; browser-only retries use
 `verify.mjs` directly. Exit 0: requested checks passed; 1: failure; 2: incomplete

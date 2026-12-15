@@ -18,7 +18,6 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Smart Read previews | Retrieval | Balanced/Quality ranking and evidence candidates | [Preview implementation](smart-read/smart_read_preview.py) | Both | EXPERIMENTAL | Explicit profile; required assets/coverage not verified |
 | ast-grep | Retrieval | Syntax matching and outlines | [Structural reference](skills/navigation-retrieval/references/structural-search.md) | Both | AVAILABLE, EXTERNAL | CLI or Smart Read outline backend |
 | Local LSP | Retrieval | Definitions and references at a source position | [Neovim helper](skills/navigation-retrieval/scripts/lsp.lua) | Both | AVAILABLE | Explicit headless Neovim call; servers are external |
-| natural-article | Skill | Write and revise connected documentation | [Skill](skills/natural-article/SKILL.md) | Both | AVAILABLE | Default homes; not copied in inspected Orca home |
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
 | html-compose | Skill | Compose and verify HTML documents, lessons, and diagrams | [Skill](skills/html-compose/SKILL.md) | Both | AVAILABLE | Installed in both default homes; use for HTML deliverables |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
