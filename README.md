@@ -69,6 +69,7 @@ Both platforms require `python` on `PATH`. See the
 
 Merge the [VSCodium settings](config/vscodium/settings.json) into your user settings JSON
 to apply the editor and terminal preferences, including the Neovim-inspired palette for **Visual Studio Dark**.
+On macOS, merge the [VSCodium shortcuts](config/vscodium/keybindings.json) into your user keyboard shortcuts JSON.
 For `EOF` and the standard C streams, link the local syntax extension from the repo root, then reload VSCodium:
 
 ```bash

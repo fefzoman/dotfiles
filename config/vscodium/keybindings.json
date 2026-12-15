@@ -1,0 +1,10 @@
+[
+  { "key": "cmd+shift+e", "command": "workbench.view.explorer" },
+  { "key": "cmd+shift+g", "command": "workbench.view.scm" },
+  {
+    "key": "cmd+shift+enter",
+    "command": "workbench.action.debug.run",
+    "when": "debuggersAvailable && debugState != initializing"
+  },
+  { "key": "cmd+shift+t", "command": "workbench.action.terminal.toggleTerminal" }
+]
