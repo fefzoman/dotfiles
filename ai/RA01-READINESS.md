@@ -90,6 +90,28 @@ and remaining validation or rollout would be accounted separately. The
 historical Medium incident is a scale reference, not a benefit estimate.
 There is no credible break-even case yet.
 
+### Cross-workspace follow-up
+
+The same 30-day screen (November 15–December 15, 2026 UTC) was widened to
+all workspaces in the discoverable local Codex homes: the default home,
+selected home and other Orca account home. Their session and archive paths
+resolved to two distinct stores. Deduplicating by native session ID left
+**336 retained rollouts** started in the window across all client versions.
+This does not cover remote, ephemeral, deleted or other-user sessions.
+
+Of the **27** rollouts started on 0.177.1, all recorded the baseline model and
+effort. Two were on the VS Code surface; of the remaining 25, **12** concerned
+optimization or research and **13** were ordinary interactive CLI workflows.
+Those 13 recorded 42 completed native turns, not 42 independent tasks.
+Only **one** ordinary workflow was a standalone bounded read-only lookup
+within RA01 scope: the same file-history case above. Lookup-like follow-ups
+inside deployment or edit workflows were not counted as standalone tasks.
+The current-version rollouts span December 11–15, not 30 days of comparable
+activity. Other versions were counted from headers only; this does not
+recover older rollouts resumed under the current client. The wider screen
+adds no eligible standalone workflow or credible 90-day frequency estimate;
+it does not change the payback or launch verdict.
+
 ## Protocol limits and opportunity decision
 
 These are frozen limits from the plan, **not a runnable manifest**. Fixture
@@ -112,11 +134,11 @@ pin, use the permissive path or run the historical launcher unchanged.
 Prevalence and economics are not established. **L3:** Unrun. **Opportunity
 gate:** defer, not a negative result for Low.
 
-**Exact next step:** in the supplied repository, record the next consecutive
-ordinary tasks on the current Codex surface, stopping at 30 tasks or 30 days,
-whichever comes first. Use a private tally of date, surface/version, task
-class, eligible yes/no/unknown, and native reference if available. Retain the
-ineligible and unknown rows in the denominator. Then compare the justified
+**Exact next step:** across ordinarily used workspaces, record the next
+consecutive ordinary tasks on the current Codex surface, stopping at 30 tasks
+or 30 days, whichever comes first. Use a private tally of date, surface/version,
+task class, eligibility (yes/no/unknown), and native reference if available.
+Retain the ineligible and unknown rows in the denominator. Compare the justified
 90-day eligible volume with the break-even requirement before requesting a
 separate decision on the version/read-only runner blocker. There is no
 authorized live command to execute now.
