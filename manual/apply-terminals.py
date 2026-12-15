@@ -69,25 +69,6 @@ def apply_alacritty():
     write_config(Path.home() / ".config/alacritty/alacritty.toml", config.encode())
 
 
-def apply_vscode():
-    home = Path.home()
-    default = home / ("Library/Application Support/Code/User" if sys.platform == "darwin" else ".config/Code/User")
-    preset = json.loads((PRESETS / "vscode.json").read_text())
-    if sys.platform == "darwin":
-        bash = next((p for p in ("/opt/homebrew/bin/bash", "/usr/local/bin/bash") if os.access(p, os.X_OK)), None)
-        if bash is None:
-            raise RuntimeError("VS Code needs Homebrew Bash for command-output font resets")
-        preset["terminal.integrated.profiles.osx"]["bash"]["path"] = bash
-    else:
-        preset = {k: v for k, v in preset.items() if not k.endswith(".osx")}
-    for directory in (default, home / ".vscode-work/User"):
-        if not directory.is_dir():
-            continue
-        for path in [directory / "settings.json", *sorted(directory.glob("profiles/*/settings.json"))]:
-            apply_json(path, preset)
-            print(f"  {path}")
-
-
 def apply_macos_terminal():
     if sys.platform != "darwin":
         print("SKIP macOS Terminal: not macOS")
