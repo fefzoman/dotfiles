@@ -30,6 +30,7 @@
       "variables": "#BAB7AD",
       "textMateRules": [
         { "scope": ["keyword.control", "keyword.operator", "storage.modifier"], "settings": { "foreground": "#AF87AF" } },
+        { "scope": ["storage.type.built-in.primitive.c", "storage.type.built-in.c"], "settings": { "foreground": "#6AB0AF" } },
         { "scope": "string.quoted.single.c", "settings": { "foreground": "#87D787" } },
         { "scope": ["constant.language", "variable.other.enummember"], "settings": { "foreground": "#D75F87" } },
         { "scope": ["keyword.control.directive", "entity.name.function.preprocessor"], "settings": { "foreground": "#AF875F" } },
