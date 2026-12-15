@@ -1,27 +1,84 @@
-# Evidence-triggered optimization
+# Optimization operations
 
-A third failed test invocation is worth a look, but it isn't a reason to open
-an agent session. **Screen ordinary engineering activity with Agent Feedback
-from a terminal outside any agent session.** The CLI makes no model requests.
-Use native records and independent checks to decide whether work was avoidable.
-Most findings should stop at screening; none creates an implementation task.
+Use two complementary routes: **ordinary-work screening** for concrete
+friction and **directed exploration** for plausible high-leverage mechanisms.
+Neither route is mandatory in ordinary engineering. The aim is to learn and
+adopt worthwhile improvements, not to generate stop decisions or reports.
 
-This is the maintainer's operating guide, not agent startup policy. Keep
-[Configuration C](TOOLCHAIN.md#everyday-retrieval-configuration-c), Ponytail full,
-existing collection and all other operational settings. The
-[principles](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate) govern
-qualification and adoption, the [targets](OPTIMIZATION-TARGETS.md) define the
-prospective measures, and the [research record](OPTIMIZATION-RESEARCH.md)
-controls historical verdicts and reopening criteria. None of those criteria
-change here. There is no active optimization implementation backlog, recurring
-research assignment, new instrumentation, or live inference benchmark in this
-loop. Return to ordinary engineering after a stop decision.
+Keep [Configuration C](TOOLCHAIN.md#everyday-retrieval-configuration-c), Ponytail
+full, existing collection and other operational settings until separately
+approved adoption. Follow the [three gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate),
+[category targets](OPTIMIZATION-TARGETS.md) and [research register](OPTIMIZATION-RESEARCH.md#prospective-exploration-register).
+These rules supersede earlier ordinary-evidence-only restrictions for exploratory
+research. Historical outcomes and frozen criteria remain intact. The register
+is a prioritization aid, not a recurring assignment or authorization.
 
-The [engineering practices](OPTIMIZATION-PRINCIPLES.md#engineering-practice)
-apply now in ordinary work, without starting a review or experiment.
-EP-01–EP-04 gates apply to experimental research and optimization treatments
-only. An observation can inform a decision before any experiment qualifies;
-it does not demonstrate an efficiency improvement.
+Apply the [engineering practices](OPTIMIZATION-PRINCIPLES.md#engineering-practice)
+in ordinary work now, without new mandatory procedures. EP-01–EP-04 define
+experiments, not prerequisites to exercising judgment in normal engineering.
+
+## Directed exploration
+
+An owner may initiate a dedicated research session on one question without a
+natural incident, production denominator or demonstrated payback. Use ordinary
+records when readily available; otherwise select a representative controlled
+fixture or real upcoming task. Mark provenance and do not claim operational
+prevalence from a controlled fixture. Choose a question with high potential
+leverage or one that cheaply resolves a concrete blocker in a prior study.
+Prefer a workflow-level mechanism over further low-value component tuning.
+
+| Step | Deliverable and action |
+|---|---|
+| Gate 1: admit | One question, plausible causal mechanism, strategic/category target, earlier evidence and why it is unresolved, candidate control, independent check or bounded plan to establish one, permission/isolation boundary, explicit budget and stop rule. No requirement for measured recurrence or payback. |
+| Prepare | Reuse existing fixtures, native controls and oracles first. Resolve the highest-value prerequisite with one inexpensive offline probe where possible. Check baseline correctness and whether the intended treatment can actually activate. Do not scan history merely to satisfy a denominator. |
+| Gate 2: validate | Freeze protocol, metrics, independent oracle, control, scope, mandatory contracts and accounting. Execute only the authorized bounded comparison. A feasibility probe or one matched block may establish direction, not adoption. Track all attempts. |
+| Decide | Classify the evidence and L1/L2/L3; identify the exact uncertainty resolved, remaining blocker and cheapest decision-changing next test. Record a concrete next action or why no safe informative action exists. Escalate only with new approval and a defined question. |
+| Gate 3: adopt | Require applicable replicated evidence, supported integration, measured eligible prevalence and credible net benefit, owner approval, rollback and preserved obligations. Deployment is separate from research. |
+
+**No passive-defer default.** If a hypothesis is plausible but a prerequisite
+is missing, check whether a small safe substitute (fixture, direct replay,
+observer control, supported invocation, candidate-scoped activation) can answer
+it. If so, propose or perform that step within authorization and budget. If
+not, name the blocker and the exact condition that would unlock it. Do not
+make up evidence, weaken independent checks, bypass permissions or infer
+adoption from an exploratory result. A prior empirical rejection still needs
+a genuinely distinct treatment or justified replication.
+
+### Exploration budgets and stop rules
+
+The ordinary incident budget below is **not** the exploration budget. Agree a
+separate research tranche before work. The default starting envelope for a
+small question is up to 10 minutes active engineering time, 100,000 cumulative
+controller input tokens, 4 completed controller responses and 6 top-level
+controller tool calls for preparation and offline feasibility; use less if
+sufficient. These are proposed defaults, not universal caps or evidence of
+payback. An owner can authorize a larger explicit envelope when the question
+requires it; do not terminate solely because a different ordinary-case budget
+would have failed. Use available native enforcement; otherwise use advisory
+ceilings and account for overshoot. Offline commands need no inference budget
+of their own but still consume engineering and local resource time.
+
+For inference-bearing experiments freeze separate numeric ceilings for each
+arm and the whole tranche: cumulative provider input (including cache reads),
+responses, calls, wall/active engineering time, and number of attempts. Include
+controller usage, preparation, failed runs, observer/repair work and review in
+research expenditure; keep these separate from measured workflow arm costs.
+Start with the smallest informative matched block (normally one pair, or one
+block of required arms). Expand only if the first result warrants it, within
+the approved budget and prospective protocol; a new confirmation cohort needs
+separate authorization. No automatic repeated retries, replacement runs or
+unbounded repair. If the next step cannot be bounded, stop or ask the owner for
+a specifically justified change in scope. Missing counters are unknown, not zero.
+
+Use a one-page or shorter protocol, one compact outcome entry, and existing
+native traces where available. No new instrumentation by default; a specific
+instrumentation repair may itself be a bounded Research/Diagnostics hypothesis.
+At closeout report research expenditure, including failed and incomplete work,
+in the relevant native units. Compare research cost per valid conclusion over
+subsequent tranches, not simply the number of closed candidates. Stop when the
+next experiment's information value no longer justifies its cost. No scheduled
+review, background scan, new startup policy or automatic deployment is created.
+
 
 ## What Agent Feedback can establish
 
@@ -57,94 +114,48 @@ convert them to savings, or count flags as independent cases.
 
 ## From observation to decision
 
-1. **Deterministic screening.** When ordinary work surfaces a plausible costly
-   repeat, unexplained failure or decision-relevant evidence gap, run one compact
-   CLI check on existing records. Manual screening uses a scoped check outside
-   any agent session. Explicit [`$agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md)
-   invocation instead defaults to one account-wide compact scan from any directory
-   (or reuses a supplied report; a selected reference needs no scan). It authorizes
-   bounded model-assisted ranking and triage, not a review calendar, collection
-   expansion or historical sweep. Rank up to three leads by repository frequency,
-   affected turns and sessions, associated usage, possible materiality, workload
-   relevance and prior decisions. A flag is a lead, not proof of a recurring
-   mechanism or an inefficiency.
-2. **Preliminary evidence triage.** Unless screening-only, select the strongest
-   specific lead that can be checked within scope. Start the shared case budget,
-   then [locate and read](#verify-only-the-selected-evidence) the minimum native
-   records for that one case. Identify task intent, ordinary-work or research
-   provenance, what the tool did, what might have been unnecessary and which
-   independent correctness evidence exists. Unknown provenance or avoidability
-   does not bar this read; discovering them is its purpose. Do not reopen
-   previously closed incidents without the required new evidence, inspect
-   unrelated history, or retry a failed lookup without a trusted path that
-   resolves the stated problem.
-3. **Formal investigation.** After triage, apply the
-   [investigation entry gate](#investigation-entry-gate) before deeper analysis.
-   Ask one unresolved question that could change a decision. If the gate fails,
-   report the specific missing prerequisite or why no further work is needed.
-4. **Opportunity qualification.** Check the native order, what changed, what
-   was known before the decision, and the real task outcome using the final diff, required checks
-   or another independent oracle. Identify a specific, supported alternative
-   that was feasible then and would have preserved the same required outcome,
-   evidence, permissions and failure handling. Exclude freshness checks,
-   post-edit verification, recovery, legitimate retries and needed evidence
-   expansion. Record **independently verified avoidable work** only for the
-   bounded action the comparison supports. An equivalent alternative verified
-   now does not prove it was available then. Missing evidence stays unknown.
+This is the ordinary-work route. Use one compact check of existing records,
+preferably outside an agent session. It does not restrict directed exploration.
 
-   For an information-environment lead, a missing or unclear reference is not
-   enough to qualify or reopen an operational case. Require attributable
-   ordinary-work evidence of material semantic reconstruction and apply the
-   [information opportunity rules](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
-   A controlled mechanism study requires separate authorization and a bounded
-   opportunity assessment; it cannot substitute for ordinary-work evidence.
+1. **Screen.** When ordinary work surfaces a costly repeat, unexplained failure
+   or decision-relevant gap, use one compact report or a supplied selected
+   reference. Explicit `$agent-feedback-analysis` defaults to account-wide
+   screening; manual screening should normally be repository-scoped. Rank up
+   to three leads by relevance, affected tasks, associated usage and potential
+   materiality. Flags are leads, not proof of waste.
+2. **Triage.** Within the incident budget, select the strongest specific lead
+   and inspect the minimum native records. Identify intent, provenance, actual
+   operation, independent correctness evidence and plausible avoidable work.
+   Unknown provenance is a reason to triage, not to assume ordinary evidence.
+3. **Investigate.** Apply the [incident entry gate](#investigation-entry-gate)
+   for deeper model-assisted case analysis. Ask one question that would change
+   a decision. Do not expand an unrelated historical sweep to fill a gap.
+4. **Qualify or explore.** Independently verify that an alternative available
+   at the time preserved the required outcome, evidence, permissions and
+   failure handling. Exclude legitimate retries, freshness checks, necessary
+   expansion and post-edit verification. A qualified operational opportunity
+   additionally needs measured prevalence and credible payback. If these are
+   missing but a plausible mechanism remains, record a Gate 1 exploration
+   candidate with a cheap next test; do not label it empirically rejected.
+   A controlled test needs separate authorization and the directed route.
+5. **Validate and adopt.** Use Gate 2 for matched controls and evidence; Gate 3
+   for applicable L1/L2/L3, compatibility, measured eligible frequency, net
+   benefit and owner approval. Qualification is not implementation approval.
+6. **Close or advance.** Record the disposition, actual test level, evidence,
+   blocker and next decision. Resume ordinary work after the case budget is
+   exhausted. A stop in ordinary screening does not foreclose a separately
+   authorized research question.
 
-   A **qualified opportunity** additionally has materially new
-   evidence for any prior decision, measured eligible frequency with a
-   denominator, a supported control and credible positive net benefit over
-   a declared horizon. Name the primary category, metric, matched baseline,
-   affected workloads, downstream obligations and evaluation level. Distinguish
-   an equivalent implementation from reduced activation that loses coverage.
-   Compare plausible gains in like units against investigation, implementation,
-   validation, rollout and maintenance costs. Freeze the threshold, secondary
-   limits, budget and stop rule before proposing a change. If a gate is missing,
-   defer rather than enrolling more work just to fill it.
-5. **Implementation and adoption.** Qualification is not approval. For a
-   separately approved candidate, compare matched inputs with independent
-   correctness and negative controls (L1), then check
-   consumers, permissions, lifecycle costs and net value (L2). Use existing
-   offline checks where sufficient. Record why workflow evaluation (L3) is
-   inapplicable for an external mechanical change only if the effective model
-   inputs, tool behavior and relevant runtime paths are unchanged. If adoption
-   needs L3 evidence that isn't available, stop at the verified level and defer
-   adoption; ordinary before/after observation is not a causal benchmark.
-6. **Close.** Record adopted scope, isolated gain, no-go or deferred, with
-   separate L1/L2/L3 verdicts and the specific evidence that would change the
-   decision. Stop when a mandatory gate cannot be met, evidence is unavailable,
-   or review costs more than it can plausibly recover. Resume normal work.
+The analysis skill stops before implementation. Report the main patterns,
+ranked leads, selected evidence and actual operation, hypothesis, primary
+category and target, disposition, next action and review cost/limits. For
+example, a flagged reread after an edit may be required verification. A
+pre-edit reread may be avoidable only if earlier evidence was available and
+sufficient. Neither flag alone establishes an operational default change.
 
-The analysis skill stops before implementation. Its report names the main
-patterns and ranked leads, any native evidence and actual operation, the
-hypothesis (or why none is justified), applicable category target, verdict,
-next action and review cost and limits. When a plausible lead exists,
-explain the case-specific result rather than just recommending observation.
-
-For example, a flagged second file read after an edit is expected if it checks
-the final state. An identical pre-edit read may be avoidable if the first
-result was available and sufficient for the same decision. Neither observation
-justifies changing retrieval defaults without eligible frequency and a safe
-way to eliminate the repeat.
-
-Naturally observed friction can already help surface or select a lead in this
-process, alongside compact screening. For example, a change review may show
-which acceptance boundary caused discarded work or which architectural
-boundary repeatedly forced unrelated edits. Check only the selected case in
-native records and against independent correctness evidence; use Token
-Profiler for supported usage accounting, not to infer causality. This is an
-optional input to the same screen, not a new investigation route or a reason
-to solicit a note. The conditional [EP-04 experiment](OPTIMIZATION-TARGETS.md#ep-04--friction-driven-optimization)
-would test whether this improves screening without adding reports, automatic
-logging, model responses, scheduled reviews or instrumentation.
+Naturally observed friction may surface or rank a lead. EP-04 tests whether
+that improves selection; it does not require soliciting notes or adding a
+report, automatic logging or scheduled review.
 
 ## Inference-free screening
 
@@ -180,8 +191,9 @@ record alone does not establish a diagnostic defect.
 
 ## Investigation entry gate
 
-Start a formal model-assisted investigation only when you can name all three.
-This gate does not apply to preliminary evidence triage:
+For the ordinary-work incident route, start a formal model-assisted
+investigation only when you can name all three. This gate does not apply to
+preliminary triage or to separately authorized directed exploration:
 
 - One specific incident surfaced by ordinary engineering.
 - Existing native evidence attributable to that incident, with a private
@@ -191,10 +203,10 @@ This gate does not apply to preliminary evidence triage:
 
 Give the agent only the incident, the minimum evidence, the check and the
 question. Consult only the relevant category or historical condition, not the
-full optimization framework. Passing this gate permits investigation, not
-qualification, research or implementation.
+full optimization framework. Passing this gate permits incident investigation, not treatment implementation.
+A dedicated research question uses Gate 1 and its own budget instead.
 
-Set a case budget before preliminary triage (or before investigation if the
+Set an ordinary incident case budget before preliminary triage (or before investigation if the
 prerequisites were supplied). Triage, formal investigation and qualification
 draw from the same budget. Default ceilings are **100,000 cumulative
 provider input tokens** (cache reads included), **4 completed model responses**,
@@ -250,8 +262,10 @@ existing reference or mechanical fix suffices.
 ## Where a finding belongs
 
 Use one primary [category](OPTIMIZATION-TARGETS.md#2-target-register). These
-routes identify what to check, not a fresh backlog. Any linked historical
-condition still applies in full.
+routes identify evidence for ordinary-work qualification and operational
+adoption. Historical reopening conditions apply to their original scope; they
+are not additional Gate 1 exploration admission requirements. For untested
+mechanisms or blocked studies, use the directed route to resolve the blocker.
 
 | Feedback finding or corroborating observation | Category and reopening condition |
 |---|---|
@@ -277,15 +291,19 @@ out those opportunities.
 
 ### When to reopen Workflow Execution Optimization
 
-Review the [deferred Workflow decision](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
-only when ordinary engineering naturally surfaces a real task with a clear
-contract, a checkable intermediate artifact and final outcome, and a credible
-reason a native phase boundary would repay its transition cost. Bring the
-existing task reference, baseline and independent check; a prior failure is
-not required. Qualify offline within the retained budget before requesting
-separate live approval. A lead is not evidence of prevalence or savings.
-Do not add a recurring screen, monitoring, startup instructions or a planning
-step to ordinary work, or search for more historical replay candidates.
+The [deferred Workflow decision](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
+remains historical: the native A/B/C comparison was not run. Directed
+exploration can select a real upcoming task or an uncontaminated representative
+fixture with a clear contract, independently checkable intermediate artifact
+and final oracle. A prior failure, natural incident, measured prevalence or
+proven payback is not needed to establish feasibility. First qualify the
+artifact, baseline and transition offline. Test one contrast at a time:
+continuous vs structured continuous, then structured continuous vs fresh
+context if the phase boundary is feasible. Keep the full all-attempt cost
+and correctness contract from the [Workflow target](OPTIMIZATION-TARGETS.md#7-workflow-execution-optimization).
+Separately authorize native inference. Replication and eligible volume remain
+necessary before operational adoption. No mandatory planning step or routine
+context reset is introduced.
 
 ## Keep only what the next decision needs
 
@@ -294,7 +312,8 @@ worth revisiting, use the existing issue, change review or research record:
 date and owner; case/decision ID; source type, bounded window, versions,
 scope and opaque session/event or export-item references; checked contract
 and oracle (for example, a test result and Git revision); measured frequency
-and cost with unknowns; disposition, evaluation level and reopening trigger.
+and cost with unknowns; disposition, L1/L2/L3, gate reached, actual activation, blocker code,
+next test or reopening trigger and its cost ceiling.
 Keep pointers local/private if identifying; a shared note needs only a
 sanitized summary and safe reference. Never paste transcripts, prompts,
 arguments, outputs, reports, sensitive paths or digests as proof of anonymity.
@@ -319,9 +338,11 @@ a matched comparison with the first review or a savings measurement.
 
 ## When to change Agent Feedback itself
 
-AF-S05–S09 remain conditional, not an implementation queue. Reopen only the
-affected item if ordinary work exposes one of the gaps below and resolving it
-would change a decision. Start with inference-free screening.
+AF-S05–S09 remain conditional, not an implementation queue. The table below
+sets ordinary-work qualification and adoption evidence. A directed exploration
+may instead use a bounded fixture to test a distinct parser/diagnostic mechanism
+or reproduce a blocker, with independent expected results and no production
+coverage claim. Start with inference-free screening when an incident exists.
 
 | Precise gap | Activate a bounded proposal only when | Stop or keep manual when |
 |---|---|---|
@@ -331,8 +352,9 @@ would change a decision. Start with inference-free screening.
 | **Screening or evidence navigation cannot answer a bounded question** | An ordinary case with retained, independently identifiable evidence shows that the installed compact view or locator loses a necessary distinction or cannot resolve the selected reference. Reproduce the gap and show why existing detail or a known transcript path is insufficient. | Current commands answer the question, the record is missing or incomplete, or the proposed change only makes an unverified flag easier to act on. |
 | **Parser, accounting, collection or performance defect** | A supported ordinary case shows an independently reproducible missed or wrong result that affects a decision, or a measured recurring bottleneck meets the Diagnostics or Lifecycle screen. Pin the format/version and expected records or native critical-path cost; rule out stale install, normal retention and unsupported formats first. | Registration, synthetic cost, row counts or a missing event alone are the evidence; there is no independent oracle, denominator, safe equivalent control or credible break-even. Repair or deployment, if needed, is a separate decision. |
 
-Any future proposal needs explicit scope, independent controls and verified
-net diagnostic benefit with unchanged privacy, supported consumers and
-defaults. Stop if it can't pass L1/L2 within the declared budget. No new
+Any experimental proposal needs explicit scope, independent controls and
+unchanged privacy/security. Verified net diagnostic benefit and supported
+consumers are required for adoption, not Gate 1. Stop the particular tranche
+when the relevant check cannot be completed within the declared budget. No new
 detectors, hooks, databases, services, schedulers, runtime mediation, automatic
 patching or context injection are introduced here.

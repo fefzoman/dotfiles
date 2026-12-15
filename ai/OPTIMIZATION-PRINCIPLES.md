@@ -7,6 +7,18 @@ policy. The [research record](OPTIMIZATION-RESEARCH.md) gives the measured scope
 and limits behind the empirical observations. The [category targets](OPTIMIZATION-TARGETS.md)
 define success metrics and appropriate evaluation scope for each component.
 
+## Research policy — effective prospectively
+
+The objective is to discover and adopt better engineering practices, not to
+maximize the number of closed investigations. Maintain Configuration C and
+current operational settings until a separate adoption decision. Historical
+results, thresholds and verdicts are immutable. **The three gates below
+supersede earlier prospective entry and reopening restrictions** in the
+research record, targets and operating guide. A historical no-go is not a
+ban on testing a genuinely distinct hypothesis, resolving a blocker, or
+exploring a previously untested mechanism. No live test or deployment is
+authorized by these documents alone.
+
 ## Principles
 
 These are engineering defaults, not universal performance laws. The
@@ -45,10 +57,10 @@ workloads; they are reasons to measure, not predictions for new workloads.
 7. **Justify complexity and research cost.** Separate the mechanism from
    the technology implementing it. Prefer the simplest equivalent option;
    weigh its full engineering, instrumentation and research costs against its benefit.
-8. **Optimize demonstrated bottlenecks, not hypothetical inefficiencies.**
-   Measure frequency, cost and affected tasks. Distinguish the intrinsic
-   cost of required functionality from work an equivalent alternative
-   can avoid. An expensive operation alone does not establish waste.
+8. **Distinguish exploratory hypotheses from established bottlenecks.**
+   A plausible mechanism may be explored before its frequency or materiality
+   is known. Measure those properties before claiming operational benefit.
+   An expensive operation alone does not establish waste.
 9. **Spend less controlling the agent than the behavior costs.** A control
    adds startup, context, runtime or maintenance overhead even when it has
    nothing to correct. Include that overhead and its actual coverage in the
@@ -81,9 +93,10 @@ workloads; they are reasons to measure, not predictions for new workloads.
     behavior.** Mediation adds failure modes as well as possible control.
     Require evidence of positive net benefit and a preserved trust boundary
     before taking on a new layer.
-15. **Treat diminishing returns as a legitimate conclusion.** Closing a
-    research cycle can be better than pursuing smaller, less controllable
-    gains. Record what's unmet and what new evidence would justify reopening.
+15. **Treat diminishing returns as a scoped conclusion.** Close a treatment
+    when its evidence or cost warrants it; retain unresolved hypotheses and
+    testable blockers separately. Do not infer that an unexplored mechanism
+    cannot work from a previous study's inability to qualify it.
 16. **Optimize each component against its primary responsibility and directly
     controllable resources.** An installer converges state; a diagnostic tool
     reconciles records; a retrieval tool supplies evidence. Choose the category's
@@ -111,6 +124,18 @@ workloads; they are reasons to measure, not predictions for new workloads.
     that produced them, but count only independently verified outcomes in the
     denominator. Compare resources in their own units; a gain in one does not
     erase a regression in another.
+
+22. **Use the cheapest experiment that can change a decision.** Start with
+    one falsifiable uncertainty, a bounded control and an independent check.
+    Do not require production recurrence or proven payback to learn whether
+    a mechanism works. Do not repeat a failed experiment without a specific
+    changed factor or a prospectively justified replication.
+23. **Resolve blockers, not just classify them.** If a gate fails, identify
+    the exact missing prerequisite and the cheapest safe way to obtain it.
+    A bounded attempt to repair an observer, fixture or eligibility problem
+    can be a research outcome. Stop when the next step cannot be justified
+    within the budget; retain the next actionable question, not a generic
+    instruction to wait for evidence.
 
 These are decision rules, not claims of savings. In the
 [lifecycle study](OPTIMIZATION-RESEARCH.md#lifecycle-optimization-closeout),
@@ -150,64 +175,120 @@ the evidence verified.
 
 ## Optimization opportunity gate
 
-Apply this preliminary assessment before implementing a candidate.
+This heading is retained for existing links. The opportunity assessment is
+now **Gate 1 — Exploration**, not the full adoption qualification. The
+[operating guide](OPTIMIZATION-OPERATIONS.md) defines the two research routes,
+budgets and closeout. The [targets](OPTIMIZATION-TARGETS.md) define category
+metrics and validation contracts.
 
-- Is the functionality necessary, and is its current activation frequency
-  justified?
-- Is the measured cost intrinsic to required behavior or mechanically avoidable?
-- Can an existing native capability replace it with equivalent required behavior?
-- Does the change eliminate cost, or transfer it elsewhere in the lifecycle?
+| Gate | Question | Evidence required to proceed | Not required yet |
+|---|---|---|---|
+| **1 — Exploration** | Is a plausible, strategically relevant mechanism worth a cheap test? | One falsifiable hypothesis, distinct mechanism or unresolved blocker, primary metric, plausible route to improvement, candidate workload or fixture, independent check or bounded plan to establish it, permission/isolation boundary, cost ceiling and stop rule. | Verified ordinary-work recurrence, measured avoidable cost, proven net benefit, production cohort, replicated results. |
+| **2 — Experimental validation** | Does the treatment improve a defined workload? | Actual matched baseline and treatment, frozen contract and metrics, independent correctness oracle, reliable required observations, appropriate repetitions and all-attempt accounting. Use a bounded feasible scope first; measure effect and limitations. | Production-wide prevalence or established 90-day payback. A narrow or synthetic result need not generalize. |
+| **3 — Operational adoption** | Is the verified change worthwhile and safe in the intended operational scope? | Reproducible applicable L1/L2/L3 evidence, compatibility, measured eligible frequency, credible positive net benefit, known trade-offs, permission and owner authorization, rollout and rollback. | A global benefit if adoption is explicitly limited to a validated task class or component. |
 
-Use **implementation optimization** to preserve equivalent functionality
-while lowering execution cost. Use **activation optimization** to reduce the
-frequency or scope of optional functionality through an explicit operational
-decision. For the latter, name the coverage or capability that would be lost
-and who is affected. An implementation no-go does not authorize narrowing
-or removing the functionality.
+Gates are decision stages, while L1/L2/L3 are evaluation scopes (component,
+integration, workflow). They are not interchangeable. Gate 1 can authorize
+preparation or a feasibility probe only within the owner's approved research
+scope; Gate 2 authorizes only the separately approved comparison. No live
+inference, ordinary profile change or deployment follows automatically from
+passing either gate. A failed gate closes the particular proposed next step,
+not every possible variant of the mechanism.
 
-| Gate | Required evidence |
+### Gate 1 — Exploration admission
+
+A proposal can start from an observed friction point, a prior unresolved
+finding, a new mechanism or native control, a credible engineering analogy,
+or a deliberate change in constraints. An owner can nominate a high-leverage
+question without first finding recurring production waste. Prefer hypotheses
+that could reduce whole-workflow rounds, input, rework or required engineering
+work, or meet a category-specific goal. A targeted synthetic/disposable fixture
+is acceptable to establish mechanism feasibility; mark it as such.
+
+Name what changes, what work might disappear (or what reliability improves),
+why existing results do not settle the question, the smallest informative
+probe, and how it could falsify the hypothesis. Check existing capabilities
+and guidance to avoid duplicate work. A policy treatment must either add a
+distinct obligation or identify a distinct testable delivery/behavior mechanism;
+a duplicate instruction alone is not a candidate. Keep unsupported controls
+and architecture changes as explicit feasibility questions, not assumed powers.
+
+Use **implementation optimization** for equivalent behavior at lower cost and
+**activation optimization** for changing optional scope or frequency. State
+any lost coverage and affected users; an activation probe is not permission to
+remove an operational capability. A deliberately changed constraint requires
+owner approval before a treatment can rely on it.
+
+Do not demand a production denominator before admitting exploration. Estimate
+an optimistic benefit bound if useful for ranking; label assumptions and
+unknowns. Gate 1 stops when there is no distinct, testable mechanism, no safe
+and bounded route to an informative check, or the expected information value
+does not justify even the small research cost. When a prerequisite is missing,
+first consider the least-cost safe resolution rather than automatically defer.
+A plausible large benefit is a reason to test, not a measured saving.
+
+### Gate 2 — Experimental validation
+
+Before executing a scored comparison, freeze the workload, actual baseline,
+version and effective settings, primary and secondary metrics, correctness and
+security contract, independent oracle, authoritative observations, matching,
+acceptance threshold, budget and stop rule. Validate the observer and baseline
+with inexpensive positive and negative controls. Use a single factor where
+possible; when testing a bundle, do not attribute its result to a clause.
+Use offline checks for mechanical claims and native tests where model behavior
+is the question. A forced activation can validate conditional behavior, never
+ordinary activation frequency. Separate feasibility, exploratory directional
+results and replicated validation. A one-pair pilot cannot establish a class
+effect or support shared-default adoption.
+
+Require the evidence needed for the **specific claim**: do not demand unrelated
+cross-layer joins, a full production cohort or future payback to measure a
+bounded effect. If required evidence or correctness cannot be established,
+withhold the affected verdict; report a specific instrumentation, compatibility,
+activation or workload blocker. A pre-approved bounded repair can restore
+readiness for a new attempt; never silently replace, rescore or discard the
+original. Stop when the experiment's mandatory gate is unattainable unless an
+independently justified remaining question is within the approved budget.
+
+For information-environment treatments, name the semantic relationship and
+specific discovery or reconstruction operation the proposed delivery could
+eliminate. Check whether existing retrieval exposes it. Use a safe representative
+fixture and an independent baseline check; required source, caller, dependency
+and final-state verification remain mandatory. Ordinary recurrence is needed
+for operational value, not for this controlled mechanism study.
+
+### Decision dispositions
+
+Use a primary disposition plus separate L1/L2/L3 verdicts and blocker codes.
+Historical labels remain unchanged; map them prospectively by evidence, not
+by the word CLOSED or NO-GO alone.
+
+| Disposition | Meaning |
 |---|---|
-| Category and evaluation scope | Declare the primary responsibility, metric, contract, baseline, acceptance threshold and evaluation level from [category targets](OPTIMIZATION-TARGETS.md) |
-| Novelty | Name the new evidence, supported control or changed constraint that warrants revisiting a prior verdict. Before testing a policy addition, show which material obligation it adds beyond the existing instructions. |
-| Demonstrated inefficiency | Concrete evidence of unnecessary or disproportionate resource consumption |
-| Material opportunity | A meaningful gain against the declared category target, with measured prevalence and credible net value over the complete affected lifecycle |
-| Controllable mechanism | A supported mechanism capable of addressing the identified inefficiency |
-| Positive expected net benefit | Credible evidence that implementation and execution overhead will not outweigh the benefit |
-| Evidence availability | Confirm the baseline, matched inputs, independent oracle, required authoritative observations and any necessary join keys are available before treatment or live execution. Distinguish missing evidence from evidence that exists but is poorly represented or not yet linked. |
-| Independent verification | Reliable measurement and independent correctness criteria |
-| Reproducibility | A credible evaluation design capable of distinguishing improvement from normal execution variability |
+| Rejected — empirical | A valid comparison missed its frozen target or demonstrated a mandatory regression in the tested scope. |
+| Rejected — architectural | No supported mechanism satisfies the declared architectural/functional constraints. |
+| Deferred — economic | Scoped effect or credible bounds do not justify operational cost, or payback cannot yet be established. |
+| Blocked — infrastructure | Required instrumentation, environment, authorization or execution path prevented a valid test. |
+| Untested — opportunity gate | No informative treatment ran; specify missing workload, oracle, activation, attribution or other prerequisite. |
+| Verified — component only | Valid L1 (and possibly bounded L2) result; no demonstrated workflow gain or operational adoption. |
+| Verified — scoped experiment | Valid measured result in a defined workload, not necessarily replicated or adopted. |
+| Adopted — operational | Owner-approved change within the applicable verified and economic scope. |
 
-Name the actual bottleneck, its measured prevalence, the affected task
-classes and the resource to optimize. Identify the available control and its
-expected implementation and runtime costs. State the correctness and
-security implications, evaluation methodology, and explicit acceptance and
-stop criteria. Assess the design up front; **demonstrate reproducibility
-before adoption**, rather than assuming it before experimentation.
+Use additional blocker codes when needed: `EFFECT_REGRESSION`, `LOW_BENEFIT`,
+`CONTRACT`, `NATIVE_CONTROL`, `OBSERVABILITY`, `PREVALENCE`, `NONACTIVATION`,
+`INFRASTRUCTURE`, `WORKLOAD_ORACLE`, `BUDGET`, `AUTHORIZATION`, `OUT_OF_SCOPE`.
+Record the actual test level and whether the treatment ran. Mixed outcomes may
+need one disposition per scope. Audit-only findings and owner exclusions are
+not experimental failures. Do not equate unknowns with zeros.
 
-Use the category targets to select the primary outcome, its denominator and
-both absolute and relative materiality where relevant. Specify implementation
-versus activation, downstream consumers, secondary limits, and why a live
-workflow evaluation is or is not necessary. Freeze thresholds and stop rules
-before treatment. Stop once a mandatory adoption gate is
-unattainable unless the remaining measurements answer a separate question
-whose value independently justifies their cost. The original workflow
-targets remain strategic objectives, not mandatory primary metrics for
-every independent component.
-
-Stop at preliminary assessment if the inefficiency is not both material and
-controllable. Reopen a closed decision only when materially new evidence, a
-changed operational requirement or a new native capability alters its basis.
-An unexamined area or an unmet target alone is not a reason to start research.
-
-For repository information, distinguish a factual gap from a demonstrated
-inefficiency. Before proposing more documentation, check whether existing
-retrieval already exposes the relationship and identify the specific discovery
-or reconstruction operation the change could eliminate. Required source,
-caller, dependency, and final-state verification still count as necessary work.
-Run an inexpensive independent correctness check on the baseline before
-investing in experimental preparation. These are prospective qualification
-rules, not measured performance effects; see the
-[IEO-01 closeout](OPTIMIZATION-RESEARCH.md#ieo-01-information-environment-optimization-closeout).
+For empirical rejection, reopening requires a distinct treatment, changed
+condition or independently justified replication addressing that result. For
+architectural rejection, it requires a plausible supported alternative or
+explicitly changed constraint. For economic deferment, test a cheaper mechanism,
+more relevant scope or improved benefit/frequency evidence. For infrastructure
+and untested outcomes, a bounded experiment to resolve the named blocker or
+learn the missing property is sufficient for Gate 1; no new ordinary incident
+is mandatory. Do not rerun an unchanged blocked protocol.
 
 ### Research cost and break-even
 
@@ -232,13 +313,15 @@ for the evidence limits in practice.
 
 ### Adoption gate
 
-Adopt a completed candidate only when its intended improvement is
+**Gate 3 — Operational adoption.** Adopt a completed candidate only when its intended improvement is
 reproducible within the declared scope, and all of the following hold:
 
 - Engineering correctness, caller tracing and dependency coverage are preserved.
 - Required verification still runs and remains independently verifiable.
 - Security and permission boundaries are preserved.
-- Net resource consumption justifies the additional complexity.
+- Measured eligible frequency and credible net resource benefit over a declared
+  horizon justify research remaining, rollout, maintenance and additional
+  complexity (or an explicitly accepted reliability trade-off).
 - Known regressions and limitations are explicitly accepted.
 
 A **mechanical improvement** changes a measurable component while preserving
@@ -364,20 +447,21 @@ established optimization opportunity.
 | Output formatting and evidence budgets in owned tools | Recognition of sufficient evidence and effective context retention |
 | Static configuration and explicit supported execution parameters | Completed response-round count and autonomous stopping decisions |
 
-**The research has reached a practical control and optimization plateau under
-its existing constraints. This is not proof of a mathematical efficiency
-limit or global optimality.**
+**The historical research reached a practical control and optimization
+plateau under its constraints, not global optimality.** It established real
+regressions and bounded component gains, but also left mechanisms untested
+because of the prior entry rules. Do not treat the latter as evidence of
+ineffectiveness.
 
-Further research needs at least one of: a newly demonstrated recurring
-production inefficiency; a materially different supported client capability;
-a deterministic mechanism that eliminates measurable work; or a deliberate
-change to the architectural constraints. Every new proposal must still pass
-the opportunity gate for its claimed scope. The [Workflow closeout](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
-distinguishes bounded exploratory qualification from an operational opportunity;
-neither authorizes live execution. Normal engineering does not require
-reopening research.
-Use [optimization operations](OPTIMIZATION-OPERATIONS.md) to review new
-evidence from ordinary work without restarting a research cycle.
+Continue ordinary engineering without a compulsory review cycle. In parallel,
+maintain a small research question register and permit owner-directed,
+prebudgeted exploration under Gate 1. Prioritize high-leverage workflow and
+engineering-practice questions over low-impact component tuning. Ordinary
+production evidence is valuable but is not the sole source of a research
+hypothesis. Prior verdicts constrain claims and adoption; they do not bar a
+new bounded test that directly addresses their uncertainty. Changing the
+native-client or permission constraints remains an explicit owner decision.
+See the [operating guide](OPTIMIZATION-OPERATIONS.md) for the research route.
 
 ## Match execution capability to task requirements
 

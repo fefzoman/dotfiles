@@ -9,6 +9,15 @@ reference, not agent startup policy, a backlog or authorization to run research.
 
 ## 1. Strategic objective and evaluation levels
 
+Apply the [three decision gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate)
+prospectively. Gate 1 admits plausible bounded exploration without measured
+production recurrence or proven payback. Gate 2 validates a defined effect
+with independent controls. Gate 3 requires applicable replicated evidence,
+prevalence and net benefit for operational adoption. L1/L2/L3 describe the
+scope of evidence, not the decision gate. All thresholds below are scoped
+prospective validation/adoption references, not evidence requirements before
+hypothesis exploration. Freeze any justified adjustment before measuring.
+
 The original workflow objective remains lower cumulative provider input, fewer
 unnecessary response rounds and tool calls, and less total engineering work,
 without sacrificing correctness, caller/dependency tracing, final-state
@@ -180,14 +189,15 @@ consumption separately, including failed/incomplete attempts, preparation,
 manual review, observer and rollout costs. Compare cost per valid matched pair
 or equivalent validated conclusion, with fixed quality and statistical scope.
 
-**Target state:** every implementation passes the opportunity gate; zero known
+**Target state:** every experiment passes the applicable decision gate; zero known
 missing prerequisites at live launch; zero false passes/rejections across
 established oracle controls; complete required evidence and exact accounting
 where supported; no unjustified repetition; material findings recoverable;
 research within a predefined budget. Use credential-free controls for mechanical
 verification first. Preserve original verdicts on historical incomplete runs.
-A well-supported no-go is a valid result; do not optimize an experiment success
-rate or reduce sample size at the expense of validity.
+A well-supported no-go is a valid result, but a blocked or unrun hypothesis
+is not a negative effect measurement. Measure research cost per informative
+validated decision, not merely stop rate or experiment success rate.
 
 ### Installation
 
@@ -230,17 +240,19 @@ For each proposal, record:
 |---|---|
 | Category and component | One primary owner; cross-category impacts named, not counted twice. |
 | Objective and change type | Efficiency, reliability, correctness or simplicity; implementation versus activation. |
-| Baseline and prevalence | Exact revision, versions, effective settings, workload, measured units/frequency and unknowns. |
+| Baseline and prevalence | Gate 1: candidate baseline and assumptions; Gate 2: exact revision, versions, settings, workload and measured units; Gate 3: measured eligible frequency. |
 | Primary target | Predeclared metric, absolute/relative threshold, denominator and evaluation level. |
 | Contract | Required behavior, evidence/quality/security, downstream consumers and supported environments. |
 | Secondary limits | Acceptable tails, resource trade-offs, compatibility and maintenance budgets. |
 | Method | Independent oracle, matched inputs, repetitions as appropriate, observer limitations. |
 | L3 requirement | Why live evaluation is needed or why the change cannot affect model behavior in the stated scope. |
-| Net benefit | Expected eligible frequency and break-even in like units; research and integration costs. |
-| Stop/adoption rules | Stop on missing evidence, mandatory regression or no material controllable gain. Record L1/L2/L3 separately. |
+| Net benefit | Gate 1: plausible leverage and bounded information cost; Gate 2: measured scoped effect; Gate 3: eligible frequency and break-even in like units, including integration costs. |
+| Stop/adoption rules | Stop or repair the specific blocked check within budget; reject on valid regression; require reproducible material gain for adoption. Record disposition and L1/L2/L3 separately. |
 
-The [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate)
-and [adoption gate](OPTIMIZATION-PRINCIPLES.md#adoption-gate) remain mandatory.
+The [three gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate)
+apply at their respective decision stages. Do not impose Gate 3 prevalence
+or payback on Gate 1 or Gate 2. The [operating guide](OPTIMIZATION-OPERATIONS.md#directed-exploration)
+provides the separate research budget and execution route.
 Use matched comparisons and representative workloads; report absolute as well as
 relative differences, distributions and relevant tail effects. For model behavior,
 replicate within the claimed task class. Treat instrumentation failure separately
@@ -270,41 +282,36 @@ see the [category-level findings](OPTIMIZATION-RESEARCH.md#category-level-findin
 
 ## 6. Prospective engineering-practice protocols
 
-These are independent applications of the common gates, not a sequence or
-authorization. Keep Configuration C, Ponytail full, installed profiles,
-permissions and existing collection as the baseline. None of the candidates
-below currently qualifies. Check a naturally surfaced lead within the existing
-[case budget](OPTIMIZATION-OPERATIONS.md#investigation-entry-gate), without
-starting a research session. Before any separately approved comparison, freeze
-the workload and matching, oracle, minimum absolute benefit, secondary limits,
-break-even horizon, and numeric time, provider-input, response and call ceilings
-as applicable. Include setup, independent review and failed or incomplete
-attempts in the budget. Stop before the next step cannot be bounded or if the
-oracle, isolation, mandatory contract or plausible payback fails.
+These are independent candidate mechanisms, not an automatic sequence or
+implementation authorization. Keep C, Ponytail full, installed profiles,
+permissions and collection as the operational baseline. The historical
+ordinary-work qualification conditions remain evidence for Gate 3, not
+mandatory admission to Gate 1 or controlled validation. A representative
+fixture or upcoming task may establish feasibility and scoped effects before
+production recurrence is known. The [directed exploration route](OPTIMIZATION-OPERATIONS.md#directed-exploration)
+provides a separate budget; the incident budget does not cap dedicated research.
 
-Where native L3 is required, change one factor in matched disposable workloads
-with the same effective settings. Counterbalance order and account for cache
-conditions and all attempts; report correctness and completion separately
-from metrics per correct task. At most two initial matched pairs across
-independent tasks check feasibility, not adoption. Any confirmation requires
-a fresh, separately approved, replicated cohort sized before execution.
+For Gate 1 name one plausible mechanism, workload, independent check and
+smallest informative probe. For Gate 2 freeze actual matched workloads,
+contract, oracle, thresholds, secondary limits and numeric resource ceilings.
+Use the least costly check capable of falsifying the hypothesis. Counterbalance
+native comparisons as applicable, account for caching and all attempts, and
+report correctness and completion separately from efficiency. Start with a
+single informative matched block; a larger or replicated comparison requires
+prospectively justified scope and authorization. Gate 3 requires measured
+prevalence, credible payback and applicable replicated evidence. Missing
+payback is not itself a reason to stop a bounded Gate 1/2 study.
 
 ### EP-01 — Stage-specific context delivery
 
-- **Evidence and entry.** Existing scoped policy, skill references and
-  on-demand retrieval show available routes, not a placement gain. The
-  [startup](OPTIMIZATION-RESEARCH.md#startup-instructions),
-  [Policy](OPTIMIZATION-RESEARCH.md#policy-footprint-optimization-closeout)
-  and [Skill](OPTIMIZATION-RESEARCH.md#skill-optimization-closeout) closeouts
-  did not establish a safe generic reduction. Wait for independently verified,
-  recurring waste from the placement of one named information item in ordinary
-  work: show when it was delivered, first needed or not needed, and what cost
-  or rework the placement caused. Require measured prevalence and a supported
-  route that delivers equivalent information in time. If it is a
-  [KNO-03](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout)
-  candidate, also require an independently validated, owner-approved fact with
-  observed reuse and at least two applicable ordinary tasks missing it through
-  delivery or discovery, not error or disregard.
+- **Evidence and entry.** Prior startup, Policy and Skill closeouts did not
+  establish safe generic reduction. Gate 1 may nominate one named information
+  item and compare always-loaded versus first-needed placement in a controlled
+  fixture with independent stage/evidence expectations. Gate 2 requires timely
+  delivery, authority, scope and freshness checks. A recurring ordinary-work
+  placement cost and supported equivalent delivery are Gate 3 evidence. For
+  KNO-03 adoption also verify owner-approved fact, reuse and applicable ordinary
+  tasks missing it because of discovery/delivery, not disregard.
 - **Hypothesis and comparison.** Delivery at the first stage that needs the
   item reduces cumulative provider input without delaying required evidence.
   Compare the actual delivery mechanism against one equivalent existing scoped
@@ -326,23 +333,23 @@ a fresh, separately approved, replicated cohort sized before execution.
   correctness loss, and no aggregate regression in uncached input, responses,
   calls or end-to-end latency. Charge added retrieval, cache effects and
   review/rollout/upkeep against eligible workflow savings over the frozen
-  horizon. Stop if the route is unreliable or extra rounds erase credible
-  payback. Adopt only the tested scope after all three levels pass. Reopen only
-  with a new verified placement case or a supported control that resolves the
-  specific blocker, and all applicable historical gates. This does not reopen
+  horizon. Stop the scored comparison on unreliable delivery or failure of the frozen
+  gates; evaluate payback at adoption. Adopt only the tested scope after the
+  applicable levels pass. Reopen exploration on a distinct placement mechanism
+  or a bounded test resolving the specific blocker. This does not reopen
   generic policy compression or skill catalog suppression.
 
 ### EP-02 — Consequential ambiguity resolution
 
-- **Evidence and entry.** This extends
-  [ENG-01](OPTIMIZATION-RESEARCH.md#remaining-optimization-roadmap-closeout),
-  still deferred. The shared-retry fixture qualified a boundary and oracle,
-  not an ordinary cohort or a workflow effect. Start with a real upcoming
-  edit with a materially unclear acceptance boundary and an independent
-  correctness check. Retain the original request and exact clarification;
-  use available gross edit history after required final-state checks. Propose
-  a separately authorized comparison across two independent task families
-  only after two comparable baseline tasks each show at least 20 avoidable lines.
+- **Evidence and entry.** Extends the historically deferred ENG-01. The
+  shared-retry fixture qualified a boundary and oracle, not a workflow effect.
+  Gate 1 can select an upcoming edit or an independently scoreable disposable
+  fixture with a consequential acceptance ambiguity. Freeze the original
+  request and minimal clarification without changing required behavior. Gate 2
+  may test one matched block without prior observed avoidable lines. The earlier
+  two-baseline/20-line screen is a historical materiality reference for the
+  operational task class, not an exploration prerequisite; retain a prospectively
+  justified absolute floor and replicated evidence for adoption.
 - **Hypothesis and comparison.** A minimal clarification of a consequential
   invariant or exclusion before implementation reduces avoidable edits. Compare
   the original ordinary request to that same request plus the exact
@@ -367,24 +374,22 @@ a fresh, separately approved, replicated cohort sized before execution.
   reduction, no new unnecessary abstractions or dependencies, all required
   behavior and tests, and no aggregate increase in input, responses or calls
   without an explicitly accepted net trade-off. Zero baseline waste cannot
-  support a percentage claim. Stop if the clarification changes the task,
-  discarded work cannot be scored, or authoring and evaluation cost outweigh
-  plausible recurring savings. Adopt only selective use on supported task
-  families after these gates pass. Reopen on the real task and oracle above;
-  do not activate the comparison before the original two-task screen passes.
+  support a percentage claim. Stop if the clarification changes the task or discarded work cannot be
+  scored within budget. Evaluate recurring savings against authoring and review
+  costs at Gate 3. Adopt only selective use on supported task families after
+  validation and adoption gates pass. Reopen with a distinct bounded task and
+  oracle under Gate 1; do not require the historical two-task screen to explore.
 
 ### EP-03 — Architectural complexity optimization
 
-- **Evidence and entry.** Existing principles account for complexity and
-  mediation costs; they do not measure recurring application maintenance.
-  The current evidence does not pair verified recurrence with a specific
-  simplification.
-  Require at least two independently corroborated ordinary maintenance cases
-  where the same architectural mechanism imposed material tracing, coordinated
-  edits or verification cost beyond what the functional contract requires.
-  Name one simplification, affected callers and invariants, an equivalent
-  control, eligible frequency and credible payback. Layer counts or a single
-  difficult edit do not qualify.
+- **Evidence and entry.** Gate 1 may nominate one specific architecture
+  boundary and a simpler equivalent design from observed or plausible
+  maintenance friction. Name affected invariants/callers, a bounded control,
+  independent parity oracle and future maintenance task. Gate 2 can measure a
+  matched maintenance contrast on disposable snapshots. Two corroborated ordinary
+  maintenance cases, eligible frequency and credible payback remain Gate 3
+  evidence, not prerequisites to testing the mechanism. Layer counts alone
+  do not establish benefit.
 - **Hypothesis and comparison.** The named simplification lowers recurring
   maintenance effort for the same future work. On matched current and
   simplified snapshots, execute the same preselected future maintenance tasks;
@@ -408,22 +413,21 @@ a fresh, separately approved, replicated cohort sized before execution.
   an evidence-backed maintainer-only scope may stop at L2 with an explicit
   L3-inapplicability rationale. Adopt only after the applicable levels pass and
   conservative recurrence repays refactoring, verification, rollout and upkeep
-  within the horizon. Stop if parity or scoped isolation fails, friction shifts
-  to another owner, or conservative payback fails. Reopen only with new
-  recurring, attributable friction and a contract-preserving simplification
-  with a credible cost case. Revisit the inventory only if current ownership
+  within the horizon. Stop the test if parity or scoped isolation fails or friction shifts
+  unacceptably to another owner; stop adoption if conservative payback fails.
+  Gate 1 may reopen with a distinct contract-preserving simplification and
+  a bounded maintenance contrast. Revisit the inventory only if current ownership
   cannot represent a demonstrated need.
 
 ### EP-04 — Friction-driven optimization
 
-- **Evidence and entry.** [AF-Q01](OPTIMIZATION-RESEARCH.md#agent-feedback-operational-qualification-closeout)
-  demonstrated bounded screening through an inconclusive stop, not comparative
-  accuracy or savings. No discovery gap or scoreable cohort is established.
-  Require a naturally available semantic observation from ordinary engineering
-  that could change a missed, misranked or wrongly escalated decision, with
-  independently verifiable evidence of the baseline gap. Require enough
-  already available eligible cases and controls for a matched comparison. No
-  new capture or broad historical search to fill gaps.
+- **Evidence and entry.** AF-Q01 demonstrated bounded screening through an
+  inconclusive stop, not comparative accuracy or savings. Gate 1 may use a
+  small fixed set of existing or independently constructed labeled cases with
+  a semantic clue that could change lead selection. Do not add capture or sweep
+  history to create a cohort. Gate 2 requires independent expected labels,
+  identical cases and budget; Gate 3 requires recurring decision value and
+  evidence of real screening benefit at measured review frequency.
 - **Hypothesis and comparison.** Considering an already available semantic
   clue at lead selection lowers cost per valid decision without reducing
   screening accuracy. Compare the current
@@ -449,12 +453,11 @@ a fresh, separately approved, replicated cohort sized before execution.
   Include time to find and verify clues; require savings to repay evaluation and
   any recurring maintenance at measured review frequency. L3 is inapplicable
   to the manual-only comparison with unchanged model inputs and execution; no
-  workflow savings claim. Stop if attribution, accuracy or payback cannot be
-  established within that tranche. Adopt only optional use in the tested
+  workflow savings claim. Stop the test if attribution or accuracy cannot be established within that
+  tranche; require measured payback for adoption. Adopt only optional use in the tested
   manual scope after L1/L2 pass, with no mandatory reports, automatic logging,
-  added model responses, scheduled reviews or instrumentation. Reopen only on
-  a new independently checkable gap with an existing clue and a scoreable
-  cohort that can change the decision within budget.
+  added model responses, scheduled reviews or instrumentation. Reopen exploration with a distinct checkable clue/selection hypothesis and
+  a scoreable cohort that can change the decision within budget.
 
 ## 7. Workflow Execution Optimization
 
@@ -463,6 +466,14 @@ divided, verified and continued, not the efficiency of its individual tools.
 Keep existing component targets and historical verdicts. The [Workflow
 closeout](OPTIMIZATION-RESEARCH.md#workflow-execution-optimization-closeout)
 records the deferred research and the unrun A/B/C comparison.
+
+Gate 1 can use an upcoming task or uncontaminated representative fixture;
+prior production failure, recurrence and payback are not required to test
+feasibility. Qualify the baseline, intermediate artifact and final oracle
+first, then test continuous vs structured continuous and, if informative,
+structured continuous vs fresh context. Native comparison requires Gate 2
+readiness and explicit authorization. The historical four-block screen remains
+unchanged as a validation reference, not a minimum size for the first probe.
 
 **Primary measure:** cumulative recorded provider input across all attempts
 in an arm, divided by independently verified successful requested outcomes.

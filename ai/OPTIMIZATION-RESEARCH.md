@@ -8,12 +8,108 @@ global optimality. This record preserves outcomes and evidence; use the
 This record was formerly named `RETRIEVAL-RESEARCH.md`. Historical Git object
 paths retain their original names for reproducibility.
 
-[Optimization operations](OPTIMIZATION-OPERATIONS.md) explains how to review
-new evidence from ordinary work without changing these decisions.
+[Optimization operations](OPTIMIZATION-OPERATIONS.md) now provides two routes:
+ordinary-work screening and bounded owner-directed exploration. Historical
 [External Evidence Retrieval](#external-evidence-retrieval-optimization-closeout)
-is closed at the current practical plateau, without operational adoption.
-[Adaptive Reasoning Allocation](#adaptive-reasoning-allocation-closeout) is
-closed at the opportunity gate, with prospective observation only.
+and [Adaptive Reasoning Allocation](#adaptive-reasoning-allocation-closeout)
+closeouts remain unchanged as recorded outcomes.
+
+**Prospective decision policy.** The [three gates](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate)
+supersede all ordinary-work-only, prior-prevalence, payback and no-reopening
+language in the historical sections as restrictions on exploratory admission.
+Those statements document the earlier decisions or operational adoption
+conditions, not a prohibition on a distinct bounded research question.
+No historical measurement, pass/fail verdict, frozen criterion, operational
+setting or owner exclusion is changed. No new experiment is authorized here.
+Read the historical register as evidence about the scope actually tested;
+use the following prospective register to select a new question.
+
+## Prospective exploration register
+
+The previous plateau combines actual regressions, architectural constraints,
+economic decisions, infrastructure failures and mechanisms never tested.
+This is a prospective disposition crosswalk, not a rescore. Use the
+[disposition definitions](OPTIMIZATION-PRINCIPLES.md#decision-dispositions)
+and retain separate L1/L2/L3 verdicts. A row can contain multiple scopes;
+consult the original closeout for its precise acceptance and cost evidence.
+
+| Historical family | Prospective evidence disposition | Principal blocker or limitation |
+|---|---|---|
+| C vs A | Adopted — operational | Input target unmet; deterministic compliance not achieved. |
+| B; E initial/resumed; F | Verified — scoped experiment; mixed results, not adopted | EFFECT_REGRESSION / LOW_BENEFIT; E's favorable read-only scope distinct from edits. |
+| E definitive | Blocked — infrastructure | OBSERVABILITY / BUDGET; no live treatment at that stage. |
+| C-E1/E2 | Untested — opportunity gate | No distinct obligation; do not retest identical wording. |
+| C-E3; Launch Evidence; C+ V2 | Rejected — empirical | EFFECT_REGRESSION, within tested workloads. |
+| D guard | Verified — component only; rejected at measured overhead/coverage gate | LOW_BENEFIT / CONTRACT / NATIVE_CONTROL. |
+| Strict M0–M2; bound candidate | Verified — component only or scoped experiment | NATIVE_CONTROL / EFFECT_REGRESSION; not general routing. |
+| Strict M3/M4; DL02; RT03 architecture | Rejected — architectural or frozen protocol failure | NATIVE_CONTROL / CONTRACT; semantic alternative remains untested. |
+| R02/R03/R04; DL03 | Verified — component only or conditional projection | LOW_BENEFIT / OBSERVABILITY / PREVALENCE; no live gain established. |
+| DL01; RT00/RT01; RT03 semantics | Untested — opportunity gate or observational only | OBSERVABILITY / WORKLOAD_ORACLE; zero eligible primary turns is not zero waste. |
+| RT02 | Verified — component only (accounting) | Avoidability unestablished. |
+| C+ V1; Research 7 | Blocked — infrastructure (incomplete), with scoped measurements | OBSERVABILITY; Research 7 observer defect not an engineering failure. |
+| C+ offline; C.1; P2/D06 | Verified — component only | CONTRACT initially; repaired offline, then NONACTIVATION in native qualification. |
+| P3; Retrieval mechanical R01–R08 | Verified — component only for identifier preparation; other paths scoped no-go | LOW_BENEFIT / PREVALENCE / latency tails. |
+| Research 8 fixed context; CA04 | Verified — scoped experiment with incomplete or failed acceptance | Cache loss or tool-evidence CONTRACT; no profile adoption. |
+| Research 8 exit; native bare mode | Verified — component only | Production relevance unknown for exit; CONTRACT for bare mode. |
+| Runtime R01–R08; cache reuse; polling; startup and schema leads | Audit only, deferred economic or architectural | OBSERVABILITY / PREVALENCE / NATIVE_CONTROL; use exact workstream verdicts. |
+| Lifecycle; LC01–LC05 | Audit/component results, scoped no-go, or untested | CONTRACT / OBSERVABILITY / PREVALENCE; LC02 no repair needed. |
+| Integration; Policy; Skill | Audit only; scope-specific no-go | CONTRACT / LOW_BENEFIT / OBSERVABILITY; code_index OUT_OF_SCOPE by owner. |
+| Diagnostics D01–D05; DEP-01–08 | Audit/verified baseline; scoped no-go | LOW_BENEFIT / CONTRACT; no demonstrated material equivalent treatment. |
+| PVP-00 | Untested — opportunity gate | No qualified validation/provenance mechanism. |
+| Research observer corrections; installation smoke; P1/DEP-09 | Accepted/adopted within documented scope | Reliability, not a measured workflow saving; distinguish accepted correction from deployed state. |
+| Installation idempotency | Deferred — economic | LOW_BENEFIT; no equivalent implementation comparison. |
+| AF-K01-R; AF-S01–S04 | Verified/accepted component and diagnostic results | No ordinary workflow savings claim. |
+| AF-Q01; AF-K01 attribution; AF-K02; AF-S05–S09 | Observational or untested — opportunity gate | OBSERVABILITY / WORKLOAD_ORACLE; existing diagnostic contract unchanged. |
+| KNO-01–03; OUT-02; ENG-01; LOOP-01 | Untested — opportunity gate | Missing fact, independent oracle, task or recurring evidence; see roadmap. |
+| IEO-01 | Untested — opportunity gate / blocked infrastructure | Attribution, compatible runtime, or no distinct eliminable retrieval in screened candidates. |
+| EP-01–04 | Untested — opportunity gate | No controlled comparison. EP-02 extends ENG-01. |
+| Workflow Execution | Untested — opportunity gate | WORKLOAD_ORACLE / isolation; A/B/C not run. |
+| External E00–E09 | Observational (E00), scoped/incomplete (E01), component (E08), otherwise untested/blocked | WORKLOAD_ORACLE / INFRASTRUCTURE / BUDGET / OBSERVABILITY; see per-candidate register. |
+| Adaptive RA01–RA06 | Untested — opportunity gate; RA01 also runner-blocked | PREVALENCE / WORKLOAD_ORACLE / INFRASTRUCTURE; no native effort comparison in this research. |
+
+### Priority questions for directed exploration
+
+The following shortlist ranks potential strategic leverage and testability, not
+proven savings or authorization. Select one at a time; the owner may reorder,
+substitute or stop. Controlled fixtures can establish effects, not production
+frequency. The first useful outcome may be a validated prerequisite rather than
+an efficiency measurement. Do not rerun a failed protocol unchanged.
+
+| Priority / mechanism | Falsifiable question | Smallest useful next step (Gate 1) | Gate 2 outcome to measure |
+|---|---|---|---|
+| 1 · Workflow Execution | Does a verified phase boundary reduce total work, and does a fresh context add further value? | Select one upcoming or uncontaminated disposable task; independently verify baseline and intermediate artifact; qualify handoff without inference. | Compare continuous vs structured continuous first; then fresh context vs structured continuous if warranted. Input per verified outcome, rounds, calls, total engineering time. |
+| 2 · RA02/RA05 | Can effort allocation at a recognizable complexity/phase boundary outperform fixed effort? | Select a bounded task contrast with known independent acceptance checks; verify current native effort controls and transition feasibility. Do not require RA01 success first. | One matched contrast, same contract; all-attempt input, rounds, correctness and transition costs. |
+| 3 · IEO-01 | Can one authoritative relationship remove semantic reconstruction? | Choose a relationship existing scoped search cannot already resolve cheaply; build a small safe fixture and baseline oracle, compare discovery routes offline. | Native matched retrieval/workflow effect with source and final verification preserved. |
+| 4 · EP-03 | Does simplifying one architecture boundary reduce future maintenance work? | Choose a concrete boundary, parity oracle and different future maintenance task; sketch equivalent simplified snapshot. | Active engineering time per correct task, input, coordinated edits, rework and migration cost. |
+| 5 · EP-02/ENG-01 | Does one minimal acceptance clarification prevent unnecessary edits? | Freeze an ambiguous original request and minimal clarification on a scoreable real or controlled task. | Matched gross unnecessary edits and all specification, review, inference and verification cost. |
+| 6 · EP-01/KNO-03 | Does first-needed information delivery reduce cumulative input without late or missing evidence? | Pick one authoritative item; establish independent stage map and supported scoped loading. | Input, responses and retrieval through required final verification, with delivery/authority checks. |
+| 7 · LOOP-01 | Can a bounded recovery mechanism avoid a repeated unsuccessful strategy without suppressing legitimate retries? | Construct or reuse one independently checkable failure/recovery case with ordered status and state; verify the alternative's equivalence. | Avoided repeat, rounds and total cost; negative controls for changed state and legitimate retry. |
+| 8 · Scoped E | Is the previously measured read-only benefit still reproducible and useful within an explicitly limited task class? | Preserve exact E treatment and original verdict; choose a distinct current-client/task-class confirmation and qualify matching, observer and budget. | Read-only input, uncached input, rounds and calls, including selection/delivery costs; no extrapolation to edits. |
+
+Secondary candidates: P2/D06 (explicit activation feasibility, not prevalence),
+CA04 (equivalent model-facing tool evidence), RA01 (current-client read-only
+runner), OUT-02 (structured evidence oracle), EP-04 (fixed labeled screening
+cases), and WEB-E08 (bounded valid native comparison). Admit one only if it
+answers a distinct question at justified cost; preserve prior negative or
+incomplete results and use the category targets for validation. No further
+micro-optimization is a priority without a concrete high-value mechanism.
+
+### New study entry
+
+Use one compact entry per authorized tranche: ID/date; hypothesis and gate;
+primary category/metric; prior finding and changed question; workload and
+provenance; control and oracle; settings, permissions, isolation and activation;
+thresholds and numeric budgets; all-attempt resource accounting; L1/L2/L3 and
+disposition; specific remaining blocker and cheapest next step or stop reason.
+Gate 3 adds measured eligible frequency, credible net benefit and rollout/
+rollback scope. Record unknowns explicitly. Do not create a recurring research
+obligation or imply a candidate is deployed by listing it here.
+
+---
+
+**Historical record follows.** The original decision wording and closure
+conditions are preserved for provenance. Read their prospective application
+through the three-gate policy above.
 
 ## A. Research objectives
 

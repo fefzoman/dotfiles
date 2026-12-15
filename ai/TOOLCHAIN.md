@@ -195,6 +195,11 @@ not evidence of child inference.
 
 ## Local diagnostics
 
+For owner-directed optimization research, use the separate
+[directed exploration route](OPTIMIZATION-OPERATIONS.md#directed-exploration).
+It does not require a naturally observed incident or proven payback to explore
+one bounded hypothesis. It does not authorize changes to this toolchain.
+
 When ordinary engineering surfaces a lead, start with the
 [inference-free Agent Feedback screen](OPTIMIZATION-OPERATIONS.md#inference-free-screening):
 one compact repository report for the shortest useful window, from a terminal
