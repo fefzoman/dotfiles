@@ -69,3 +69,6 @@ npm install --global --prefix "$HOME/.local" tldr
 install_alacritty_macos
 finish_setup Buttonless "$(brew --prefix llvm)/bin/clangd" "$(brew --prefix bash)/bin/bash" \
   'open -na "Alacritty" --args "$@"'
+
+defaults write -g NSSplitViewItemSidebarDefaultsToFloatingAppearance -bool false
+defaults write -g NSConvolutionOverride1 -float 4
