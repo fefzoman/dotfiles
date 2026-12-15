@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "steps": [
+    {"id": "tests", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"]},
+    {"id": "build", "argv": ["python3", "-m", "zipapp", "src", "-o", "build/preset.pyz"]},
+    {"id": "run", "argv": ["python3", "build/preset.pyz", "fixtures/preset.json", "build/settings.json"]},
+    {"id": "smoke", "argv": ["python3", "checks/check_smoke.py", "build/settings.json"]}
+  ]
+}

@@ -10,13 +10,14 @@ WARNINGS=0
 FAILURES=0
 
 usage() {
-  echo "Usage: $0 [--strict]" >&2
+  echo "Usage: $0 [--strict | --agent-seq-only]" >&2
   exit 2
 }
 
 case "${1:-}" in
   "") ;;
   --strict) STRICT=1 ;;
+  --agent-seq-only) ;;
   *) usage ;;
 esac
 (( $# <= 1 )) || usage
@@ -50,6 +51,14 @@ check() {
 agent_config() {
   python "$SCRIPT_DIR/agent_config.py" "$@"
 }
+
+if [[ "${1:-}" == --agent-seq-only ]]; then
+  check "Installed agent-seq matches the repository" "Installed agent-seq is missing or stale" \
+    cmp -s "$SCRIPT_DIR/agent-seq/agent-seq" "$HOME/.local/bin/agent-seq"
+  check "agent-seq starts from the maintained PATH" "agent-seq failed to start" agent-seq run --help
+  (( FAILURES == 0 ))
+  exit $?
+fi
 
 echo "LLM toolchain smoke test"
 echo "========================"

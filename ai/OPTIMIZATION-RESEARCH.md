@@ -2791,6 +2791,41 @@ delivery mechanisms, the ENG-01 fixture and the Agent Feedback results above
 are evidence only within their tested scope, not demonstrated effects of
 these protocols. Historical decisions and reopening conditions remain in force.
 
+### EEE — deterministic sequence execution
+
+EEE-01 found candidate Git finalization handoffs, not measured savings. EEE-02
+verified native ordered execution, including failure and yield controls. EEE-03
+separated explicit selection from autonomous activation; EEE-04 calibrated the
+activation oracle but did not complete the staged-artifact control. EEE-05 found
+that both the ordinary and explicitly instructed arms consolidated verification,
+so its resource differences do not establish an activation effect.
+
+EEE-06 stopped after a successful step was incorrectly classified as incomplete
+using token-count metadata; its 98,467 input tokens remain in the research cost.
+EEE-06R froze the terminal-status predicate and completed both controlled pairs:
+61.08% lower cumulative provider input, 60% fewer completed responses and
+75% fewer native calls with the same four checks. The aggregate failed the
+uncached-input ceiling (+23,001 tokens, +232.50%). This was a deliberately
+split reference, not measured ordinary behavior; recurrence and adoption
+remain unestablished.
+
+The optional [agent-seq executable](TOOLCHAIN.md#run-a-trusted-command-sequence)
+implements the mechanical boundary without generating a new control program
+for every invocation. It is a Runtime component, not a new policy or autonomous
+selector. In a disposable install, Codex explicitly ran the EEE-05 recipe by
+name. The runner finished and the oracle passed, but the first outer call
+yielded and the controller interrupted collection. The authorized follow-up
+requested a longer initial wait: one native call, two completed responses,
+four individually successful steps and a passing independent oracle.
+
+The follow-up used 27,592 input tokens (13,440 cached) and 11.282 seconds of
+native wall time after 3.981 seconds of local preparation. Including the
+interrupted attempt: 41,311 recorded input tokens, three completed responses,
+three top-level call attempts (one collection aborted), 17.984 seconds of
+native wall time and 8.573 seconds of local preparation. This verifies
+explicit operational feasibility, not autonomous selection or generalized
+savings. It does not authorize shared-default adoption.
+
 ### Workflow Execution Optimization closeout
 
 **DEFERRED — experimental workload not qualified; optimization hypothesis

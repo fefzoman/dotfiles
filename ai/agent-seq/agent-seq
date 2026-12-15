@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Run a trusted, explicit argv recipe, in order, without inference."""
+import argparse
+import json
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+
+def report(event, **fields):
+    print('agent-seq ' + json.dumps({'event': event, **fields}, ensure_ascii=True), file=sys.stderr, flush=True)
+
+
+def unique_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f'duplicate recipe key: {key!r}')
+        value[key] = item
+    return value
+
+
+def load(path):
+    data = json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    if not isinstance(data, dict) or set(data) != {'version', 'steps'} or type(data['version']) is not int or data['version'] != 1:
+        raise ValueError('expected version 1 recipe with steps')
+    steps = data['steps']
+    if not isinstance(steps, list) or not steps:
+        raise ValueError('steps must be a nonempty array')
+    seen = set()
+    for step in steps:
+        if not isinstance(step, dict) or set(step) != {'id', 'argv'}:
+            raise ValueError('each step needs id and argv')
+        label, argv = step['id'], step['argv']
+        if not isinstance(label, str) or not label.strip() or label in seen:
+            raise ValueError('step ids must be nonempty and unique')
+        seen.add(label)
+        if not isinstance(argv, list) or not argv or not all(isinstance(arg, str) and '\0' not in arg for arg in argv) or not argv[0]:
+            raise ValueError('argv must contain strings and a nonempty executable')
+        for arg in argv:
+            arg.encode('utf-8')
+    return steps
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='action', required=True)
+    run = sub.add_parser('run', help='execute a trusted recipe from the current directory')
+    run.add_argument('recipe')
+    args = parser.parse_args()
+    try:
+        steps = load(args.recipe)
+    except (OSError, ValueError, RecursionError) as exc:
+        report('invalid_recipe', error=str(exc))
+        return 125
+    completed = 0
+    for step in steps:
+        label = step['id']
+        report('start', id=label, argv=step['argv'])
+        try:
+            result = subprocess.run(step['argv'], stdin=subprocess.DEVNULL, check=False)
+        except OSError as exc:
+            report('stop', id=label, status='spawn_error', error=str(exc), completed=completed)
+            return 125
+        except KeyboardInterrupt as exc:
+            signum = exc.args[0] if exc.args else signal.SIGINT
+            report('stop', id=label, status='interrupted', signal=signum, completed=completed)
+            return 128 + signum
+        code = result.returncode
+        status = 'interrupted' if code < 0 else 'failure' if code else 'success'
+        report('result', id=label, returncode=code, status=status)
+        if code != 0:
+            report('stop', id=label, status=status, completed=completed)
+            return code if code > 0 else 128 - code
+        completed += 1
+    report('complete', completed=completed)
+    return 0
+
+
+def terminate(signum, _frame):
+    raise KeyboardInterrupt(signum)
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, terminate)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt as exc:
+        signum = exc.args[0] if exc.args else signal.SIGINT
+        report('stop', status='interrupted', signal=signum)
+        sys.exit(128 + signum)

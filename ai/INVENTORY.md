@@ -30,6 +30,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | pitstop | Skill | Resume from a private checkpoint | [Codex](codex/pitstop/SKILL.md), [Claude](claude/pitstop.md) | Both | AVAILABLE | Explicit skill or slash command |
 | Unmanaged local skill copies | Skill | Design, investigation and orchestration | Local skill roots | Both | UNKNOWN, EXTERNAL | Files present; provenance and effective loading unverified |
 | Shared agent policy | Policy | Retrieval, verification, authorization and authoring rules | [Canonical policy](__AGENTS.md) | Both | ACTIVE | Native global instruction discovery |
+| agent-seq | Runtime | Run trusted, predetermined commands in order and stop on a failed step | [Executable](agent-seq/agent-seq), [recipes](agent-seq/examples/) | Codex, Claude Code, terminal | OPTIONAL | Explicit install to `~/.local/bin`, then explicit recipe selection; no startup injection or autonomous routing |
 | Base prompts | Policy | Client-specific model guidance | [Codex](codex-model-instructions.md), [Claude](claude-system-prompt.md) | Both | ACTIVE | Codex setting; Claude Bash wrapper only |
 | Project instruction mirrors | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Both | AVAILABLE | Native project discovery; no root mirrors tracked |
 | Idle checkpoints | Lifecycle | Save/recover context after idle gaps; warn on cache-sensitive changes | [Idle helper](idle_compact.py) | Both | ACTIVE | Registered in all inspected homes; conditional |

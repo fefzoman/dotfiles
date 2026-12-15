@@ -54,9 +54,16 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 OS="$(uname -s)"
 PYTHON_VERSION=3.13
 
-if (( $# > 1 )) || [[ -n "${1:-}" && "${1:-}" != --retrieval-only && "${1:-}" != --docs-only ]]; then
-  echo "Usage: $0 [--retrieval-only | --docs-only]" >&2
+if (( $# > 1 )) || [[ -n "${1:-}" && "${1:-}" != --retrieval-only && "${1:-}" != --docs-only && "${1:-}" != --agent-seq-only ]]; then
+  echo "Usage: $0 [--retrieval-only | --docs-only | --agent-seq-only]" >&2
   exit 2
+fi
+
+if [[ "${1:-}" == --agent-seq-only ]]; then
+  mkdir -p "$HOME/.local/bin"
+  install -m 0755 "$SCRIPT_DIR/agent-seq/agent-seq" "$HOME/.local/bin/"
+  bash "$SCRIPT_DIR/smoke-test.sh" --agent-seq-only
+  exit 0
 fi
 
 agent_config() {

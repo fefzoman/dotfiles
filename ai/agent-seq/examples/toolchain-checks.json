@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "steps": [
+    {"id": "installer-syntax", "argv": ["bash", "-n", "ai/install.sh"]},
+    {"id": "smoke-syntax", "argv": ["bash", "-n", "ai/smoke-test.sh"]},
+    {
+      "id": "toolchain-installation",
+      "argv": [
+        "python3", "-m", "unittest",
+        "ai.test_llm.AgentInstallationTests.test_full_install_and_strict_smoke_in_disposable_home_without_downloads",
+        "ai.test_llm.AgentInstallationTests.test_retrieval_only_refresh_preserves_model_permissions_and_unrelated_hooks"
+      ]
+    }
+  ]
+}

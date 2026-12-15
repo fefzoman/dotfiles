@@ -127,7 +127,44 @@ Close clients before applying updates, then restart them.
 |---|---|
 | `bash ai/install.sh --docs-only` | Refresh global policy and three shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
+| `bash ai/install.sh --agent-seq-only` | Install or refresh only `~/.local/bin/agent-seq` and run its smoke check; no downloads, profile edits or hooks |
 | `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |
+
+### Run a trusted command sequence
+
+After the opt-in install, from the repository root:
+
+```sh
+agent-seq run ai/agent-seq/examples/toolchain-checks.json
+bash ai/smoke-test.sh --agent-seq-only
+```
+
+The [toolchain recipe](agent-seq/examples/toolchain-checks.json) checks the installer
+and smoke script syntax, then runs the existing disposable full-install/strict
+smoke and retrieval-refresh tests. The [EEE-05 example](agent-seq/examples/verify.json)
+expects the repaired fixture as the working directory with its build input already
+prepared. Prefer an existing project command if it covers the same checks.
+
+The runner uses the installed `python3`, inherits the caller's working directory,
+environment and permissions, and runs only synchronous noninteractive commands.
+Version 1 recipes contain ordered steps with unique IDs and literal `argv` arrays.
+The runner checks the whole recipe before running anything and does not invoke a
+shell implicitly. Review and authorize the recipe first: this is not a sandbox.
+Do not include secrets in arguments, which appear in status records.
+
+Child diagnostics stream unchanged; `agent-seq `-prefixed JSON records on stderr
+report each result. Validation and launch errors exit 125 with different records;
+failed children propagate their exit code, and signal interruptions exit nonzero.
+There are no retries, rollbacks, timeouts or process-tree supervision. Require a
+terminal exit of 0 and observable evidence for all steps and `complete`. Collect
+yielded native sessions; truncated output is not proof that verification passed.
+
+The maintained shell PATH exposes `~/.local/bin` to terminal and Claude Code
+launches that inherit it. Codex can use the default or a selected account profile
+when its saved or inherited command PATH includes that directory. The opt-in
+installer does not change either client's PATH; inspect the actual tool environment
+if lookup fails. From an agent, explicitly select the reviewed recipe and run the
+same command in the intended working directory. Nothing auto-selects recipes.
 
 The writing guidance from `natural-article` now lives in `html-compose`.
 Refresh with `--docs-only`. The installer does not delete older skill copies;
