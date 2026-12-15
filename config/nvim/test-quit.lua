@@ -13,6 +13,8 @@ local function open_tree()
 end
 
 open_tree()
+assert(#vim.api.nvim_get_autocmds({ group = 'NeoTreeEvent_vim_buffer_modified_set' }) > 0,
+  'Neo-tree did not register its modified-buffer event')
 vim.cmd.split()
 vim.cmd.quit()
 assert(tree_open(), 'Quit closed Neo-tree while another editor split was open')

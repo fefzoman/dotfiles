@@ -241,6 +241,7 @@ finish_setup() {
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
   backup "$HOME/.config/nvim/init.vim"
   cp "$CONFIG_DIR/nvim/init.vim" "$HOME/.config/nvim/init.vim"
+  nvim --headless +'PlugUpdate --sync neo-tree.nvim' +qa
   nvim --headless +'PlugInstall --sync' +qa
   nvim --headless +"lua require('nvim-treesitter').install({ 'bash', 'c', 'cpp', 'hcl', 'lua', 'python', 'vim', 'vimdoc', 'yaml' }):wait(300000)" +qa
 

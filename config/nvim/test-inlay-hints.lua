@@ -10,6 +10,8 @@ local function wait_for_hints()
 end
 
 wait_for_hints()
+assert(vim.fn.maparg('<Tab><Tab>', 'i') == '', 'Insert Tab should not wait for a second Tab')
+assert(vim.bo.omnifunc == 'v:lua.vim.lsp.omnifunc', 'Native omni-completion should use LSP')
 vim.api.nvim_feedkeys('q', 'mx', false)
 assert(not hints.is_enabled(buffer) and #hints.get(buffer) == 0, 'q should clear hints')
 assert(hints.is_enabled(), 'q should not change the global default')

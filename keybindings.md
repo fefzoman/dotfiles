@@ -110,7 +110,7 @@ The following mappings appear when a language server attaches:
 | `Space ca` | Code action |
 | `Space f` | Format buffer |
 | `[d` / `]d` | Previous / next diagnostic |
-| `Tab Tab` | Open completion; select next item when already open |
+| `Ctrl+x`, then `Ctrl+o` | Open language-server completion |
 | `Down` / `Up` | Select next / previous completion item |
 | `Enter` | Accept selected completion item |
 | `:checkhealth vim.lsp` | Check configuration and attached servers |

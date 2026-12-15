@@ -36,7 +36,7 @@ Plug 'kdheepak/lazygit.nvim'
 Plug 'MunifTanjim/nui.nvim'
 Plug 'nvim-tree/nvim-web-devicons'
 Plug 'akinsho/bufferline.nvim', { 'tag': '*' }
-Plug 'nvim-neo-tree/neo-tree.nvim', { 'branch': 'v3.x' }
+Plug 'nvim-neo-tree/neo-tree.nvim', { 'tag': '3.41.0' }
 Plug 'stephpy/vim-yaml'
 Plug 'andrewstuart/vim-kubernetes'
 Plug 'towolf/vim-helm'
@@ -150,7 +150,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
       end
     end
     local insert_opts = { buffer = args.buf, expr = true, silent = true }
-    vim.keymap.set('i', '<Tab><Tab>', completion_key('<C-n>', '<C-x><C-o>'), insert_opts)
     vim.keymap.set('i', '<Down>', completion_key('<C-n>', '<Down>'), insert_opts)
     vim.keymap.set('i', '<Up>', completion_key('<C-p>', '<Up>'), insert_opts)
     vim.keymap.set('i', '<CR>', completion_key('<C-y>', '<CR>'), insert_opts)
