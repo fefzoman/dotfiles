@@ -116,6 +116,7 @@ Git references use `git show REF:PATH`; private archive keys are in
 | Skill optimization | No treatment; M4 audit followed by a bounded functional-readiness assessment | Archived discovery evidence, prerequisite checks and static controls | Catalog already off in inspected Codex profiles; static controls behaved as expected | Conversion, native invocation and browser verification remain unverified | **NO-GO at M4; functional reassessment closed.** Keep skill architecture and C | [Skill closeout](#skill-optimization-closeout) |
 | Diagnostics optimization (D01–D05) | No treatment; measure maintained diagnostic paths | Offline fresh-process and warm replays with network denied | None; baseline costs only | Native dispatch and blocking time unknown; no contract-preserving material candidate | **Closed at the opportunity gate.** Keep current implementation | [Diagnostics closeout](#diagnostics-optimization-closeout) |
 | Research infrastructure | Exact target-first mount-command recognition; no other treatment | Credential-free saved replay, pinned Linux command comparison and regression suite | Preserves valid verification in the reproduced case | Future provider-input savings and avoided retries unmeasured | **Closed.** Adopt the observer fix only; no new infrastructure | [Research infrastructure closeout](#research-infrastructure-closeout) |
+| PVP-00: Pydantic and PROV-O | No treatment | Bounded source and retained-evidence review | No qualified validation or provenance opportunity | Neither technology experimentally evaluated | **Closed at the opportunity gate.** Pydantic no-go; PROV-O deferred | [PVP-00 closeout](#pvp-00-closeout) |
 | Installation verification | Check repository-owned shared skill paths, not whole destination trees | Disposable default-home smoke and negative controls | Local-reference fixture: 48/50 → 50/50; damaged owned files still fail | Eight checks: 278 → 842 ms median; installer and runtime unchanged | **Accepted for verification only** | [Installation verification closeout](#installation-verification-closeout) |
 | Retrieval mechanical efficiency | Skip redundant Smart Read identifier splits | Network-denied component replay and matched native CLI runs | Identifier preparation −30%; cold CLI median CPU −16.5 ms | Warm benefit not established; cold wall-clock p95 worsened | **R01–R08 closed.** Verified component improvement; conditional cold CLI benefit; not adopted | [Mechanical closeout](#retrieval-mechanical-efficiency-closeout) |
 | External evidence retrieval · E00–E09 | Compare ways to obtain equivalent necessary external evidence | Read-only audit, offline controls, scoped E01 and E08 native attempts | Initial E01 workflow screen and E08 mechanical gain retained | Independent E01 confirmation and E08 native comparison incomplete; E02 and E09 ineligible for screening | **Closed; no operational adoption.** Keep C | [Consolidated closeout](#external-evidence-retrieval-optimization-closeout) |
@@ -1703,6 +1704,59 @@ supported control, an independently verifiable path to net benefit, and
 separate authorization under the
 [opportunity gate](OPTIMIZATION-PRINCIPLES.md#optimization-opportunity-gate).
 Any such case must preserve isolation and current verification. No work is active.
+
+### PVP-00 closeout
+
+**Closed at the opportunity gate.** Keep Configuration C, Ponytail full,
+and native Codex and Claude Code execution unchanged. The maintained source
+baseline was `main` at `6c934e3dbc7407c7464d157962530aaa11dce696`, with no
+tracked changes. Installed versions and effective profiles were not rechecked.
+
+**Pydantic — NO-GO under current evidence.** Agent Feedback's export and
+transcript paths already share normalization; its locator checks identity,
+order and file stability. Token Profiler's numeric conversions overlap, but
+Codex cumulative and legacy totals and Claude cache accounting have distinct
+contracts. The [benchmark observer](hooks/benchmark.py#L416) checks the outer
+JSON object and then assumes some nested shapes: a Codex `item.completed`
+with `item: null` would reach `.get` on a null value by inspection. This is
+an unverified robustness finding, not a demonstrated defect in supported
+captures or an implementation task. The [oracle](hooks/benchmark_oracle.py#L173)
+separately checks execution order, possible writes and test results; data shape
+alone cannot verify those facts. Research protocol and manifest handling was
+reviewed through pinned revisions, versioned manifests and checksums in the
+[preserved evidence](#preserved-evidence); no maintained tracked loader or
+recurring schema maintenance burden was identified. The historical
+[Diagnostics replay](#diagnostics-optimization-closeout) at `9823f0c` attributed
+about 13 ms to 702 Feedback envelope normalizations; initialization dominated
+small profiler fixtures. Neither finding measures current or removable
+validation cost. No advantage over equivalent explicit validation was shown.
+
+**PROV-O — DEFERRED under current evidence.** Native trace parsing and Feedback
+navigation link retained call/results within supported sources. Token Profiler
+reconciles usage with available IDs, and the benchmark separates final fixture
+state from observed post-write checks. Those relationships do not establish
+that a retry verified the same worktree under an equivalent environment or
+that the changed command caused success. The native observations and
+authoritative cross-layer join keys needed for that decision were unavailable.
+Artifact hashes establish byte identity, not research eligibility: the
+historical sealed cohort had zero eligible primary turns and 20 secondary
+prefixes. No recurring, materially expensive reconciliation of already
+joinable evidence was shown; a different representation cannot supply missing facts.
+
+| Technology | Category-specific screen and reopening condition |
+| --- | --- |
+| Pydantic | **Diagnostics:** reopen only for an independently reproduced supported-record defect with decision impact or a measured recurring validation bottleneck. For latency, require at least 20% and 100 ms off median processing time per matched representative invocation. Preserve supported formats, unknown-field behavior, diagnostics, privacy and consumers; compare with explicit standard-library validation first. |
+| PROV-O | **Research:** reopen only on a recurring decision with retained authoritative join keys, independent expected answers and material reconciliation cost. Reduce manual time per independently validated conclusion enough for positive net benefit, with no false passes or attributions and missing links kept unknown. Compare with explicit standard-library relationships first. |
+
+For both: **L1 not evaluated** (opportunity gate not passed); **L2 not
+eligible**; **L3 not evaluated**. Neither technology was experimentally
+evaluated, and neither offline protocol was frozen. Fixtures and retained
+results informed the review but were not rerun. The assessment used four
+native top-level tool calls and zero benchmark inference; it stopped at the
+call ceiling. Exact cumulative provider input, completed native responses
+and full engineering time were unknown, so overshoot on those ceilings
+cannot be ruled out. No operational change, new evidence collection or
+research backlog follows from this closeout.
 
 ### Installation verification closeout
 

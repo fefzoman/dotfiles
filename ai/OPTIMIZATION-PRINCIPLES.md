@@ -39,12 +39,12 @@ workloads; they are reasons to measure, not predictions for new workloads.
    Replicate within the proposed scope and test other task classes before
    changing a shared default.
 6. **Keep instrumentation failures separate from engineering failures.**
-   A missing or misclassified observation can invalidate a benchmark
-   verdict without proving bad engineering. Preserve the original verdict
-   and independent evidence; do not retroactively waive required checks.
-7. **Justify complexity and research cost.** Implementation, review,
-   maintenance, instrumentation and experiments all consume resources.
-   Compare their cost and burden against a credible workflow saving.
+   A valid data shape does not prove engineering correctness; a missing or
+   misclassified observation can invalidate a verdict without proving bad
+   engineering. Preserve original verdicts, independent evidence and required checks.
+7. **Justify complexity and research cost.** Separate the mechanism from
+   the technology implementing it. Prefer the simplest equivalent option;
+   weigh its full engineering, instrumentation and research costs against its benefit.
 8. **Optimize demonstrated bottlenecks, not hypothetical inefficiencies.**
    Measure frequency, cost and affected tasks. Distinguish the intrinsic
    cost of required functionality from work an equivalent alternative
@@ -137,7 +137,7 @@ or removing the functionality.
 | Material opportunity | A meaningful gain against the declared category target, with measured prevalence and credible net value over the complete affected lifecycle |
 | Controllable mechanism | A supported mechanism capable of addressing the identified inefficiency |
 | Positive expected net benefit | Credible evidence that implementation and execution overhead will not outweigh the benefit |
-| Evidence availability | Confirm the baseline, matched inputs, independent oracle and required observations are available before building a treatment or requesting live execution |
+| Evidence availability | Confirm the baseline, matched inputs, independent oracle, required authoritative observations and any necessary join keys are available before treatment or live execution. Distinguish missing evidence from evidence that exists but is poorly represented or not yet linked. |
 | Independent verification | Reliable measurement and independent correctness criteria |
 | Reproducibility | A credible evaluation design capable of distinguishing improvement from normal execution variability |
 
