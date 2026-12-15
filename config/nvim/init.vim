@@ -37,6 +37,7 @@ Plug 'MunifTanjim/nui.nvim'
 Plug 'nvim-tree/nvim-web-devicons'
 Plug 'akinsho/bufferline.nvim', { 'tag': '*' }
 Plug 'nvim-neo-tree/neo-tree.nvim', { 'tag': '3.41.0' }
+Plug 'dstein64/nvim-scrollview', { 'branch': 'main' }
 Plug 'stephpy/vim-yaml'
 Plug 'andrewstuart/vim-kubernetes'
 Plug 'towolf/vim-helm'
@@ -46,6 +47,9 @@ Plug 'nvim-mini/mini.surround', { 'branch': 'stable' }
 Plug 'nvim-treesitter/nvim-treesitter', { 'do': ':TSUpdate' }
 
 call plug#end()
+
+let g:scrollview_excluded_filetypes = ['neo-tree']
+let g:scrollview_signs_on_startup = []
 
 let mapleader = " "
 lua << EOF
