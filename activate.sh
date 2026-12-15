@@ -137,5 +137,8 @@ ok "Backups are in $BACKUP_DIR; copy files back into \$HOME to restore."
 echo "==> Installing AI tooling..."
 "$BASH_PATH" "$AI_INSTALL"
 
+echo "==> Applying terminal and editor presets..."
+"$HOME/.local/bin/python" "$SCRIPT_DIR/manual/apply-terminals.py"
+
 echo "==> Combined setup complete."
 echo "==> Restart Alacritty to load the new shell configuration."

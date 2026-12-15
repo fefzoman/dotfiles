@@ -4,6 +4,7 @@ import os
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -106,7 +107,7 @@ class BaseInstallTests(unittest.TestCase):
                     self.assertIn(f"Checksum mismatch for {asset}.", result.stderr)
                     self.assertEqual(result.stdout, "")
 
-    def test_macos_activation_uses_homebrew_bash_and_persists_path(self):
+    def test_macos_activation_uses_homebrew_bash_and_applies_presets(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             repo = home / "repo"
@@ -116,7 +117,14 @@ class BaseInstallTests(unittest.TestCase):
             shutil.copytree(BASE.parent / "config/bash", repo / "config/bash")
             (repo / "base-macos.sh").write_text('test "$DOTFILES_AUTO_APPROVE" = 1\n')
             (repo / "ai").mkdir()
-            (repo / "ai/install.sh").write_text('test "$BREW_BASH" = 1\n')
+            (repo / "ai/install.sh").write_text('test "$BREW_BASH" = 1\ntouch "$HOME/ai-installed"\n')
+            (repo / "manual").mkdir()
+            presets = repo / "manual/apply-terminals.py"
+            presets.write_text('from pathlib import Path\nassert (Path.home() / "ai-installed").exists()\n'
+                               '(Path.home() / "presets-applied").touch()\n')
+            python = home / ".local/bin/python"
+            python.parent.mkdir(parents=True)
+            python.symlink_to(sys.executable)
             prefix = home / "homebrew"
             bins = prefix / "bin"
             bins.mkdir(parents=True)
@@ -138,10 +146,16 @@ class BaseInstallTests(unittest.TestCase):
             result = subprocess.run(["/bin/bash", repo / "activate.sh", "auto-approve"],
                                     env=env, capture_output=True, text=True, timeout=15)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((home / "presets-applied").exists())
             login = subprocess.run(["/bin/bash", "-c", 'source "$HOME/.bash_profile"; type -P brew'],
                                    env={**env, "PATH": "/bin:/usr/bin"}, capture_output=True, text=True, timeout=15)
             self.assertEqual(login.returncode, 0, login.stderr)
             self.assertEqual(login.stdout.strip(), str(bins / "brew"))
+            presets.write_text("raise SystemExit(7)\n")
+            failed = subprocess.run(["/bin/bash", repo / "activate.sh", "auto-approve"],
+                                    env=env, capture_output=True, text=True, timeout=15)
+            self.assertEqual(failed.returncode, 7, failed.stdout + failed.stderr)
+            self.assertNotIn("Combined setup complete", failed.stdout)
 
     def test_bad_checksum_leaves_existing_binary_in_place(self):
         with tempfile.TemporaryDirectory() as home:

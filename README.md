@@ -9,6 +9,8 @@ Claude Code.
 
 Review [the AI profile permissions](ai/TOOLCHAIN.md#permissions) before a
 full install. Close running coding agents before changing their profiles.
+Review the [VSCodium settings](config/vscodium/settings.json) before activating:
+the bundled preset disables Workspace Trust.
 
 On macOS, install the Xcode Command Line Tools (`xcode-select --install`) first.
 Setup installs Homebrew if needed, then uses it to install Bash and other tools.
@@ -33,8 +35,8 @@ for system tooling, or `bash ./ai/install.sh` for the default AI profiles.
 
 ## Installed tools
 
-`./activate.sh` runs the platform's base installer and then installs the AI
-tooling. The base setup installs or uses the following:
+`./activate.sh` runs the platform's base installer, installs the AI tooling,
+and applies terminal and editor presets. The base setup installs or uses the following:
 
 | Base setup | Tools |
 |---|---|
@@ -67,15 +69,14 @@ Both platforms require `python` on `PATH`. See the
 [keybindings](keybindings.md) for shortcuts such as `term` (Alacritty) and
 `??` (a short, read-only Codex answer).
 
-After activation, optionally run the manual terminal preset script:
+Activation applies Alacritty, VSCodium, and (on macOS) Terminal and any local
+Orca profile. To reapply these presets without reinstalling, run:
 
 ```bash
 python manual/apply-terminals.py
 ```
 
-It applies Alacritty, VSCodium, and (on macOS) Terminal and any local Orca profile.
-Review the [VSCodium settings](config/vscodium/settings.json) first: the preset
-disables Workspace Trust. The script merges settings and, on macOS, adds the
+The script merges VSCodium settings and, on macOS, adds the
 [shortcuts](config/vscodium/keybindings.json) to the default VSCodium profile.
 Changed files are backed up. If your VSCodium files contain comments or trailing
 commas, the script rejects them without rewriting them; merge the presets in
