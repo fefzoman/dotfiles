@@ -12,6 +12,8 @@ paths retain their original names for reproducibility.
 new evidence from ordinary work without changing these decisions.
 [External Evidence Retrieval](#external-evidence-retrieval-optimization-closeout)
 is closed at the current practical plateau, without operational adoption.
+The [adaptive reasoning plan](ADAPTIVE-REASONING-PLAN.md) proposes a scoped
+successor to Research 7 without reopening its verdict or authorizing live work.
 
 ## A. Research objectives
 
