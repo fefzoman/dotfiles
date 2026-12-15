@@ -67,8 +67,8 @@ Both platforms require `python` on `PATH`. See the
 [keybindings](keybindings.md) for shortcuts such as `term` (Alacritty) and
 `??` (a short, read-only Codex answer).
 
-To match Neovim's editor palette in VSCodium, merge the [color overrides](config/vscodium/settings.json)
-into your user settings JSON and select **Visual Studio Dark**.
+Merge the [VSCodium settings](config/vscodium/settings.json) into your user settings JSON
+to apply the editor and terminal preferences, including the Neovim-inspired palette for **Visual Studio Dark**.
 For `EOF` and the standard C streams, link the local syntax extension from the repo root, then reload VSCodium:
 
 ```bash
