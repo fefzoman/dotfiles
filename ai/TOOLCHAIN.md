@@ -13,11 +13,12 @@ For maintainer decisions, see [optimization principles](OPTIMIZATION-PRINCIPLES.
 [consolidated research record](OPTIMIZATION-RESEARCH.md). They are not agent
 startup instructions or authorization to change the operational toolchain.
 
-## Everyday retrieval: Configuration C
+## Everyday retrieval
 
 The client selects the operation; each tool executes its own arguments.
-Configuration C keeps that selection advisory and uses deterministic CLI
-defaults instead of rewriting native calls.
+Ordinary launches get a compact Smart Read invocation and current Git root
+from the retrieval guard's native `SessionStart` hook. Routing stays advisory
+unless the owner maintains a strict contract for the working directory.
 
 | Evidence needed | Route |
 |---|---|
@@ -76,10 +77,11 @@ not the default route.
 
 ### Retrieval guard
 
-The optional local guard is **off, with telemetry and post-tool hooks off**
-on a fresh setup; upgrades preserve explicit opt-ins. It can deny recognized
-static indexing calls on supported releases or collect local diagnostic
-metadata. It never rewrites a command, grants permission or runs checks.
+The default is **auto**, with no strict scopes, telemetry or post-tool hooks.
+Supported native versions are Codex **0.177.4** and Claude Code **2.1.347**.
+The hook never runs retrieval, rewrites a command or grants permission.
+For persistent overrides, failure behavior, trust, and Configuration C rollback,
+see [automatic retrieval](hooks/TASK-RETRIEVAL.md#ordinary-sessions).
 
 ```bash
 python ai/hooks/install_guard.py doctor
@@ -94,14 +96,13 @@ matter. R04 is the only enforcing legacy numbered rule; its version and
 platform checks are in
 [the guard source](hooks/retrieval_guard.py).
 
-Opt-in settings live in
+Settings live in
 `~/.config/dotfiles/retrieval-guard/retrieval-policy.json` (mode 0600).
 Manage them from a user terminal, not inside an agent session. The
 [guard manager](hooks/install_guard.py) applies settings with `install`,
 reports local metadata with `report`, and unregisters only its own hooks
-with `remove`. Select `off` and reinstall to stop running it without
-removing policy or existing metrics. Restart clients after changes, review
-native hook discovery and trust, and keep unrelated settings intact.
+with `remove`. Restart clients after configuration changes and review native
+hook discovery and trust.
 
 For an explicitly selected lexical discovery task, use a dedicated profile and
 the [task-mode setup and launch commands](hooks/TASK-RETRIEVAL.md). On Codex
@@ -109,7 +110,7 @@ the [task-mode setup and launch commands](hooks/TASK-RETRIEVAL.md). On Codex
 invocation guidance through `SessionStart` alone (`task.enforce: false`) or
 also deny matched out-of-contract calls through `PreToolUse` (default true).
 Exact-task mode remains a separate `path`/`query` contract with `PreToolUse`
-only. These options do not change Configuration C, grant permission, or rewrite
+only. These options do not change ordinary profiles, grant permission, or rewrite
 commands. See [the live comparison](OPTIMIZATION-RESEARCH.md#task-scoped-retrieval-enforcement-nte-01-through-nte-03r)
 for the measured result and the timeout and coverage boundaries.
 
@@ -137,7 +138,8 @@ Close clients before applying updates, then restart them.
 | Command from repository root | Scope |
 |---|---|
 | `bash ai/install.sh --docs-only` | Refresh global policy and three shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
-| `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and optional guard registration; honors home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
+| `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and retrieval hook registration; honors explicitly selected home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
+| `python ai/hooks/install_guard.py install --agent codex` | Hook-only refresh of the effective Codex home; use an Orca `CODEX_HOME` only with its owner's authorization |
 | `bash ai/install.sh --agent-seq-only` | Install or refresh only `~/.local/bin/agent-seq` and run its smoke check; no downloads, profile edits or hooks |
 | `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |
 

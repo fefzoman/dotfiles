@@ -4,6 +4,7 @@ import os
 import re
 import shlex
 import stat
+import subprocess
 import sys
 import time
 
@@ -105,7 +106,7 @@ def normalize(cmd, args, boundary, policy):
     return rewritten, [rule for rule, _ in active]
 
 
-def file_version(cwd, name):
+def file_version(cwd, name, *, automatic=False):
     from pathlib import Path
 
     if not isinstance(name, str) or len(name) > 4096 or not os.path.isabs(cwd):
@@ -119,9 +120,9 @@ def file_version(cwd, name):
         return None
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
     try:
-        if cwd != os.getcwd():
+        if not automatic and cwd != os.getcwd():
             return None
-        fd = os.open(".", flags)
+        fd = os.open(cwd if automatic else ".", flags)
     except OSError:
         return None
     try:
@@ -238,7 +239,7 @@ def parse_policy(raw):
         raise ValueError("policy size")
     p = strict_json(raw)
     if (not isinstance(p, dict) or type(p.get("schema")) is not int or p["schema"] != 1
-            or p.get("mode") not in ("off", "observe", "enforce", "task")
+            or p.get("mode") not in ("off", "observe", "enforce", "task", "auto")
             or type(p.get("post_tool_use", False)) is not bool
             or type(p.get("telemetry")) is not bool or not isinstance(p.get("rules"), list)
             or any(not isinstance(r, str) or r not in RULES for r in p["rules"])
@@ -252,10 +253,25 @@ def parse_policy(raw):
             or any(not isinstance(cmd, str) or not static_words(cmd)[0] for cmd in cmds)
             for cwd, cmds in checks.items())):
         raise ValueError("invalid required_checks")
-    if p["mode"] == "task":
+    if p["mode"] in {"auto", "task"}:
         if p["telemetry"] or p.get("post_tool_use", False):
-            raise ValueError("task mode does not collect telemetry")
+            raise ValueError("retrieval contracts do not collect telemetry")
+    if p["mode"] == "task":
         task_commands(p)
+    if p["mode"] == "auto":
+        repositories = p.get("repositories", {})
+        if not isinstance(repositories, dict):
+            raise ValueError("invalid repositories")
+        for root, entry in repositories.items():
+            if (not os.path.isabs(root) or os.path.normpath(root) != root or len(root) > 1024 or not root.isprintable()
+                    or not isinstance(entry, dict)
+                    or not entry.keys() <= {"path_prefix", "enforce", "read_max_lines", *(key for _, key in TASK_BUDGETS)}
+                    or not valid_scope(entry.get("path_prefix", ""), allow_root=True)
+                    or type(entry.get("enforce", False)) is not bool
+                    or type(entry.get("read_max_lines", 0)) is not int or not 0 <= entry.get("read_max_lines", 0) <= 50
+                    or any(type(entry.get(key, p[key])) is not int or not 1 <= entry.get(key, p[key]) <= cap
+                           for key, cap in (("search_results", 100), ("snippet_budget", 2250)))):
+                raise ValueError("invalid repository contract")
     return p
 
 
@@ -263,6 +279,11 @@ def task_path(path):
     return (isinstance(path, str) and len(path) <= 1024 and not path.startswith("-")
             and re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*", path, re.ASCII)
             and not {".", ".."} & set(path.split("/")))
+
+
+def valid_scope(scope, *, allow_root=False):
+    return (allow_root and scope == "") or (
+        isinstance(scope, str) and scope.endswith("/") and task_path(scope[:-1]))
 
 
 def task_commands(policy):
@@ -279,7 +300,7 @@ def task_commands(policy):
     if "path_prefix" in task:
         scope, lines = task["path_prefix"], task.get("read_max_lines", 0)
         if (not task.keys() <= common | {"path_prefix", "read_max_lines", "enforce"}
-                or not isinstance(scope, str) or not scope.endswith("/") or not task_path(scope[:-1])
+                or not valid_scope(scope)
                 or type(task.get("enforce", True)) is not bool
                 or type(lines) is not int or not 0 <= lines <= 50):
             raise ValueError("invalid parameterized task scope")
@@ -304,26 +325,30 @@ def task_commands(policy):
     return commands
 
 
-def task_search_syntax(task):
-    budgets = " ".join(f"{flag} {label}" for (flag, _), label in zip(TASK_BUDGETS, ("RESULTS", "TOKENS")))
+def task_search_syntax(task, limits=None):
+    budgets = " ".join(f"{flag} {limits[key] if limits else label}"
+                       for (flag, key), label in zip(TASK_BUDGETS, ("RESULTS", "TOKENS")))
     return f"{shlex.quote(task['smart_read'])} search --lexical --path PATH {budgets} -- 'QUERY'"
 
 
-def task_description(policy):
+def task_description(policy, *, automatic=False):
     task = policy["task"]
     caps = ", ".join(f"{flag} 1–{policy[key]}" for flag, key in TASK_BUDGETS)
     lines = task.get("read_max_lines", 0)
+    workdir = "Git root" if automatic else "Workdir"
+    scope = f"under {task['path_prefix']}" if task["path_prefix"] else "in this repository"
+    read_file = "ABSOLUTE_FILE" if automatic else "RELATIVE_FILE"
     return (f"Smart Read lexical invocation (replace placeholders; choose your own query):\n"
             f"{task_search_syntax(task)}\n"
-            f"Workdir: {task['root']}. PATH: existing relative source file or directory with trailing /, "
-            f"under {task['path_prefix']}; literal prefix filter, no globs, traversal or symlinks.\n"
+            f"{workdir}: {task['root']}. PATH: existing repo-relative source file or directory with trailing /, "
+            f"{scope}; literal prefix filter, no globs, traversal or symlinks.\n"
             f"Both limits required: {caps} (estimated tokens). One nonblank query, at most 1024 characters. "
             "Static shell words only; --diagnostics is optional before --. No duplicate options.\n"
-            + (f"Supporting read: /usr/bin/sed -n FIRST,LASTp RELATIVE_FILE; same scope, at most {lines} lines inclusive."
+            + (f"Supporting read: /usr/bin/sed -n FIRST,LASTp {read_file}; same scope, at most {lines} lines inclusive."
                if lines else "No supporting read in this contract."))
 
 
-def task_denial(cwd, command, policy):
+def task_denial(cwd, command, policy, *, automatic=False):
     task = policy["task"]
     if "path_prefix" not in task:
         return None if command in task_commands(policy) and file_version(cwd, task["path"]) else TASK_DENIAL
@@ -346,23 +371,114 @@ def task_denial(cwd, command, policy):
         if path.endswith("/"):
             directory = os.path.join(cwd, path[:-1])
             if (path.startswith(task["path_prefix"]) and task_path(path[:-1])
-                    and os.getcwd() == cwd and os.path.realpath(directory) == directory and os.path.isdir(directory)):
+                    and (automatic or os.getcwd() == cwd)
+                    and os.path.realpath(directory) == directory and os.path.isdir(directory)):
                 return None
             return error
     elif len(words) == 4 and words[:2] == ["/usr/bin/sed", "-n"] and task.get("read_max_lines"):
         lines = re.fullmatch(r"([1-9][0-9]{0,5}),([1-9][0-9]{0,5})p", words[2])
-        error = f"Supporting read: use /usr/bin/sed -n FIRST,LASTp RELATIVE_FILE under {task['path_prefix']} with at most {task['read_max_lines']} lines."
+        read_file = "ABSOLUTE_FILE" if automatic else "RELATIVE_FILE"
+        error = (f"Supporting read: use /usr/bin/sed -n FIRST,LASTp {read_file} "
+                 f"under {task['path_prefix'] or cwd} with at most {task['read_max_lines']} lines.")
         if not lines or not 0 <= int(lines[2]) - int(lines[1]) < task["read_max_lines"]:
             return error
         path = words[3]
+        if automatic:
+            prefix = cwd.rstrip("/") + "/"
+            if not path.startswith(prefix):
+                return error
+            path = path[len(prefix):]
     else:
         return f"Unsupported task command. Lexical syntax: {task_search_syntax(task)}"
-    return None if path.startswith(task["path_prefix"]) and task_path(path) and file_version(cwd, path) else error
+    return None if (path.startswith(task["path_prefix"]) and task_path(path)
+                    and file_version(cwd, path, automatic=automatic)) else error
 
 
 def binary_id(path):
     info = os.stat(path)
     return f"{info.st_dev}:{info.st_ino}:{info.st_size}:{info.st_mtime_ns}"
+
+
+def matches_binary(path, stamp):
+    try:
+        return bool(stamp) and os.access(path, os.X_OK) and binary_id(path) == stamp
+    except OSError:
+        return False
+
+
+def within(path, directory):
+    directory = directory.rstrip("/")
+    return path == directory or path.startswith(directory + "/")
+
+
+def repository_root(cwd):
+    result = subprocess.run(["/usr/bin/git", "-C", cwd, "rev-parse", "--show-toplevel"],
+                            capture_output=True, text=True, timeout=0.5, env=dict(os.environ, LC_ALL="C"))
+    if result.returncode and not result.stdout and any(reason in result.stderr for reason in (
+            "not a git repository", "this operation must be run in a work tree")):
+        return None
+    root = result.stdout.rstrip("\n")
+    if (result.returncode or not root.isprintable() or len(root) > 1024
+            or not os.path.isabs(root) or os.path.realpath(root) != root or not within(cwd, root)):
+        raise ValueError("cannot verify Git worktree")
+    return root
+
+
+def automatic_output(agent, verified, smart, event, policy):
+    phase = event.get("hook_event_name")
+    startup = phase == "SessionStart"
+    if not startup and phase != "PreToolUse":
+        return None
+    cwd = event.get("cwd")
+    if not isinstance(cwd, str) or not os.path.isabs(cwd) or not cwd.isprintable():
+        raise ValueError("invalid native working directory")
+    cwd = os.path.realpath(cwd)
+    repositories = policy.get("repositories", {})
+    if not startup and not any(entry.get("enforce") and within(cwd, os.path.join(root, entry.get("path_prefix", "")))
+                               for root, entry in repositories.items()):
+        return None
+    root = repository_root(cwd)
+    entry = repositories.get(root, {})
+    scope = entry.get("path_prefix", "")
+    component = os.path.join(root, scope).rstrip("/") if root else ""
+    stale = scope and (os.path.realpath(component) != component or not os.path.isdir(component))
+    strict = root and entry.get("enforce") and within(cwd, component)
+    executable, stamp = smart
+    issue = ("agent runtime changed; refresh the retrieval hooks" if not verified else
+             "Smart Read is missing, changed or incompatible; refresh the retrieval hooks"
+             if not matches_binary(executable, stamp) else None)
+    task = {"root": root, "smart_read": executable, "path_prefix": scope,
+            "read_max_lines": entry.get("read_max_lines", 0)}
+    contract = {**policy, **entry, "task": task}
+    if startup:
+        scope = scope if not stale else ""
+        if not root:
+            context = "Smart Read unavailable for this workdir: no Git worktree."
+        elif issue:
+            context = "Smart Read unavailable: " + issue + "."
+        elif strict and not stale:
+            context = "Strict retrieval workdir. " + task_description(contract, automatic=True)
+        else:
+            syntax = task_search_syntax(task, contract)
+            context = (f"Smart Read for Git root {root}: {syntax}\n"
+                       f"PATH is relative to this root{f' (configured scope: {scope})' if scope else ''}. "
+                       "Recheck the root if the working directory changes.")
+        if event.get("source") in ("resume", "fork"):
+            context = "Current retrieval context (supersedes earlier scope): " + context
+        if stale:
+            context += " Configured component is stale; its scope is not active. Ask the owner to review the policy."
+        return {"hookSpecificOutput": {"hookEventName": phase, "additionalContext": context}}
+    tool, inp = event.get("tool_name"), event.get("tool_input")
+    if not strict or stale or tool not in TOOLS[agent]:
+        return None
+    denial = issue or TASK_DENIAL
+    if (not issue and cwd == os.getcwd() and tool == "Bash" and isinstance(inp, dict)
+            and inp.keys() <= {"command", "description"}):
+        denial = task_denial(root, inp.get("command"), contract, automatic=True)
+    if denial:
+        return {"hookSpecificOutput": {"hookEventName": phase, "permissionDecision": "deny",
+                                       "permissionDecisionReason": denial}}
+    return None
 
 
 def digest(key, *values):
@@ -437,7 +553,7 @@ def record(directory, row, event, inp, cwd, policy, version, start):
         stream.write(payload)
 
 
-def handle(directory, agent, version, binary, stamp, stream, *, task_mode=False):
+def handle(directory, agent, version, binary, stamp, stream, *, task_mode=False, smart=None):
     start = time.perf_counter()
     policy = policy_at(directory)
     payload = stream.read(LIMIT + 1)
@@ -450,6 +566,13 @@ def handle(directory, agent, version, binary, stamp, stream, *, task_mode=False)
     event = strict_json(payload)
     if not isinstance(event, dict):
         raise ValueError("invalid event")
+    if smart is not None:
+        if policy["mode"] != "auto":
+            raise ValueError("automatic registration does not match policy")
+        verified = version == TASK_SUPPORTED[agent] and matches_binary(binary, stamp)
+        return automatic_output(agent, verified, smart, event, policy)
+    if policy["mode"] == "auto":
+        raise ValueError("automatic policy needs refreshed hooks")
     phase, tool, inp = (event.get(name) for name in ("hook_event_name", "tool_name", "tool_input"))
     cwd = event.get("cwd", "")
     if task_mode and phase == "SessionStart" and "path_prefix" in policy["task"]:
@@ -521,17 +644,21 @@ def handle(directory, agent, version, binary, stamp, stream, *, task_mode=False)
 def main(args):
     directory = os.path.dirname(os.path.realpath(__file__))
     task_mode = args[4:] == ["task"]
-    if (len(args) != 4 and not task_mode) or args[0] not in SUPPORTED:
+    smart = args[5:] if len(args) == 7 and args[4] == "auto" else None
+    if (len(args) != 4 and not task_mode and smart is None) or args[0] not in SUPPORTED:
         return 1
     try:
-        result = handle(directory, *args[:4], sys.stdin.buffer, task_mode=task_mode)
-    except (OSError, ValueError, RecursionError, TypeError):
+        result = handle(directory, *args[:4], sys.stdin.buffer, task_mode=task_mode, smart=smart)
+    except (OSError, ValueError, RecursionError, TypeError, subprocess.SubprocessError):
         try:
             fd = private_open(os.path.join(directory, "retrieval-unhealthy"), os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             os.close(fd)
         except (OSError, ValueError):
             pass
-        if task_mode:
+        if smart is not None:
+            print("Automatic retrieval scope unavailable; check the Git worktree and run retrieval guard doctor.",
+                  file=sys.stderr)
+        elif task_mode:
             print("Retrieval task hook could not verify the policy or tool input.", file=sys.stderr)
         return 2 if task_mode else 1
     if result is not None:

@@ -44,12 +44,68 @@ class RetrievalGuardTest(unittest.TestCase):
                            "dangerouslyDisableSandbox": True} if inp is None else inp, **extra,
         }).encode()
 
-    def cli(self, payload, agent="codex", version=None, stamp=None, env=None, task=False):
+    def cli(self, payload, agent="codex", version=None, stamp=None, env=None, task=False, cwd=None, smart=()):
         return subprocess.run(
             [sys.executable, "-I", "-S", "-B", self.script, agent, version or guard.SUPPORTED[agent],
-             sys.executable, stamp or guard.binary_id(sys.executable)] + (["task"] if task else []),
-            cwd=self.dir, input=payload, capture_output=True, timeout=5, env=env,
+             sys.executable, stamp or guard.binary_id(sys.executable)]
+            + (["task"] if task else ["auto", *smart] if smart else []),
+            cwd=cwd or self.dir, input=payload, capture_output=True, timeout=5, env=env,
         )
+
+    def test_automatic_scope_uses_current_native_cwd_and_no_task_intent(self):
+        repo = self.dir / "repo"
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        src = repo / "src"
+        src.mkdir()
+        (src / "fixture.py").touch()
+        outside = repo / "src-peer"
+        outside.mkdir()
+        executable = self.dir / "smart-read"
+        executable.write_text("#!/bin/sh\nexit 9\n")
+        executable.chmod(0o700)
+        smart = (str(executable), guard.binary_id(executable))
+        self.configure(mode="auto", telemetry=False, post_tool_use=False, repositories={
+            str(repo): {"path_prefix": "src/", "enforce": True, "search_results": 2, "read_max_lines": 3},
+        })
+        query = shlex.quote(str(executable)) + " search --lexical --path src/ -k 2 --max-tokens 1024 -- 'own query'"
+        read = "/usr/bin/sed -n 1,3p " + shlex.quote(str(src / "fixture.py"))
+        for agent, version in guard.TASK_SUPPORTED.items():
+            def run(cwd, **fields):
+                return self.cli(self.payload(cwd=str(cwd), **fields), cwd=cwd, agent=agent, version=version, smart=smart)
+
+            startup = run(src, event="SessionStart", source="startup")
+            ctx = json.loads(startup.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertEqual(ctx.count(" search --lexical "), 1)
+            self.assertIn(f"Git root: {repo}", ctx)
+            self.assertIn("-k 1–2", ctx)
+            self.assertIn("Strict retrieval", ctx)
+            resumed = run(outside, event="SessionStart", source="resume")
+            self.assertNotIn(b"Strict retrieval", resumed.stdout)
+            self.assertIn(b"-k 2 --max-tokens 1024", resumed.stdout)
+            self.assertIn(b"no Git worktree", run(self.dir, event="SessionStart").stdout)
+            self.assertIn(b"no Git worktree", run(repo / ".git", event="SessionStart").stdout)
+            self.assertFalse((self.dir / "retrieval-unhealthy").exists())
+            for cwd, command, allowed in (
+                (src, query, True), (src, read, True), (src, query.replace("-k 2", "-k 3"), False),
+                (src, read.replace("1,3p", "1,4p"), False), (src, query.replace("src/", "src-peer/"), False),
+                (src, read.replace(shlex.quote(str(src / "fixture.py")), "src/fixture.py"), False),
+                (src, "rg fixture src/", False), (outside, "rg fixture .", True),
+                (outside, "python -m unittest", True),
+            ):
+                with self.subTest(agent=agent, cwd=cwd, command=command):
+                    result = run(cwd, inp={"command": command})
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout == b"", allowed, result.stdout)
+        nested = src / "nested"
+        subprocess.run(["git", "init", "-q", str(nested)], check=True)
+        result = run(nested, inp={"command": "rg fixture ."})
+        self.assertEqual((result.returncode, result.stdout), (0, b""))
+        executable.unlink()
+        self.assertIn(b"Smart Read is missing", run(src, event="SessionStart").stdout)
+        self.assertIn(b'"deny"', run(src, inp={"command": query}).stdout)
+        src.rename(repo / "moved")
+        self.assertIn(b"component is stale", run(repo, event="SessionStart").stdout)
+        self.assertEqual(run(repo, inp={"command": "rg fixture ."}).stdout, b"")
 
     def test_task_is_exact_denial_only(self):
         target = self.dir / "fixture.py"
@@ -397,7 +453,7 @@ class GuardInstallerTest(unittest.TestCase):
         self.assertNotIn("hooks", claude)
         policy = self.directory / "retrieval-policy.json"
         self.assertFalse((self.directory / "retrieval-key").exists())
-        self.assertEqual(json.loads(policy.read_text())["mode"], "off")
+        self.assertEqual(json.loads(policy.read_text())["mode"], "auto")
         changed = json.loads(policy.read_text()) | {"mode": "enforce", "snippet_budget": 768}
         policy.write_text(json.dumps(changed))
         with redirect_stdout(io.StringIO()):
@@ -467,7 +523,8 @@ class GuardInstallerTest(unittest.TestCase):
     def test_startup_description_registration_is_parameterized_only(self):
         policy = json.loads((install.SOURCE / "retrieval-policy.json").read_text())
         for agent, version in guard.TASK_SUPPORTED.items():
-            self.assertEqual(install.expected(agent, self.directory, policy, "/fixture", version, "stamp"), {})
+            self.assertEqual(install.expected(agent, self.directory, policy | {"mode": "off"},
+                                              "/fixture", version, "stamp"), {})
             task = {"root": "/fixture", "path_prefix": "ai/", "smart_read": "/bin/smart-read"}
             wanted = install.expected(agent, self.directory, policy | {"mode": "task", "task": task},
                                       "/fixture", version, "stamp")
@@ -477,6 +534,32 @@ class GuardInstallerTest(unittest.TestCase):
             self.assertEqual(install.expected(agent, self.directory, policy | {"mode": "task", "task": task},
                                               "/fixture", version, "stamp"),
                              {"SessionStart": wanted["SessionStart"]})
+
+    def test_migrates_factory_default_and_persistent_rollback_keeps_other_profiles(self):
+        self.directory.mkdir(parents=True, mode=0o700)
+        file = self.directory / "retrieval-policy.json"
+        defaults = json.loads((install.SOURCE / file.name).read_text())
+        legacy = {key: value for key, value in defaults.items() if key != "repositories"} | {"mode": "off"}
+        file.write_text(json.dumps(legacy))
+        file.chmod(0o600)
+        with (redirect_stdout(io.StringIO()),
+              patch.object(install, "installed_agent", side_effect=lambda agent: (
+                  sys.executable, guard.TASK_SUPPORTED[agent], guard.binary_id(sys.executable))),
+              patch.object(install, "installed_smart_read", return_value=("/fixture/smart-read", "stamp"))):
+            install.install(self.directory, self.agents)
+            self.assertEqual(json.loads(file.read_text()), defaults)
+            before = self.claude.read_bytes()
+            self.assertEqual(set(json.loads(before)["hooks"]), {"SessionStart"})
+            defaults["repositories"] = {str(self.directory): {"enforce": True}}
+            file.write_text(json.dumps(defaults))
+            install.install(self.directory, ("codex",))
+            self.assertEqual(set(json.loads(self.codex.read_bytes())["hooks"]), {"SessionStart", "PreToolUse"})
+            self.assertEqual(self.claude.read_bytes(), before)
+            self.assertFalse(install.doctor(self.directory, ("codex",)))
+            file.write_text(json.dumps(defaults | {"mode": "off"}))
+            install.install(self.directory, self.agents)
+            self.assertTrue(install.doctor(self.directory, self.agents))
+            self.assertEqual(json.loads(self.codex.read_bytes())["hooks"], {})
 
     def test_invalid_native_settings_preflight_and_unsupported_agent(self):
         self.claude.parent.mkdir()

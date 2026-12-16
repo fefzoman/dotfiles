@@ -302,7 +302,7 @@ fi
 warn_live_sessions || exit 1
 echo "==> Installing AI command-line tools..."
 install_ai_tools
-echo "==> Installing silent retrieval guard..."
+echo "==> Registering automatic retrieval hooks..."
 env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" install
 echo "==> Installing global Codex and Claude instructions..."
 install_global_agents

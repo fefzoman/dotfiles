@@ -35,7 +35,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Project instruction mirrors | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Both | AVAILABLE | Native project discovery; no root mirrors tracked |
 | Idle checkpoints | Lifecycle | Save/recover context after idle gaps; warn on cache-sensitive changes | [Idle helper](idle_compact.py) | Both | ACTIVE | Registered in all inspected homes; conditional |
 | Codex quota warning | Lifecycle | Context/quota advice | [Warning hook](codex/codex_compact_warning.py) | Codex | ACTIVE | Registered on prompt submit |
-| Retrieval guard | Lifecycle | Legacy static index denial or telemetry; task-scoped invocation guidance and optional denial-only retrieval enforcement | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [task setup](hooks/TASK-RETRIEVAL.md) | Both; task pins: Codex 0.177.4, Claude Code 2.1.347 | OPTIONAL | Configuration C unchanged. Dedicated profiles select description only, parameterized enforcement, or exact-task enforcement. Not a sandbox or a default deployment. |
+| Retrieval guard | Lifecycle | Automatic Git-scoped Smart Read guidance, optional persistent strict scopes; legacy observation and specialized task contracts retained | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [activation and rollback](hooks/TASK-RETRIEVAL.md) | Both; auto/task pins: Codex 0.177.4, Claude Code 2.1.347 | ACTIVE | Native hook trust still applies. Default is advisory and does not collect telemetry. Not a sandbox. |
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
@@ -63,9 +63,9 @@ copies, and guard registration. Profiles: `~/.codex`, the Orca account home
 selected by `CODEX_HOME`, and `~/.claude` (`CLAUDE_CONFIG_DIR` unset). No named
 Codex TOML layers or former `~/.codex-work`/`~/.claude-work` homes were found.
 This is a local snapshot, not proof of what another launcher or an existing
-session loaded. The retrieval guard row records the later NTE-03R delivery,
-not a new inspection or refresh of active profiles. The inventory is not an
-instruction input.
+session loaded. Retrieval guard entries include the later
+[2026-12-16 default-home refresh and activation checks](hooks/TASK-RETRIEVAL.md#ordinary-session-verification-2026-12-16).
+The inventory is not an instruction input.
 
 **Status:** ACTIVE means installed and enabled for ordinary use, not observed
 dispatch; hook rows refer to registration. AVAILABLE means on demand; OPTIONAL
@@ -75,7 +75,7 @@ adopted; UNKNOWN means effective state could not be established. EXTERNAL
 identifies outside ownership. Counts use the first status per register row
 (compound rows count once): **49** rows — Runtime 3, Retrieval 9, Skill 12,
 Policy 3, Lifecycle 4, Integration 4, Diagnostics 7, Research 4, Installation 2,
-Dependency 1. By primary status: ACTIVE 9, AVAILABLE 24, OPTIONAL 2, INACTIVE 5,
+Dependency 1. By primary status: ACTIVE 10, AVAILABLE 24, OPTIONAL 1, INACTIVE 5,
 BENCHMARK-ONLY 4, EXPERIMENTAL 1, EXTERNAL 1, UNKNOWN 3. Another 13 rows carry
 EXTERNAL as an ownership qualifier.
 
@@ -223,10 +223,10 @@ this inventory.
 |---|---|
 | **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
 | **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
-| **Retrieval guard:** optional PreToolUse (Bash denial; broader telemetry if selected) and optional PostToolUse. Doctor: off, telemetry off, post-tool off, deliberately unregistered. | R04 only: denies recognized static indexing calls when enforced on supported versions/platforms. No rewrites, grants or verification. Unsupported schemas, alternate tools, dynamic/wrapped commands, native disable/trust settings and timeouts limit coverage. Versions pinned to Codex 0.172.0 and Claude 2.1.332. |
+| **Retrieval guard:** SessionStart in both default homes. Optional PreToolUse for owner-configured strict workdirs; legacy R04 and telemetry remain opt-in. | Emits Git-scoped Smart Read syntax; strict mode denies matched out-of-contract calls without granting permissions or rewriting inputs. Claude startup dispatch observed; Codex trust pending. No automatic classification, complete mediation, or protection against Codex hook timeouts. |
 | **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (Claude also has PostToolUseFailure). User-level registrations were observed in both default homes and Orca; all point to the original dotfiles worktree. | When dispatched, starts the CLI before checking Git worktree scope, then stores accepted metadata in private SQLite. The default and selected Orca Codex homes declare and discover Feedback SessionEnd at 3 s. A deadline is not measured overhead. Feedback does not allow/deny, change tool results or execute recorded commands. |
 
-Registered is not confirmed running. Configured trust hashes matched native
+Feedback registration is not confirmed running. Configured trust hashes matched native
 discovery in both Codex homes. V2 verified disposable collection on 0.172.0;
 the 0.173.0 no-model fixture did not dispatch. Active dispatch, Claude managed
 overlays/dispatch and third-party hook behavior were not tested.
@@ -371,9 +371,9 @@ N = native interface, E = maintained extension, M = manual/on demand,
 | Verification | N shell execution; advisory policy, no mandatory everyday test gate | N Bash; same policy, no mandatory everyday test gate |
 | Token accounting | N recorded usage; E/M profiler and local estimates | N assistant usage/cache fields; E/M profiler and local estimates |
 | Session diagnostics | N rollouts/exec export; E/M feedback and profiling | N transcript/print export; E/M feedback and profiling; maintained exec-export scanner — |
-| Permission enforcement | N sandbox/approval/trust; E guard off | N tool policy/Bash sandbox; E guard off |
+| Permission enforcement | N sandbox/approval/trust; E optional strict retrieval workdirs | N tool policy/Bash sandbox; E optional strict retrieval workdirs |
 | Native reasoning effort | N TOML / per-invocation override | N settings / `--effort` |
-| Hooks and extensions | N hook discovery/trust; E idle, quota, feedback | N hooks/status line; E idle, formatter, feedback |
+| Hooks and extensions | N hook discovery/trust; E retrieval startup, idle, quota, feedback | N hooks/status line; E retrieval startup, idle, formatter, feedback |
 | Benchmark support | E/M runner, observers and retained JSONL/diffs | E/M runner and stream observer; same export retention — |
 
 ## Dependency and integration map
@@ -391,10 +391,7 @@ flowchart LR
     A --> T[Native traces and feedback metadata]
     T --> D[Local diagnostics]
     U --> D
-    subgraph Disabled["Inactive by default"]
-        G[Optional retrieval guard]
-    end
-    G -. optional Bash pre-hook .-> A
+    G[Retrieval guard] -->|SessionStart and scoped PreToolUse| A
     subgraph Research["Benchmark only"]
         B[Harness and synthetic fixtures] --> O[Correctness and verification observers]
     end
@@ -408,12 +405,13 @@ Local commands deterministically apply explicit scopes, patterns, ranking,
 budgets and fixture checks. Native clients control actual permission, trust
 and invocation boundaries; ordinary installed profiles are permissive.
 The model still decides which tool and arguments to use, what evidence is
-sufficient, and when to edit or run a test. Neither C nor the optional
-guard mediates every route, proves complete caller discovery or enforces
+sufficient, and when to edit or run a test. The guard does not mediate
+every route, prove complete caller discovery or enforce
 final verification. Native execution output, logs, submitted context and
 evidence available at the next decision are different layers.
 
-Not verified: live tool/hook dispatch and effective managed/IDE settings,
+Outside the retrieval verification above, the baseline did not verify
+live tool/hook dispatch or effective managed/IDE settings,
 unmanaged skills/connector entitlements, dense assets and index coverage,
 browser integrations, LSP query results, and container execution. No private
 session contents or credential files were examined, no benchmarks or

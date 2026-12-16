@@ -57,6 +57,21 @@ def installed_agent(agent):
     return None, "", ""
 
 
+def installed_smart_read():
+    binary = shutil.which("smart-read") or ""
+    if not os.path.isabs(binary) or not binary.isprintable():
+        return "", ""
+    try:
+        stamp = guard.binary_id(binary)
+        result = subprocess.run([binary, "search", "--help"], capture_output=True, text=True, timeout=5, check=True)
+        flags = set(re.findall(r"^  (-[\w-]+)(?: |$)", result.stdout, re.M))
+        if guard.TASK_VALUES | guard.TASK_FLAGS <= flags and guard.matches_binary(binary, stamp):
+            return binary, stamp
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return binary, ""
+
+
 def managed(handler):
     return handler.get("statusMessage") == MARKER
 
@@ -67,21 +82,23 @@ def script_path(directory):
 
 
 def active(policy):
-    return policy["mode"] == "task" or (policy["mode"] != "off" and (
+    return policy["mode"] in {"task", "auto"} or (policy["mode"] != "off" and (
         policy["telemetry"] or (policy["mode"] == "enforce" and "R04" in policy["rules"])))
 
 
-def expected(agent, directory, policy, binary, version, stamp):
+def expected(agent, directory, policy, binary, version, stamp, smart=("", "")):
     task = policy["mode"] == "task"
-    versions = guard.TASK_SUPPORTED if task else guard.SUPPORTED
+    automatic = policy["mode"] == "auto"
+    versions = guard.TASK_SUPPORTED if task or automatic else guard.SUPPORTED
     if not active(policy) or version != versions[agent]:
         return {}
-    tools = guard.TOOLS[agent] if task or policy["telemetry"] else {"Bash"}
+    tools = guard.TOOLS[agent] if task or automatic or policy["telemetry"] else {"Bash"}
     events = {"PreToolUse"}
     if policy["telemetry"] and policy.get("post_tool_use", False):
         events |= {"PostToolUse"} if agent == "codex" else {"PostToolUse", "PostToolUseFailure"}
+    mode_args = ["auto", *smart] if automatic else ["task"] if task else []
     command = shlex.join([str(Path(sys.executable).resolve()), "-I", "-S", "-B", str(script_path(directory)[0]),
-                          agent, version, binary, stamp] + (["task"] if task else []))
+                          agent, version, binary, stamp, *mode_args])
     handler = {"type": "command", "command": command, "timeout": 2, "statusMessage": MARKER}
     if task and agent == "claude":
         handler["onFailure"] = "block"
@@ -93,6 +110,10 @@ def expected(agent, directory, policy, binary, version, stamp):
     if task and "path_prefix" in policy["task"]:
         wanted["SessionStart"] = {"matcher": "startup", "hooks": [handler]}
         if not policy["task"].get("enforce", True):
+            del wanted["PreToolUse"]
+    if automatic:
+        wanted["SessionStart"] = {"matcher": "startup|resume|clear|compact|fork", "hooks": [handler]}
+        if not any(entry.get("enforce") for entry in policy.get("repositories", {}).values()):
             del wanted["PreToolUse"]
     return wanted
 
@@ -164,7 +185,15 @@ def install(directory, agents, remove=False):
         policy_file = directory / "retrieval-policy.json"
         default = (SOURCE / policy_file.name).read_bytes()
         existing, _ = read_config(policy_file) if not remove else (None, None)
-        policy = (guard.policy_at(directory) if existing is not None else guard.parse_policy(default))
+        defaults = guard.parse_policy(default)
+        policy = guard.policy_at(directory) if existing is not None else defaults
+        legacy_default = {**defaults, "mode": "off"}
+        del legacy_default["repositories"]
+        seed = not remove and (existing is None or policy == legacy_default)
+        if seed:
+            policy = defaults
+            plans.append((policy_file, existing, default, 0o600))
+        smart = installed_smart_read() if policy["mode"] == "auto" and not remove else ("", "")
         if policy["mode"] == "task" and "path_prefix" in policy["task"]:
             root = policy["task"]["root"]
             result = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"],
@@ -176,13 +205,11 @@ def install(directory, agents, remove=False):
             if agent == "codex" and not remove:
                 codex_settings(path)
             native = installed_agent(agent) if not remove and active(policy) else (None, "", "")
-            wanted = expected(agent, directory, policy, *native)
+            wanted = expected(agent, directory, policy, *native, smart=smart)
             if policy["mode"] == "task" and not wanted:
                 raise ValueError(f"unsupported task runtime: {agent}")
             plans.append((path, before, merge(before, wanted, not remove), mode))
         if not remove:
-            if existing is None:
-                plans.insert(0, (policy_file, None, default, 0o600))
             if policy["telemetry"]:
                 key = directory / "retrieval-key"
                 if read_config(key)[0] is None:
@@ -212,7 +239,7 @@ def install(directory, agents, remove=False):
                     print("Rollback could not restore:", path, file=sys.stderr)
             raise
     if not remove:
-        doctor(directory, agents)
+        doctor(directory, agents, smart=smart)
 
 
 def history(directory):
@@ -224,7 +251,7 @@ def history(directory):
         return []
 
 
-def doctor(directory, agents):
+def doctor(directory, agents, *, smart=None):
     if not directory.exists():
         print("Retrieval guard not installed.")
         return False
@@ -242,15 +269,29 @@ def doctor(directory, agents):
         else:
             for command in guard.task_commands(p):
                 print("Exact task command:", command)
+    if smart is None:
+        smart = installed_smart_read() if p["mode"] == "auto" else ("", "")
+    if p["mode"] == "auto":
+        print("Smart Read:", smart[0] if smart[1] else "missing or incompatible (search --help)")
+        for root, entry in p.get("repositories", {}).items():
+            component = Path(root) / entry.get("path_prefix", "")
+            try:
+                stale = (not component.is_dir() or component.resolve() != component
+                         or guard.repository_root(root) != root)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                stale = True
+            healthy = healthy and not stale
+            print(f"Repository override: {component}; " + ("stale" if stale else
+                  "strict" if entry.get("enforce") else "advisory"))
     script, content = script_path(directory)
     raw, script_mode = read_config(script)
     ready = raw == content and not script_mode & 0o077
     if not ready or not healthy:
-        print("Guard health: missing/stale code or prior protocol/config error; inspect before enabling.")
+        print("Guard health: missing/stale code or configuration, or prior protocol error; inspect before enabling.")
     for agent in agents:
         path = target_for(agent)
         native = installed_agent(agent) if active(p) else (None, "", "")
-        wanted = expected(agent, directory.absolute(), p, *native)
+        wanted = expected(agent, directory.absolute(), p, *native, smart=smart)
         config, _ = read_config(path)
         data = decode_config(config) if config is not None else {}
         configured = merge(config, wanted, True) == config
@@ -266,7 +307,7 @@ def doctor(directory, agents):
                   "configured; verify /hooks and workspace trust")
         print(f"{agent}: {status}; last observed UTC epoch={max(seen) if seen else 'none'} ({path})")
         ready = ready and configured and (not active(p) or (bool(wanted) and not disabled))
-    return healthy and ready
+    return healthy and ready and (p["mode"] != "auto" or bool(smart[1]))
 
 
 def report(directory):

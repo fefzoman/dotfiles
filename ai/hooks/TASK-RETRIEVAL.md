@@ -1,9 +1,116 @@
-# Opt-in retrieval task
+# Retrieval guard
+
+## Ordinary sessions
+
+Setup and `--retrieval-only` register the same native hooks as
+`python ai/hooks/install_guard.py install`. The manager honors
+`CODEX_HOME` and `CLAUDE_CONFIG_DIR`; full setup stays in the default homes.
+For an explicitly authorized Orca account, use the hook-only manager with
+its selected `CODEX_HOME` and `install --agent codex`. This does not sync
+the profile or touch credentials, model, effort, or permissions.
+
+Fresh installs and the unchanged old factory policy select `mode: "auto"`;
+custom policies are preserved. Close old processes and restart. In Codex
+review and trust new or changed definitions once in `/hooks`. Claude uses
+its normal hook and workspace controls. Neither registration nor `doctor`
+approves hooks or signs in.
+
+On startup and supported native resume/reset events, one managed hook
+recomputes the Git worktree from the native cwd and supplies the absolute
+Smart Read command, repo-relative path syntax and configured budgets.
+It sends no task query and runs no retrieval. In non-Git directories it
+reports no worktree. A missing/replaced executable disables guidance until
+refresh; install/doctor check CLI capability with `search --help` (Smart
+Read does not expose a version flag). Unsupported agent versions are not
+registered. Doctor reports those separately from native trust.
+
+The owner can add entries to `repositories` in the existing private
+`~/.config/dotfiles/retrieval-guard/retrieval-policy.json` (0600). For example:
+
+```json
+"repositories": {
+  "/absolute/canonical/worktree": {
+    "path_prefix": "src/lookup/",
+    "search_results": 3,
+    "snippet_budget": 512,
+    "read_max_lines": 12,
+    "enforce": true
+  }
+}
+```
+
+Keys name actual Git working-tree roots, not Git remotes. Omitting
+`path_prefix` selects the entire worktree. Limits inherit the top-level
+policy; enforcement defaults to false. A strict component is deliberately
+retrieval-only: start or execute inside that working directory to use it.
+Matched edit, exact-search, verification and other commands there are
+denied; place only dedicated retrieval workspaces or components under
+strict policy. Ordinary workdirs keep all native tools. The strict grammar
+is the parameterized grammar below, with repo-relative search filters
+and an absolute filename for the optional bounded `/usr/bin/sed` read.
+Run `install` after changing policy to update hook registration, then restart.
+
+PreToolUse uses the native event cwd and rechecks the current Git root;
+it does not reuse startup scope or infer intent from the prompt. A nested
+worktree does not inherit its parent's contract. A stale or symlinked
+component is not reused. Existing conversation history can retain prior
+guidance: it applies only to the stated worktree, and the latest startup
+description takes precedence. Switching workdirs within a running session
+does not push new guidance; the next native start/resume recomputes it.
+Native permissions still decide all calls that the guard does not deny.
+Codex can fail open on a hook timeout. Automatic mode also does not turn
+unexpected hook failure into a profile-wide Claude denial. Neither mode
+mediates unhooked tools, command internals, or existing shell processes.
+
+**Rollback to Configuration C:** close agents; set `"mode": "off"` in the
+private policy (keep the `repositories` field to distinguish it from the
+old factory default). From the checkout, refresh the default homes and restart:
+
+```sh
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python ai/hooks/install_guard.py install
+```
+
+For a separately authorized home, select its environment and pass `--agent`.
+Use `remove --agent codex` or
+`remove --agent claude` instead to unregister just the selected profile
+until its next refresh. Neither operation touches native permissions or
+authentication.
+
+### Ordinary-session verification (2026-12-16)
+
+- Default Codex and Claude homes were refreshed with the hook-only manager;
+  a second install made no changes. The installed policy is advisory with
+  no strict scopes. Orca was not deployed.
+- Claude Code 2.1.347 emitted one successful native `SessionStart:startup`
+  response with `/Users/odobrynin/dotfiles`, the installed absolute Smart Read
+  path, and `--lexical --path PATH -k 5 --max-tokens 1024`. The hook response
+  was logged 504 ms after native hook-start dispatch, with other startup hooks
+  running concurrently. The subsequent model request stopped at the existing
+  `no_credential` authentication error.
+- Codex 0.177.4's ordinary TUI listed `dotfiles-retrieval-guard` as new and
+  awaiting review. No trust was granted during verification. An authenticated
+  `codex exec` without hook trust completed lexical search, scoped exact
+  search, and a bounded source read, but did not receive the startup description.
+  A separate disposable-repo run edited a Python file and passed its assertion;
+  the native workspace-write sandbox rejected an out-of-workspace write.
+  The emitted Smart Read syntax was also run directly and returned only scoped
+  hits.
+- The exact registered startup commands, replayed locally five times per
+  profile, each emitted one 234-byte description (66 tokens via
+  `token-count`). Median elapsed process time including Python and Git was
+  87 ms for both profiles (83–157 ms overall, rounded). This is not a
+  before/after estimate of full client startup latency.
+- Disposable-profile checks exercised install, refresh, rollback, strict
+  workdir and nested-repo boundaries, stale scope and executable handling,
+  and unchanged permissions. Live strict dispatch and authenticated Claude
+  tool calls were not verified in these profiles.
+
+## Opt-in retrieval task
 
 Use a fresh private home and fresh native profiles for **one read-only discovery
 task**. Do not install this mode in ordinary profiles. The tested versions are
 Codex **0.177.4** and Claude Code **2.1.347** on macOS; these pins do not change
-the ordinary guard's version checks.
+the legacy static-index and telemetry version checks.
 
 An owner selects one canonical Git working-tree root, a result cap and an
 estimated snippet budget. A parameterized task lets the agent choose queries and
@@ -13,7 +120,7 @@ decision. Native permissions, including prompts and denials, still apply.
 
 | Configuration | Policy in the selected profile | Task hooks |
 |---|---|---|
-| Ordinary Configuration C | Default, no task policy | None |
+| Configuration C (rollback) | `mode: "off"` | None |
 | Description only | `mode: "task"`, `path_prefix`, `enforce: false` | `SessionStart` |
 | Parameterized enforcement | `mode: "task"`, `path_prefix`, `enforce: true` (default) | `SessionStart`, `PreToolUse` |
 | Exact-task enforcement | `mode: "task"`, `path` and `query` | `PreToolUse` |
@@ -162,7 +269,7 @@ cd -- "$TASK_ROOT"
 env HOME="$TASK_HOME" CLAUDE_CONFIG_DIR="$TASK_HOME/.claude" claude --tools Bash --strict-mcp-config
 ```
 
-To return to Configuration C, close the task session and launch normally from
+To return to ordinary operation, close the task session and launch normally from
 your original shell without the per-command environment overrides:
 
 ```sh

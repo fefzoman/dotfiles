@@ -155,9 +155,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("agent", choices=install.guard.SUPPORTED)
     args = parser.parse_args()
-    binary = shutil.which(args.agent)
-    if not binary:
-        parser.error("agent not found")
+    binary, version, _ = install.installed_agent(args.agent)
+    required = install.guard.SUPPORTED[args.agent]
+    if version != required:
+        parser.error(f"legacy fixture requires {args.agent} {required}; found {version or 'none'}")
     with tempfile.TemporaryDirectory(prefix="retrieval-native-") as tmp:
         home = Path(tmp).resolve()
         cwd, bins = home / "repo", home / ".local/bin"
@@ -186,9 +187,13 @@ def main():
         sub = [sys.executable, install.__file__]
         def configure(action):
             subprocess.run([*sub, action, "--agent", args.agent], env=env, cwd=cwd, check=True, timeout=15)
-        configure("install")
         directory = home / ".config/dotfiles/retrieval-guard"
+        directory.mkdir(parents=True, mode=0o700)
         p = directory / "retrieval-policy.json"
+        p.touch(mode=0o600)
+        default = json.loads((install.SOURCE / p.name).read_text())
+        p.write_text(json.dumps(default | {"mode": "off"}))
+        configure("install")
         if args.agent == "codex":
             assert codex_hooks(binary, cwd, env) == []
         p.write_text(json.dumps(json.loads(p.read_text()) | {"mode": "enforce"}))

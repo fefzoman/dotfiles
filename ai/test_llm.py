@@ -18,6 +18,7 @@ from ai import agent_config, idle_compact as ic
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+SMART_READ_HELP = "printf '%s\\n' '  --lexical' '  --diagnostics' '  --path PATH' '  -k K' '  --max-tokens N'"
 
 
 class AgentInstallationTests(unittest.TestCase):
@@ -28,10 +29,12 @@ class AgentInstallationTests(unittest.TestCase):
             binaries.mkdir(parents=True)
             for name in ("python", "python3"):
                 (binaries / name).symlink_to(sys.executable)
-            for name, version in (("codex", "codex-cli 0.172.0"), ("claude", "2.1.332 (Claude Code)")):
+            for name, version in (("codex", "codex-cli 0.177.4"), ("claude", "2.1.347 (Claude Code)")):
                 binary = binaries / name
                 binary.write_text(f"#!/bin/sh\nprintf '%s\\n' '{version}'\n")
                 binary.chmod(0o755)
+            (binaries / "smart-read").write_text(f"#!/bin/sh\n{SMART_READ_HELP}\n")
+            (binaries / "smart-read").chmod(0o755)
             installed = home / ".config/dotfiles"
             pgrep = binaries / "pgrep"
             pgrep.write_text("#!/bin/sh\nexit 1\n")
@@ -82,12 +85,12 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(agent_config.load_toml(str(profile / "config.toml")), expected)
             entries = list(agent_config.hook_entries(agent_config.load(str(profile / "hooks.json"))))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual(len(entries), 1)
+            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "SessionStart"])
             profile = home / ".claude"
             settings = agent_config.load(str(profile / "settings.json"))
             entries = list(agent_config.hook_entries(settings))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual(len(entries), 1)
+            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "SessionStart"])
             self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
@@ -111,8 +114,6 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertIn(".codex: git is missing from PATH", failed.stderr)
 
             custom = {**env, "CODEX_HOME": str(home / "custom codex"), "CLAUDE_CONFIG_DIR": str(home / "custom claude")}
-            policy = installed / "retrieval-guard/retrieval-policy.json"
-            policy.write_text(json.dumps(json.loads(policy.read_text()) | {"mode": "enforce"}))
             redirected = subprocess.run(args, env=custom, capture_output=True, text=True, timeout=30)
             self.assertEqual(redirected.returncode, 0, redirected.stderr)
             self.assertEqual((home / "custom codex/AGENTS.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
@@ -131,9 +132,10 @@ class AgentInstallationTests(unittest.TestCase):
             fixtures = {
                 "pgrep": "exit 1",
                 "brew": 'printf "%s\\n" "$*" >> "$HOME/brew-calls"; [ "$1" != list ]',
-                "codex": 'if [ "$1" = --version ]; then echo "codex-cli 0.172.0"; fi',
-                "claude": 'if [ "$1" = --version ]; then echo "2.1.332 (Claude Code)"; fi',
-                **dict.fromkeys(("npm", "curl", "uv", "node", "smart-read", "agent-feedback",
+                "codex": 'if [ "$1" = --version ]; then echo "codex-cli 0.177.4"; fi',
+                "claude": 'if [ "$1" = --version ]; then echo "2.1.347 (Claude Code)"; fi',
+                "smart-read": SMART_READ_HELP,
+                **dict.fromkeys(("npm", "curl", "uv", "node", "agent-feedback",
                                  "agent-feedback-install-hooks", "fixture-pip"), "exit 0"),
             }
             for name, body in fixtures.items():
@@ -164,8 +166,6 @@ class AgentInstallationTests(unittest.TestCase):
             repo = (home / "fixture-repo").resolve()
             subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, timeout=10)
             (repo / "src").mkdir()
-            for agent, version in (("codex", "0.177.4"), ("claude", "2.1.347")):
-                (bins / agent).write_text(f"#!/bin/sh\nprintf '%s\\n' '{agent} {version}'\n")
             guard_dir = home / ".config/dotfiles/retrieval-guard"
             policy_file = guard_dir / "retrieval-policy.json"
             policy = json.loads(policy_file.read_text())
