@@ -15,11 +15,9 @@ startup instructions or authorization to change the operational toolchain.
 
 ## Everyday retrieval
 
-The client selects the operation; each tool executes its own arguments.
-Ordinary launches get a compact Smart Read invocation and current Git root
-from the retrieval guard's native `SessionStart` hook. The model selects
-the route; `PreToolUse` denies recognized unbounded operations in Git
-worktrees without requiring a task mode.
+The maintained default homes use **Configuration C**: advisory retrieval
+instructions, Smart Read installed, and no retrieval-guard hooks. The
+model selects the route; each tool executes its own arguments.
 
 | Evidence needed | Route |
 |---|---|
@@ -78,20 +76,23 @@ not the default route.
 
 ### Retrieval guard
 
-The default is **auto** (mixed enforcement), with no strict scopes,
-telemetry or post-tool hooks. It checks lexical search scopes and caps,
-recognized whole-worktree exact searches and excessive direct reads.
+The guard is supported but **inactive by default**. Full and retrieval-only
+setup unregister its hooks from the maintained default homes. Optional
+`auto` mode can check lexical search scopes and caps, recognized
+whole-worktree exact searches and excessive direct reads, but was rejected
+as an ordinary-session optimization. See the [research closeout](OPTIMIZATION-RESEARCH.md#default-mixed-enforcement-closeout).
 Supported native versions are Codex **0.177.4** and Claude Code **2.1.347**.
 The hook never runs retrieval, rewrites a command or grants permission.
 For persistent overrides, failure behavior, trust, and Configuration C rollback,
-see [automatic retrieval](hooks/TASK-RETRIEVAL.md#ordinary-sessions).
+see [optional retrieval enforcement](hooks/TASK-RETRIEVAL.md#optional-mixed-enforcement).
 
 ```bash
-python ai/hooks/install_guard.py doctor
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python ai/hooks/install_guard.py doctor --inactive
 ```
 
-The command honors `CODEX_HOME` and `CLAUDE_CONFIG_DIR`. It reports local
-registration and health, not trust or coverage of every native invocation.
+The manager honors `CODEX_HOME` and `CLAUDE_CONFIG_DIR`; the command above
+checks registration absence in the maintained defaults. Plain `doctor`
+checks an opt-in configuration, not native trust or runtime mediation.
 The guard is not a sandbox: wrappers, compound or dynamic commands,
 alternate installations, tools outside local hooks and unsupported schemas
 can bypass coverage. Native trust, disable settings and timeouts also
@@ -141,7 +142,7 @@ Close clients before applying updates, then restart them.
 | Command from repository root | Scope |
 |---|---|
 | `bash ai/install.sh --docs-only` | Refresh global policy and three shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
-| `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, sourced shell integration and retrieval hook registration; honors explicitly selected home overrides and prioritizes `~/.local/bin` in saved Codex command PATH |
+| `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, and sourced shell integration; honors home overrides for those artifacts and saved Codex PATH, but unregisters retrieval hooks only from the maintained default homes |
 | `python ai/hooks/install_guard.py install --agent codex` | Hook-only refresh of the effective Codex home; use an Orca `CODEX_HOME` only with its owner's authorization |
 | `bash ai/install.sh --agent-seq-only` | Install or refresh only `~/.local/bin/agent-seq` and run its smoke check; no downloads, profile edits or hooks |
 | `bash ai/smoke-test.sh --strict` | Verify the default homes and repository-owned skill paths, including the Codex analysis skill and metadata; ignore local skill additions. Warnings fail; no model or API calls |

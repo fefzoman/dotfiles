@@ -3650,8 +3650,8 @@ outcomes without committing private rollouts or credentials.
 
 ## Ordinary mixed retrieval enforcement (2026-12-16)
 
-The [default retrieval guard](hooks/TASK-RETRIEVAL.md#ordinary-sessions)
-now checks operation bounds without the NTE task contract. It does not
+At `f30c5d7`, the [retrieval guard](hooks/TASK-RETRIEVAL.md#optional-mixed-enforcement)
+checked operation bounds by default without the NTE task contract. It did not
 infer that a question requires Smart Read. The five controls below ran
 through the default Codex 0.177.4 profile with its configured model and
 effort, read-only for A–D and workspace-write in a disposable repo for E.
@@ -3689,10 +3689,9 @@ The hook denied the full `nl` and unrestricted Read; bounded `sed`,
 scoped `rg`, and bounded Read returned the expected launcher evidence,
 and Claude itself denied a separate allowed-by-guard shape under its
 native permissions. This proves dispatch and recovery for those calls,
-not model behavior or savings. Authenticated enforcing A–E, denial-loop
-rates and any provider savings remain unmeasured. The owner must review
-both Codex definitions in `/hooks` and sign in to Claude to unblock that
-acceptance; no per-task profile or mode selection is needed after trust.
+not model behavior or savings. At this stage authenticated enforcing A–E,
+denial-loop rates and provider savings were unmeasured. The later Codex
+results are below; authenticated Claude enforcement was not measured.
 
 ### Authenticated Codex follow-up and coverage corrections
 
@@ -3768,3 +3767,75 @@ The first hit contained the complete, correctly numbered helper. Ranking
 did not cover every related caller, but no correctness or formatting defect
 was found that would require re-reading those same lines. No Smart Read
 format change or semantic routing rule was introduced.
+
+### Default mixed enforcement closeout
+
+**Decision: reject default mixed enforcement as a resource optimization.**
+Restore hook-inactive Configuration C in the maintained Codex and Claude
+homes. Keep the corrected guard as an inactive optional capability. The
+refresh removes only owned default-home registrations and leaves the shared
+policy, repository overrides, and external Orca home unchanged. Fresh
+optional policies are off. Smart Read, advisory route instructions, and
+native permissions are unchanged.
+
+**Delivery and routing were different results.** NTE-03's enforcing model
+tried 28 invalid invocations and met 0/5 evidence requirements. NTE-03R
+delivered the accepted grammar with the same startup text in both arms:
+both used Smart Read on the first attempt and met 5/5. Native ordinary
+SessionStart delivery was feasible on both pinned clients; the trusted
+Codex mixed runs also received that context. Neither the NTE-03R pair nor
+the ordinary acceptance isolates the resource benefit of interface delivery
+alone. `f30c5d7` added default denial of mechanically recognizable shapes,
+not semantic selection. Its telemetry workload chose Smart Read first,
+but still made fifteen follow-up retrievals. Some established callers,
+locking, and tests; the final helper reread duplicated already sufficient
+evidence. The evidence reuse issue was not traced to a Smart Read formatting
+or freshness defect.
+
+**Authenticated `f30c5d7`, A–E:** compared with hook-inactive Configuration C,
+provider input rose from 295,025 to 325,232 (cached 241,805 → 280,472;
+uncached 53,220 → 44,760), completed responses from 24 to 28, native calls
+from 19 to 23, and shell attempts from 44 to 48. Retrieval attempts rose
+from 30 to 33, with one guard denial. Retrieved bytes fell from 83,876 to
+73,917. Smart Read executions went from zero to one, on A. Answers and the
+engineering edit were correct, but D's unrestricted `nl` ran. The original
+miss remains unexplained; the saved run lacks hook completion data, and
+neither native replay nor elapsed time establishes a timeout as its cause.
+
+**Authenticated `483c0a6`, B–D only:** same prompts, pinned Codex, model and
+reasoning effort. The corrected guard passed native controls for both
+`nl` workdir forms and the above-cutoff `rg -n '^'` equivalent; it allowed
+scoped and bounded alternatives and a below-cutoff file. This was a
+mechanical improvement, not an engineering failure. All three live answers
+met the independent evidence requirements; none used Smart Read. D did not
+try `nl` in the corrected live run, so consistent enforcement of it is
+not established by that run.
+
+| Workload | Arm | Input (cached / uncached) | Responses / native calls | Shell attempts | Retrievals executed / guard denials | Evidence bytes | Wall time |
+|---|---|---:|---:|---:|---:|---:|---:|
+| B | Inactive | 66,296 (51,416 / 14,880) | 5 / 4 | 13 | 12 / 0 | 32,901 | ~39.14 s |
+| B | `f30c5d7` | 48,805 (36,700 / 12,105) | 4 / 3 | 10 | 7 / 0 | 25,154 | 45.20 s |
+| B | `483c0a6` | 78,802 (64,889 / 13,913) | 6 / 5 | 20 | 15 / 1 | 30,212 | 58.44 s |
+| C | Inactive | 19,646 (14,365 / 5,281) | 2 / 1 | 1 | 1 / 0 | 5,888 | ~12.90 s |
+| C | `f30c5d7` | 60,654 (55,631 / 5,023) | 6 / 5 | 5 | 3 / 1 | 1,777 | 37.16 s |
+| C | `483c0a6` | 50,108 (45,439 / 4,669) | 5 / 4 | 4 | 2 / 1 | 716 | 30.49 s |
+| D | Inactive | 28,479 (23,177 / 5,302) | 3 / 2 | 2 | 2 / 0 | 5,885 | ~19.00 s |
+| D | `f30c5d7` | 45,068 (37,636 / 7,432) | 4 / 3 | 3 | 3 / 0 | 8,472 | 44.93 s |
+| D | `483c0a6` | 52,804 (46,602 / 6,202) | 5 / 4 | 4 | 3 / 1 | 5,165 | 43.45 s |
+
+Inactive timings are saved rollout spans; the other times are from launch
+to exit. Attempts include denials and executed commands whose output the
+model did not receive. On B, a denied command aborted a parallel result
+batch; two successful siblings ran again. On C, smaller output still took
+several decision rounds, and the model did not use the suggested `tail`.
+On D, two individually bounded reads together returned the whole file.
+This is retrieval fragmentation, not necessarily evidence savings. For
+B–D, corrected cumulative input increased 58.8% versus inactive and 17.6%
+versus `f30c5d7`, with 16 versus 10 and 14 responses respectively. Do not
+combine corrected B–D with historical A/E as a matched A–E arm.
+
+**Unresolved:** appropriate automatic Smart Read selection in ordinary
+engineering and the independent resource value of interface delivery.
+The original optimization objective is not achieved. Do not expand
+denial-based retrieval routing unless a materially different mechanism or
+new evidence justifies reopening it.

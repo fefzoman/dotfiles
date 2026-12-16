@@ -157,8 +157,8 @@ check "/checkpoint command matches the repository in $profile" "/checkpoint comm
   cmp -s "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/checkpoint.md"
 check "Claude limits the skill budget and keeps Ponytail on in $profile" "Claude context defaults are stale in $profile" \
   agent_config context-efficient claude "$profile"
-check "Retrieval guard registration matches policy" "Retrieval guard is missing, stale, disabled or unsupported; run install_guard.py doctor" \
-  env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" doctor
+check "Default retrieval guard is inactive" "Managed retrieval hooks still registered; run install_guard.py doctor --inactive" \
+  env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" doctor --inactive
 
 echo "------------------------"
 printf 'Result: %d passed, %d warnings, %d failed\n' "$PASSES" "$WARNINGS" "$FAILURES"

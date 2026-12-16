@@ -85,12 +85,12 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(agent_config.load_toml(str(profile / "config.toml")), expected)
             entries = list(agent_config.hook_entries(agent_config.load(str(profile / "hooks.json"))))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "PreToolUse", "SessionStart"])
+            self.assertEqual(len(entries), 1)
             profile = home / ".claude"
             settings = agent_config.load(str(profile / "settings.json"))
             entries = list(agent_config.hook_entries(settings))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "PreToolUse", "SessionStart"])
+            self.assertEqual(len(entries), 1)
             self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
@@ -114,13 +114,16 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertIn(".codex: git is missing from PATH", failed.stderr)
 
             custom = {**env, "CODEX_HOME": str(home / "custom codex"), "CLAUDE_CONFIG_DIR": str(home / "custom claude")}
+            external_hooks = home / "custom codex/hooks.json"
+            external_hooks.parent.mkdir()
+            original_hooks = b'{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"python3 \\"$HOME/.config/dotfiles/read_hint.py\\""}]}]}}'
+            external_hooks.write_bytes(original_hooks)
             redirected = subprocess.run(args, env=custom, capture_output=True, text=True, timeout=30)
             self.assertEqual(redirected.returncode, 0, redirected.stderr)
             self.assertEqual((home / "custom codex/AGENTS.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
             self.assertEqual((home / "custom claude/CLAUDE.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
-            self.assertIn("retrieval_guard", (home / "custom codex/hooks.json").read_text())
-            self.assertIn("retrieval_guard", (home / "custom claude/settings.json").read_text())
-            self.assertNotIn("PostToolUse", (home / "custom claude/settings.json").read_text())
+            self.assertEqual(external_hooks.read_bytes(), original_hooks)
+            self.assertFalse((home / "custom claude/settings.json").exists())
 
     def test_full_install_and_strict_smoke_in_disposable_home_without_downloads(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -161,14 +164,15 @@ class AgentInstallationTests(unittest.TestCase):
                                      capture_output=True, text=True, timeout=30)
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
             self.assertIn("0 warnings, 0 failed", checked.stdout)
-            self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
+            self.assertIn("PASS  Default retrieval guard is inactive", checked.stdout)
 
             repo = (home / "fixture-repo").resolve()
             subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, timeout=10)
             (repo / "src").mkdir()
             guard_dir = home / ".config/dotfiles/retrieval-guard"
             policy_file = guard_dir / "retrieval-policy.json"
-            policy = json.loads(policy_file.read_text())
+            policy = json.loads((SCRIPT_DIR / "hooks/retrieval-policy.json").read_text())
+            policy_file.touch(mode=0o600)
             task = {"root": str(repo), "path_prefix": "src/", "smart_read": str(bins / "smart-read")}
             env.update(CODEX_HOME=str(home / ".codex"), CLAUDE_CONFIG_DIR=str(home / ".claude"))
             for enforce in (True, False):
@@ -183,10 +187,10 @@ class AgentInstallationTests(unittest.TestCase):
                     managed = {event for event, groups in hooks.items() for group in groups for handler in group["hooks"]
                                if handler.get("statusMessage") == "retrieval-guard"}
                     self.assertEqual(managed, {"SessionStart", "PreToolUse"} if enforce else {"SessionStart"})
-                checked = subprocess.run(["bash", SCRIPT_DIR / "smoke-test.sh", "--strict"], env=env,
+                checked = subprocess.run([sys.executable, SCRIPT_DIR / "hooks/install_guard.py", "doctor"], env=env,
                                          capture_output=True, text=True, timeout=30)
                 self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
-                self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
+                self.assertIn("configured; verify trust", checked.stdout)
 
     def test_skill_smoke_checks_owned_paths_not_local_additions(self):
         with tempfile.TemporaryDirectory() as directory:

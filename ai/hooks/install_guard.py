@@ -217,7 +217,7 @@ def install(directory, agents, remove=False):
             wanted = expected(agent, directory, policy, *native, smart=smart)
             if policy["mode"] == "task" and not wanted:
                 raise ValueError(f"unsupported task runtime: {agent}")
-            plans.append((path, before, merge(before, wanted, not remove, directory), mode))
+            plans.append((path, before, merge(before, wanted, True, directory), mode))
         if not remove:
             if policy["telemetry"]:
                 key = directory / "retrieval-key"
@@ -260,7 +260,16 @@ def history(directory):
         return []
 
 
-def doctor(directory, agents, *, smart=None):
+def doctor(directory, agents, *, smart=None, inactive=False):
+    if inactive:
+        ready = True
+        for agent in agents:
+            path = target_for(agent)
+            config, _ = read_config(path)
+            clean = merge(config, {}, True, directory.absolute()) == config
+            print(f"{agent}: {'intentionally unregistered' if clean else 'retrieval hooks still registered'} ({path})")
+            ready = ready and clean
+        return ready
     if not directory.exists():
         print(f"{MARKER}: not installed.")
         return False
@@ -363,14 +372,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=["install", "remove", "doctor", "report"])
     parser.add_argument("--agent", choices=["all", *guard.SUPPORTED], default="all")
+    parser.add_argument("--inactive", action="store_true", help="doctor: verify no managed retrieval hooks")
     args = parser.parse_args()
+    if args.inactive and args.operation != "doctor":
+        parser.error("--inactive requires doctor")
     agents = tuple(guard.SUPPORTED) if args.agent == "all" else (args.agent,)
     directory = Path.home() / ".config/dotfiles/retrieval-guard"
     try:
         if args.operation in {"install", "remove"}:
             install(directory, agents, args.operation == "remove")
         elif args.operation == "doctor":
-            return 0 if doctor(directory, agents) else 1
+            return 0 if doctor(directory, agents, inactive=args.inactive) else 1
         else:
             report(directory)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:

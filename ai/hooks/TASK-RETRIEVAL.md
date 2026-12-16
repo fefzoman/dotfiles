@@ -2,22 +2,36 @@
 
 ## Ordinary sessions
 
-Setup and `--retrieval-only` register the same native hooks as
-`python ai/hooks/install_guard.py install`. The manager honors
-`CODEX_HOME` and `CLAUDE_CONFIG_DIR`; full setup stays in the default homes.
-For an explicitly authorized Orca account, use the hook-only manager with
-its selected `CODEX_HOME` and `install --agent codex`. This does not sync
-the profile or touch credentials, model, effort, or permissions.
+The maintained default homes use hook-inactive Configuration C. Setup and
+`--retrieval-only` remove only managed retrieval hooks from `~/.codex`
+and `~/.claude`. They leave Smart Read and the advisory retrieval policy
+in place. To apply and verify just that part of the refresh, close the
+clients, run these from the checkout, then restart:
 
-Fresh installs and the unchanged old factory policy select `mode: "auto"`.
-Refresh replaces the owned `dotfiles-retrieval-guard` definitions with
-`retrieval-guard`, deduplicates them and preserves unrelated hooks and
-custom policies. Close old processes and restart. In Codex review and
-trust the new or changed SessionStart and PreToolUse definitions once in
-`/hooks`. Claude uses its normal hook and workspace controls. Neither
-registration nor `doctor` approves hooks or signs in.
+```sh
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python ai/hooks/install_guard.py remove
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python ai/hooks/install_guard.py doctor --inactive
+```
 
-On startup and supported native resume/reset events, one managed hook
+Removal leaves the shared private policy unchanged: another profile may
+still reference it. The managed refresh does not touch Orca registration,
+native trust, credentials, model, effort, or permissions.
+
+## Optional mixed enforcement
+
+The hook-only manager honors `CODEX_HOME` and `CLAUDE_CONFIG_DIR`.
+Fresh policy files start at `mode: "off"`. To opt in, set `mode: "auto"`
+in the private policy and run `python ai/hooks/install_guard.py install`
+for the intended homes only. Check for other profiles that already share
+that policy before editing it. Explicit install replaces owned
+`dotfiles-retrieval-guard` definitions with `retrieval-guard`,
+deduplicates entries and preserves unrelated hooks and policies. The next
+maintained default-home refresh will unregister them again. Close old
+processes and restart. Review and trust the specific new or changed
+definitions in Codex `/hooks`; Claude uses its normal hook and workspace
+controls. Neither registration nor `doctor` grants trust.
+
+When enabled, on startup and supported native resume/reset events, a hook
 recomputes the Git worktree from the native cwd and supplies the absolute
 Smart Read commands, repo-relative path syntax and enforced restrictions.
 It sends no task query and runs no retrieval. In non-Git directories it
@@ -26,7 +40,7 @@ refresh; install/doctor check CLI capability with `search --help` (Smart
 Read does not expose a version flag). Unsupported agent versions are not
 registered. Doctor reports those separately from native trust.
 
-In a Git worktree, ordinary sessions use mixed enforcement:
+In a Git worktree, opt-in mixed enforcement checks:
 
 | Operation | What the hook checks |
 |---|---|
@@ -88,28 +102,15 @@ are metadata-only, so aliases, symlinks, unlisted file extensions and
 long individual lines can escape read limits. Smart Read can read files
 outside its result filter while refreshing its cache.
 
-**Rollback to Configuration C:** close agents; set `"mode": "off"` in the
-private policy (keep the `repositories` field to distinguish it from the
-old factory default). From the checkout, refresh the default homes and restart:
-
-```sh
-env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python ai/hooks/install_guard.py install
-```
-
-For a separately authorized home, select its environment and pass `--agent`.
-Use `remove --agent codex` or
-`remove --agent claude` instead to unregister just the selected profile
-until its next refresh. Neither operation touches native permissions or
-authentication.
-
-See [mixed-enforcement verification](../OPTIMIZATION-RESEARCH.md#ordinary-mixed-retrieval-enforcement-2026-12-16)
-for native dispatch controls, operational measurements and remaining live
-acceptance blockers.
+Use the removal command above for the defaults, or select an authorized
+external home and pass `remove --agent codex` or `remove --agent claude`.
+See the [research closeout](../OPTIMIZATION-RESEARCH.md#default-mixed-enforcement-closeout)
+for why default activation was rejected.
 
 ### Advisory baseline verification (commit `74f79da`)
 
 - Default Codex and Claude homes were refreshed with the hook-only manager;
-  a second install made no changes. The installed policy is advisory with
+  a second install made no changes. That revision's installed policy was advisory with
   no strict scopes. Orca was not deployed.
 - Claude Code 2.1.347 emitted one successful native `SessionStart:startup`
   response with `/Users/odobrynin/dotfiles`, the installed absolute Smart Read

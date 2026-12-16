@@ -35,7 +35,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Project instruction mirrors | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Both | AVAILABLE | Native project discovery; no root mirrors tracked |
 | Idle checkpoints | Lifecycle | Save/recover context after idle gaps; warn on cache-sensitive changes | [Idle helper](idle_compact.py) | Both | ACTIVE | Registered in all inspected homes; conditional |
 | Codex quota warning | Lifecycle | Context/quota advice | [Warning hook](codex/codex_compact_warning.py) | Codex | ACTIVE | Registered on prompt submit |
-| `retrieval-guard` | Lifecycle | Default Git-scoped mixed enforcement of recognized retrieval bounds; optional strict scopes and legacy observation retained | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [activation and rollback](hooks/TASK-RETRIEVAL.md) | Both; auto/task pins: Codex 0.177.4, Claude Code 2.1.347 | ACTIVE | Routes remain model-selected. Native trust still applies. Default has no telemetry. Not a sandbox. |
+| `retrieval-guard` | Lifecycle | Optional Git-scoped mixed enforcement, strict scopes and legacy observation | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [activation and rollback](hooks/TASK-RETRIEVAL.md) | Both; auto/task pins: Codex 0.177.4, Claude Code 2.1.347 | INACTIVE | Unregistered in maintained default homes. Routes remain model-selected; opt-in requires native trust. Not a sandbox. |
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
@@ -63,8 +63,9 @@ copies, and guard registration. Profiles: `~/.codex`, the Orca account home
 selected by `CODEX_HOME`, and `~/.claude` (`CLAUDE_CONFIG_DIR` unset). No named
 Codex TOML layers or former `~/.codex-work`/`~/.claude-work` homes were found.
 This is a local snapshot, not proof of what another launcher or an existing
-session loaded. Retrieval guard entries include the later
-[2026-12-16 default-home refresh and activation checks](hooks/TASK-RETRIEVAL.md#ordinary-session-verification-2026-12-16).
+session loaded. The retrieval-guard row reflects the later
+[default-home closeout](OPTIMIZATION-RESEARCH.md#default-mixed-enforcement-closeout);
+the externally owned Orca account home was left unchanged.
 The inventory is not an instruction input.
 
 **Status:** ACTIVE means installed and enabled for ordinary use, not observed
@@ -75,7 +76,7 @@ adopted; UNKNOWN means effective state could not be established. EXTERNAL
 identifies outside ownership. Counts use the first status per register row
 (compound rows count once): **49** rows — Runtime 3, Retrieval 9, Skill 12,
 Policy 3, Lifecycle 4, Integration 4, Diagnostics 7, Research 4, Installation 2,
-Dependency 1. By primary status: ACTIVE 10, AVAILABLE 24, OPTIONAL 1, INACTIVE 5,
+Dependency 1. By primary status: ACTIVE 9, AVAILABLE 24, OPTIONAL 1, INACTIVE 6,
 BENCHMARK-ONLY 4, EXPERIMENTAL 1, EXTERNAL 1, UNKNOWN 3. Another 13 rows carry
 EXTERNAL as an ownership qualifier.
 
@@ -223,7 +224,7 @@ this inventory.
 |---|---|
 | **Idle:** both clients, async Stop, UserPromptSubmit, SessionEnd and post-edit (Codex `apply_patch`; Claude `Edit\|MultiEdit\|Write`). Full setup writes native hook settings; all inspected profiles register them. | Starts local Python, reads transcript tails and writes private state under `~/.local/state/idle-compact/`. Above the 45k Codex / 85k Claude context gates, Stop can wait and conditionally summarize through a native headless fork; otherwise the idle path does not fork. Manual checkpoint is separate. Prompt/edits can surface warnings; no forced `/compact`. Claude native idle compaction is off; ordinary auto-compaction is not disabled by the installer. |
 | **Quota warning:** Codex UserPromptSubmit; installed hook, 2 s configured deadline. **Status:** native Codex TUI model/effort, context/tokens and quota fields; Claude command in `statusLine`. | Reads recorded quota/context or status stdin; recommends same-thread compaction when thresholds are met. Status is UI output, not an instruction. Invoking the Claude formatter adds a local Python process. |
-| **Retrieval guard:** SessionStart in both default homes. Optional PreToolUse for owner-configured strict workdirs; legacy R04 and telemetry remain opt-in. | Emits Git-scoped Smart Read syntax; strict mode denies matched out-of-contract calls without granting permissions or rewriting inputs. Claude startup dispatch observed; Codex trust pending. No automatic classification, complete mediation, or protection against Codex hook timeouts. |
+| **Retrieval guard:** no managed registration in the default homes. Mixed and strict hooks, legacy R04, and telemetry remain opt-in. | The optional hooks can emit Git-scoped Smart Read syntax and deny matched calls, without granting permissions or rewriting inputs. No automatic classification, complete mediation, or protection against Codex hook timeouts. |
 | **Feedback:** lifecycle, prompt, permission, tool, subagent and post-compaction native events (Claude also has PostToolUseFailure). User-level registrations were observed in both default homes and Orca; all point to the original dotfiles worktree. | When dispatched, starts the CLI before checking Git worktree scope, then stores accepted metadata in private SQLite. The default and selected Orca Codex homes declare and discover Feedback SessionEnd at 3 s. A deadline is not measured overhead. Feedback does not allow/deny, change tool results or execute recorded commands. |
 
 Feedback registration is not confirmed running. Configured trust hashes matched native
@@ -391,7 +392,7 @@ flowchart LR
     A --> T[Native traces and feedback metadata]
     T --> D[Local diagnostics]
     U --> D
-    G[Retrieval guard] -->|SessionStart and scoped PreToolUse| A
+    G[Retrieval guard] -. optional hooks .-> A
     subgraph Research["Benchmark only"]
         B[Harness and synthetic fixtures] --> O[Correctness and verification observers]
     end

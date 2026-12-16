@@ -79,6 +79,11 @@ subsequent tranches, not simply the number of closed candidates. Stop when the
 next experiment's information value no longer justifies its cost. No scheduled
 review, background scan, new startup policy or automatic deployment is created.
 
+Default mixed retrieval enforcement is closed as a resource optimization.
+The maintained default homes use hook-inactive Configuration C; the corrected
+guard remains optional. Do not expand denial-based routing without materially
+different evidence or a different mechanism. See the
+[retrieval closeout](OPTIMIZATION-RESEARCH.md#default-mixed-enforcement-closeout).
 
 ## What Agent Feedback can establish
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "mode": "auto",
+  "mode": "off",
   "repositories": {},
   "rules": ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09"],
   "search_results": 5,

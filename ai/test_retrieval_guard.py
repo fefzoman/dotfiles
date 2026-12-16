@@ -107,7 +107,7 @@ class RetrievalGuardTest(unittest.TestCase):
         self.assertIn(b"component is stale", run(repo, event="SessionStart").stdout)
         self.assertEqual(run(repo, inp={"command": "rg fixture moved/"}).stdout, b"")
 
-    def test_default_mixed_policy_denies_only_recognized_operations(self):
+    def test_mixed_policy_denies_only_recognized_operations(self):
         repo = self.dir
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
         (repo / "src").mkdir()
@@ -509,7 +509,7 @@ class GuardInstallerTest(unittest.TestCase):
         self.assertNotIn("hooks", claude)
         policy = self.directory / "retrieval-policy.json"
         self.assertFalse((self.directory / "retrieval-key").exists())
-        self.assertEqual(json.loads(policy.read_text())["mode"], "auto")
+        self.assertEqual(json.loads(policy.read_text())["mode"], "off")
         changed = json.loads(policy.read_text()) | {"mode": "enforce", "snippet_budget": 768}
         policy.write_text(json.dumps(changed))
         with redirect_stdout(io.StringIO()):
@@ -604,6 +604,12 @@ class GuardInstallerTest(unittest.TestCase):
               patch.object(install, "installed_smart_read", return_value=("/fixture/smart-read", "stamp"))):
             install.install(self.directory, self.agents)
             self.assertEqual(json.loads(file.read_text()), defaults)
+            self.assertFalse(self.codex.exists())
+            self.assertFalse(self.claude.exists())
+            self.assertTrue(install.doctor(self.directory, self.agents, inactive=True))
+            defaults["mode"] = "auto"
+            file.write_text(json.dumps(defaults))
+            install.install(self.directory, self.agents)
             before = self.claude.read_bytes()
             self.assertEqual(set(json.loads(before)["hooks"]), {"SessionStart", "PreToolUse"})
             defaults["repositories"] = {str(self.directory): {"enforce": True}}
@@ -612,6 +618,11 @@ class GuardInstallerTest(unittest.TestCase):
             self.assertEqual(set(json.loads(self.codex.read_bytes())["hooks"]), {"SessionStart", "PreToolUse"})
             self.assertEqual(self.claude.read_bytes(), before)
             self.assertFalse(install.doctor(self.directory, ("codex",)))
+            install.install(self.directory, ("codex",), remove=True)
+            self.assertTrue(install.doctor(self.directory, ("codex",), inactive=True))
+            self.assertFalse(install.doctor(self.directory, ("claude",), inactive=True))
+            self.assertEqual(self.claude.read_bytes(), before)
+            self.assertEqual(json.loads(file.read_text()), defaults)
             file.write_text(json.dumps(defaults | {"mode": "off"}))
             install.install(self.directory, self.agents)
             self.assertTrue(install.doctor(self.directory, self.agents))
@@ -640,6 +651,11 @@ class GuardInstallerTest(unittest.TestCase):
         stamp = guard.binary_id(sys.executable)
         native = (sys.executable, guard.TASK_SUPPORTED["codex"], stamp)
         defaults = json.loads((install.SOURCE / "retrieval-policy.json").read_text())
+        defaults["mode"] = "auto"
+        install.private_directory(self.directory)
+        policy = self.directory / "retrieval-policy.json"
+        policy.write_text(json.dumps(defaults))
+        policy.chmod(0o600)
         smart = ("/fixture/smart-read", "stamp")
         wanted = install.expected("codex", self.directory, defaults, *native, smart=smart)
         startup = wanted["SessionStart"]

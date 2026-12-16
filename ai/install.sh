@@ -283,7 +283,7 @@ install_shell_config() {
 
 if [[ "${1:-}" == --retrieval-only ]]; then
   warn_live_sessions || exit 1
-  python "$SCRIPT_DIR/hooks/install_guard.py" install
+  env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" remove
   install_global_agents --retrieval-only
   mkdir -p "$HOME/.config/dotfiles"
   install -m 0644 "$SCRIPT_DIR/install.sh" "$HOME/.config/dotfiles/ai-install.sh"
@@ -302,8 +302,8 @@ fi
 warn_live_sessions || exit 1
 echo "==> Installing AI command-line tools..."
 install_ai_tools
-echo "==> Registering automatic retrieval hooks..."
-env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" install
+echo "==> Keeping default retrieval hooks inactive..."
+env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" remove
 echo "==> Installing global Codex and Claude instructions..."
 install_global_agents
 echo "==> Installing Codex command and compact-warning hooks..."
