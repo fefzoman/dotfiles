@@ -446,23 +446,32 @@ def mixed_command(words, executable):
     return ""
 
 
-def rg_targets(args):
+def rg_scope(args):
     flags = {"--files", "--fixed-strings", "--line-number", "--ignore-case", "--hidden", "--no-heading",
              "--files-with-matches", "--count", "--invert-match", "--smart-case", "--no-ignore"}
     values = {"-g", "--glob", "-m", "--max-count", "-e", "--regexp", "-t", "--type",
               "-A", "-B", "-C", "--after-context", "--before-context", "--context"}
     # Short flag clusters do not consume the following operand.
-    for i, arg in enumerate(args):
+    for arg in args:
         if arg == "--":
             break
         if re.fullmatch(r"-[FinlSciwuv]+", arg):
             flags.add(arg)
     opts, positional = options(args, flags, values)
     if opts is None:
-        return None
-    if {"--files", "-e", "--regexp"} & opts.keys():
-        return positional
-    return positional[1:] if positional else None
+        return None, False
+    if "--files" in opts:
+        return positional, False
+    patterns = [opts[key] for key in ("-e", "--regexp") if key in opts]
+    if not patterns:
+        if not positional:
+            return None, False
+        patterns, positional = positional[:1], positional[1:]
+    short = "".join(key[1:] for key in opts if key in flags and not key.startswith("--"))
+    all_lines = (patterns == ["^"] and not set(short) & set("Flcvw")
+                 and not opts.keys() & {"--fixed-strings", "--files-with-matches", "--count",
+                                        "--invert-match", "-m", "--max-count"})
+    return positional, all_lines
 
 
 def mixed_denial(tool, inp, cwd, contract, command, words, issue):
@@ -473,7 +482,9 @@ def mixed_denial(tool, inp, cwd, contract, command, words, issue):
             return DENIAL
         return issue or task_denial(root, None, contract, automatic=True, words=words)
 
-    targets = rg_targets(words[1:]) if command == "rg" else [inp.get("path")] if tool in {"Grep", "Glob"} else None
+    targets, all_lines = rg_scope(words[1:]) if command == "rg" else (None, False)
+    if tool in {"Grep", "Glob"}:
+        targets = [inp.get("path")]
     if targets is not None and any(within(root, os.path.realpath(os.path.join(cwd, path or ".")))
                                    for path in (targets or ["."]) if path is None or isinstance(path, str)):
         return "Search a specific file or subdirectory, not the whole worktree or a parent directory."
@@ -485,6 +496,8 @@ def mixed_denial(tool, inp, cwd, contract, command, words, issue):
         if type(limit) is int and limit > 0:
             return nudge if limit > MIXED_READ_LINES else None
         paths = [inp.get("file_path")]
+    elif all_lines:
+        paths = targets
     elif command in {"cat", "nl"}:
         args = words[1:]
         if command == "nl" and (args[:1] == ["-ba"] or args[:2] == ["-b", "a"]):
@@ -499,7 +512,13 @@ def mixed_denial(tool, inp, cwd, contract, command, words, issue):
             paths = words[3:]
     size = sum(info[2] for path in paths if isinstance(path, str) and
                (info := file_version(root, os.path.join(cwd, path), automatic=True, suffixes=DOCUMENTS)))
-    return nudge if size > MIXED_FULL_BYTES else None
+    if size <= MIXED_FULL_BYTES:
+        return None
+    if tool == "Read":
+        return nudge
+    name = shlex.quote(paths[0]) if len(paths) == 1 and not paths[0].startswith("-") else "FILE"
+    return (f"Read at most {MIXED_READ_LINES} lines: use sed -n '1,{MIXED_READ_LINES}p' {name} "
+            f"(adjust the range), or tail -n {MIXED_READ_LINES} {name} for the end.")
 
 
 def mixed_description(contract, issue):

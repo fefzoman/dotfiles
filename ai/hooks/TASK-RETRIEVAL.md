@@ -32,7 +32,7 @@ In a Git worktree, ordinary sessions use mixed enforcement:
 |---|---|
 | Smart Read search | Recognized standalone calls must use `--lexical --path PATH -k 5 --max-tokens 1024 -- 'QUERY'` (factory caps; lower positive values accepted). Use an existing supported source file or subdirectory ending in `/`, relative to the Git root. No root, globs, traversal or symlinks in the filter. The hook denies recognized agent indexing; it does not run Smart Read. |
 | Exact search | Recognized `rg` and native Grep/Glob calls may not target the entire worktree or a parent. Select a file or subdirectory; an implicit path uses the native cwd. |
-| Direct inspection | Recognized unrestricted `cat`, `nl`, `sed -n …p` and native Read operations over 4,096 bytes of in-tree source/docs are denied. Simple numeric `sed -n FIRST,LASTp FILE` and native Read limits may request at most 100 lines. |
+| Direct inspection | Recognized unrestricted `cat`, `nl`, `sed -n …p`, native Read, and the `rg -n '^' FILE` whole-file equivalent are denied over 4,096 bytes of in-tree source/docs. Simple numeric `sed -n FIRST,LASTp FILE` and native Read limits may request at most 100 lines. A shell denial shows a bounded command for the file, including `tail -n 100 FILE` when evidence is at the end. |
 | Structure, editing and verification | Outline, structural navigation, editing and test execution remain native. |
 
 The model still selects the evidence route. Use lexical discovery for
@@ -76,7 +76,10 @@ guidance: it applies only to the stated worktree, and the latest startup
 description takes precedence. Switching workdirs within a running session
 does not push new guidance; the next native start/resume recomputes it.
 Native permissions still decide all calls that the guard does not deny.
-Codex can fail open on a hook timeout. Automatic mode also does not turn
+Codex can fail open on a hook timeout. One authenticated `nl -ba activate.sh`
+ran despite active registration; the original run did not retain the hook
+completion needed to attribute the miss. Captured native replays blocked both
+the implicit and explicit workdir forms. Automatic mode also does not turn
 unexpected hook failure into a profile-wide Claude denial. Neither mode
 mediates unhooked tools, command internals, or existing shell processes.
 Compound commands, dynamic words, wrappers, unrecognized option forms

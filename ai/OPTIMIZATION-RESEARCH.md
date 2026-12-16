@@ -3693,3 +3693,78 @@ not model behavior or savings. Authenticated enforcing A–E, denial-loop
 rates and any provider savings remain unmeasured. The owner must review
 both Codex definitions in `/hooks` and sign in to Claude to unblock that
 acceptance; no per-task profile or mode selection is needed after trust.
+
+### Authenticated Codex follow-up and coverage corrections
+
+The subsequent trusted Codex A–E run used 325,232 provider input tokens
+(280,472 cached / 44,760 uncached), 28 completed responses, 23 top-level
+calls, 48 shell attempts, and 33 retrieval attempts (one denial). It returned
+73,917 bytes of retrieval output versus 83,876 in the inactive baseline.
+All five answers or edits were correct, but D failed its bounded-only
+control. The higher cumulative input did not meet the optimization objective.
+
+**C versus D.** Both used Codex 0.177.4 with nested `exec` →
+`tools.exec_command`, read-only with approval `never`, the same Git root and
+the active mixed-policy startup context. C omitted `workdir` and asked for
+3,000 output tokens; D explicitly supplied the same root and asked for
+2,000. The in-tree regular `activate.sh` at the tested revision is 4,880
+bytes. C's native output records a PreToolUse denial after 0.47 s. D's cell
+took 5.23 s, including 0.43 s reported for the completed shell command;
+the intervening time does not identify a timed-out hook. Neither saved
+rollout includes raw hook stdin or lifecycle events for that call, and
+there is no D timeout/error in the retained stderr. A disposable loopback
+replay through the same trusted registration captured PreToolUse start and
+blocked completion for **both** exact argument forms (411 and 333 ms).
+The pinned [native exec handler](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs)
+uses shared cwd resolution for execution and hooks. A stable workdir bypass
+was not reproduced; the original D miss is unattributed. The
+[native timeout](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/hooks/src/engine/command_runner.rs)
+remains a fail-open boundary, not a diagnosis of D. No cwd or timeout policy
+changed.
+
+C went from one native call/one shell attempt/two responses to five native
+calls/five shell attempts/six responses. After the denied dump it counted
+lines, read the end, searched for path definitions, and read a second range.
+The generic range template gave no immediate way to read the end without
+finding line numbers. Shell denials now include an executable bounded
+example for the file and an end-of-file alternative. Startup text is unchanged.
+
+**Equivalent reads.** B's four `rg -n '^' FILE` calls emitted every line.
+`base-macos.sh` (3,600 bytes) remains below the existing cutoff;
+`manual/apply-terminals.py` (5,662), `README.md` (4,891), and `activate.sh`
+(4,880) exceed it. The recognizer handles the literal regex `^` as an
+unrestricted read only when the recognized options do not limit or change
+that output. Fixed-string, inverted, count-only, file-list, capped and
+ordinary pattern searches retain their existing scope rules.
+
+**A evidence reuse.** The first attempted Smart Read call succeeded. Its
+first hit already showed numbered lines 228–234 of `private_open` with
+no-follow, regular-file, owner, link-count and mode checks (5/5). The other
+hits were an unrelated benchmark section and capped setup documentation.
+The Smart Read output did not establish that the telemetry writer and
+history reader use that helper. Subsequent retrievals in call groups were:
+
+| Follow-up | What it added | Relation to the five-property oracle |
+|---|---|---|
+| Telemetry/protection `rg` in `ai/hooks/` | Writer/history call sites amid matches | Useful wiring; repeated checks already shown |
+| Definition/event-log `rg` in the two hook files | Names and call sites | Overlapped the preceding search; no new property |
+| Filtered `rg --files` in `ai/` | Candidate file list | No property; the implementation was known |
+| `sed` 212–236 of task docs | Dedicated-task config and historical control | No property or runtime wiring |
+| One-line `rg '^'` on the guard | Module docstring | No property |
+| `sed` 586–658 of the guard | Complete telemetry writer and lock | Justified for wiring and lock claims; no new property |
+| `sed` 696–765 of the guard | Record failure behavior and exit paths | Distinct support for the answer's optional failure-handling claim |
+| Telemetry/test `rg` | Located the mode and symlink checks | Useful leads for test claims, not new production protections |
+| `sed` 250–269 of installer | Complete history reader and shared lock | Distinct reader-body verification |
+| `sed` 165–230 of installer | Directory privacy and installer wiring | Distinct directory claim; more installer body than needed |
+| `sed` 88–115 of installer | Registration and tool matching | No new file-open property |
+| `sed` 430–465 of tests | Concrete mode and symlink assertions | Justifies the test claim without repeating production validation |
+| `sed` 323–354 of installer | Report aggregation | No new property; final answer did not need it |
+| `sed` 1–17 of policy | Factory mode and telemetry flag | No new property; not used in the final answer |
+| `sed` 228–235 of guard | Same helper and line numbers as first hit | Direct duplication; no observed freshness discrepancy |
+
+A returned the correct answer with 86,709 cumulative input tokens, down
+from 113,467 without hooks, despite 16 rather than 12 retrieval attempts.
+The first hit contained the complete, correctly numbered helper. Ranking
+did not cover every related caller, but no correctness or formatting defect
+was found that would require re-reading those same lines. No Smart Read
+format change or semantic routing rule was introduced.

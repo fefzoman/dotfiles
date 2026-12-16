@@ -128,7 +128,10 @@ class RetrievalGuardTest(unittest.TestCase):
             self.assertIn("100 lines", ctx)
             for command in (search, search.replace(smart[0], "smart-read"), "smart-read outline src/site.py",
                             "rg -nFi evidence src/", "rg fixture .", "cat short.sh", "sed -n '1,100p' src/site.py",
-                            "nl -ba short.sh", "python -m unittest", "printf '%s' 'nl -ba src/site.py'",
+                            "nl -ba short.sh", "rg -n '^' short.sh", "rg -n -m 20 '^' src/site.py",
+                            "rg -n '^value' src/site.py", "rg -nF '^' src/site.py", "rg -l '^' src/site.py",
+                            "rg -n -v '^' src/site.py", "rg --count -e '^' src/site.py",
+                            "tail -n 100 src/site.py", "python -m unittest", "printf '%s' 'nl -ba src/site.py'",
                             "cat src/site.py | wc -l"):
                 with self.subTest(agent=agent, command=command):
                     if command == "rg fixture .":
@@ -139,11 +142,15 @@ class RetrievalGuardTest(unittest.TestCase):
                             search.replace("src/", "."), search.replace("--lexical", "--limit"),
                             "smart-read index --lexical", "rg -nFi evidence", "rg --files .",
                             "rg -e evidence ..", "cat src/site.py", "/usr/bin/nl -b a src/site.py",
-                            "nl -ba src/site.py", "sed -n '1,$p' src/site.py", "sed -n '1,101p' src/site.py"):
+                            "nl -ba src/site.py", "sed -n '1,$p' src/site.py", "sed -n '1,101p' src/site.py",
+                            "rg -n '^' src/site.py", "rg --line-number -e '^' src/site.py",
+                            "rg -n -- '^' src/site.py"):
                 with self.subTest(agent=agent, command=command):
                     denial = run(command)
                     self.assertEqual(denial.get("permissionDecision"), "deny", denial)
                     self.assertNotIn("updatedInput", denial)
+            self.assertIn("tail -n 100 src/site.py for the end",
+                          run("nl -ba src/site.py")["permissionDecisionReason"])
             if agent == "claude":
                 for limit, allowed in ((None, False), (100, True), (101, False)):
                     inp = {"file_path": str(repo / "src/site.py"), "offset": 3}
