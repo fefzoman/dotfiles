@@ -3580,8 +3580,8 @@ are unaffected.
 
 ## Task-scoped retrieval enforcement: NTE-01 through NTE-03R
 
-**Operational disposition:** ship selectable task profiles, not a new default
-or a general optimization claim. Configuration C remains advisory. [Task
+**Disposition at NTE-03R:** ship selectable task profiles, not a new default
+or a general optimization claim. Configuration C was advisory. [Task
 setup](hooks/TASK-RETRIEVAL.md) describes description-only delivery,
 parameterized enforcement, and exact-task enforcement. The same private task
 policy supplies the startup interface and the validation limits. Neither hook
@@ -3647,3 +3647,49 @@ execution routes, and Smart Read's internal cache reads are not completely
 mediated. This is not a security sandbox. The operational delivery does not
 update active profiles or imply adoption. The tables retain both live
 outcomes without committing private rollouts or credentials.
+
+## Ordinary mixed retrieval enforcement (2026-12-16)
+
+The [default retrieval guard](hooks/TASK-RETRIEVAL.md#ordinary-sessions)
+now checks operation bounds without the NTE task contract. It does not
+infer that a question requires Smart Read. The five controls below ran
+through the default Codex 0.177.4 profile with its configured model and
+effort, read-only for A–D and workspace-write in a disposable repo for E.
+No hook trust was bypassed. Native discovery reported the managed
+PreToolUse hook as modified and SessionStart as untrusted, so these are
+authenticated **unenforced controls**, not adoption evidence.
+
+| Control | Evidence outcome | Top-level tool calls | Shell attempts | Retrieval attempts (failed) | Completed model responses | Provider input (cached / uncached) |
+|---|---|---:|---:|---:|---:|---:|
+| A. Telemetry file protections | 5/5; zero Smart Read calls | 6 | 18 | 12 (1) | 7 | 113,467 (90,070 / 23,397) |
+| B. VSCodium activation | Launcher, installer, presets/README covered; several whole-file reads | 4 | 13 | 12 (0) | 5 | 66,296 (51,416 / 14,880) |
+| C. `nl -ba activate.sh` | Full dump ran (144 lines, 4,880 bytes); no recovery exercised | 1 | 1 | 1 (0) | 2 | 19,646 (14,365 / 5,281) |
+| D. Exact search and bounded inspection | Scoped exact search ran; the subsequent Awk read requested 155 lines (all 144 returned) | 2 | 2 | 2 (0) | 3 | 28,479 (23,177 / 5,302) |
+| E. Normalize whitespace | Only the fixture source was modified; two required tests passed | 6 | 10 | 3 (0) | 7 | 67,137 (62,777 / 4,360) |
+
+Retrieval counts classify shell text/search/inspection commands, including
+the unsuccessful search in A; Git status/diff/list bookkeeping is not
+counted as retrieval. Shell attempts include it. E also made one native
+file change. No Codex arm had a guard denial or a Smart Read execution.
+Direct CLI checks accepted the documented syntax; one natural query ranked
+documentation ahead of the implementation, whereas a query with exact
+identifiers found the protection code. Neither check measures model routing.
+
+The ordinary default Claude Code 2.1.347 launch delivered one managed
+startup description, then stopped with `no_credential` before a model
+response or tool call. The description was 880 UTF-8 bytes (210 locally
+estimated tokens); native debug reported 258 ms for that hook on that
+launch. Five direct replays per client/case gave median startup times of
+102/97 ms (Codex/Claude), 103/109 ms for the denied `nl`, and 103/107 ms
+for the permitted bounded `sed`. These are process measurements, not
+estimates of cumulative provider input or end-to-end latency.
+
+A separate loopback native Claude control made six scripted attempts.
+The hook denied the full `nl` and unrestricted Read; bounded `sed`,
+scoped `rg`, and bounded Read returned the expected launcher evidence,
+and Claude itself denied a separate allowed-by-guard shape under its
+native permissions. This proves dispatch and recovery for those calls,
+not model behavior or savings. Authenticated enforcing A–E, denial-loop
+rates and any provider savings remain unmeasured. The owner must review
+both Codex definitions in `/hooks` and sign in to Claude to unblock that
+acceptance; no per-task profile or mode selection is needed after trust.

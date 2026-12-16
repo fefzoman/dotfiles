@@ -138,6 +138,6 @@ These descriptive results use range containment, not independently reviewed evid
 
 ## Agent integration and usage stats
 
-Claude Code and Codex can use `search --lexical` for discovery even with an older CLI and `outline` for file structure. Embedding indexing requires explicit user authorization and must stop on cancellation. The optional [retrieval guard](../TOOLCHAIN.md#retrieval-guard) never rewrites a command or clips a native read.
+Claude Code and Codex can use `search --lexical` for discovery even with an older CLI and `outline` for file structure. Embedding indexing requires explicit user authorization and must stop on cancellation. The [retrieval guard](../TOOLCHAIN.md#retrieval-guard) checks recognized retrieval bounds in ordinary Git sessions; it never rewrites a command or clips a native read.
 
 `search` and `outline` append usage to `~/.cache/smart-read/usage.jsonl`; sandboxed Codex can write to `$TMPDIR/smart-read-usage.jsonl` instead. `smart-read gain` merges logs and reports calls, ranges, files, and estimated token savings per agent and command. Run it periodically because temporary logs can be purged. Savings are an upper bound: characters / 4 compared with reading every shown file in full, without subtracting later range reads.

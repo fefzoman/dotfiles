@@ -85,12 +85,12 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(agent_config.load_toml(str(profile / "config.toml")), expected)
             entries = list(agent_config.hook_entries(agent_config.load(str(profile / "hooks.json"))))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "SessionStart"])
+            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "PreToolUse", "SessionStart"])
             profile = home / ".claude"
             settings = agent_config.load(str(profile / "settings.json"))
             entries = list(agent_config.hook_entries(settings))
             self.assertEqual(entries[0], ("PreToolUse", "Bash", "command", "custom-check"))
-            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "SessionStart"])
+            self.assertEqual([entry[0] for entry in entries], ["PreToolUse", "PreToolUse", "SessionStart"])
             self.assertEqual(settings["permissions"], {"deny": ["Bash(git status)"]})
             refreshed = {path: path.read_bytes() for path in home.rglob("*") if path.is_file()}
             again = subprocess.run(args, env=env, capture_output=True, text=True)
@@ -181,7 +181,7 @@ class AgentInstallationTests(unittest.TestCase):
                 for path in (home / ".codex/hooks.json", home / ".claude/settings.json"):
                     hooks = json.loads(path.read_text())["hooks"]
                     managed = {event for event, groups in hooks.items() for group in groups for handler in group["hooks"]
-                               if handler.get("statusMessage") == "dotfiles-retrieval-guard"}
+                               if handler.get("statusMessage") == "retrieval-guard"}
                     self.assertEqual(managed, {"SessionStart", "PreToolUse"} if enforce else {"SessionStart"})
                 checked = subprocess.run(["bash", SCRIPT_DIR / "smoke-test.sh", "--strict"], env=env,
                                          capture_output=True, text=True, timeout=30)

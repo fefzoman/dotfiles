@@ -9,20 +9,36 @@ For an explicitly authorized Orca account, use the hook-only manager with
 its selected `CODEX_HOME` and `install --agent codex`. This does not sync
 the profile or touch credentials, model, effort, or permissions.
 
-Fresh installs and the unchanged old factory policy select `mode: "auto"`;
-custom policies are preserved. Close old processes and restart. In Codex
-review and trust new or changed definitions once in `/hooks`. Claude uses
-its normal hook and workspace controls. Neither registration nor `doctor`
-approves hooks or signs in.
+Fresh installs and the unchanged old factory policy select `mode: "auto"`.
+Refresh replaces the owned `dotfiles-retrieval-guard` definitions with
+`retrieval-guard`, deduplicates them and preserves unrelated hooks and
+custom policies. Close old processes and restart. In Codex review and
+trust the new or changed SessionStart and PreToolUse definitions once in
+`/hooks`. Claude uses its normal hook and workspace controls. Neither
+registration nor `doctor` approves hooks or signs in.
 
 On startup and supported native resume/reset events, one managed hook
 recomputes the Git worktree from the native cwd and supplies the absolute
-Smart Read command, repo-relative path syntax and configured budgets.
+Smart Read commands, repo-relative path syntax and enforced restrictions.
 It sends no task query and runs no retrieval. In non-Git directories it
 reports no worktree. A missing/replaced executable disables guidance until
 refresh; install/doctor check CLI capability with `search --help` (Smart
 Read does not expose a version flag). Unsupported agent versions are not
 registered. Doctor reports those separately from native trust.
+
+In a Git worktree, ordinary sessions use mixed enforcement:
+
+| Operation | What the hook checks |
+|---|---|
+| Smart Read search | Recognized standalone calls must use `--lexical --path PATH -k 5 --max-tokens 1024 -- 'QUERY'` (factory caps; lower positive values accepted). Use an existing supported source file or subdirectory ending in `/`, relative to the Git root. No root, globs, traversal or symlinks in the filter. The hook denies recognized agent indexing; it does not run Smart Read. |
+| Exact search | Recognized `rg` and native Grep/Glob calls may not target the entire worktree or a parent. Select a file or subdirectory; an implicit path uses the native cwd. |
+| Direct inspection | Recognized unrestricted `cat`, `nl`, `sed -n …p` and native Read operations over 4,096 bytes of in-tree source/docs are denied. Simple numeric `sed -n FIRST,LASTp FILE` and native Read limits may request at most 100 lines. |
+| Structure, editing and verification | Outline, structural navigation, editing and test execution remain native. |
+
+The model still selects the evidence route. Use lexical discovery for
+unknown implementation, not as a mandatory first step or sole source of
+evidence. The hook checks operation arguments, not intent. It does not
+track a session-wide budget or count lines or read source to decide.
 
 The owner can add entries to `repositories` in the existing private
 `~/.config/dotfiles/retrieval-guard/retrieval-policy.json` (0600). For example:
@@ -40,12 +56,14 @@ The owner can add entries to `repositories` in the existing private
 ```
 
 Keys name actual Git working-tree roots, not Git remotes. Omitting
-`path_prefix` selects the entire worktree. Limits inherit the top-level
-policy; enforcement defaults to false. A strict component is deliberately
+`path_prefix` selects the entire worktree. Search limits inherit the
+top-level policy. `enforce: true` selects the pre-existing strict
+restriction, not the ordinary mixed checks; otherwise `path_prefix`
+is a scope suggestion. A strict component is deliberately
 retrieval-only: start or execute inside that working directory to use it.
 Matched edit, exact-search, verification and other commands there are
 denied; place only dedicated retrieval workspaces or components under
-strict policy. Ordinary workdirs keep all native tools. The strict grammar
+strict policy. The strict grammar
 is the parameterized grammar below, with repo-relative search filters
 and an absolute filename for the optional bounded `/usr/bin/sed` read.
 Run `install` after changing policy to update hook registration, then restart.
@@ -61,6 +79,11 @@ Native permissions still decide all calls that the guard does not deny.
 Codex can fail open on a hook timeout. Automatic mode also does not turn
 unexpected hook failure into a profile-wide Claude denial. Neither mode
 mediates unhooked tools, command internals, or existing shell processes.
+Compound commands, dynamic words, wrappers, unrecognized option forms
+and alternate executables can fall outside the recognizer. Source checks
+are metadata-only, so aliases, symlinks, unlisted file extensions and
+long individual lines can escape read limits. Smart Read can read files
+outside its result filter while refreshing its cache.
 
 **Rollback to Configuration C:** close agents; set `"mode": "off"` in the
 private policy (keep the `repositories` field to distinguish it from the
@@ -76,7 +99,11 @@ Use `remove --agent codex` or
 until its next refresh. Neither operation touches native permissions or
 authentication.
 
-### Ordinary-session verification (2026-12-16)
+See [mixed-enforcement verification](../OPTIMIZATION-RESEARCH.md#ordinary-mixed-retrieval-enforcement-2026-12-16)
+for native dispatch controls, operational measurements and remaining live
+acceptance blockers.
+
+### Advisory baseline verification (commit `74f79da`)
 
 - Default Codex and Claude homes were refreshed with the hook-only manager;
   a second install made no changes. The installed policy is advisory with

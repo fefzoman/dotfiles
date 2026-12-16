@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent-feedback/src
 from agent_feedback.install_hooks import decode_config, read_config, replace_config
 
 SOURCE = Path(__file__).resolve().parent
-MARKER = "dotfiles-retrieval-guard"
+MARKER = "retrieval-guard"
+OLD_MARKER = "dotfiles-retrieval-guard"
 LEGACY = 'python3 "$HOME/.config/dotfiles/read_hint.py"'
 
 
@@ -72,8 +73,16 @@ def installed_smart_read():
     return binary, ""
 
 
-def managed(handler):
-    return handler.get("statusMessage") == MARKER
+def managed(handler, directory):
+    if (handler.get("type") != "command" or handler.get("statusMessage") not in (MARKER, OLD_MARKER)
+            or not isinstance(handler.get("command"), str)):
+        return False
+    try:
+        args = shlex.split(handler["command"])
+    except ValueError:
+        return False
+    return (len(args) >= 9 and args[1:4] == ["-I", "-S", "-B"] and Path(args[4]).parent == directory
+            and re.fullmatch(r"retrieval_guard-[0-9a-f]{16}\.py", Path(args[4]).name) is not None)
 
 
 def script_path(directory):
@@ -92,7 +101,9 @@ def expected(agent, directory, policy, binary, version, stamp, smart=("", "")):
     versions = guard.TASK_SUPPORTED if task or automatic else guard.SUPPORTED
     if not active(policy) or version != versions[agent]:
         return {}
-    tools = guard.TOOLS[agent] if task or automatic or policy["telemetry"] else {"Bash"}
+    tools = guard.TOOLS[agent] if task or policy["telemetry"] or (
+        automatic and any(entry.get("enforce") for entry in policy.get("repositories", {}).values())) else (
+        guard.MIXED_TOOLS[agent] if automatic else {"Bash"})
     events = {"PreToolUse"}
     if policy["telemetry"] and policy.get("post_tool_use", False):
         events |= {"PostToolUse"} if agent == "codex" else {"PostToolUse", "PostToolUseFailure"}
@@ -113,12 +124,10 @@ def expected(agent, directory, policy, binary, version, stamp, smart=("", "")):
             del wanted["PreToolUse"]
     if automatic:
         wanted["SessionStart"] = {"matcher": "startup|resume|clear|compact|fork", "hooks": [handler]}
-        if not any(entry.get("enforce") for entry in policy.get("repositories", {}).values()):
-            del wanted["PreToolUse"]
     return wanted
 
 
-def merge(before, wanted, migrate):
+def merge(before, wanted, migrate, directory):
     data = decode_config(before) if before is not None else {}
     if not isinstance(data, dict) or not isinstance(data.get("hooks", {}), dict):
         raise ValueError("invalid settings")
@@ -136,7 +145,7 @@ def merge(before, wanted, migrate):
                 kept.append(group)
                 seen = True
                 continue
-            remaining = [h for h in group["hooks"] if not managed(h)
+            remaining = [h for h in group["hooks"] if not managed(h, directory)
                          and not (migrate and event == "PreToolUse" and h.get("type") == "command"
                                   and h.get("command") == LEGACY)]
             if remaining or not group["hooks"]:
@@ -208,7 +217,7 @@ def install(directory, agents, remove=False):
             wanted = expected(agent, directory, policy, *native, smart=smart)
             if policy["mode"] == "task" and not wanted:
                 raise ValueError(f"unsupported task runtime: {agent}")
-            plans.append((path, before, merge(before, wanted, not remove), mode))
+            plans.append((path, before, merge(before, wanted, not remove, directory), mode))
         if not remove:
             if policy["telemetry"]:
                 key = directory / "retrieval-key"
@@ -253,12 +262,13 @@ def history(directory):
 
 def doctor(directory, agents, *, smart=None):
     if not directory.exists():
-        print("Retrieval guard not installed.")
+        print(f"{MARKER}: not installed.")
         return False
     p = guard.policy_at(directory)
     records = history(directory)
     healthy = not (directory / "retrieval-unhealthy").exists()
-    print(f"Retrieval guard: {p['mode']}; telemetry={'on' if p['telemetry'] else 'off'}; "
+    print(f"{MARKER}: {p['mode']}{' (mixed enforcement)' if p['mode'] == 'auto' else ''}; "
+          f"telemetry={'on' if p['telemetry'] else 'off'}; "
           f"post-tool={'on' if p['telemetry'] and p.get('post_tool_use', False) else 'off'}; "
           f"rules={','.join(p['rules'])}")
     if p["mode"] == "task":
@@ -282,7 +292,7 @@ def doctor(directory, agents, *, smart=None):
                 stale = True
             healthy = healthy and not stale
             print(f"Repository override: {component}; " + ("stale" if stale else
-                  "strict" if entry.get("enforce") else "advisory"))
+                  "strict" if entry.get("enforce") else "mixed"))
     script, content = script_path(directory)
     raw, script_mode = read_config(script)
     ready = raw == content and not script_mode & 0o077
@@ -294,7 +304,7 @@ def doctor(directory, agents, *, smart=None):
         wanted = expected(agent, directory.absolute(), p, *native, smart=smart)
         config, _ = read_config(path)
         data = decode_config(config) if config is not None else {}
-        configured = merge(config, wanted, True) == config
+        configured = merge(config, wanted, True, directory.absolute()) == config
         disabled = data.get("disableAllHooks") if agent == "claude" else False
         if agent == "codex":
             disabled = codex_settings(path).get("features", {}).get("hooks") is False
@@ -364,7 +374,7 @@ def main():
         else:
             report(directory)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
-        print(f"Retrieval guard: {args.operation} failed ({type(exc).__name__}); check JSON and file permissions.",
+        print(f"{MARKER}: {args.operation} failed ({type(exc).__name__}); check JSON and file permissions.",
               file=sys.stderr)
         return 1
     return 0

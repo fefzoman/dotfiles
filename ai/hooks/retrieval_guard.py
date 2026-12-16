@@ -14,6 +14,9 @@ TOOLS = {
     "codex": {"Bash", "apply_patch"},
     "claude": {"Bash", "Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit"},
 }
+MIXED_TOOLS = {"codex": {"Bash"}, "claude": {"Bash", "Read", "Grep", "Glob"}}
+MIXED_READ_LINES = 100
+MIXED_FULL_BYTES = 4096
 EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure"}
 RULES = {f"R{i:02}" for i in range(1, 10)}
 LIMIT = 1024 * 1024
@@ -23,6 +26,8 @@ TASK_DENIAL = "Outside this retrieval task: use the configured lexical search or
 # A recognizer, not a shell parser: only standalone static words with this grammar qualify.
 WORD = re.compile(r"""[a-zA-Z0-9_./:@%+,=-]+|'[^'\r\n\x00-\x1f\x7f]*'|"[^"\x00-\x1f\x7f$\\`!]*" """, re.X)
 SOURCE = {".py", ".sh", ".rs", ".js", ".ts", ".tsx", ".go", ".c", ".cpp", ".h", ".lua", ".rb", ".sql"}
+DOCUMENTS = SOURCE | {".bash", ".zsh", ".fish", ".md", ".rst", ".txt", ".json", ".toml", ".yaml",
+                      ".yml", ".ini", ".cfg", ".xml", ".html", ".css", ".swift", ".java", ".kt", ".vue"}
 MODE_FLAGS = {"--lexical", "--hybrid", "--semantic"}
 SEARCH_FLAGS = MODE_FLAGS | {"--ranges-only", "--diagnostics", "--shell-scope", "--evidence"}
 SEARCH_VALUES = {"-k", "--path", "--max-tokens", "--profile"}
@@ -106,7 +111,7 @@ def normalize(cmd, args, boundary, policy):
     return rewritten, [rule for rule, _ in active]
 
 
-def file_version(cwd, name, *, automatic=False):
+def file_version(cwd, name, *, automatic=False, suffixes=SOURCE):
     from pathlib import Path
 
     if not isinstance(name, str) or len(name) > 4096 or not os.path.isabs(cwd):
@@ -116,7 +121,7 @@ def file_version(cwd, name, *, automatic=False):
         if not path.is_relative_to(cwd):
             return None
         path = path.relative_to(cwd)
-    if path.suffix not in SOURCE or not 0 < len(path.parts) <= 24 or ".." in path.parts:
+    if path.suffix not in suffixes or not 0 < len(path.parts) <= 24 or ".." in path.parts:
         return None
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
     try:
@@ -348,12 +353,15 @@ def task_description(policy, *, automatic=False):
                if lines else "No supporting read in this contract."))
 
 
-def task_denial(cwd, command, policy, *, automatic=False):
+def task_denial(cwd, command, policy, *, automatic=False, words=None):
     task = policy["task"]
     if "path_prefix" not in task:
         return None if command in task_commands(policy) and file_version(cwd, task["path"]) else TASK_DENIAL
-    words, _ = static_words(command)
-    if words[:2] == [task["smart_read"], "search"]:
+    mixed = words is not None
+    if not mixed:
+        words, _ = static_words(command)
+    if words[1:2] == ["search"] and (words[0] == task["smart_read"] or
+                                    mixed and smart_read_name(words[0])):
         hint = task_search_syntax(task)
         opts, query = options(words[2:], TASK_FLAGS, TASK_VALUES)
         if opts is None:
@@ -367,7 +375,8 @@ def task_denial(cwd, command, policy, *, automatic=False):
             if not re.fullmatch(r"[0-9]{1,4}", opts[key]) or not 1 <= int(opts[key]) <= policy[limit]:
                 return f"Smart Read search: {key} must be 1–{policy[limit]}. Syntax: {hint}"
         path = opts["--path"]
-        error = f"Smart Read search: --path must select a real source file or a directory ending in / under {task['path_prefix']}."
+        scope = task["path_prefix"] or "the Git root"
+        error = f"Smart Read search: --path must select a real source file or a directory ending in / under {scope}."
         if path.endswith("/"):
             directory = os.path.join(cwd, path[:-1])
             if (path.startswith(task["path_prefix"]) and task_path(path[:-1])
@@ -424,6 +433,90 @@ def repository_root(cwd):
     return root
 
 
+def mixed_command(words, executable):
+    if not words:
+        return ""
+    program = words[0]
+    if program == executable or smart_read_name(program):
+        return "smart-read" if words[1:2] in (["search"], ["index"]) and "--help" not in words else ""
+    if os.path.dirname(program) in ("", "/usr/bin", "/bin", "/opt/homebrew/bin", "/usr/local/bin"):
+        name = os.path.basename(program)
+        if name in {"cat", "nl", "sed", "rg"}:
+            return name
+    return ""
+
+
+def rg_targets(args):
+    flags = {"--files", "--fixed-strings", "--line-number", "--ignore-case", "--hidden", "--no-heading",
+             "--files-with-matches", "--count", "--invert-match", "--smart-case", "--no-ignore"}
+    values = {"-g", "--glob", "-m", "--max-count", "-e", "--regexp", "-t", "--type",
+              "-A", "-B", "-C", "--after-context", "--before-context", "--context"}
+    # Short flag clusters do not consume the following operand.
+    for i, arg in enumerate(args):
+        if arg == "--":
+            break
+        if re.fullmatch(r"-[FinlSciwuv]+", arg):
+            flags.add(arg)
+    opts, positional = options(args, flags, values)
+    if opts is None:
+        return None
+    if {"--files", "-e", "--regexp"} & opts.keys():
+        return positional
+    return positional[1:] if positional else None
+
+
+def mixed_denial(tool, inp, cwd, contract, command, words, issue):
+    task = contract["task"]
+    root = task["root"]
+    if command == "smart-read":
+        if words[1] == "index":
+            return DENIAL
+        return issue or task_denial(root, None, contract, automatic=True, words=words)
+
+    targets = rg_targets(words[1:]) if command == "rg" else [inp.get("path")] if tool in {"Grep", "Glob"} else None
+    if targets is not None and any(within(root, os.path.realpath(os.path.join(cwd, path or ".")))
+                                   for path in (targets or ["."]) if path is None or isinstance(path, str)):
+        return "Search a specific file or subdirectory, not the whole worktree or a parent directory."
+
+    nudge = f"Read at most {MIXED_READ_LINES} lines: use sed -n FIRST,LASTp FILE or Read with offset and limit."
+    paths = []
+    if tool == "Read":
+        limit = inp.get("limit")
+        if type(limit) is int and limit > 0:
+            return nudge if limit > MIXED_READ_LINES else None
+        paths = [inp.get("file_path")]
+    elif command in {"cat", "nl"}:
+        args = words[1:]
+        if command == "nl" and (args[:1] == ["-ba"] or args[:2] == ["-b", "a"]):
+            args = args[1:] if args[0] == "-ba" else args[2:]
+        paths = args[1:] if args[:1] == ["--"] else args if all(not s.startswith("-") for s in args) else []
+    elif command == "sed" and len(words) == 4 and words[1] == "-n":
+        expr = words[2]
+        span = re.fullmatch(r"([1-9][0-9]{0,7})(?:,([1-9][0-9]{0,7}))?p", expr)
+        if span:
+            return nudge if int(span[2] or span[1]) - int(span[1]) >= MIXED_READ_LINES else None
+        if re.fullmatch(r"(?:[1-9][0-9]{0,7},\$)?p", expr):
+            paths = words[3:]
+    size = sum(info[2] for path in paths if isinstance(path, str) and
+               (info := file_version(root, os.path.join(cwd, path), automatic=True, suffixes=DOCUMENTS)))
+    return nudge if size > MIXED_FULL_BYTES else None
+
+
+def mixed_description(contract, issue):
+    task = contract["task"]
+    smart = ("Smart Read unavailable: " + issue + "." if issue else
+             f"Unknown implementation: {task_search_syntax(task, contract)}\n"
+             "Use your own query; PATH is an existing repo-relative source file or subdirectory ending in /. "
+             "The displayed -k and --max-tokens are required caps (lower positive values allowed). "
+             f"Unclear structure: {shlex.quote(task['smart_read'])} outline FILE.")
+    return (f"Retrieval guard for Git root {task['root']}; recheck if cwd changes.\n{smart}\n"
+            "Exact text/identifiers: rg -n 'PATTERN' FILE_OR_SUBDIR (or scoped native Grep/Glob); "
+            "recognized whole-worktree/parent searches are denied. "
+            f"Known location: sed -n FIRST,LASTp FILE or native Read with offset and limit (≤{MIXED_READ_LINES} lines). "
+            f"Recognized unrestricted in-tree source/docs reads over {MIXED_FULL_BYTES} bytes are denied. "
+            "Run commands separately; keep indexing in a user terminal. Structural navigation, edits and tests remain native.")
+
+
 def automatic_output(agent, verified, smart, event, policy):
     phase = event.get("hook_event_name")
     startup = phase == "SessionStart"
@@ -434,9 +527,18 @@ def automatic_output(agent, verified, smart, event, policy):
         raise ValueError("invalid native working directory")
     cwd = os.path.realpath(cwd)
     repositories = policy.get("repositories", {})
-    if not startup and not any(entry.get("enforce") and within(cwd, os.path.join(root, entry.get("path_prefix", "")))
-                               for root, entry in repositories.items()):
-        return None
+    tool, inp = event.get("tool_name"), event.get("tool_input")
+    words, command = [], ""
+    if not startup:
+        if not isinstance(tool, str) or tool not in TOOLS[agent] or not isinstance(inp, dict):
+            return None
+        if tool == "Bash":
+            words, _ = static_words(inp.get("command"))
+            command = mixed_command(words, smart[0])
+        if not command and tool not in {"Read", "Grep", "Glob"} and not any(
+                entry.get("enforce") and within(cwd, os.path.join(root, entry.get("path_prefix", "")))
+                for root, entry in repositories.items()):
+            return None
     root = repository_root(cwd)
     entry = repositories.get(root, {})
     scope = entry.get("path_prefix", "")
@@ -454,27 +556,27 @@ def automatic_output(agent, verified, smart, event, policy):
         scope = scope if not stale else ""
         if not root:
             context = "Smart Read unavailable for this workdir: no Git worktree."
-        elif issue:
-            context = "Smart Read unavailable: " + issue + "."
         elif strict and not stale:
-            context = "Strict retrieval workdir. " + task_description(contract, automatic=True)
+            context = ("Strict retrieval workdir. " + (issue + "." if issue else
+                       task_description(contract, automatic=True)))
         else:
-            syntax = task_search_syntax(task, contract)
-            context = (f"Smart Read for Git root {root}: {syntax}\n"
-                       f"PATH is relative to this root{f' (configured scope: {scope})' if scope else ''}. "
-                       "Recheck the root if the working directory changes.")
+            contract["task"] = {**task, "path_prefix": ""}
+            context = mixed_description(contract, issue)
+            if scope:
+                context += f" Preferred search scope: {scope}"
         if event.get("source") in ("resume", "fork"):
             context = "Current retrieval context (supersedes earlier scope): " + context
         if stale:
             context += " Configured component is stale; its scope is not active. Ask the owner to review the policy."
         return {"hookSpecificOutput": {"hookEventName": phase, "additionalContext": context}}
-    tool, inp = event.get("tool_name"), event.get("tool_input")
-    if not strict or stale or tool not in TOOLS[agent]:
-        return None
-    denial = issue or TASK_DENIAL
-    if (not issue and cwd == os.getcwd() and tool == "Bash" and isinstance(inp, dict)
-            and inp.keys() <= {"command", "description"}):
-        denial = task_denial(root, inp.get("command"), contract, automatic=True)
+    denial = None
+    if strict and not stale:
+        denial = issue or TASK_DENIAL
+        if not issue and cwd == os.getcwd() and tool == "Bash" and inp.keys() <= {"command", "description"}:
+            denial = task_denial(root, inp.get("command"), contract, automatic=True)
+    elif root and verified:
+        contract["task"] = {**task, "path_prefix": ""}
+        denial = mixed_denial(tool, inp, cwd, contract, command, words, issue)
     if denial:
         return {"hookSpecificOutput": {"hookEventName": phase, "permissionDecision": "deny",
                                        "permissionDecisionReason": denial}}

@@ -17,8 +17,9 @@ startup instructions or authorization to change the operational toolchain.
 
 The client selects the operation; each tool executes its own arguments.
 Ordinary launches get a compact Smart Read invocation and current Git root
-from the retrieval guard's native `SessionStart` hook. Routing stays advisory
-unless the owner maintains a strict contract for the working directory.
+from the retrieval guard's native `SessionStart` hook. The model selects
+the route; `PreToolUse` denies recognized unbounded operations in Git
+worktrees without requiring a task mode.
 
 | Evidence needed | Route |
 |---|---|
@@ -77,7 +78,9 @@ not the default route.
 
 ### Retrieval guard
 
-The default is **auto**, with no strict scopes, telemetry or post-tool hooks.
+The default is **auto** (mixed enforcement), with no strict scopes,
+telemetry or post-tool hooks. It checks lexical search scopes and caps,
+recognized whole-worktree exact searches and excessive direct reads.
 Supported native versions are Codex **0.177.4** and Claude Code **2.1.347**.
 The hook never runs retrieval, rewrites a command or grants permission.
 For persistent overrides, failure behavior, trust, and Configuration C rollback,

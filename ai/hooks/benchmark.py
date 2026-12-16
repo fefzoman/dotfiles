@@ -558,7 +558,7 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
                 raise ValueError("only arm D may contain retrieval hooks")
         elif arm != "D":
             config, _ = install.read_config(profile / "settings.json")
-            if install.merge(config, {}, False) != config:
+            if install.merge(config, {}, False, home / ".config/dotfiles/retrieval-guard") != config:
                 raise ValueError("only arm D may contain retrieval hooks")
         if arm == "D":
             subprocess.run([sys.executable, install.__file__, "doctor", "--agent", agent],

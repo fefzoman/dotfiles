@@ -98,14 +98,63 @@ class RetrievalGuardTest(unittest.TestCase):
                     self.assertEqual(result.stdout == b"", allowed, result.stdout)
         nested = src / "nested"
         subprocess.run(["git", "init", "-q", str(nested)], check=True)
-        result = run(nested, inp={"command": "rg fixture ."})
+        result = run(nested, inp={"command": "rg fixture fixture.py"})
         self.assertEqual((result.returncode, result.stdout), (0, b""))
         executable.unlink()
         self.assertIn(b"Smart Read is missing", run(src, event="SessionStart").stdout)
         self.assertIn(b'"deny"', run(src, inp={"command": query}).stdout)
         src.rename(repo / "moved")
         self.assertIn(b"component is stale", run(repo, event="SessionStart").stdout)
-        self.assertEqual(run(repo, inp={"command": "rg fixture ."}).stdout, b"")
+        self.assertEqual(run(repo, inp={"command": "rg fixture moved/"}).stdout, b"")
+
+    def test_default_mixed_policy_denies_only_recognized_operations(self):
+        repo = self.dir
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        (repo / "src").mkdir()
+        (repo / "src/site.py").write_text("value = 'evidence'\n" * 500)
+        (repo / "short.sh").write_text("#!/bin/sh\n")
+        smart = (sys.executable, guard.binary_id(sys.executable))
+        self.configure(mode="auto", telemetry=False, post_tool_use=False, search_results=3, snippet_budget=480)
+        search = f"{shlex.quote(smart[0])} search --lexical --path src/ -k 3 --max-tokens 480 -- 'own query'"
+        for agent, version in guard.TASK_SUPPORTED.items():
+            def run(command="", tool="Bash", inp=None, **fields):
+                result = self.cli(self.payload(tool=tool, inp={"command": command} if inp is None else inp, **fields),
+                                  agent=agent, version=version, smart=smart)
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+                return json.loads(result.stdout)["hookSpecificOutput"] if result.stdout else {}
+
+            ctx = run(event="SessionStart")["additionalContext"]
+            self.assertIn("-k 3 --max-tokens 480", ctx)
+            self.assertIn("100 lines", ctx)
+            for command in (search, search.replace(smart[0], "smart-read"), "smart-read outline src/site.py",
+                            "rg -nFi evidence src/", "rg fixture .", "cat short.sh", "sed -n '1,100p' src/site.py",
+                            "nl -ba short.sh", "python -m unittest", "printf '%s' 'nl -ba src/site.py'",
+                            "cat src/site.py | wc -l"):
+                with self.subTest(agent=agent, command=command):
+                    if command == "rg fixture .":
+                        self.assertEqual(run(command, cwd=str(repo / "src")), {})
+                    else:
+                        self.assertEqual(run(command), {})
+            for command in (search.replace("-k 3", "-k 4"), search.replace("480", "481"),
+                            search.replace("src/", "."), search.replace("--lexical", "--limit"),
+                            "smart-read index --lexical", "rg -nFi evidence", "rg --files .",
+                            "rg -e evidence ..", "cat src/site.py", "/usr/bin/nl -b a src/site.py",
+                            "nl -ba src/site.py", "sed -n '1,$p' src/site.py", "sed -n '1,101p' src/site.py"):
+                with self.subTest(agent=agent, command=command):
+                    denial = run(command)
+                    self.assertEqual(denial.get("permissionDecision"), "deny", denial)
+                    self.assertNotIn("updatedInput", denial)
+            if agent == "claude":
+                for limit, allowed in ((None, False), (100, True), (101, False)):
+                    inp = {"file_path": str(repo / "src/site.py"), "offset": 3}
+                    if limit:
+                        inp["limit"] = limit
+                    self.assertEqual(not run(tool="Read", inp=inp), allowed)
+                for tool in ("Grep", "Glob"):
+                    self.assertEqual(run(tool=tool, inp={"path": "."})["permissionDecision"], "deny")
+                    self.assertEqual(run(tool=tool, inp={"path": "src"}), {})
+                self.assertEqual(run(tool="Edit", inp={"file_path": str(repo / "src/site.py")}), {})
+        self.assertFalse((self.dir / "retrieval-events.jsonl").exists())
 
     def test_task_is_exact_denial_only(self):
         target = self.dir / "fixture.py"
@@ -549,7 +598,7 @@ class GuardInstallerTest(unittest.TestCase):
             install.install(self.directory, self.agents)
             self.assertEqual(json.loads(file.read_text()), defaults)
             before = self.claude.read_bytes()
-            self.assertEqual(set(json.loads(before)["hooks"]), {"SessionStart"})
+            self.assertEqual(set(json.loads(before)["hooks"]), {"SessionStart", "PreToolUse"})
             defaults["repositories"] = {str(self.directory): {"enforce": True}}
             file.write_text(json.dumps(defaults))
             install.install(self.directory, ("codex",))
@@ -578,6 +627,31 @@ class GuardInstallerTest(unittest.TestCase):
         self.assertIn("unsupported/missing executable", out.getvalue())
         self.assertFalse(self.codex.exists())
         self.assertFalse(self.claude.exists())
+
+    def test_marker_migration_deduplicates_and_preserves_unrelated_handlers(self):
+        self.codex.parent.mkdir()
+        stamp = guard.binary_id(sys.executable)
+        native = (sys.executable, guard.TASK_SUPPORTED["codex"], stamp)
+        defaults = json.loads((install.SOURCE / "retrieval-policy.json").read_text())
+        smart = ("/fixture/smart-read", "stamp")
+        wanted = install.expected("codex", self.directory, defaults, *native, smart=smart)
+        startup = wanted["SessionStart"]
+        old = {**startup["hooks"][0], "statusMessage": install.OLD_MARKER}
+        other = {"type": "command", "command": "different-hook", "statusMessage": install.MARKER}
+        existing = {**startup, "hooks": [old, other, old]}
+        self.codex.write_text(json.dumps({"hooks": {"SessionStart": [existing, startup]}}))
+        with (redirect_stdout(io.StringIO()), patch.object(install, "installed_agent", return_value=native),
+              patch.object(install, "installed_smart_read", return_value=smart)):
+            install.install(self.directory, ("codex",))
+            fresh = self.codex.read_bytes()
+            hooks = json.loads(fresh)["hooks"]
+            self.assertEqual(hooks["SessionStart"], [{**startup, "hooks": [other]}, startup])
+            self.assertEqual(hooks["PreToolUse"], [wanted["PreToolUse"]])
+            install.install(self.directory, ("codex",))
+            self.assertEqual(self.codex.read_bytes(), fresh)
+            install.install(self.directory, ("codex",), remove=True)
+            self.assertEqual(json.loads(self.codex.read_bytes())["hooks"],
+                             {"SessionStart": [{**startup, "hooks": [other]}]})
 
     def test_second_config_failure_rolls_back_first(self):
         self.codex.parent.mkdir()
