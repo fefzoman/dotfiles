@@ -1,0 +1,9 @@
+{
+  "name": "dotfiles-experiments",
+  "description": "Opt-in experiments for the dotfiles toolchain.",
+  "owner": {"name": "dotfiles"},
+  "plugins": [{
+    "name": "smart-read-retrieval",
+    "source": "./smart-read-retrieval"
+  }]
+}

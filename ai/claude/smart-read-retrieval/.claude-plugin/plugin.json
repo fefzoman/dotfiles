@@ -1,0 +1,6 @@
+{
+  "name": "smart-read-retrieval",
+  "author": {"name": "dotfiles"},
+  "version": "0.1.0",
+  "description": "Experimental structured implementation discovery with Smart Read lexical search."
+}
