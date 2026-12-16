@@ -256,7 +256,7 @@ def attribution(settings: str) -> None:
 
 def connectors(settings: str, listing: str) -> None:
     # Account-level claude.ai connectors can't be removed locally; server-wide deny rules drop their tools from context.
-    used = {"Atlassian MCP"}
+    used = {"Atlassian MCP", "Slack"}
     names = re.findall(r"^claude\.ai (.+?): ", listing, re.MULTILINE)
     if not names:
         print(f"Warning: no claude.ai connectors listed; keeping {settings} deny rules.", file=sys.stderr)
