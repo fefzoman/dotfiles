@@ -90,8 +90,9 @@ registration and health, not trust or coverage of every native invocation.
 The guard is not a sandbox: wrappers, compound or dynamic commands,
 alternate installations, tools outside local hooks and unsupported schemas
 can bypass coverage. Native trust, disable settings and timeouts also
-matter. R04 is the only enforcement rule; the supported version and
-platform checks are in [the guard source](hooks/retrieval_guard.py).
+matter. R04 is the only enforcing legacy numbered rule; its version and
+platform checks are in
+[the guard source](hooks/retrieval_guard.py).
 
 Opt-in settings live in
 `~/.config/dotfiles/retrieval-guard/retrieval-policy.json` (mode 0600).
@@ -101,6 +102,16 @@ reports local metadata with `report`, and unregisters only its own hooks
 with `remove`. Select `off` and reinstall to stop running it without
 removing policy or existing metrics. Restart clients after changes, review
 native hook discovery and trust, and keep unrelated settings intact.
+
+For an explicitly selected lexical discovery task, use a dedicated profile and
+the [task-mode setup and launch commands](hooks/TASK-RETRIEVAL.md). On Codex
+**0.177.4** and Claude Code **2.1.347**, the same task policy can supply
+invocation guidance through `SessionStart` alone (`task.enforce: false`) or
+also deny matched out-of-contract calls through `PreToolUse` (default true).
+Exact-task mode remains a separate `path`/`query` contract with `PreToolUse`
+only. These options do not change Configuration C, grant permission, or rewrite
+commands. See [the live comparison](OPTIMIZATION-RESEARCH.md#task-scoped-retrieval-enforcement-nte-01-through-nte-03r)
+for the measured result and the timeout and coverage boundaries.
 
 ## Configuration and refresh
 

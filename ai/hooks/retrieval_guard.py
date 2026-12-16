@@ -2,11 +2,13 @@
 import json
 import os
 import re
+import shlex
 import stat
 import sys
 import time
 
 SUPPORTED = {"codex": "0.172.0", "claude": "2.1.332"}
+TASK_SUPPORTED = {"codex": "0.177.4", "claude": "2.1.347"}
 TOOLS = {
     "codex": {"Bash", "apply_patch"},
     "claude": {"Bash", "Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit"},
@@ -16,12 +18,16 @@ RULES = {f"R{i:02}" for i in range(1, 10)}
 LIMIT = 1024 * 1024
 TAIL = 32 * 1024
 DENIAL = "Run smart-read index yourself in a foreground terminal if you want to index this repository."
+TASK_DENIAL = "Outside this retrieval task: use the configured lexical search or bounded read."
 # A recognizer, not a shell parser: only standalone static words with this grammar qualify.
 WORD = re.compile(r"""[a-zA-Z0-9_./:@%+,=-]+|'[^'\r\n\x00-\x1f\x7f]*'|"[^"\x00-\x1f\x7f$\\`!]*" """, re.X)
 SOURCE = {".py", ".sh", ".rs", ".js", ".ts", ".tsx", ".go", ".c", ".cpp", ".h", ".lua", ".rb", ".sql"}
 MODE_FLAGS = {"--lexical", "--hybrid", "--semantic"}
 SEARCH_FLAGS = MODE_FLAGS | {"--ranges-only", "--diagnostics", "--shell-scope", "--evidence"}
 SEARCH_VALUES = {"-k", "--path", "--max-tokens", "--profile"}
+TASK_BUDGETS = (("-k", "search_results"), ("--max-tokens", "snippet_budget"))
+TASK_VALUES = {"--path", *(flag for flag, _ in TASK_BUDGETS)}
+TASK_FLAGS = {"--lexical", "--diagnostics"}
 
 
 def static_words(command):
@@ -232,7 +238,7 @@ def parse_policy(raw):
         raise ValueError("policy size")
     p = strict_json(raw)
     if (not isinstance(p, dict) or type(p.get("schema")) is not int or p["schema"] != 1
-            or p.get("mode") not in ("off", "observe", "enforce")
+            or p.get("mode") not in ("off", "observe", "enforce", "task")
             or type(p.get("post_tool_use", False)) is not bool
             or type(p.get("telemetry")) is not bool or not isinstance(p.get("rules"), list)
             or any(not isinstance(r, str) or r not in RULES for r in p["rules"])
@@ -246,7 +252,112 @@ def parse_policy(raw):
             or any(not isinstance(cmd, str) or not static_words(cmd)[0] for cmd in cmds)
             for cwd, cmds in checks.items())):
         raise ValueError("invalid required_checks")
+    if p["mode"] == "task":
+        if p["telemetry"] or p.get("post_tool_use", False):
+            raise ValueError("task mode does not collect telemetry")
+        task_commands(p)
     return p
+
+
+def task_path(path):
+    return (isinstance(path, str) and len(path) <= 1024 and not path.startswith("-")
+            and re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*", path, re.ASCII)
+            and not {".", ".."} & set(path.split("/")))
+
+
+def task_commands(policy):
+    task = policy.get("task")
+    common = {"root", "smart_read"}
+    if not isinstance(task, dict) or not common <= task.keys():
+        raise ValueError("invalid task fields")
+    root, binary = (task[key] for key in ("root", "smart_read"))
+    if (any(not isinstance(s, str) or not 0 < len(s) <= 1024 or not s.isprintable()
+            for s in (root, binary))
+            or not os.path.isabs(root) or os.path.normpath(root) != root
+            or not os.path.isabs(binary) or os.path.basename(binary) != "smart-read"):
+        raise ValueError("invalid task scope")
+    if "path_prefix" in task:
+        scope, lines = task["path_prefix"], task.get("read_max_lines", 0)
+        if (not task.keys() <= common | {"path_prefix", "read_max_lines", "enforce"}
+                or not isinstance(scope, str) or not scope.endswith("/") or not task_path(scope[:-1])
+                or type(task.get("enforce", True)) is not bool
+                or type(lines) is not int or not 0 <= lines <= 50):
+            raise ValueError("invalid parameterized task scope")
+        return []
+    required = common | {"path", "query"}
+    if not required <= task.keys() <= required | {"read_lines"}:
+        raise ValueError("invalid task fields")
+    path, query = task["path"], task["query"]
+    if (not task_path(path) or os.path.splitext(path)[1] not in SOURCE
+            or not isinstance(query, str) or not 0 < len(query) <= 1024 or not query.isprintable() or not query.strip()):
+        raise ValueError("invalid exact task scope")
+    # Smart Read treats plain paths as prefixes; a singleton glob matches this file only.
+    commands = [shlex.join([binary, "search", "--lexical", f"--path={path[:-1]}[{path[-1]}]",
+                            "-k", str(policy["search_results"]), "--max-tokens", str(policy["snippet_budget"]),
+                            "--diagnostics", "--", query])]
+    if "read_lines" in task:
+        lines = task["read_lines"]
+        if (not isinstance(lines, list) or len(lines) != 2 or any(type(n) is not int for n in lines)
+                or not 1 <= lines[0] <= lines[1] < lines[0] + 50 or lines[1] > 999999):
+            raise ValueError("invalid task read_lines")
+        commands.append(shlex.join(["/usr/bin/sed", "-n", f"{lines[0]},{lines[1]}p", os.path.join(root, path)]))
+    return commands
+
+
+def task_search_syntax(task):
+    budgets = " ".join(f"{flag} {label}" for (flag, _), label in zip(TASK_BUDGETS, ("RESULTS", "TOKENS")))
+    return f"{shlex.quote(task['smart_read'])} search --lexical --path PATH {budgets} -- 'QUERY'"
+
+
+def task_description(policy):
+    task = policy["task"]
+    caps = ", ".join(f"{flag} 1–{policy[key]}" for flag, key in TASK_BUDGETS)
+    lines = task.get("read_max_lines", 0)
+    return (f"Smart Read lexical invocation (replace placeholders; choose your own query):\n"
+            f"{task_search_syntax(task)}\n"
+            f"Workdir: {task['root']}. PATH: existing relative source file or directory with trailing /, "
+            f"under {task['path_prefix']}; literal prefix filter, no globs, traversal or symlinks.\n"
+            f"Both limits required: {caps} (estimated tokens). One nonblank query, at most 1024 characters. "
+            "Static shell words only; --diagnostics is optional before --. No duplicate options.\n"
+            + (f"Supporting read: /usr/bin/sed -n FIRST,LASTp RELATIVE_FILE; same scope, at most {lines} lines inclusive."
+               if lines else "No supporting read in this contract."))
+
+
+def task_denial(cwd, command, policy):
+    task = policy["task"]
+    if "path_prefix" not in task:
+        return None if command in task_commands(policy) and file_version(cwd, task["path"]) else TASK_DENIAL
+    words, _ = static_words(command)
+    if words[:2] == [task["smart_read"], "search"]:
+        hint = task_search_syntax(task)
+        opts, query = options(words[2:], TASK_FLAGS, TASK_VALUES)
+        if opts is None:
+            return f"Smart Read search: unsupported, duplicate or incomplete option. Syntax: {hint}"
+        missing = (TASK_VALUES | {"--lexical"}) - opts.keys()
+        if missing:
+            return f"Smart Read search: missing {', '.join(sorted(missing))}. Syntax: {hint}"
+        if len(query) != 1 or not query[0].strip() or len(query[0]) > 1024:
+            return f"Smart Read search: expected one nonblank query of at most 1024 characters. Syntax: {hint}"
+        for key, limit in TASK_BUDGETS:
+            if not re.fullmatch(r"[0-9]{1,4}", opts[key]) or not 1 <= int(opts[key]) <= policy[limit]:
+                return f"Smart Read search: {key} must be 1–{policy[limit]}. Syntax: {hint}"
+        path = opts["--path"]
+        error = f"Smart Read search: --path must select a real source file or a directory ending in / under {task['path_prefix']}."
+        if path.endswith("/"):
+            directory = os.path.join(cwd, path[:-1])
+            if (path.startswith(task["path_prefix"]) and task_path(path[:-1])
+                    and os.getcwd() == cwd and os.path.realpath(directory) == directory and os.path.isdir(directory)):
+                return None
+            return error
+    elif len(words) == 4 and words[:2] == ["/usr/bin/sed", "-n"] and task.get("read_max_lines"):
+        lines = re.fullmatch(r"([1-9][0-9]{0,5}),([1-9][0-9]{0,5})p", words[2])
+        error = f"Supporting read: use /usr/bin/sed -n FIRST,LASTp RELATIVE_FILE under {task['path_prefix']} with at most {task['read_max_lines']} lines."
+        if not lines or not 0 <= int(lines[2]) - int(lines[1]) < task["read_max_lines"]:
+            return error
+        path = words[3]
+    else:
+        return f"Unsupported task command. Lexical syntax: {task_search_syntax(task)}"
+    return None if path.startswith(task["path_prefix"]) and task_path(path) and file_version(cwd, path) else error
 
 
 def binary_id(path):
@@ -326,10 +437,12 @@ def record(directory, row, event, inp, cwd, policy, version, start):
         stream.write(payload)
 
 
-def handle(directory, agent, version, binary, stamp, stream):
+def handle(directory, agent, version, binary, stamp, stream, *, task_mode=False):
     start = time.perf_counter()
     policy = policy_at(directory)
     payload = stream.read(LIMIT + 1)
+    if task_mode != (policy["mode"] == "task"):
+        raise ValueError("task mode registration does not match policy")
     if policy["mode"] == "off":
         return None
     if len(payload) > LIMIT:
@@ -339,6 +452,12 @@ def handle(directory, agent, version, binary, stamp, stream):
         raise ValueError("invalid event")
     phase, tool, inp = (event.get(name) for name in ("hook_event_name", "tool_name", "tool_input"))
     cwd = event.get("cwd", "")
+    if task_mode and phase == "SessionStart" and "path_prefix" in policy["task"]:
+        if cwd == policy["task"]["root"]:
+            if version != TASK_SUPPORTED[agent] or stamp != binary_id(binary):
+                raise ValueError("unverified task runtime")
+            return {"hookSpecificOutput": {"hookEventName": phase, "additionalContext": task_description(policy)}}
+        return None
     if (not isinstance(phase, str) or phase not in EVENTS or not isinstance(tool, str)
             or not isinstance(cwd, str) or not isinstance(inp, dict)):
         raise ValueError("invalid event fields")
@@ -348,6 +467,19 @@ def handle(directory, agent, version, binary, stamp, stream):
     if tool == "Bash" and not isinstance(command, str):
         raise ValueError("missing Bash command")
     pre = phase == "PreToolUse"
+    if task_mode and pre:
+        task = policy["task"]
+        if not task.get("enforce", True):
+            return None
+        if (version != TASK_SUPPORTED[agent] or stamp != binary_id(binary)):
+            raise ValueError("unverified task runtime")
+        denial = TASK_DENIAL
+        if tool == "Bash" and inp.keys() <= {"command", "description"} and cwd == task["root"]:
+            denial = task_denial(cwd, command, policy)
+        if denial is None:
+            return None
+        return {"hookSpecificOutput": {"hookEventName": phase, "permissionDecision": "deny",
+                                       "permissionDecisionReason": denial}}
     telemetry = policy["telemetry"] and (pre or policy.get("post_tool_use", False))
     may_deny = (pre and tool == "Bash" and policy["mode"] == "enforce" and "R04" in policy["rules"]
                 and "index" in command and "smart-read" in command)
@@ -388,17 +520,20 @@ def handle(directory, agent, version, binary, stamp, stream):
 
 def main(args):
     directory = os.path.dirname(os.path.realpath(__file__))
-    if len(args) != 4 or args[0] not in SUPPORTED:
+    task_mode = args[4:] == ["task"]
+    if (len(args) != 4 and not task_mode) or args[0] not in SUPPORTED:
         return 1
     try:
-        result = handle(directory, *args, sys.stdin.buffer)
+        result = handle(directory, *args[:4], sys.stdin.buffer, task_mode=task_mode)
     except (OSError, ValueError, RecursionError, TypeError):
         try:
             fd = private_open(os.path.join(directory, "retrieval-unhealthy"), os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             os.close(fd)
         except (OSError, ValueError):
             pass
-        return 1
+        if task_mode:
+            print("Retrieval task hook could not verify the policy or tool input.", file=sys.stderr)
+        return 2 if task_mode else 1
     if result is not None:
         print(json.dumps(result))
     return 0

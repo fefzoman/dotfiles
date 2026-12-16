@@ -161,6 +161,33 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertIn("0 warnings, 0 failed", checked.stdout)
             self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
 
+            repo = (home / "fixture-repo").resolve()
+            subprocess.run(["git", "init", "-q", str(repo)], env=env, check=True, timeout=10)
+            (repo / "src").mkdir()
+            for agent, version in (("codex", "0.177.4"), ("claude", "2.1.347")):
+                (bins / agent).write_text(f"#!/bin/sh\nprintf '%s\\n' '{agent} {version}'\n")
+            guard_dir = home / ".config/dotfiles/retrieval-guard"
+            policy_file = guard_dir / "retrieval-policy.json"
+            policy = json.loads(policy_file.read_text())
+            task = {"root": str(repo), "path_prefix": "src/", "smart_read": str(bins / "smart-read")}
+            env.update(CODEX_HOME=str(home / ".codex"), CLAUDE_CONFIG_DIR=str(home / ".claude"))
+            for enforce in (True, False):
+                policy_file.write_text(json.dumps(policy | {"mode": "task", "task": task | {"enforce": enforce}}))
+                registration = subprocess.run([sys.executable, SCRIPT_DIR / "hooks/install_guard.py", "install"],
+                                              env=env, capture_output=True, text=True, timeout=30)
+                self.assertEqual(registration.returncode, 0, registration.stdout + registration.stderr)
+                self.assertIn("Task enforcement: " + ("on" if enforce else "off (description only)"),
+                              registration.stdout)
+                for path in (home / ".codex/hooks.json", home / ".claude/settings.json"):
+                    hooks = json.loads(path.read_text())["hooks"]
+                    managed = {event for event, groups in hooks.items() for group in groups for handler in group["hooks"]
+                               if handler.get("statusMessage") == "dotfiles-retrieval-guard"}
+                    self.assertEqual(managed, {"SessionStart", "PreToolUse"} if enforce else {"SessionStart"})
+                checked = subprocess.run(["bash", SCRIPT_DIR / "smoke-test.sh", "--strict"], env=env,
+                                         capture_output=True, text=True, timeout=30)
+                self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+                self.assertIn("PASS  Retrieval guard registration matches policy", checked.stdout)
+
     def test_skill_smoke_checks_owned_paths_not_local_additions(self):
         with tempfile.TemporaryDirectory() as directory:
             source = SCRIPT_DIR / "skills/navigation-retrieval"

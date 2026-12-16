@@ -44,12 +44,120 @@ class RetrievalGuardTest(unittest.TestCase):
                            "dangerouslyDisableSandbox": True} if inp is None else inp, **extra,
         }).encode()
 
-    def cli(self, payload, agent="codex", version=None, stamp=None, env=None):
+    def cli(self, payload, agent="codex", version=None, stamp=None, env=None, task=False):
         return subprocess.run(
             [sys.executable, "-I", "-S", "-B", self.script, agent, version or guard.SUPPORTED[agent],
-             sys.executable, stamp or guard.binary_id(sys.executable)],
+             sys.executable, stamp or guard.binary_id(sys.executable)] + (["task"] if task else []),
             cwd=self.dir, input=payload, capture_output=True, timeout=5, env=env,
         )
+
+    def test_task_is_exact_denial_only(self):
+        target = self.dir / "fixture.py"
+        target.touch()
+        self.configure(mode="task", telemetry=False, post_tool_use=False, search_results=1, task={
+            "root": str(self.dir), "path": target.name, "query": "owner && 'mode'",
+            "smart_read": "/trusted/bin/smart-read", "read_lines": [12, 18],
+        })
+        search, read = guard.task_commands(self.policy)
+        self.assertEqual(shlex.split(search), [
+            "/trusted/bin/smart-read", "search", "--lexical", "--path=fixture.p[y]",
+            "-k", "1", "--max-tokens", "1024", "--diagnostics", "--", "owner && 'mode'",
+        ])
+        self.assertEqual(shlex.split(read), ["/usr/bin/sed", "-n", "12,18p", str(target)])
+        for agent, version in guard.TASK_SUPPORTED.items():
+            run = lambda payload: self.cli(payload, agent=agent, version=version, task=True)
+            for command in (search, read):
+                result = run(self.payload(inp={"command": command}))
+                self.assertEqual((result.returncode, result.stdout), (0, b""))
+            for inp in ({"command": search + "; cat fixture.py"}, {"command": read.replace("/usr/bin/", "")},
+                        {"command": search, "run_in_background": True}, {"command": "nl -ba fixture.py"}):
+                output = json.loads(run(self.payload(inp=inp)).stdout)["hookSpecificOutput"]
+                self.assertEqual(output, {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                          "permissionDecisionReason": guard.TASK_DENIAL})
+            self.assertIn(b'"deny"', run(self.payload(inp={"command": search}, cwd="/other")).stdout)
+            self.assertEqual(run(b"not json").returncode, 2)
+        for change in ({"path": "../fixture.py"}, {"path": "fixture*.py"}, {"query": " "},
+                       {"read_lines": [1, 51]}, {"read_lines": [True, 2]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                guard.parse_policy(json.dumps(self.policy | {"task": self.policy["task"] | change}).encode())
+        target.unlink()
+        target.symlink_to(self.script)
+        self.assertIn(b'"deny"', run(self.payload(inp={"command": search})).stdout)
+        self.configure(mode="off")
+        self.assertEqual(run(self.payload(inp={"command": search})).returncode, 2)
+
+    def test_parameterized_task_bounds(self):
+        root = self.dir / "src"
+        root.mkdir()
+        (root / "nested").mkdir()
+        (root / "fixture.py").touch()
+        (root / "nested/other.py").touch()
+        (root / "alias.py").symlink_to(root / "fixture.py")
+        (root / "alias").symlink_to(root / "nested", target_is_directory=True)
+        (self.dir / "src-peer").mkdir()
+        self.configure(mode="task", telemetry=False, post_tool_use=False, search_results=3, snippet_budget=300,
+                       task={"root": str(self.dir), "path_prefix": "src/", "smart_read": "/trusted/bin/smart-read",
+                             "read_max_lines": 4})
+        search = "/trusted/bin/smart-read search --lexical --path src/ -k 3 --max-tokens 300 'new query'"
+        for agent, version in guard.TASK_SUPPORTED.items():
+            event = json.loads(self.payload(event="SessionStart"))
+            event.pop("tool_input")
+            event.pop("tool_name")
+            ctx = json.loads(self.cli(json.dumps(event).encode(), agent=agent, version=version,
+                                      task=True).stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertEqual(ctx, guard.task_description(self.policy))
+            self.assertIn(search.replace("src/", "PATH").replace("-k 3", "-k RESULTS")
+                          .replace("--max-tokens 300 'new query'", "--max-tokens TOKENS -- 'QUERY'"), ctx)
+            self.assertIn("-k 1–3, --max-tokens 1–300", ctx)
+            event["cwd"] = "/elsewhere"
+            self.assertEqual(self.cli(json.dumps(event).encode(), agent=agent, version=version,
+                                      task=True).stdout, b"")
+        allowed = [search, search.replace("src/", "src/nested/").replace("new query", "other query"),
+                   search.replace("--path src/", "--path=src/fixture.py").replace(" -k 3", " -k1"),
+                   search.replace("'new query'", "-- 'new ; query'"),
+                   "/usr/bin/sed -n '2,5p' src/nested/other.py"]
+        denied = [search + " | cat", search.replace("'new query'", '"$(pwd)"'),
+                  search.replace("-k 3", "-k 4"), search.replace("-k 3", "-k 0"),
+                  search.replace("--max-tokens 300", "--max-tokens 301"),
+                  search.replace("--max-tokens 300", "--max-tokens 100 --max-tokens 200"),
+                  search.replace("--lexical", "--semantic"), search.replace("--lexical", "--shell-scope"),
+                  search.replace("/trusted/bin/smart-read", "smart-read"),
+                  *(search.replace("src/", path) for path in (
+                      "src", "src-peer/", "src/../src-peer/", "src//nested/", "src/./nested/",
+                      "src/alias/", "src/alias.py", "'src/*'", "/src/", "src/missing.py")),
+                  "/usr/bin/sed -n '2,6p' src/fixture.py", "/usr/bin/sed -n '2,1p' src/fixture.py",
+                  "/usr/bin/sed -n '1,2p' src/alias.py", "rg query src/"]
+        for command in allowed + denied:
+            with self.subTest(command=command):
+                result = self.cli(self.payload(inp={"command": command}), task=True,
+                                  version=guard.TASK_SUPPORTED["codex"])
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(bool(result.stdout), command in denied)
+                if result.stdout:
+                    self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
+        self.policy["task"].pop("read_max_lines")
+        self.configure()
+        result = self.cli(self.payload(inp={"command": allowed[-1]}), task=True,
+                          version=guard.TASK_SUPPORTED["codex"])
+        self.assertIn(b'"deny"', result.stdout)
+        self.configure(search_results=2, snippet_budget=250)
+        ctx = guard.task_description(self.policy)
+        self.assertIn("-k 1–2, --max-tokens 1–250", ctx)
+        self.assertIn("No supporting read", ctx)
+        result = self.cli(self.payload(inp={"command": search.replace("-k 3", "--limit 3")}), task=True,
+                          version=guard.TASK_SUPPORTED["codex"])
+        self.assertIn(b"unsupported, duplicate or incomplete option", result.stdout)
+        self.assertIn(b"-k RESULTS --max-tokens TOKENS", result.stdout)
+        self.policy["task"]["enforce"] = False
+        self.configure()
+        self.assertEqual(guard.task_description(self.policy), ctx)
+        for agent, version in guard.TASK_SUPPORTED.items():
+            result = self.cli(self.payload(inp={"command": "rg query src/"}), agent=agent,
+                              version=version, task=True)
+            self.assertEqual((result.returncode, result.stdout), (0, b""))
+        self.policy["task"]["enforce"] = "false"
+        with self.assertRaises(ValueError):
+            guard.parse_policy(json.dumps(self.policy).encode())
 
     def last(self):
         return install.history(self.dir)[-1]
@@ -327,6 +435,48 @@ class GuardInstallerTest(unittest.TestCase):
             install.install(self.directory, self.agents)
             self.assertEqual(set(json.loads(self.codex.read_text())["hooks"]), {"PreToolUse", "PostToolUse"})
             self.assertEqual(set(json.loads(self.claude.read_text())["hooks"]), guard.EVENTS)
+
+    def test_task_registration_uses_separate_pins_and_does_not_edit_permissions(self):
+        with redirect_stdout(io.StringIO()):
+            install.install(self.directory, self.agents)
+            file = self.directory / "retrieval-policy.json"
+            policy = json.loads(file.read_text()) | {"mode": "task", "task": {
+                "root": "/fixture", "path": "file.py", "smart_read": "/bin/smart-read", "query": "owner",
+            }}
+            file.write_text(json.dumps(policy))
+            self.claude.write_text('{"permissions":{"deny":["Bash"]}}')
+            with self.assertRaisesRegex(ValueError, "unsupported task runtime"):
+                install.install(self.directory, self.agents)
+            self.assertFalse(self.codex.exists())
+            with patch.object(install, "installed_agent", side_effect=lambda agent: (
+                    sys.executable, guard.TASK_SUPPORTED[agent], guard.binary_id(sys.executable))):
+                install.install(self.directory, self.agents)
+                self.assertTrue(install.doctor(self.directory, self.agents))
+            for agent, path in zip(self.agents, (self.codex, self.claude)):
+                settings = json.loads(path.read_text())
+                [group] = settings["hooks"]["PreToolUse"]
+                [hook] = group["hooks"]
+                self.assertTrue(hook["command"].endswith(" task"))
+                self.assertEqual(set(group["matcher"].split("|")), guard.TOOLS[agent])
+                if agent == "claude":
+                    self.assertEqual(hook["onFailure"], "block")
+                    self.assertEqual(settings["permissions"], {"deny": ["Bash"]})
+            install.install(self.directory, self.agents, remove=True)
+            self.assertEqual(json.loads(self.claude.read_text()), {"permissions": {"deny": ["Bash"]}, "hooks": {}})
+
+    def test_startup_description_registration_is_parameterized_only(self):
+        policy = json.loads((install.SOURCE / "retrieval-policy.json").read_text())
+        for agent, version in guard.TASK_SUPPORTED.items():
+            self.assertEqual(install.expected(agent, self.directory, policy, "/fixture", version, "stamp"), {})
+            task = {"root": "/fixture", "path_prefix": "ai/", "smart_read": "/bin/smart-read"}
+            wanted = install.expected(agent, self.directory, policy | {"mode": "task", "task": task},
+                                      "/fixture", version, "stamp")
+            self.assertEqual(set(wanted), {"PreToolUse", "SessionStart"})
+            self.assertEqual(wanted["SessionStart"]["matcher"], "startup")
+            task["enforce"] = False
+            self.assertEqual(install.expected(agent, self.directory, policy | {"mode": "task", "task": task},
+                                              "/fixture", version, "stamp"),
+                             {"SessionStart": wanted["SessionStart"]})
 
     def test_invalid_native_settings_preflight_and_unsupported_agent(self):
         self.claude.parent.mkdir()

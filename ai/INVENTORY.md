@@ -35,7 +35,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Project instruction mirrors | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Both | AVAILABLE | Native project discovery; no root mirrors tracked |
 | Idle checkpoints | Lifecycle | Save/recover context after idle gaps; warn on cache-sensitive changes | [Idle helper](idle_compact.py) | Both | ACTIVE | Registered in all inspected homes; conditional |
 | Codex quota warning | Lifecycle | Context/quota advice | [Warning hook](codex/codex_compact_warning.py) | Codex | ACTIVE | Registered on prompt submit |
-| Retrieval guard | Lifecycle | Opt-in static index denial or telemetry | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py) | Both | INACTIVE | Off and unregistered in all inspected homes |
+| Retrieval guard | Lifecycle | Legacy static index denial or telemetry; task-scoped invocation guidance and optional denial-only retrieval enforcement | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [task setup](hooks/TASK-RETRIEVAL.md) | Both; task pins: Codex 0.177.4, Claude Code 2.1.347 | OPTIONAL | Configuration C unchanged. Dedicated profiles select description only, parameterized enforcement, or exact-task enforcement. Not a sandbox or a default deployment. |
 | Feedback collection | Lifecycle | Worktree-scoped metadata | [Hook collector](agent-feedback/src/agent_feedback/hooks.py) | Both | ACTIVE | Registered for this worktree; other worktrees opt in |
 | Ponytail | Integration | Compact engineering policy and opt-in review skills | [Marketplace setup](install.sh) | Both | ACTIVE, EXTERNAL | Enabled in settings; current Codex session has full policy |
 | UI MCP examples | Integration | Component registry and browser automation | [UI setup](skills/ui-engineering/references/setup.md) | Both | INACTIVE | Disabled in Codex; no matching Claude MCP in inspected configuration |
@@ -63,7 +63,9 @@ copies, and guard registration. Profiles: `~/.codex`, the Orca account home
 selected by `CODEX_HOME`, and `~/.claude` (`CLAUDE_CONFIG_DIR` unset). No named
 Codex TOML layers or former `~/.codex-work`/`~/.claude-work` homes were found.
 This is a local snapshot, not proof of what another launcher or an existing
-session loaded. The inventory is not an instruction input.
+session loaded. The retrieval guard row records the later NTE-03R delivery,
+not a new inspection or refresh of active profiles. The inventory is not an
+instruction input.
 
 **Status:** ACTIVE means installed and enabled for ordinary use, not observed
 dispatch; hook rows refer to registration. AVAILABLE means on demand; OPTIONAL
@@ -73,7 +75,7 @@ adopted; UNKNOWN means effective state could not be established. EXTERNAL
 identifies outside ownership. Counts use the first status per register row
 (compound rows count once): **49** rows — Runtime 3, Retrieval 9, Skill 12,
 Policy 3, Lifecycle 4, Integration 4, Diagnostics 7, Research 4, Installation 2,
-Dependency 1. By primary status: ACTIVE 9, AVAILABLE 24, OPTIONAL 1, INACTIVE 6,
+Dependency 1. By primary status: ACTIVE 9, AVAILABLE 24, OPTIONAL 2, INACTIVE 5,
 BENCHMARK-ONLY 4, EXPERIMENTAL 1, EXTERNAL 1, UNKNOWN 3. Another 13 rows carry
 EXTERNAL as an ownership qualifier.
 

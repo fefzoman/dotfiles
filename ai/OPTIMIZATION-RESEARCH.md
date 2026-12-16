@@ -8,6 +8,9 @@ global optimality. This record preserves outcomes and evidence; use the
 This record was formerly named `RETRIEVAL-RESEARCH.md`. Historical Git object
 paths retain their original names for reproducibility.
 
+See [task-scoped retrieval enforcement](#task-scoped-retrieval-enforcement-nte-01-through-nte-03r)
+for the opt-in mechanism and its live evidence. It is not the ordinary default.
+
 [Optimization operations](OPTIMIZATION-OPERATIONS.md) now provides two routes:
 ordinary-work screening and bounded owner-directed exploration. Historical
 [External Evidence Retrieval](#external-evidence-retrieval-optimization-closeout)
@@ -3574,3 +3577,73 @@ and earlier operational measurements (whole-file rereads and idle resumes).
 The lifecycle report is retained by its archive tag rather than an
 experimental branch. Earlier research archives and authentication data
 are unaffected.
+
+## Task-scoped retrieval enforcement: NTE-01 through NTE-03R
+
+**Operational disposition:** ship selectable task profiles, not a new default
+or a general optimization claim. Configuration C remains advisory. [Task
+setup](hooks/TASK-RETRIEVAL.md) describes description-only delivery,
+parameterized enforcement, and exact-task enforcement. The same private task
+policy supplies the startup interface and the validation limits. Neither hook
+grants permissions or rewrites a tool call.
+
+NTE-01 verified native interception, input replacement, and nested Codex
+dispatch on Codex **0.177.4** and Claude Code **2.1.347**. Replacement did not
+reliably preserve a denial on the original command, so deployment uses denial
+and context delivery, not substitution. The historical VSCodium activation
+question at `6d6f3c7` remained a negative applicability control: bounded reads
+and scoped exact search supplied the required wiring evidence; the tested
+lexical routes did not. NTE-02 verified exact-task denial, sufficient Smart
+Read evidence, and native permission preservation in isolated profiles. None
+of this overturns DL02 or RT03's complete-routing conclusions.
+
+NTE-03 added parameterized lexical search. In its live pair, the enforcing
+arm was told the limits but not the accepted flag spellings. Its model tried
+unsupported options 28 times, made no successful Smart Read call, and ended
+with only a bounded read that did not reach the evidence. NTE-03R generated
+the actual interface from policy and delivered byte-identical startup text
+to both fresh arms before their first model tool call: **676 bytes** (about
+176 locally estimated tokens). No task-specific query, source-file answer,
+or protections were supplied. Both pairs used the frozen `6d6f3c7` tree,
+Codex 0.177.4, `gpt-6.2-sol` at medium effort, and the same native read-only
+permissions within each pair. Configuration C was not forced to use any
+retrieval method.
+
+| Live measurement | NTE-03 C | NTE-03 enforced | NTE-03R C + interface | NTE-03R enforced + same interface |
+|---|---:|---:|---:|---:|
+| Independent evidence requirements met | 5/5 | 0/5 | 5/5 | 5/5 |
+| Smart Read executions | 0 | 0 | 8 | 7 |
+| Native top-level calls | 4 | 14 | 8 | 5 |
+| Shell command attempts | 14 | 29 | 22 | 14 |
+| Executed retrievals | 13 | 1 | 22 | 13 |
+| Hook denials | 0 | 28 | 0 | 1 |
+| Model responses | 5 | 15 | 9 | 6 |
+| Cumulative provider input | 112,160 | 216,341 | 183,059 | 106,667 |
+| Cached input | 89,504 | 209,735 | 167,562 | 93,960 |
+| Uncached input | 22,656 | 6,606 | 15,497 | 12,707 |
+| Wall time (seconds) | 40.98 | 69.83 | 48.70 | 44.35 |
+
+The oracle required no-follow behavior, regular-file validation, owner
+validation, link-count validation, and file-mode validation. Both corrected
+arms constructed an accepted Smart Read invocation on their first attempt.
+The corrected enforcing arm denied one out-of-contract `rg` call, continued
+with eligible operations, and did not trigger the controller's two-denial
+stop. The observed **41.73% cumulative-input reduction** in the corrected
+pair (76,392 tokens) is one paired observation, not a general resource claim.
+It establishes **no incremental Smart Read activation contrast**: both arms
+activated it. Active engineering effort was unmeasured. Corrected registration
+and trust preparation took about 0.41 s per arm outside the wall time; the
+live trace did not isolate hook process cost. The original automated fixture
+preparation took 0.34 s and enforcing-arm registration 0.54 s. The original
+scripted warm median result-delivery overhead was about 87 ms on Codex and
+76 ms on Claude; neither figure measures live hook latency.
+
+The startup hook was checked on both pinned clients, and matched denial was
+checked for direct and nested Codex shell and Claude shell/file routes as
+applicable. Claude Code interactive Code Mode was not qualified. Codex can
+fail open on hook timeout; Claude's task command hooks use
+`onFailure: "block"`. Unhooked tools, shell subprocess internals, alternate
+execution routes, and Smart Read's internal cache reads are not completely
+mediated. This is not a security sandbox. The operational delivery does not
+update active profiles or imply adoption. The tables retain both live
+outcomes without committing private rollouts or credentials.

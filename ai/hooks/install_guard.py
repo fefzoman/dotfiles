@@ -67,24 +67,34 @@ def script_path(directory):
 
 
 def active(policy):
-    return policy["mode"] != "off" and (policy["telemetry"] or
-                                          (policy["mode"] == "enforce" and "R04" in policy["rules"]))
+    return policy["mode"] == "task" or (policy["mode"] != "off" and (
+        policy["telemetry"] or (policy["mode"] == "enforce" and "R04" in policy["rules"])))
 
 
 def expected(agent, directory, policy, binary, version, stamp):
-    if not active(policy) or version != guard.SUPPORTED[agent]:
+    task = policy["mode"] == "task"
+    versions = guard.TASK_SUPPORTED if task else guard.SUPPORTED
+    if not active(policy) or version != versions[agent]:
         return {}
-    tools = guard.TOOLS[agent] if policy["telemetry"] else {"Bash"}
+    tools = guard.TOOLS[agent] if task or policy["telemetry"] else {"Bash"}
     events = {"PreToolUse"}
     if policy["telemetry"] and policy.get("post_tool_use", False):
         events |= {"PostToolUse"} if agent == "codex" else {"PostToolUse", "PostToolUseFailure"}
     command = shlex.join([str(Path(sys.executable).resolve()), "-I", "-S", "-B", str(script_path(directory)[0]),
-                          agent, version, binary, stamp])
-    return {
+                          agent, version, binary, stamp] + (["task"] if task else []))
+    handler = {"type": "command", "command": command, "timeout": 2, "statusMessage": MARKER}
+    if task and agent == "claude":
+        handler["onFailure"] = "block"
+    wanted = {
         event: {"matcher": "|".join(sorted(tools)),
-                "hooks": [{"type": "command", "command": command, "timeout": 2, "statusMessage": MARKER}]}
+                "hooks": [handler]}
         for event in sorted(events)
     }
+    if task and "path_prefix" in policy["task"]:
+        wanted["SessionStart"] = {"matcher": "startup", "hooks": [handler]}
+        if not policy["task"].get("enforce", True):
+            del wanted["PreToolUse"]
+    return wanted
 
 
 def merge(before, wanted, migrate):
@@ -155,12 +165,20 @@ def install(directory, agents, remove=False):
         default = (SOURCE / policy_file.name).read_bytes()
         existing, _ = read_config(policy_file) if not remove else (None, None)
         policy = (guard.policy_at(directory) if existing is not None else guard.parse_policy(default))
+        if policy["mode"] == "task" and "path_prefix" in policy["task"]:
+            root = policy["task"]["root"]
+            result = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"],
+                                    capture_output=True, text=True, timeout=5)
+            if result.returncode or result.stdout.rstrip("\n") != root or os.path.realpath(root) != root:
+                raise ValueError("task root must be the canonical Git working-tree root")
         for agent, path in targets.items():
             before, mode = read_config(path)
             if agent == "codex" and not remove:
                 codex_settings(path)
             native = installed_agent(agent) if not remove and active(policy) else (None, "", "")
             wanted = expected(agent, directory, policy, *native)
+            if policy["mode"] == "task" and not wanted:
+                raise ValueError(f"unsupported task runtime: {agent}")
             plans.append((path, before, merge(before, wanted, not remove), mode))
         if not remove:
             if existing is None:
@@ -216,6 +234,14 @@ def doctor(directory, agents):
     print(f"Retrieval guard: {p['mode']}; telemetry={'on' if p['telemetry'] else 'off'}; "
           f"post-tool={'on' if p['telemetry'] and p.get('post_tool_use', False) else 'off'}; "
           f"rules={','.join(p['rules'])}")
+    if p["mode"] == "task":
+        print("Retrieval task root:", p["task"]["root"])
+        if "path_prefix" in p["task"]:
+            print("Task enforcement:", "on" if p["task"].get("enforce", True) else "off (description only)")
+            print(guard.task_description(p))
+        else:
+            for command in guard.task_commands(p):
+                print("Exact task command:", command)
     script, content = script_path(directory)
     raw, script_mode = read_config(script)
     ready = raw == content and not script_mode & 0o077
@@ -296,7 +322,7 @@ def main():
             return 0 if doctor(directory, agents) else 1
         else:
             report(directory)
-    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         print(f"Retrieval guard: {args.operation} failed ({type(exc).__name__}); check JSON and file permissions.",
               file=sys.stderr)
         return 1
