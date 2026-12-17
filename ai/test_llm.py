@@ -257,6 +257,7 @@ class AgentInstallationTests(unittest.TestCase):
             config = profile / "config.toml"
             config.write_text('model = "custom"\n[skills]\ninclude_instructions = true\n'
                               'max_context_tokens = 9000\n'
+                              '[tui]\nstatus_line = ["custom"]\n[tui.custom]\nkeep = 1\n'
                               '[plugins."ponytail@ponytail"]\nenabled = false\n'
                               '[plugins."custom@local"]\nenabled = true\n'
                               '[mcp_servers.custom]\ncommand = "custom"\n')
@@ -273,11 +274,13 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(data["model"], "custom")
             self.assertEqual(data["mcp_servers"], {"custom": {"command": "custom"}})
             self.assertEqual(data["skills"], {"include_instructions": False, "max_context_tokens": 2000})
+            self.assertEqual(data["tui"], {"show_tooltips": False, "status_line": ["custom"], "custom": {"keep": 1}})
             self.assertEqual(data["plugins"], {"custom@local": {"enabled": True},
                                                "ponytail@ponytail": {"enabled": True}})
             data = agent_config.load(str(settings))
             self.assertEqual(data["env"], {"CUSTOM": "yes", "SLASH_COMMAND_TOOL_CHAR_BUDGET": "8000"})
             self.assertEqual(data["enabledPlugins"], {"custom@local": True, "ponytail@ponytail": True})
+            self.assertIs(data["spinnerTipsEnabled"], False)
 
     def test_context_efficiency_rejects_unsupported_toml_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:

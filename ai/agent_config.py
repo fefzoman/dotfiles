@@ -284,10 +284,10 @@ def context_efficiency(agent: str, profile: str) -> None:
         text = path.read_text() if path.exists() else ""
         expected = tomllib.loads(text)
         changes = [("skills", "max_context_tokens", 2000), ("skills", "include_instructions", False),
-            (f"plugins.{json.dumps(PONYTAIL)}", "enabled", True)]
+            ("tui", "show_tooltips", False), (f"plugins.{json.dumps(PONYTAIL)}", "enabled", True)]
         for section, key, value in changes:
-            if section == "skills":
-                table = expected.setdefault("skills", {})
+            if section in ("skills", "tui"):
+                table = expected.setdefault(section, {})
             else:
                 table = expected.setdefault("plugins", {}).setdefault(json.loads(section[8:]), {})
             table[key] = value
@@ -306,6 +306,7 @@ def context_efficiency(agent: str, profile: str) -> None:
         data = load(str(path))
         data.setdefault("env", {})["SLASH_COMMAND_TOOL_CHAR_BUDGET"] = "8000"
         data.setdefault("enabledPlugins", {})[PONYTAIL] = True
+        data["spinnerTipsEnabled"] = False
         save(str(path), data)
 
 
@@ -316,10 +317,12 @@ def context_efficient(agent: str, profile: str) -> bool:
         skills = data.get("skills", {})
         plugins = data.get("plugins", {})
         return (skills.get("max_context_tokens") == 2000 and skills.get("include_instructions") is False
+                and data.get("tui", {}).get("show_tooltips") is False
                 and plugins.get(PONYTAIL, {}).get("enabled") is True)
     data = load(str(profile / "settings.json"))
     plugins = data.get("enabledPlugins", {})
-    return data.get("env", {}).get("SLASH_COMMAND_TOOL_CHAR_BUDGET") == "8000" and plugins.get(PONYTAIL) is True
+    return (data.get("env", {}).get("SLASH_COMMAND_TOOL_CHAR_BUDGET") == "8000" and plugins.get(PONYTAIL) is True
+            and data.get("spinnerTipsEnabled") is False)
 
 
 # Smoke-test checks.
