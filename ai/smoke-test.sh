@@ -140,7 +140,9 @@ else
 fi
 
 check "Claude policy is valid in $profile" "Claude policy is invalid in $profile" \
-  agent_config policy-matches "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
+  agent_config policy-matches "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
+check "No retired CLAUDE.md remains in $profile" "Retired CLAUDE.md still loads from $profile" \
+  test ! -e "$profile/CLAUDE.md"
 check "Claude commit and PR attribution is disabled in $profile" \
   "Claude adds commit or PR attribution in $profile" \
   agent_config attribution-disabled "$profile/settings.json"

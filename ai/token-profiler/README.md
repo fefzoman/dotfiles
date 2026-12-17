@@ -158,7 +158,7 @@ data.
 Thinking/reasoning is attributed from exact usage counts, since transcripts keep
 only its signature: Claude keeps it for the rest of the session, Codex until the
 next user message (both measured from per-call input growth). Claude
-attachments that reach the model (hook output, CLAUDE.md, skill/tool/agent
+attachments that reach the model (hook output, AGENTS.md, skill/tool/agent
 listings, reminders) are counted; client bookkeeping such as `prompt_snapshot`
 is not. Because `o200k_base` under-counts Claude's tokenizer (about 1.6–1.8×),
 Claude estimates are scaled by the session's exact-to-estimated ratio for

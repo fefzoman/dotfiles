@@ -3,7 +3,6 @@
 from collections import Counter, defaultdict
 import shutil
 
-BOTH = "CLAUDE.md and AGENTS.md"
 LIMIT = 5
 EXPLORE_TOOLS = {"Read", "Grep", "Glob"}
 EDIT_TOOLS = {"Edit", "Write", "apply_patch"}
@@ -22,11 +21,11 @@ OUTPUT_FIXES = {
 TURN_FIXES = {
     "failing": ("environment", "Turns dominated by failing calls: fix the failing prerequisite first (see the failure findings)."),
     "remote": ("instructions", "Remote-system investigations (cloud CLIs, containers, polling): turn the recurring queries "
-                               f"into a documented script or skill referenced from {BOTH}, so a session runs one command."),
+                               "into a documented script or skill referenced from AGENTS.md, so a session runs one command."),
     "loop": ("instructions", "Edit-and-rerun loops: run the narrowest check and read the first failure before the next edit; "
-                             f"document that check in {BOTH}."),
+                             "document that check in AGENTS.md."),
     "exploring": ("instructions", "Exploration-heavy turns: keep a codebase map and entry points in "
-                                  f"{BOTH}, name files in the request, or delegate the search to a subagent."),
+                                  "AGENTS.md, name files in the request, or delegate the search to a subagent."),
     "large": ("request", "Broad turns: split the request into smaller steps or agree on a plan first."),
 }
 
@@ -59,10 +58,10 @@ def missing_executable(rows):
                        "unnamed executable")
         elif shutil.which(name):
             yield item("environment", f"`{name}` is on this shell's PATH now; if agents still miss it, "
-                                      f"document its setup (venv, `uv run`, PATH) in {BOTH}.", group, name)
+                                      "document its setup (venv, `uv run`, PATH) in AGENTS.md.", group, name)
         else:
             yield item("environment", f"`{name}` is not on PATH: install it or document the supported "
-                                      f"replacement in {BOTH}.", group, name)
+                                      "replacement in AGENTS.md.", group, name)
 
 
 def repeated_command_failure(rows):
@@ -97,7 +96,7 @@ def repeated_read(rows):
                                        "only after the file changes.", group, subject)
         elif path:
             yield item("instructions", f"`{path}` was re-read ({len(group)}x): describe it in the codebase map "
-                                       f"in {BOTH} or keep the first read in view.", group, path)
+                                       "in AGENTS.md or keep the first read in view.", group, path)
         else:
             yield item("instructions", "Rerun `agent-feedback scan --details` to name the re-read files.", group,
                        where or "unnamed file")

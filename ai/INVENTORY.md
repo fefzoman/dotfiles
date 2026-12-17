@@ -32,7 +32,7 @@ a dated snapshot of capabilities, not a current performance assessment.
 | Shared agent policy | Policy | Retrieval, verification, authorization and authoring rules | [Canonical policy](__AGENTS.md) | Both | ACTIVE | Native global instruction discovery |
 | agent-seq | Runtime | Run trusted, predetermined commands in order and stop on a failed step | [Executable](agent-seq/agent-seq), [recipes](agent-seq/examples/) | Codex, Claude Code, terminal | OPTIONAL | Explicit install to `~/.local/bin`, then explicit recipe selection; no startup injection or autonomous routing |
 | Base prompts | Policy | Client-specific model guidance | [Codex](codex-model-instructions.md), [Claude](claude-system-prompt.md) | Both | ACTIVE | Codex setting; Claude Bash wrapper only |
-| Project instruction mirrors | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Both | AVAILABLE | Native project discovery; no root mirrors tracked |
+| Project instructions | Policy | Feature parity and scoped engineering checks | [AGENTS.md](AGENTS.md) | Both | AVAILABLE | Native project discovery; no root file tracked |
 | Idle checkpoints | Lifecycle | Save/recover context after idle gaps; warn on cache-sensitive changes | [Idle helper](idle_compact.py) | Both | ACTIVE | Registered in all inspected homes; conditional |
 | Codex quota warning | Lifecycle | Context/quota advice | [Warning hook](codex/codex_compact_warning.py) | Codex | ACTIVE | Registered on prompt submit |
 | `retrieval-guard` | Lifecycle | Optional Git-scoped mixed enforcement, strict scopes and legacy observation | [Guard](hooks/retrieval_guard.py), [manager](hooks/install_guard.py), [activation and rollback](hooks/TASK-RETRIEVAL.md) | Both; auto/task pins: Codex 0.177.4, Claude Code 2.1.347 | INACTIVE | Unregistered in maintained default homes. Routes remain model-selected; opt-in requires native trust. Not a sandbox. |
@@ -204,10 +204,10 @@ versions were not established. Their presence does not make them maintained.
 
 | Canonical source | Destination and loading scope | Static tokens¹ |
 |---|---|---:|
-| [Shared policy](__AGENTS.md) | Byte-matched `$CODEX_HOME/AGENTS.md` and `~/.claude/CLAUDE.md`; global client discovery. Full/docs-only/retrieval-only copy, not merge. | 1,000 |
+| [Shared policy](__AGENTS.md) | Byte-matched `$CODEX_HOME/AGENTS.md` and `~/.claude/AGENTS.md`. Codex: global discovery. Claude: parent-directory discovery, so only for projects under `$HOME` with no `CLAUDE.md` or `CLAUDE.local.md` of their own. Full/docs-only/retrieval-only copy, not merge. | 1,000 |
 | [Codex base](codex-model-instructions.md) | Byte-matched `model-instructions.md` via `model_instructions_file` in both Codex homes; full setup manages default home only. | 301 |
 | [Claude base](claude-system-prompt.md) | Byte-matched `system-prompt.md`; injected by sourced Bash wrapper unless overridden. | 334 |
-| [Project AGENTS](AGENTS.md) / [project CLAUDE](CLAUDE.md) | Tracked `ai/` mirrors; scoped by native project discovery, not installer output. | 73 each |
+| [Project AGENTS](AGENTS.md) | Tracked in `ai/`; scoped by native project discovery, not installer output. | 73 |
 | [Navigation skill](skills/navigation-retrieval/SKILL.md) | On-demand skill body; reference pages load separately. | 856 |
 
 ¹ Local `token-count` (`o200k_base`), not provider usage or a combined prompt

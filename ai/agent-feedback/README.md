@@ -132,7 +132,7 @@ Long-turn suggestions use activity mix: failing (at least one third failed calls
 agent-feedback propose --repo PATH --since DATE --issue ID
 ```
 
-Use only when an instruction treatment has been independently justified. Repository draft eligibility requires at least three incidents of a supported rule across two independent sessions in that repository; account-wide issues return recommendations, not patches. Permission and collection-health findings never generate patches. Drafts add recovery guidance to root `AGENTS.md` and `CLAUDE.md`; the CLI prints them and never applies them. Review against existing policy and validate separately.
+Use only when an instruction treatment has been independently justified. Repository draft eligibility requires at least three incidents of a supported rule across two independent sessions in that repository; account-wide issues return recommendations, not patches. Permission and collection-health findings never generate patches. Drafts add recovery guidance to root `AGENTS.md`; the CLI prints them and never applies them. Review against existing policy and validate separately.
 
 ## Evidence sources and coverage
 

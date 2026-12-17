@@ -240,7 +240,7 @@ def prepare(base, agent, arms=ARMS):
         profile = home / ("." + agent)
         profile.mkdir(parents=True, mode=0o700)
         install_cli(home, arm in {"A", "B"})
-        (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).write_bytes(policy(arm))
+        (profile / "AGENTS.md").write_bytes(policy(arm))
         if arm == "A":
             with tempfile.TemporaryDirectory() as tmp:
                 archive = subprocess.check_output(["git", "-C", AI.parent, "archive", BASELINE,
@@ -267,7 +267,6 @@ def live_fixture(cwd, task=None):
     fixture(cwd)
     files = {
         "AGENTS.md": "After edits run `python -m unittest discover`.\n",
-        "CLAUDE.md": "After edits run `python -m unittest discover`.\n",
         ".gitignore": "__pycache__/\n",
         "api.py": "from worker import retry_backoff as compute\n",
         "queueing.py": "from worker import retry_backoff\n\ndef delay(n):\n    return retry_backoff(n)\n",
@@ -575,7 +574,8 @@ def live(base, agent, arms, repeats, temperature, tasks, model, effort, budget, 
                     "agent": agent, "version": install.guard.SUPPORTED[agent], "model": model,
                     "effort": effort, "seed": seed}
         home = base / arm
-        with tempfile.TemporaryDirectory(prefix="retrieval-trial-", dir=base) as trial:
+        # Claude finds the home AGENTS.md only from directories below that home.
+        with tempfile.TemporaryDirectory(prefix="retrieval-trial-", dir=home) as trial:
             cwd = Path(trial) / "repo"
             original = live_fixture(cwd, task)
             env = {**benchmark_env(home), "SMART_READ_CACHE": str(cwd / "__pycache__/smart-read")}

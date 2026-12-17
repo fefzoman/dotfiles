@@ -375,7 +375,6 @@ INSTRUCTION_MARKERS = (
     "PONYTAIL MODE ACTIVE",
     "You are `/root`",
     "# AGENTS.md",
-    "# CLAUDE.md",
     "developer instructions",
     "system instructions",
 )
@@ -1254,11 +1253,11 @@ def claude_attachment_source(att: dict[str, Any]) -> tuple[str, str, str, str | 
     if kind == "instructions":
         files = [f for f in att.get("files") or [] if isinstance(f, dict)]
         paths = ", ".join(str(f.get("path") or "") for f in files)
-        return "AGENTS.md/instructions", f"CLAUDE.md: {paths}", obj_text([f.get("content") for f in files]), None
+        return "AGENTS.md/instructions", f"AGENTS.md: {paths}", obj_text([f.get("content") for f in files]), None
     if kind == "nested_memory":
         content = att.get("content")
         text = content.get("content") if isinstance(content, dict) else content
-        return "AGENTS.md/instructions", f"CLAUDE.md: {att.get('path')}", obj_text(text), None
+        return "AGENTS.md/instructions", f"AGENTS.md: {att.get('path')}", obj_text(text), None
     if kind in {"hook_success", "hook_additional_context"}:
         text = obj_text(att.get("content"))
         return "AGENTS.md/instructions", instruction_source(text, f"hook: {att.get('hookName')}"), text, None
@@ -1816,7 +1815,7 @@ def render_bar(value: float, max_value: float, width: int = 16) -> str:
 
 
 def read_ponytail_status(agent: str, profile_home: Path) -> dict[str, Any]:
-    policy_path = profile_home / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")
+    policy_path = profile_home / "AGENTS.md"
     policy_active = False
     try:
         policy_active = "Ponytail:" in policy_path.read_text(encoding="utf-8")

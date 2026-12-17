@@ -36,7 +36,7 @@ TAIL_BYTES = 2_000_000
 HEADER = "## Idle checkpoint"
 IDE_NOTE = re.compile(r"(?s)<(ide_[a-z_]+|system-reminder)>.*?</\1>")
 SWITCH_NOTE = re.compile(r"<local-command-stdout>Set model to `([^`]+)`|<command-name>/fast</command-name>")
-INSTRUCTION_FILES = {"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "AGENTS.override.md"}
+INSTRUCTION_FILES = {"AGENTS.md", "AGENTS.override.md"}
 SECTIONS = ("Goal", "Next session focus", "Constraints", "Decisions", "Dead ends", "Done", "Current state",
             "Next steps", "Suggested skills", "Pointers")
 EDIT_TOOLS = {"Edit", "MultiEdit", "Write", "NotebookEdit"}

@@ -7,7 +7,7 @@ import stat
 
 from .diagnosis import RULES
 
-TARGETS = ("AGENTS.md", "CLAUDE.md")
+TARGETS = ("AGENTS.md",)
 MAX_INSTRUCTION_BYTES = 64 * 1024
 
 

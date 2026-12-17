@@ -780,15 +780,13 @@ class ProposalTests(RepositoryTestCase):
         self.assertFalse(result["validated"])
         self.assertTrue(result["human_review_required"])
         self.assertEqual((self.repo / "AGENTS.md").read_text(), existing)
-        self.assertFalse((self.repo / "CLAUDE.md").exists())
         self.assertNotIn(SECRET, result["patch"])
         self.git("apply", "--check", "-", input=result["patch"])
         self.git("apply", "-", input=result["patch"])
         agents = (self.repo / "AGENTS.md").read_text()
-        claude = (self.repo / "CLAUDE.md").read_text()
         self.assertTrue(agents.startswith(existing))
-        self.assertIn("Recovery guidance", claude)
-        self.assertEqual(agents.split("<!-- agent-feedback:", 1)[1], claude.split("<!-- agent-feedback:", 1)[1])
+        self.assertIn("Recovery guidance", agents)
+        self.assertEqual(result["targets"], ["AGENTS.md"])
         self.assertEqual(propose(self.repo, self.finding())["patch"], "")
         other_command = [capture(row["session_id"], str(index), command="different-command", provider=row["provider"])
                          for index, row in enumerate(recurring())]
@@ -796,14 +794,13 @@ class ProposalTests(RepositoryTestCase):
         self.assertNotEqual(other_finding["issue_id"], self.finding()["issue_id"])
         self.assertEqual(propose(self.repo, other_finding)["patch"], "")
 
-    def test_existing_newline_empty_file_and_two_new_files_have_valid_patches(self):
+    def test_existing_newline_empty_and_new_files_have_valid_patches(self):
         for content in (None, "", "# Existing\n"):
             with self.subTest(content=content):
-                for target in ("AGENTS.md", "CLAUDE.md"):
-                    path = self.repo / target
-                    path.unlink(missing_ok=True)
-                    if content is not None:
-                        path.write_text(content)
+                path = self.repo / "AGENTS.md"
+                path.unlink(missing_ok=True)
+                if content is not None:
+                    path.write_text(content)
                 result = propose(self.repo, self.finding())
                 self.git("apply", "--check", "-", input=result["patch"])
 

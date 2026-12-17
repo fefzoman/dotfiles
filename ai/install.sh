@@ -172,7 +172,9 @@ install_global_agents() {
   fi
   profile="$claude_profile"
   mkdir -p "$profile/commands"
-  install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/CLAUDE.md"
+  install -m 0644 "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
+  # Earlier installs copied the policy here; leaving it would load the policy twice.
+  rm -f "$profile/CLAUDE.md"
   if [[ -z "${1:-}" ]]; then
     install -m 0644 "$SCRIPT_DIR/claude-system-prompt.md" "$profile/system-prompt.md"
   fi

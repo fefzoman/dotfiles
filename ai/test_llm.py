@@ -69,7 +69,7 @@ class AgentInstallationTests(unittest.TestCase):
             for agent in ("codex", "claude"):
                 profile = home / f".{agent}"
                 self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
-                                str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
+                                str(profile / "AGENTS.md")))
                 self.assertEqual((profile / "skills/navigation-retrieval/references/local.md").read_text(),
                                  "Local reference\n")
                 for path in ("ui-engineering/SKILL.md", "navigation-retrieval/SKILL.md",
@@ -121,7 +121,7 @@ class AgentInstallationTests(unittest.TestCase):
             redirected = subprocess.run(args, env=custom, capture_output=True, text=True, timeout=30)
             self.assertEqual(redirected.returncode, 0, redirected.stderr)
             self.assertEqual((home / "custom codex/AGENTS.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
-            self.assertEqual((home / "custom claude/CLAUDE.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
+            self.assertEqual((home / "custom claude/AGENTS.md").read_bytes(), (SCRIPT_DIR / "__AGENTS.md").read_bytes())
             self.assertEqual(external_hooks.read_bytes(), original_hooks)
             self.assertFalse((home / "custom claude/settings.json").exists())
 
@@ -390,12 +390,16 @@ class AgentInstallationTests(unittest.TestCase):
     def test_installs_shared_agent_policy(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
+            retired = home / ".claude/CLAUDE.md"
+            retired.parent.mkdir()
+            retired.write_text("old policy\n")
             result = self.run_installer_function("install_global_agents", home)
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(retired.exists())
             self.assertTrue(agent_config.skill_matches(
                 SCRIPT_DIR / "skills/agent-feedback-analysis", home / ".agents/skills/agent-feedback-analysis"))
             for profile, agent, filename in (
-                (".codex", "codex", "AGENTS.md"), (".claude", "claude", "CLAUDE.md"),
+                (".codex", "codex", "AGENTS.md"), (".claude", "claude", "AGENTS.md"),
             ):
                 self.assertEqual(
                     (home / profile / filename).read_text(),
@@ -440,12 +444,12 @@ class AgentInstallationTests(unittest.TestCase):
                 profile = home / f".{agent}"
                 self.assertFalse((profile / "skills/agent-feedback-analysis").exists())
                 self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
-                                str(profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md"))))
+                                str(profile / "AGENTS.md")))
                 self.assertFalse((profile / "skills/natural-article").exists())
                 for skill in ("navigation-retrieval", "ui-engineering"):
                     self.assertEqual((profile / f"skills/{skill}/SKILL.md").read_text(),
                                      (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text())
-                policy = (profile / ("AGENTS.md" if agent == "codex" else "CLAUDE.md")).read_text()
+                policy = (profile / "AGENTS.md").read_text()
                 self.assertNotIn("agent-feedback-analysis", policy)
                 for skill in ("ui-engineering", "html-compose"):
                     self.assertNotIn(skill, policy)
@@ -1180,10 +1184,10 @@ raise SystemExit(1)
         self.assertIn("2.1.300 → 2.1.301", hint)
 
     def test_instruction_edits_get_a_note(self) -> None:
-        for path, noted in (("/r/CLAUDE.md", True), ("/r/AGENTS.md", True), ("/r/README.md", False)):
+        for path, noted in (("/r/AGENTS.md", True), ("/r/README.md", False)):
             out = self.run_hook(ic.instructions, {"tool_input": {"file_path": path}})[1]
             self.assertEqual(bool(out), noted)
-        self.assertIn("loaded at its start", out or self.run_hook(ic.instructions, {"tool_input": {"file_path": "CLAUDE.md"}})[1])
+        self.assertIn("loaded at its start", out or self.run_hook(ic.instructions, {"tool_input": {"file_path": "AGENTS.md"}})[1])
 
 
 SCRIPT = Path(__file__).parent.resolve() / "skills/navigation-retrieval/scripts/lsp.lua"
