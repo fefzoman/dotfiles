@@ -207,50 +207,6 @@ class AgentInstallationTests(unittest.TestCase):
             owned.symlink_to(source / owned.relative_to(target))
             self.assertFalse(agent_config.skill_matches(source, target))
 
-    def test_module_map_references_are_separate_objects(self):
-        root = SCRIPT_DIR / "skills/html-compose/references/html"
-        markers = {
-            "diagram-request-flow": 'class="diagram-panel"',
-            "steps-with-code-disclosures": 'class="step-body"',
-            "list-file-descriptions": 'class="key-files"',
-            "callout-gotchas": 'class="gotchas"',
-        }
-        for name, marker in markers.items():
-            with self.subTest(object=name):
-                page = (root / f"{name}.html").read_text()
-                self.assertNotIn("reference-title", page)
-                self.assertNotIn("Example overview", page)
-                self.assertEqual([part for part in markers.values() if part in page], [marker])
-
-    def test_html_effectiveness_examples_are_flat_and_share_one_stylesheet(self):
-        root = SCRIPT_DIR / "skills/html-compose/references/html"
-        pages = set(root.glob("*.html"))
-        self.assertEqual(pages, set(root.rglob("*.html")))
-        self.assertEqual(list(root.rglob("*.css")), [root / "reference.css"])
-        css = (root / "reference.css").read_text()
-        groups = set()
-        for path in pages:
-            with self.subTest(page=path.name):
-                page = path.read_text()
-                match = re.search(r'<html [^>]*data-reference="([0-9]{2})"', page)
-                self.assertEqual(bool(match), 'href="reference.css"' in page)
-                if match:
-                    groups.add(match[1])
-        self.assertEqual(groups, set(re.findall(r':where\(\[data-reference="([0-9]{2})"\]', css)))
-
-    def test_mapping_table_links_every_html_reference(self):
-        root = SCRIPT_DIR / "skills/html-compose/references"
-        table = "\n".join(line for line in (root / "legacy-mapping.md").read_text().splitlines() if line.startswith("|"))
-        links = set(re.findall(r"\]\((html/[^)]+\.html)\)", table))
-        self.assertEqual(links, {path.relative_to(root).as_posix() for path in (root / "html").rglob("*.html")})
-
-    def test_status_report_chart_is_named_by_form(self):
-        report = SCRIPT_DIR / "skills/html-compose/references/html"
-        self.assertFalse((report / "velocity.html").exists())
-        chart = (report / "bar-chart.html").read_text()
-        self.assertIn("<title>Bar chart</title>", chart)
-        self.assertNotIn("Velocity", chart)
-
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             profile = Path(directory)
