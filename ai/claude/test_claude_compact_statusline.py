@@ -31,7 +31,7 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         )
 
         self.assertEqual(output, "Context: 130.2K/200K - 65%"
-                         " · Limit: 5h \033[38;2;194;62;115m10%\033[39m, weekly \033[38;2;194;62;115m60%\033[39m · cache cold"
+                         " · Limit: 5h \033[38;2;194;62;115m10%\033[39m, weekly \033[38;2;194;62;115m60%\033[39m · cache \033[34mcold\033[39m"
                          " · WARNING: run /compact before a long pause or quota reset")
 
     def test_sums_session_tokens_once_per_response(self) -> None:
@@ -48,11 +48,9 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
             self.assertEqual(statusline.render({"transcript_path": str(path)}),
                              "Context: -- · \033[90mIn: 1.3K\033[39m · \033[36mOut: 125\033[39m")
 
-    def test_shows_cache_stats(self) -> None:
+    def test_shows_warm_cache_without_stats(self) -> None:
         cache = {"caching_observed": True, "warm": True, "hit_ratio": 0.912, "misses": 2, "recache_tokens_if_cold": 45_000}
-        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- · cache warm 91% 2 miss 45k")
-        cache.update(hit_ratio=None, recache_tokens_if_cold=None)
-        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- · cache warm 2 miss")
+        self.assertEqual(statusline.render({"prompt_cache": cache}), "Context: -- · cache \033[33mwarm\033[39m")
 
     def test_does_not_warn_without_both_signals(self) -> None:
         self.assertNotIn(

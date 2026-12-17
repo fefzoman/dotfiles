@@ -84,14 +84,7 @@ def render(data: dict[str, Any]) -> str:
 
     cache = data.get("prompt_cache", {})
     if cache.get("caching_observed"):
-        stats = ["cache warm" if cache.get("warm") else "cache cold"]
-        if isinstance(hit := cache.get("hit_ratio"), int | float):
-            stats.append(f"{hit * 100:.0f}%")
-        if isinstance(misses := cache.get("misses"), int):
-            stats.append(f"{misses} miss")
-        if isinstance(size := cache.get("recache_tokens_if_cold"), int | float):
-            stats.append(f"{size / 1000:.0f}k")
-        parts.append(" ".join(stats))
+        parts.append("cache " + ("\033[33mwarm\033[39m" if cache.get("warm") else "\033[34mcold\033[39m"))
 
     if (
         isinstance(input_tokens, int | float)
