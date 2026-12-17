@@ -153,7 +153,7 @@ install_ponytail() {
 
 install_global_agents() {
   local profile skill codex_profile="$HOME/.codex" claude_profile="$HOME/.claude"
-  local skills=(navigation-retrieval html-compose ui-engineering)
+  local skills=(navigation-retrieval html-compose ui-engineering brainstorming writing-plans adaptive-context-hierarchy)
   if [[ "${1:-}" == --retrieval-only ]]; then
     skills=(navigation-retrieval ui-engineering)
     codex_profile="${CODEX_HOME:-$codex_profile}"
@@ -185,8 +185,10 @@ install_global_agents() {
     done
   done
   if [[ "${1:-}" != --retrieval-only ]]; then
-    mkdir -p "$HOME/.agents/skills/agent-feedback-analysis"
-    cp -R "$SCRIPT_DIR/skills/agent-feedback-analysis/." "$HOME/.agents/skills/agent-feedback-analysis/"
+    for profile in "$HOME/.agents" "$claude_profile"; do
+      mkdir -p "$profile/skills/agent-feedback-analysis"
+      cp -R "$SCRIPT_DIR/skills/agent-feedback-analysis/." "$profile/skills/agent-feedback-analysis/"
+    done
   fi
 }
 

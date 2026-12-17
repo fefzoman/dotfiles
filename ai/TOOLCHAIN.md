@@ -121,10 +121,10 @@ for the measured result and the timeout and coverage boundaries.
 ## Configuration and refresh
 
 The [full installer](install.sh) manages the default `~/.codex` and
-`~/.claude` homes. It installs base prompts, the shared policy and three
-shared skills (navigation-retrieval, html-compose and
-ui-engineering), plus a Codex-only analysis skill in the shared
-`~/.agents/skills/` root. It installs Smart Read and Agent Feedback through `uv tool`,
+`~/.claude` homes. It installs base prompts, the shared policy and six
+shared skills (navigation-retrieval, html-compose, ui-engineering,
+brainstorming, writing-plans and adaptive-context-hierarchy), plus an analysis
+skill in `~/.agents/skills/` for Codex and `~/.claude/skills/` for Claude. It installs Smart Read and Agent Feedback through `uv tool`,
 and puts Token Profiler in `~/.local/bin`. `~/.config/dotfiles/ai-install.sh`
 is sourced by Bash for the Claude wrapper and Codex `??` helper. It does not
 manage the former work homes or Orca-managed account homes during full setup.
@@ -141,7 +141,7 @@ Close clients before applying updates, then restart them.
 
 | Command from repository root | Scope |
 |---|---|
-| `bash ai/install.sh --docs-only` | Refresh global policy and three shared skills in the default homes, and the Codex-only analysis skill in `~/.agents/skills/`; no hook or runtime setting changes |
+| `bash ai/install.sh --docs-only` | Refresh global policy, the six shared skills and the analysis skill for both clients; no hook or runtime setting changes |
 | `bash ai/install.sh --retrieval-only` | Refresh global policy, navigation and UI skills, and sourced shell integration; honors home overrides for those artifacts and saved Codex PATH, but unregisters retrieval hooks only from the maintained default homes |
 | `python ai/hooks/install_guard.py install --agent codex` | Hook-only refresh of the effective Codex home; use an Orca `CODEX_HOME` only with its owner's authorization |
 | `bash ai/install.sh --agent-seq-only` | Install or refresh only `~/.local/bin/agent-seq` and run its smoke check; no downloads, profile edits or hooks |
@@ -264,8 +264,8 @@ When ordinary engineering surfaces a lead, start with the
 one compact repository report for the shortest useful window, from a terminal
 outside any agent session. This is not a scheduled review.
 
-When you want Codex to help review a report, explicitly select
-[`$agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md). Pass
+When you want an agent to help review a report, explicitly select
+[`agent-feedback-analysis`](skills/agent-feedback-analysis/SKILL.md) (`$` in Codex, `/` in Claude). Pass
 the existing report or a selected reference to avoid another scan. Fresh
 screening is account-wide unless you explicitly request a repository. The skill
 reads the [operating guide](OPTIMIZATION-OPERATIONS.md) at

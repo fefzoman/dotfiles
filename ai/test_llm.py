@@ -396,8 +396,9 @@ class AgentInstallationTests(unittest.TestCase):
             result = self.run_installer_function("install_global_agents", home)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(retired.exists())
-            self.assertTrue(agent_config.skill_matches(
-                SCRIPT_DIR / "skills/agent-feedback-analysis", home / ".agents/skills/agent-feedback-analysis"))
+            for root in (".agents", ".claude"):
+                self.assertTrue(agent_config.skill_matches(
+                    SCRIPT_DIR / "skills/agent-feedback-analysis", home / root / "skills/agent-feedback-analysis"))
             for profile, agent, filename in (
                 (".codex", "codex", "AGENTS.md"), (".claude", "claude", "AGENTS.md"),
             ):
@@ -412,7 +413,8 @@ class AgentInstallationTests(unittest.TestCase):
                         str(home / profile / "config.toml"), str(SCRIPT_DIR / "codex-model-instructions.md")))
                     self.assertEqual(agent_config.load_toml(str(home / profile / "config.toml"))["model_instructions_file"],
                                      str((home / profile / "model-instructions.md").resolve()))
-                for skill in ("navigation-retrieval", "html-compose", "ui-engineering"):
+                for skill in ("navigation-retrieval", "html-compose", "ui-engineering", "brainstorming",
+                              "writing-plans", "adaptive-context-hierarchy"):
                     self.assertEqual(
                         (home / profile / f"skills/{skill}/SKILL.md").read_text(),
                         (SCRIPT_DIR / f"skills/{skill}/SKILL.md").read_text(),
@@ -440,9 +442,11 @@ class AgentInstallationTests(unittest.TestCase):
             feedback = home / ".agents/skills/agent-feedback-analysis"
             self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills/agent-feedback-analysis", feedback))
             self.assertIn("allow_implicit_invocation: false", (feedback / "agents/openai.yaml").read_text())
+            self.assertIn("\ndisable-model-invocation: true\n---\n", (feedback / "SKILL.md").read_text())
             for agent in ("codex", "claude"):
                 profile = home / f".{agent}"
-                self.assertFalse((profile / "skills/agent-feedback-analysis").exists())
+                # Codex reads the shared ~/.agents copy; a second one would be a duplicate.
+                self.assertEqual((profile / "skills/agent-feedback-analysis").exists(), agent == "claude")
                 self.assertTrue(agent_config.policy_matches(str(SCRIPT_DIR / "__AGENTS.md"),
                                 str(profile / "AGENTS.md")))
                 self.assertFalse((profile / "skills/natural-article").exists())
@@ -455,10 +459,11 @@ class AgentInstallationTests(unittest.TestCase):
                     self.assertNotIn(skill, policy)
                     installed = profile / "skills" / skill
                     self.assertTrue(agent_config.skill_matches(SCRIPT_DIR / "skills" / skill, installed))
-                ui = profile / "skills/ui-engineering"
-                self.assertIn("disable-model-invocation: true", (ui / "SKILL.md").read_text())
-                self.assertEqual((ui / "agents/openai.yaml").read_text(),
-                                 "policy:\n  allow_implicit_invocation: false\n")
+                for skill in ("ui-engineering", "brainstorming", "writing-plans", "adaptive-context-hierarchy"):
+                    installed = profile / "skills" / skill
+                    self.assertIn("\ndisable-model-invocation: true\n---\n", (installed / "SKILL.md").read_text())
+                    self.assertEqual((installed / "agents/openai.yaml").read_text(),
+                                     "policy:\n  allow_implicit_invocation: false\n")
                 self.assertEqual((profile / "config.toml").read_text(), 'model="custom"\n')
                 self.assertFalse((profile / "model-instructions.md").exists())
                 self.assertFalse((profile / "system-prompt.md").exists())

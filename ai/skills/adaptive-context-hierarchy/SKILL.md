@@ -1,3 +1,9 @@
+---
+name: adaptive-context-hierarchy
+description: Create, audit, or incrementally update a repository's agent context hierarchy. Inspect actual architecture, entry points, caller relationships, existing documentation, and verification paths; then write minimal scoped instructions, navigation indexes, and evidence-backed knowledge files that agents load on demand. Use when bootstrapping or improving repository context for coding agents, reducing repeated exploration, or reorganizing stale agent documentation. Do not invoke for routine code changes unless context maintenance is explicitly requested.
+disable-model-invocation: true
+---
+
 # Adaptive Context Hierarchy
 
 ## Objective

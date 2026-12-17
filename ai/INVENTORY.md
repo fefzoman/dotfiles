@@ -21,11 +21,11 @@ a dated snapshot of capabilities, not a current performance assessment.
 | navigation-retrieval | Skill | Route and verify unfamiliar retrieval | [Skill](skills/navigation-retrieval/SKILL.md) | Both | AVAILABLE | Load relevant reference on demand; all inspected homes |
 | html-compose | Skill | Compose and verify HTML documents, lessons, and diagrams | [Skill](skills/html-compose/SKILL.md) | Both | AVAILABLE | Installed in both default homes; use for HTML deliverables |
 | ui-engineering | Skill | Library-first implementation and UI verification | [Skill](skills/ui-engineering/SKILL.md) | Both | AVAILABLE | Explicit request; all inspected homes |
-| agent-feedback-analysis | Skill | Rank compact Agent Feedback leads and triage at most one incident | [Skill](skills/agent-feedback-analysis/SKILL.md) | Codex | AVAILABLE | Explicit `$agent-feedback-analysis`; shared Codex skill root |
+| agent-feedback-analysis | Skill | Rank compact Agent Feedback leads and triage at most one incident | [Skill](skills/agent-feedback-analysis/SKILL.md) | Both | AVAILABLE | Explicit request; `~/.agents/skills` for Codex, `~/.claude/skills` for Claude |
 | pick-ui-library | Skill | Select component-library candidates | [Vendored reference](skills/ui-engineering/references/pick-ui-library/SKILL.md) | Both | AVAILABLE | On-demand nested reference; separate default-home copies are unmanaged |
-| adaptive-context-hierarchy | Skill | Audit and maintain scoped agent documentation | [Skill](skills/adaptive-context-hierarchy/SKILL.md) | Both | INACTIVE | Tracked; not in inspected skill roots or installer |
-| brainstorming | Skill | Explore design and requirements before implementation | [Skill](skills/brainstorming/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
-| writing-plans | Skill | Write implementation plans | [Skill](skills/writing-plans/SKILL.md) | Both | INACTIVE | Tracked; not installed by this repository |
+| adaptive-context-hierarchy | Skill | Audit and maintain scoped agent documentation | [Skill](skills/adaptive-context-hierarchy/SKILL.md) | Both | AVAILABLE | Explicit request; both default homes |
+| brainstorming | Skill | Explore design and requirements before implementation | [Skill](skills/brainstorming/SKILL.md) | Both | AVAILABLE | Explicit request; both default homes |
+| writing-plans | Skill | Write implementation plans | [Skill](skills/writing-plans/SKILL.md) | Both | AVAILABLE | Explicit request; both default homes |
 | checkpoint | Skill | Record a manual handoff, optionally focused | [Codex](codex/checkpoint/SKILL.md), [Claude](claude/checkpoint.md) | Both | AVAILABLE | Explicit skill or slash command |
 | pitstop | Skill | Resume from a private checkpoint | [Codex](codex/pitstop/SKILL.md), [Claude](claude/pitstop.md) | Both | AVAILABLE | Explicit skill or slash command |
 | Unmanaged local skill copies | Skill | Design, investigation and orchestration | Local skill roots | Both | UNKNOWN, EXTERNAL | Files present; provenance and effective loading unverified |
@@ -175,17 +175,17 @@ set in the inspected environment or user settings.
 
 ## Skills, instructions and policies
 
-Full/docs-only setup copies the four shared skill trees into each default
+Full/docs-only setup copies the six shared skill trees into each default
 client home’s `skills/`; retrieval-only copies navigation and UI into the
 selected homes. Copies matched wherever present. Full/docs-only setup also
-copies the Codex-only Agent Feedback analysis skill and its explicit-invocation
-metadata to `~/.agents/skills/agent-feedback-analysis/`. The operating guide
+copies the Agent Feedback analysis skill and its explicit-invocation metadata
+to `~/.agents/skills/` for Codex and `~/.claude/skills/` for Claude. The operating guide
 stays in the dotfiles checkout. Codex handoff skills are
 installed separately in `~/.agents/skills/{checkpoint,pitstop}`; Claude's
 matching commands are in `~/.claude/commands/`. Both sets matched source.
 Handoffs use the installed idle helper and private state, not Smart Read.
-Tracked planning, brainstorming and context-hierarchy skills are reference
-material here, not registered workflows.
+Planning, brainstorming, context-hierarchy, UI and Agent Feedback analysis
+skills run only on explicit request.
 The UI skill bundles a vendored library reference, a design template and
 an optional Playwright/axe starter. Markdown-to-HTML bundles a
 collection-specific Python adapter, design assets, static SVG checks and an

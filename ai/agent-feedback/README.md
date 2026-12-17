@@ -19,9 +19,9 @@ agent-feedback locate 'codex/0123456789ab/0123456789ab'
 
 Run manual screening outside agent sessions for zero additional inference. Select only relevant ordinary-work evidence; stop if no decision-changing question or necessary evidence exists. Do not investigate every flag or treat associated usage as savings.
 
-### Delegated Codex analysis
+### Delegated agent analysis
 
-If the optional `agent-feedback-analysis` skill is installed, explicitly invoke it from any directory:
+If the optional `agent-feedback-analysis` skill is installed, explicitly invoke it from any directory (in Claude, use `/` instead of `$`):
 
 ```text
 $agent-feedback-analysis
