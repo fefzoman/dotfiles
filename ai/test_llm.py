@@ -544,7 +544,8 @@ class AgentInstallationTests(unittest.TestCase):
                                         "sandbox_workspace_write": {"network_access": False, "writable_roots": ["/tmp"]},
                                         "profiles": {"custom": {"approval_policy": "on-request"}}})
                 self.assertEqual(claude["permissions"], {"defaultMode": "dontAsk", "blockWritesOutsideWorkingDirectories": False,
-                                                       "allow": ["Bash", "Read", "Edit", "Write", "WebSearch", "AskUserQuestion"],
+                                                       "allow": ["Bash", "Read", "Edit", "Write", "WebSearch", "AskUserQuestion",
+                                                                 "mcp__claude_ai_Atlassian_MCP__getConfluenceContent"],
                                                        "deny": ["Read(.env)", *agent_config.CLAUDE_DENIED_TOOLS]})
                 self.assertEqual(claude["sandbox"], {"enabled": False, "excludedCommands": ["docker *"],
                                                    "filesystem": {"allowWrite": ["/keep"], "denyWrite": ["/protected"]},
