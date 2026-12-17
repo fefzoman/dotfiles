@@ -6,11 +6,16 @@ const { DatabaseSync, backup } = require('node:sqlite');
 
 async function apply(database, profileId, updates) {
   const chunks = '/Applications/Orca.app/Contents/Resources/app.asar.unpacked/out/main/chunks';
-  const file = fs.readdirSync(chunks).find(name => name.startsWith('profile-state-sqlite-authority-'));
-  const { t: Authority } = require(path.join(chunks, file));
-  if (typeof Authority?.prototype?.writeSerializedDomains !== 'function') {
+  const files = fs.readdirSync(chunks);
+  const file = files.find(name => /^profile-state-sqlite-authority-.*\.js$/.test(name))
+    ?? files.find(name => /^node-worker-zodfree-[\w-]{8}\.js$/.test(name));
+  const authorities = file ? Object.values(require(path.join(chunks, file))).filter(candidate =>
+    ['readSerializedState', 'writeSerializedDomains', 'close'].every(method =>
+      typeof candidate?.prototype?.[method] === 'function')) : [];
+  if (authorities.length !== 1) {
     throw new Error('This Orca version is unsupported. No settings changed.');
   }
+  const [Authority] = authorities;
   const authority = new Authority(database, profileId);
   try {
     const state = JSON.parse(authority.readSerializedState());
