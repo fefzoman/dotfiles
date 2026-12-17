@@ -37,8 +37,12 @@ def render(data: dict[str, Any]) -> str:
         parts.insert(0, f"\033[90m{model_label}\033[39m")
 
     usage = context.get("current_usage") or {}
-    for key, label, color in (("input_tokens", "In", 90), ("output_tokens", "Out", 36)):
-        if isinstance(count := usage.get(key), int):
+    fresh = usage.get("input_tokens")
+    if isinstance(fresh, int):
+        # input_tokens omits newly cached input, which is nearly all of it.
+        fresh += usage.get("cache_creation_input_tokens") or 0
+    for count, label, color in ((fresh, "In", 90), (usage.get("output_tokens"), "Out", 36)):
+        if isinstance(count, int):
             parts.append(f"\033[{color}m{label}: {compact(count)}\033[39m")
 
     quota_used, limits = [], []

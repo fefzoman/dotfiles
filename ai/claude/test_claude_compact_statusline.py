@@ -19,7 +19,8 @@ class ClaudeCompactStatuslineTest(unittest.TestCase):
         output = statusline.render(
             {
                 "context_window": {"total_input_tokens": 130_240, "used_percentage": 65, "context_window_size": 200_000,
-                                   "current_usage": {"input_tokens": 1_270, "output_tokens": 125}},
+                                   "current_usage": {"input_tokens": 2, "cache_creation_input_tokens": 1_268,
+                                                     "cache_read_input_tokens": 128_970, "output_tokens": 125}},
                 "rate_limits": {
                     "five_hour": {"used_percentage": 90},
                     "seven_day": {"used_percentage": 40},
