@@ -2,6 +2,8 @@
 
 December 18, 2026 · Fix commit `7ec4945`
 
+[JSON companion](copy-on-select-token-audit.json): sanitized per-call token trace.
+
 ## Work trace
 
 | Time (UTC, approximate) | What I did | What it established |
