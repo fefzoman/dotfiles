@@ -2831,7 +2831,7 @@ savings. It does not authorize shared-default adoption.
 
 ### EEO-02 — deterministic installer verification
 
-**Gate 1: offline-qualified; native pilot not authorized or run.** This
+**Gate 1: offline-qualified; Gate 2: one authorized native pair.** This
 read-only review of a pinned installer verification slice is not a full
 toolchain audit or an installer change. It tests a named recipe against
 ordinary execution that is free to batch, unlike the deliberately split
@@ -2896,6 +2896,41 @@ EEE-06R reference. All earlier verdicts stand.
   Report cached input and one-time prep/maintenance separately; cache order
   can affect a single pair. This budget/threshold is for a feasibility
   block, not the historical validation hurdle or an adoption decision.
+
+**Native result — both outcomes verified.** Codex 0.178.0, gpt-6.2-sol at
+medium effort, workspace-write, treatment first. Provider records, exec
+totals and token-profiler reconciled. All three ordered commands completed in
+each arm, both tests ran without skips, and each exact final snapshot was
+unchanged and independently replayed successfully.
+
+| Per verified outcome | A: ordinary | B: sequence | B − A |
+|---|---:|---:|---:|
+| Completed model responses | 5 | 4 | −1 (−20%) |
+| Provider input | 51,691 | 42,272 | −9,419 (−18.22%) |
+| Cache-read input | 40,448 | 30,720 | −9,728 |
+| Uncached input | 11,243 | 11,552 | +309 (+2.75%) |
+| Native top-level calls | 4 | 3 | −1 |
+| Required child commands | 3 | 3 | 0 |
+| Arm elapsed, including snapshot preparation | 37.35 s | 37.35 s | 0 s |
+| Independent replay and verification elapsed | 16.52 s | 17.91 s | +1.39 s |
+
+A dispatched three checks and collected the yielded test process. B read
+the recipe, invoked it and collected its yielded process. The model
+eliminated one intervening round despite the extra recipe read; it did not
+eliminate a required operation. B set `CI=1` and cleared shell startup
+variables for its invocation; those flags were not required by the prompt
+and no use was found in the checked paths. This was not an environment
+ablation. No recipe, installer or active profile changed.
+
+Two attempts consumed 93,963 recorded arm input tokens and nine completed
+responses. Elapsed from first snapshot preparation through final oracle was
+154 s; this includes the two replays and controller intervals between arms.
+Controller provider usage and active engineering time were not separately
+metered, so neither the complete tranche accounting nor the full secondary
+gate can be certified. No new recipe maintenance cost was incurred; future
+maintenance cost is unmeasured. The measured pair clears both primary
+hurdles, but provides no replicated, prevalence, native failure-path or
+adoption evidence. No additional runs are authorized.
 
 ### Workflow Execution Optimization closeout
 
