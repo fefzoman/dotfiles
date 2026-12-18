@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import selectors
 import signal
 import subprocess
@@ -23,6 +24,30 @@ class TestRunner(unittest.TestCase):
 
     def step(self, label, code):
         return {'id': label, 'argv': [sys.executable, '-c', code]}
+
+    def test_copy_on_select_ownership_evidence(self):
+        recipe = RUNNER.parent / 'examples/copy-on-select-ownership.json'
+        result = subprocess.run([RUNNER, 'run', recipe], cwd=RUNNER.parents[2],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        events = [json.loads(line.removeprefix('agent-seq ')) for line in result.stderr.splitlines()]
+        self.assertEqual([(event['id'], event['returncode']) for event in events if event['event'] == 'result'],
+                         [('setting-owners', 0), ('installer-and-smoke-wiring', 0)])
+        self.assertEqual(events[-1], {'event': 'complete', 'completed': 2})
+        for source, anchor in (
+            ('agent_config.py', '("tui", "copy_on_select", "never")'),
+            ('agent_config.py', 'global_config["copyOnSelect"] = False'),
+            ('agent_config.py', 'get("copy_on_select") == "never"'),
+            ('agent_config.py', 'get("copyOnSelect") is False'),
+            ('test_llm.py', 'self.assertEqual(json.loads(global_config.read_text())'),
+            ('TOOLCHAIN.md', 'copy_on_select = "never"'),
+            ('TOOLCHAIN.md', '"copyOnSelect": false'),
+            ('install.sh', 'context-efficiency codex "$HOME/.codex"'),
+            ('install.sh', 'context-efficiency claude "$HOME/.claude"'),
+            ('smoke-test.sh', 'context-efficient codex "$profile"'),
+            ('smoke-test.sh', 'context-efficient claude "$profile"'),
+        ):
+            self.assertRegex(result.stdout, rf'(?m)^ai/{re.escape(source)}:\d+:.*{re.escape(anchor)}')
 
     def test_order(self):
         p, events, marker = self.execute([self.step('one', "open('marker','w').write('ok'); print('first')"), self.step('two', "assert open('marker').read()=='ok'; print('second')")])

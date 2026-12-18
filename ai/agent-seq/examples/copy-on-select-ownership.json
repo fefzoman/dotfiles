@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "setting-owners",
+      "argv": ["grep", "-nF", "-e", "copy_on_select", "-e", "copyOnSelect", "ai/agent_config.py", "ai/test_llm.py", "ai/TOOLCHAIN.md"]
+    },
+    {
+      "id": "installer-and-smoke-wiring",
+      "argv": ["grep", "-nF", "-e", "configure_context_efficiency", "-e", "context-efficien", "-e", "profile=\"$HOME/.", "ai/install.sh", "ai/smoke-test.sh"]
+    }
+  ]
+}

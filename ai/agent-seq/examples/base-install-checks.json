@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "steps": [
+    {"id": "base-syntax", "argv": ["bash", "-n", "base-common.sh"]},
+    {"id": "activation-syntax", "argv": ["bash", "-n", "activate.sh"]},
+    {"id": "base-installation", "argv": ["python3", "-B", "-m", "unittest", "test_install"]}
+  ]
+}
