@@ -168,6 +168,26 @@ original start, including the authorization gap; the original elapsed
 window could not be resumed. No native attempt launched under the amendment.
 Any fresh block needs an explicit new window and a metered preflight.
 
+**Fresh execution window — stopped at budget preflight.** The owner opened a
+new window at `10:21:50.506Z` under the amended limits. Historical
+spend was kept in the prior ledger, not charged to the fresh window. The
+first three controller responses alone used 152,374 input. That left
+97,626 for Pair 1, against the pilot's 93,963 arm-only input and a 54,050
+input third controller response. There was no reasonable reserve for both
+arms, observer setup, verification and closeout. At `10:23:05.090Z`
+the reconciled fresh-window checkpoint recorded 208,746 input (202,496
+cached; 6,250 uncached), 4 completed controller responses and 4 native
+controller calls over 74.584 s. The pair was below its ceiling but lacked
+enough reserve to launch.
+This is a checkpoint, not a final-turn total; active time was not metered.
+
+No arm launched, no oracle ran, and neither pair scored. The unverified
+effective child policy and cancellation path also remain launch blockers.
+Do not retry through this controller conversation: use an existing local
+operator to prepare exports, meter and supervise the frozen commands,
+capture receipts and verify outcomes without controller inference. Reserve
+both arm budgets and the actual review/closeout cost before launch.
+
 ## Prioritized non-verification surfaces
 
 The potential savings below are hypotheses relative to issuing each dependent
