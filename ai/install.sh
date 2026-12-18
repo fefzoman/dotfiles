@@ -320,7 +320,7 @@ echo "==> Disabling Claude attribution and unused claude.ai connectors, trimming
 configure_claude_settings
 echo "==> Installing Ponytail for Codex and Claude profiles..."
 install_ponytail
-echo "==> Limiting startup context..."
+echo "==> Limiting startup context and disabling copy-on-select..."
 configure_context_efficiency || exit 1
 echo "==> Installing repository-scoped feedback hooks for Codex and Claude..."
 install_feedback_hooks

@@ -8,6 +8,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "agent-feedback/src"))
+from agent_feedback.install_hooks import decode_config, read_config, replace_config
+
 STATUSLINE = 'python3 "$HOME/.config/dotfiles/claude_compact_statusline.py"'
 CODEX_STATUSLINE = ["model-with-reasoning", "context-used", "used-tokens", "context-window-size", "five-hour-limit", "weekly-limit"]
 IDLE_COMPACT = 'python3 "$HOME/.config/dotfiles/idle_compact.py"'
@@ -285,7 +288,8 @@ def context_efficiency(agent: str, profile: str) -> None:
         text = path.read_text() if path.exists() else ""
         expected = tomllib.loads(text)
         changes = [("skills", "max_context_tokens", 2000), ("skills", "include_instructions", False),
-            ("tui", "show_tooltips", False), (f"plugins.{json.dumps(PONYTAIL)}", "enabled", True)]
+            ("tui", "show_tooltips", False), ("tui", "copy_on_select", "never"),
+            (f"plugins.{json.dumps(PONYTAIL)}", "enabled", True)]
         for section, key, value in changes:
             if section in ("skills", "tui"):
                 table = expected.setdefault(section, {})
@@ -305,9 +309,17 @@ def context_efficiency(agent: str, profile: str) -> None:
     else:
         path = profile / "settings.json"
         data = load(str(path))
+        global_path = profile.parent / ".claude.json"
+        raw, mode = read_config(global_path)
+        global_config = decode_config(raw) if raw is not None else {}
+        if not isinstance(global_config, dict):
+            raise ValueError(f"{global_path}: expected a JSON object")
         data.setdefault("env", {})["SLASH_COMMAND_TOOL_CHAR_BUDGET"] = "8000"
         data.setdefault("enabledPlugins", {})[PONYTAIL] = True
         data["spinnerTipsEnabled"] = False
+        if global_config.get("copyOnSelect") is not False:
+            global_config["copyOnSelect"] = False
+            replace_config(global_path, raw, (json.dumps(global_config, indent=2) + "\n").encode(), mode)
         save(str(path), data)
 
 
@@ -319,11 +331,13 @@ def context_efficient(agent: str, profile: str) -> bool:
         plugins = data.get("plugins", {})
         return (skills.get("max_context_tokens") == 2000 and skills.get("include_instructions") is False
                 and data.get("tui", {}).get("show_tooltips") is False
+                and data.get("tui", {}).get("copy_on_select") == "never"
                 and plugins.get(PONYTAIL, {}).get("enabled") is True)
     data = load(str(profile / "settings.json"))
     plugins = data.get("enabledPlugins", {})
     return (data.get("env", {}).get("SLASH_COMMAND_TOOL_CHAR_BUDGET") == "8000" and plugins.get(PONYTAIL) is True
-            and data.get("spinnerTipsEnabled") is False)
+            and data.get("spinnerTipsEnabled") is False
+            and load(str(profile.parent / ".claude.json")).get("copyOnSelect") is False)
 
 
 # Smoke-test checks.

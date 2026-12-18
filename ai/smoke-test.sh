@@ -127,7 +127,7 @@ check "Codex policy is valid in $profile" "Codex policy is invalid in $profile" 
   agent_config policy-matches "$SCRIPT_DIR/__AGENTS.md" "$profile/AGENTS.md"
 check "Codex compact base instructions are installed in $profile" "Codex compact base instructions are stale in $profile" \
   agent_config codex-model-instructions-valid "$profile/config.toml" "$SCRIPT_DIR/codex-model-instructions.md"
-check "Codex keeps the skills catalog opt-in with Ponytail on in $profile" "Codex context defaults are stale in $profile" \
+check "Codex context defaults are set and copy-on-select is off in $profile" "Codex context or copy-on-select defaults are stale in $profile" \
   agent_config context-efficient codex "$profile"
 
 profile="$HOME/.claude"
@@ -159,7 +159,7 @@ check "/pitstop command matches the repository in $profile" "/pitstop command is
   cmp -s "$SCRIPT_DIR/claude/pitstop.md" "$profile/commands/pitstop.md"
 check "/checkpoint command matches the repository in $profile" "/checkpoint command is missing or stale in $profile" \
   cmp -s "$SCRIPT_DIR/claude/checkpoint.md" "$profile/commands/checkpoint.md"
-check "Claude limits the skill budget and keeps Ponytail on in $profile" "Claude context defaults are stale in $profile" \
+check "Claude context defaults are set and copy-on-select is off in $profile" "Claude context or copy-on-select defaults are stale in $profile" \
   agent_config context-efficient claude "$profile"
 check "Default retrieval guard is inactive" "Managed retrieval hooks still registered; run install_guard.py doctor --inactive" \
   env -u CODEX_HOME -u CLAUDE_CONFIG_DIR python "$SCRIPT_DIR/hooks/install_guard.py" doctor --inactive

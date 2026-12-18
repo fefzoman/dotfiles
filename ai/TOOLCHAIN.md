@@ -139,6 +139,12 @@ were not established.
 
 Close clients before applying updates, then restart them.
 
+The full installer disables copy-on-select in both agents. To apply just this
+change to existing profiles, set `copy_on_select = "never"` under `[tui]` in the
+active Codex `config.toml` (under `$CODEX_HOME` when set). In Claude, turn off
+**Copy on select** in fullscreen `/config`, or set `"copyOnSelect": false` in
+`~/.claude.json`, not `settings.json`.
+
 | Command from repository root | Scope |
 |---|---|
 | `bash ai/install.sh --docs-only` | Refresh global policy, the six shared skills and the analysis skill for both clients; no hook or runtime setting changes |

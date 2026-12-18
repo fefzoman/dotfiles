@@ -209,11 +209,15 @@ class AgentInstallationTests(unittest.TestCase):
 
     def test_context_efficiency_preserves_custom_settings_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
-            profile = Path(directory)
+            home = Path(directory)
+            profile = home / ".claude"
+            profile.mkdir()
+            global_config = home / ".claude.json"
+            global_config.write_text('{"copyOnSelect":true,"numStartups":7}')
             config = profile / "config.toml"
             config.write_text('model = "custom"\n[skills]\ninclude_instructions = true\n'
                               'max_context_tokens = 9000\n'
-                              '[tui]\nstatus_line = ["custom"]\n[tui.custom]\nkeep = 1\n'
+                              '[tui]\nstatus_line = ["custom"]\ncopy_on_select = "always"\n[tui.custom]\nkeep = 1\n'
                               '[plugins."ponytail@ponytail"]\nenabled = false\n'
                               '[plugins."custom@local"]\nenabled = true\n'
                               '[mcp_servers.custom]\ncommand = "custom"\n')
@@ -230,13 +234,16 @@ class AgentInstallationTests(unittest.TestCase):
             self.assertEqual(data["model"], "custom")
             self.assertEqual(data["mcp_servers"], {"custom": {"command": "custom"}})
             self.assertEqual(data["skills"], {"include_instructions": False, "max_context_tokens": 2000})
-            self.assertEqual(data["tui"], {"show_tooltips": False, "status_line": ["custom"], "custom": {"keep": 1}})
+            self.assertEqual(data["tui"], {"show_tooltips": False, "copy_on_select": "never",
+                                          "status_line": ["custom"], "custom": {"keep": 1}})
             self.assertEqual(data["plugins"], {"custom@local": {"enabled": True},
                                                "ponytail@ponytail": {"enabled": True}})
             data = agent_config.load(str(settings))
             self.assertEqual(data["env"], {"CUSTOM": "yes", "SLASH_COMMAND_TOOL_CHAR_BUDGET": "8000"})
             self.assertEqual(data["enabledPlugins"], {"custom@local": True, "ponytail@ponytail": True})
             self.assertIs(data["spinnerTipsEnabled"], False)
+            self.assertEqual(json.loads(global_config.read_text()), {"copyOnSelect": False, "numStartups": 7})
+            self.assertEqual(len(list(home.glob(".claude.json.agent-feedback-backup-*"))), 1)
 
     def test_context_efficiency_rejects_unsupported_toml_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:
