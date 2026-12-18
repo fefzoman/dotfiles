@@ -1,5 +1,22 @@
 # EEO-02 — replication and execution surface expansion
 
+## Final verdict — research suspended
+
+**Directional mechanism feasibility demonstrated in the original pilot.**
+Generalized effectiveness and autonomous applicability are unestablished.
+Native replication was blocked and neither pair executed. Full acceptance
+and adoption gates were not satisfied; thresholds and Configuration C are
+unchanged. Suspend dedicated EEO-02 research and replication infrastructure:
+qualification spend was disproportionate to the demonstrated benefit. The
+preparation overrun was a research cost-control failure, not evidence of
+mechanism incorrectness.
+
+Retain the pilot, offline evidence, ownership recipe and local operator as
+scoped artifacts. No dedicated experiment or operator work is queued. The
+authenticated child policy remains unverified; simulated usage observation
+and process-group cancellation passed offline, but the frozen native path
+was not qualified. No rollout or production adoption follows.
+
 ## Pilot closeout
 
 **Directional feasibility; not validated for routine work.** Keep the
@@ -30,7 +47,7 @@ calls; the saved round was between checks, not a removed check. The result
 does not establish prevalence, native failure equivalence, autonomous use,
 payback, or the separate historical validation hurdle.
 
-## Replication tranche — authorized; stopped in preflight
+## Replication tranche — historical authorization; stopped in preflight
 
 Use two matched pairs (four attempts, no replacements). This checks repeatability
 on the original clean workflow and stop behavior on a distinct installer
@@ -183,10 +200,9 @@ This is a checkpoint, not a final-turn total; active time was not metered.
 
 No arm launched, no oracle ran, and neither pair scored. The unverified
 effective child policy and cancellation path also remain launch blockers.
-Do not retry through this controller conversation: use an existing local
-operator to prepare exports, meter and supervise the frozen commands,
-capture receipts and verify outcomes without controller inference. Reserve
-both arm budgets and the actual review/closeout cost before launch.
+The proposed next step at the stop was metered local supervision without
+controller inference. That proposal led to the offline controls below;
+it is no longer a research action.
 
 ### Metered local operator — offline qualification, native BLOCKED
 
@@ -246,12 +262,10 @@ accounting; that is not a live, session-bound response/call observer.
 The pinned app-server schema exposes turn token updates and interruption,
 but a turnless probe does not qualify those events, prove live receipt
 parity with the frozen exec surface, or make a provider input ceiling
-strict. Do not swap execution surfaces or treat this fixture adapter as
-a native launcher. Before a fresh window, qualify the frozen launcher's
-receipt/observer and cancel route without inference, bind the effective
-policy to the two pinned exports, and preserve active-time accounting and
-independent oracles. A fresh explicit owner authorization is required; no
-native replication command is authorized by this record.
+strict. The fixture adapter is not a native launcher. The frozen
+launcher's receipt/observer and cancel route, export-bound effective policy,
+active-time accounting and independent native oracles remain unqualified.
+These are retained limitations, not follow-up tasks.
 
 **Preparation ledger.** The local qualification and policy probe made zero
 inference turns. The controller that wrote and qualified the operator did
@@ -264,22 +278,36 @@ time. This is separate from the two historical stopped-window ledgers and
 not free preflight or arm spend. It already exceeds the entire 500k tranche
 ceiling. No window was reset, and no budget was increased.
 
-Closeout after that checkpoint is also preparation. The finalized provider
-totals are recoverable after the turn ends with the following command;
-the checkpoint is not a claim of final spend. Independently measured
-active engineering time and provider dollar cost are unavailable. With no
-native verified outcomes there is no finite cost per outcome.
+**Finalized operator preparation, including its closeout:** **1,661,444
+provider input** (1,603,328 cached; 58,116 uncached), 12,962 output (3,161
+reasoning included), and 33 completed responses. Token Profiler reconciled
+the same session through the preparation turn's `task_complete` at
+12:08:45.476Z (242.016 s elapsed). The documented command below now includes
+later turns in the resumed session; applying it to the prefix ending at that
+boundary separates this strategic closeout from operator preparation.
+The preparation alone exceeded the full 500k tranche ceiling by **1,161,444
+input tokens** before any native arm: a research cost-control failure,
+not a correctness result. These charges do not replace or overlap the
+historical stopped-window ledgers. Active engineering time and provider
+dollar cost are unavailable; there is no finite cost per native verified
+outcome.
 
 ```sh
 token-profiler codex session 01a2890a-499c-7870-858c-049b889d7fa9 --json --top 0 --calls 0 | jq '{session:(.session|{id,started_at,ended_at}),usage}'
 ```
 
-## Prioritized non-verification surfaces
+## Remaining EEO strategy — ordinary engineering first
 
-The potential savings below are hypotheses relative to issuing each dependent
-lookup separately. A competent ordinary agent may already batch them.
+Start from a concrete obstacle in work worth doing independently of the
+optimization: for example, repeated evidence collection while fixing a bug
+or a known verification sequence while shipping a change. Prefer existing
+native batching or a reviewed recipe when it fits. Preserve task correctness
+and record observed friction and costs only where they inform a decision;
+do not schedule special cohorts, audits, or new infrastructure for these
+leads. The surfaces below are hypotheses, not a ranked backlog or claims of
+savings. A competent ordinary agent may already batch them.
 
-| Priority and surface | Required operations and intermediate decisions | Mechanical round removable; existing implementation | Evidence and semantic boundary |
+| Surface | Required operations and intermediate decisions | Mechanical round removable; existing implementation | Evidence and semantic boundary |
 |---|---|---|---|
 | 1. Configuration ownership and precedence | Find setting keys, then trace writer, target file, verifier, documented overrides and tests for both clients. After each match, choose the next lookup. | When the setting and relevant paths are already scoped, the fixed queries do not depend on match contents. Collapse one intervening lookup round with `grep -nF` under `agent-seq`. | Require both clients' file:line evidence and review the enclosing code. Deciding which config is effective in a live client, whether precedence is version-dependent, or whether to inspect a real profile is outside the recipe. |
 | 2. Deterministic completion | After the last relevant write, collect Git status (including untracked paths), worktree and staged whitespace checks, and existing required check receipts. Determine whether another status read is necessary. | `git status --porcelain=v1 -z --untracked-files=all`, `git diff --check`, `git diff --cached --check` have known inputs; can avoid up to two dispatch rounds for independent probes on a frozen state. Use native batching if complete or `agent-seq` if fail-fast is required. | Bind receipts to the exact state and account for untracked content separately. An exit-zero Git check doesn't validate behavior; test selection, failure triage and permission to publish remain semantic. Do not stop before collecting independently required evidence. |
@@ -315,7 +343,7 @@ no-match (`1`, empty the first probe's inputs) and missing-file (`0/2`, omit
 regression test checks the evidence anchors and terminal receipts.
 No runner, installer, hook, maintained profile or global instruction changed.
 
-### Next experiment: explicit ownership discovery pair — proposal only
+### Archived proposal: explicit ownership discovery pair — not run
 
 At `3f9dfa4`, use two identical disposable exports with the reviewed
 recipe available in both, omitting research records and Git history from
@@ -377,7 +405,7 @@ fit the remaining reserve, and retain incomplete charges. Existing isolation,
 permission, receipt and budget stop rules apply. Separate authorization is
 required; this is not the U/R/E applicability block and neither has run.
 
-## Operational applicability — separate authorization required
+## Archived proposal: operational applicability — not run
 
 Run at most one three-arm block on the read-only ownership lookup. Preflight fresh
 read-only task snapshots with identical relevant source, runner, native
@@ -416,10 +444,7 @@ resource thresholds, with both arms covering the same required evidence (not
 necessarily the same search commands). These are exploratory criteria, not
 adoption gates; do not run the block on replication authorization alone.
 
-**Remaining blockers:** fresh authorization after the stopped replication,
-separate authorization for ownership or applicability, and budgetable
-preflight of pinned runtime, isolation, observer and cost counters; verified
-native failure handling and discovery/reconstruction evidence. Adoption also
-requires replicated gains in naturally eligible work, measured frequency and
-positive 90-day payback after preparation, selection, review and maintenance.
-Nothing here changes Configuration C, deploys a recipe or authorizes rollout.
+The archived proposals are not authorized or queued. The adoption criteria
+remain unchanged: replicated gains in naturally eligible work, measured
+frequency and positive 90-day payback after preparation, selection, review
+and maintenance. Nothing here deploys a recipe or authorizes rollout.

@@ -2932,9 +2932,11 @@ maintenance cost is unmeasured. The measured pair clears both primary
 hurdles, but provides no replicated, prevalence, native failure-path or
 adoption evidence. No additional runs are authorized.
 
-The [EEO-02 follow-up](EEO-02.md) records the replication tranche, an
-offline-qualified configuration ownership lookup, and the separate
-recipe-selection experiment. Neither proposal authorizes native runs.
+The [EEO-02 closeout](EEO-02.md#final-verdict--research-suspended) preserves
+the directional pilot result, the unexecuted replication, and the offline
+ownership lookup and operator. Dedicated research is suspended on cost
+grounds; remaining EEO opportunities start with concrete friction in
+ordinary engineering, not another replication or recipe-selection block.
 
 ### Workflow Execution Optimization closeout
 

@@ -35,7 +35,9 @@ workloads; they are reasons to measure, not predictions for new workloads.
    downstream. For checkpoints, count generation, cache effects, recovery,
    rereads and subsequent inference through continuation. Verify the
    component independently, then measure the complete workflow before
-   claiming a session saving.
+   claiming a session saving. Budget and report preparation, controller and
+   observer work, failed attempts, reconciliation and closeout even when no
+   arm starts; distinguish unavailable costs from zero.
 3. **Completed model-response count was a dominant contributor to cumulative
    provider input in the observed workloads.** Each recorded response can
    carry substantial input. Report both response count and average input
@@ -55,8 +57,10 @@ workloads; they are reasons to measure, not predictions for new workloads.
    misclassified observation can invalidate a verdict without proving bad
    engineering. Preserve original verdicts, independent evidence and required checks.
 7. **Justify complexity and research cost.** Separate the mechanism from
-   the technology implementing it. Prefer the simplest equivalent option;
-   weigh its full engineering, instrumentation and research costs against its benefit.
+   the technology implementing it. Keep qualification cost proportional to
+   the plausible benefit and value of the decision. Reuse existing tools
+   and fixtures; add supporting infrastructure only if the incremental
+   cost is justified independently of what has already been spent.
 8. **Distinguish exploratory hypotheses from established bottlenecks.**
    A plausible mechanism may be explored before its frequency or materiality
    is known. Measure those properties before claiming operational benefit.
@@ -130,12 +134,11 @@ workloads; they are reasons to measure, not predictions for new workloads.
     Do not require production recurrence or proven payback to learn whether
     a mechanism works. Do not repeat a failed experiment without a specific
     changed factor or a prospectively justified replication.
-23. **Resolve blockers, not just classify them.** If a gate fails, identify
-    the exact missing prerequisite and the cheapest safe way to obtain it.
-    A bounded attempt to repair an observer, fixture or eligibility problem
-    can be a research outcome. Stop when the next step cannot be justified
-    within the budget; retain the next actionable question, not a generic
-    instruction to wait for evidence.
+23. **Contain blockers.** Identify the missing prerequisite and price the
+    cheapest safe remedy before starting it. If it cannot fit the remaining
+    allowance, including closeout, record the blocker and stop rather than
+    expanding the project or budget. Judge continuation on future costs
+    and benefits, not sunk cost.
 
 These are decision rules, not claims of savings. In the
 [lifecycle study](OPTIMIZATION-RESEARCH.md#lifecycle-optimization-closeout),
@@ -160,8 +163,9 @@ agent instructions:
   design, weigh what future changes will cost to understand, modify and verify
   against the contracts the design protects and the cost of simplifying it.
 - **Let observed friction surface candidates.** Start with concrete obstacles
-  from ordinary work, not a sweep for hypothetical waste. A naturally observed
-  detail about what made the work harder can inform the existing
+  from ordinary work, not a sweep for hypothetical waste. Prefer workloads
+  worth doing even if the optimization yields no gain. An observed obstacle
+  can inform the existing
   [screening process](OPTIMIZATION-OPERATIONS.md#from-observation-to-decision);
   it is a lead, not proof of avoidable work.
 
