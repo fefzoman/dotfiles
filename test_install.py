@@ -63,19 +63,24 @@ class BaseInstallTests(unittest.TestCase):
 
     def test_release_assets_match_platform_and_architecture(self):
         for machine, arch in (("aarch64", "arm64"), ("x86_64", "x86_64")):
+            gh_asset = f"gh_1.2.3_linux_{'amd64' if machine == 'x86_64' else arch}"
             with self.subTest(machine=machine), tempfile.TemporaryDirectory() as home:
                 result = self.run_base("""
                     target_machine=$2
                     uname() { if [[ $1 == -s ]]; then echo Linux; else echo "$target_machine"; fi; }
                     source "$1"
                     curl() { printf '%s/tag/v1.2.3' "${!#%/latest}"; }
-                    install_tar_binary() { printf '%s\n' "$2"; }
+                    install_tar_binary() { printf '%s %s %s %s\n' "$@"; }
                     install_cli_releases
                 """, home, machine)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.splitlines(), [
-                    f"lazygit_1.2.3_linux_{arch}.tar.gz",
-                    f"glow_1.2.3_Linux_{arch}.tar.gz",
+                    f"https://github.com/jesseduffield/lazygit/releases/download/v1.2.3 "
+                    f"lazygit_1.2.3_linux_{arch}.tar.gz checksums.txt lazygit",
+                    f"https://github.com/charmbracelet/glow/releases/download/v1.2.3 "
+                    f"glow_1.2.3_Linux_{arch}.tar.gz checksums.txt glow_1.2.3_Linux_{arch}/glow",
+                    f"https://github.com/cli/cli/releases/download/v1.2.3 "
+                    f"{gh_asset}.tar.gz gh_1.2.3_checksums.txt {gh_asset}/bin/gh",
                 ])
 
     def test_vscodium_deb_checks_latest_asset_before_apt_install(self):

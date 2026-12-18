@@ -181,6 +181,11 @@ install_cli_releases() {
   asset="glow_${tag#v}_Linux_$ARCH"
   install_tar_binary "https://github.com/charmbracelet/glow/releases/download/$tag" \
     "$asset.tar.gz" checksums.txt "$asset/glow"
+
+  tag="$(release_tag cli/cli)"
+  asset="gh_${tag#v}_linux_$GO_ARCH"
+  install_tar_binary "https://github.com/cli/cli/releases/download/$tag" \
+    "$asset.tar.gz" "gh_${tag#v}_checksums.txt" "$asset/bin/gh"
 }
 
 install_vscodium_deb() {

@@ -42,14 +42,14 @@ and applies terminal and editor presets. The base setup installs or uses the fol
 |---|---|
 | Shell and terminal | Bash, Bash completion, Alacritty, tmux, BlexMono and JetBrainsMono Nerd Fonts |
 | Files, search and help | `fd`, `fzf`, `ripgrep` (`rg`), `tree`, `ranger`, `ast-grep`, Glow (`glow`) and `tldr` |
-| Git, downloads and monitoring | Git, LazyGit, `curl`, `btop` (best effort on Debian/Ubuntu) |
+| Git, downloads and monitoring | Git, GitHub CLI (`gh`), LazyGit, `curl`, `btop` (best effort on Debian/Ubuntu) |
 | Editor and language tooling | [VSCodium](https://github.com/VSCodium/vscodium/releases/latest) (Homebrew on macOS, upstream `.deb` on Debian/Ubuntu); Neovim with vim-plug, [configured plugins](config/nvim/init.vim) and Tree-sitter parsers; `tree-sitter-cli`, `clangd`, `clang-tidy` and `basedpyright` |
 | Runtimes and infrastructure | Python 3.13 with `pip`, Node.js with `npm` and `npx`, `kubectl`, Terraform and `yq` |
 
 On macOS, setup uses Homebrew for LLVM, `pstree`, fonts and other tools,
 and installs Alacritty from its checksum-verified upstream disk image.
 On Debian/Ubuntu, setup uses upstream builds for Node.js 22, Neovim 0.13.0,
-`kubectl`, Terraform, `yq`, LazyGit and Glow.
+`kubectl`, Terraform, `yq`, GitHub CLI, LazyGit and Glow.
 On Debian/Ubuntu, the base installer also installs
 `build-essential`, `ca-certificates`, `dconf-cli`, `fd-find` (linked as `fd`),
 `fontconfig`, `libc-bin`, `psmisc`, `unzip`, `wget`, `xclip` and `xz-utils`.

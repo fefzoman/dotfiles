@@ -51,7 +51,7 @@ fi
 brew update
 brew tap hashicorp/tap
 brew trust --formula hashicorp/tap/terraform
-brew install bash bash-completion@2 tmux neovim git curl btop kubectl lazygit ripgrep fd ranger fzf node \
+brew install bash bash-completion@2 tmux neovim git gh curl btop kubectl lazygit ripgrep fd ranger fzf node \
   "python@$PY_VERSION" uv basedpyright llvm pstree tree tree-sitter-cli hashicorp/tap/terraform yq ast-grep glow
 brew install --cask font-blex-mono-nerd-font font-jetbrains-mono-nerd-font vscodium
 
