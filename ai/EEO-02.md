@@ -155,6 +155,19 @@ and leave room for the next response before dispatching it. Use existing
 local receipts and a metered operator to establish isolation, cancellation
 and observer checks without spending the arm reserve.
 
+**Authorization amendment.** The owner raised the replication input ceilings
+to **500,000 cumulative provider input overall and 250,000 per pair**. The
+60k per-arm ceiling, four-attempt maximum, 24-minute tranche deadline, all
+other limits, and all acceptance criteria are unchanged. This amendment does
+not reset the stopped tranche or erase prior charges. At the amendment
+checkpoint the EEO-02 controller thread had recorded 723,558 input (642,560
+cached; 80,998 uncached) and 21 completed responses. Those are thread totals,
+including closeout, the ownership proposal and the authorization exchange,
+not pair-attributed spend. More than three hours had passed since the
+original start, including the authorization gap; the original elapsed
+window could not be resumed. No native attempt launched under the amendment.
+Any fresh block needs an explicit new window and a metered preflight.
+
 ## Prioritized non-verification surfaces
 
 The potential savings below are hypotheses relative to issuing each dependent
