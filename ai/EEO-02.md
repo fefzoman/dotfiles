@@ -188,6 +188,92 @@ operator to prepare exports, meter and supervise the frozen commands,
 capture receipts and verify outcomes without controller inference. Reserve
 both arm budgets and the actual review/closeout cost before launch.
 
+### Metered local operator — offline qualification, native BLOCKED
+
+The previous window ended with **41,254 input tokens** left in Pair 1
+(250,000 minus the 208,746 checkpoint). This was an orchestration blocker,
+not an EEO-02 mechanism failure. Neither pair ran; no new mechanism verdict
+was produced. This preparation did not reopen the pilot or replay either
+qualified installer workflow.
+
+From the repository root, with the pinned CLI already installed:
+
+```sh
+python3 -B ai/hooks/eeo02_operator.py /tmp/eeo02-qualification
+```
+
+Use a new output directory. This invocation cannot launch a native arm.
+It writes a compact `report.json` and private per-control JSONL, stderr,
+snapshot and atomic result receipts. Exit zero means the **offline controls**
+passed; the report's replication verdict is still **BLOCKED**. Keep the
+amended 250k/500k input limits and every other original ceiling/criterion.
+
+**Policy.** A credential-free disposable Codex 0.178.0 child answered
+`config/read`, `hooks/list` and ephemeral `thread/start`; no `turn/start` was
+sent. It resolved gpt-6.3-astra, no specified effort, read-only and on-request
+approvals, with zero instruction sources or hooks. This rejects the
+candidate against the frozen gpt-6.2-sol / medium, workspace-write,
+Configuration C contract; it does **not** measure the authenticated pilot
+profile. The account, frozen tool and permission surface, shell environment
+and effective policy in each real export remain unverified. No active
+profile, trust or permissions were changed. Bash 5.3.20 and Python 3.13.18
+matched the record.
+
+**Offline evidence.** The admission gate rejected the prior checkpoint before
+spawn and checked the exact-fit and one-token-over boundaries. Simulated
+session-bound response and call IDs were deduplicated; the delayed-success
+control retained 15 input (4 cached, 11 uncached), two responses and one
+call. An observed 60,001 stopped on budget, a silent live child stopped
+on elapsed time or telemetry deadline, and missing or contradictory
+receipts withheld verification. Cancellation killed and checked a process
+group containing a grandchild; an external SIGTERM also preserved a partial
+receipt. A terminal success with an independently detected snapshot change
+was rejected. An initial cleanup race was fixed by waiting/reaping and
+checking group disappearance even if the signal was rejected; two runs
+passed after that change. The local controls do not replace the frozen
+session receipts, both real manifests, or independent direct installer
+oracles. No native export, arm usage, oracle result or efficiency score
+was produced.
+
+**Limits.** Admission is deterministic against known costs and reserved
+allowances. Local monotonic deadlines initiate cancellation; polling,
+process teardown and persistence are not instantaneous. Process-group
+cleanup does not prove containment of detached processes or cancellation
+of work already accepted by a provider. Partial usage is only a lower
+bound, not a zero bill when telemetry is missing. The current benchmark
+uses terminal `codex exec --json` usage and retrospective Token Profiler
+accounting; that is not a live, session-bound response/call observer.
+The pinned app-server schema exposes turn token updates and interruption,
+but a turnless probe does not qualify those events, prove live receipt
+parity with the frozen exec surface, or make a provider input ceiling
+strict. Do not swap execution surfaces or treat this fixture adapter as
+a native launcher. Before a fresh window, qualify the frozen launcher's
+receipt/observer and cancel route without inference, bind the effective
+policy to the two pinned exports, and preserve active-time accounting and
+independent oracles. A fresh explicit owner authorization is required; no
+native replication command is authorized by this record.
+
+**Preparation ledger.** The local qualification and policy probe made zero
+inference turns. The controller that wrote and qualified the operator did
+consume inference. At the 2026-12-18 12:07:59.577Z checkpoint, preparation
+session `01a2890a-499c-7870-858c-049b889d7fa9` recorded **1,136,457 input**
+(1,086,720 cached; 49,737 uncached), 10,584 output (2,795 reasoning,
+included), 25 completed responses and 25 unique controller tool issuances.
+The elapsed span from session start was 196.117 s, not active engineering
+time. This is separate from the two historical stopped-window ledgers and
+not free preflight or arm spend. It already exceeds the entire 500k tranche
+ceiling. No window was reset, and no budget was increased.
+
+Closeout after that checkpoint is also preparation. The finalized provider
+totals are recoverable after the turn ends with the following command;
+the checkpoint is not a claim of final spend. Independently measured
+active engineering time and provider dollar cost are unavailable. With no
+native verified outcomes there is no finite cost per outcome.
+
+```sh
+token-profiler codex session 01a2890a-499c-7870-858c-049b889d7fa9 --json --top 0 --calls 0 | jq '{session:(.session|{id,started_at,ended_at}),usage}'
+```
+
 ## Prioritized non-verification surfaces
 
 The potential savings below are hypotheses relative to issuing each dependent
