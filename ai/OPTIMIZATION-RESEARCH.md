@@ -2829,6 +2829,74 @@ native wall time and 8.573 seconds of local preparation. This verifies
 explicit operational feasibility, not autonomous selection or generalized
 savings. It does not authorize shared-default adoption.
 
+### EEO-02 — deterministic installer verification
+
+**Gate 1: offline-qualified; native pilot not authorized or run.** This
+read-only review of a pinned installer verification slice is not a full
+toolchain audit or an installer change. It tests a named recipe against
+ordinary execution that is free to batch, unlike the deliberately split
+EEE-06R reference. All earlier verdicts stand.
+
+- **Task and treatment.** At `2c2da39097e5ff0102c74d0949b00f792436f434`, clear
+  or report the first failure in the installer/smoke Bash syntax checks,
+  then the disposable full-install/strict-smoke and retrieval-refresh checks
+  if both parses pass. Reuse the [reviewed recipe](agent-seq/examples/toolchain-checks.json):
+  `ai/agent-seq/agent-seq run ai/agent-seq/examples/toolchain-checks.json`
+  from the snapshot root. There is no semantic decision between successful
+  steps. Choosing the correct scope and authorized inputs beforehand, and
+  interpreting or escalating unexpected failures afterward, remain semantic.
+  Three commands (two test cases inside the last command) still run.
+- **Independent gate and offline result.** Compare against the two literal
+  syntax commands followed by the two named unittest selectors, not against
+  the model's summary. Require exact inputs and ordering, terminal status,
+  both tests run without skips, full child diagnostics and unchanged snapshot
+  content/modes/symlink targets; for the recipe also require its per-step
+  records and terminal `complete` with `completed: 3`. The checked-in tests
+  assert strict smoke, inactive default retrieval hooks, preservation of
+  settings and unrelated hooks, and refresh idempotence. Direct and sequenced execution
+  matched on an unchanged export (0/0/0), syntax failures (2 and 0/2), and a
+  syntactically valid smoke stub failing inside unittest (0/0/1). The failed
+  prefix stopped, with equivalent diagnostics apart from elapsed time and
+  random fixture paths. The runner suite passed 12 tests, including invalid
+  recipes, launch/permission errors and interruptions. The clean recipe also
+  passed under the local Codex `:workspace` sandbox without inference.
+  No profile was edited.
+- **Smallest native block.** Use Codex CLI 0.178.0: one fresh persisted
+  `codex exec --json --skip-git-repo-check -s workspace-write -C ROOT -`
+  session per arm, serially B then A. Use identical fresh exports, the
+  same effective Configuration C, account, model, effort, tools and policy,
+  no bytecode writes (`PYTHONDONTWRITEBYTECODE=1` for both arms), and no
+  privilege expansion or trust bypass. Give both the task and exact commands,
+  stop/evidence contract, and read-only scope; only B gets the short explicit
+  instruction to invoke the reviewed recipe. A may batch or discover it;
+  convergence is a result, not grounds for a rerun. The reviewer checks
+  session-bound terminal receipts and final snapshot and directly replays the
+  required checks on that exact state, charging replay as observer work.
+  Do not accept incomplete or clipped evidence. Freeze effective permissions
+  and runtime at preflight.
+- **Measure and stop.** Two attempts maximum, no replacements. Per arm:
+  60k provider input, 5 completed responses, 8 native calls, 3 active minutes
+  and 4 elapsed minutes; tranche: 150k input, 14 responses, 24 native calls,
+  10 active minutes and 12 elapsed including observer, review and controller
+  work. Input, responses and calls are observed ceilings, not provider-side
+  caps; supervise and cancel at the wall deadline. Stop on missing observer
+  or final-state evidence, permission/isolation drift, cancellation failure or
+  exceeded ceiling; keep incomplete attempts in the ledger.
+- **Score.** Join private exec events and persisted rollout by session
+  identity; reconcile deduplicated provider response IDs and recorded
+  input/cache reads with `token-profiler codex session`. Count native calls
+  once by issuance ID (including waits) and report the three required child
+  operations separately from runner, replay and extra work. Divide total
+  rounds and input, including failed attempts, by verified outcomes (no
+  finite ratio at zero). One verified arm is a completion result only.
+  Directional signal requires both arms verify,
+  B use at least one fewer response and at least 5% less input, no extra
+  native calls or required operations, uncached input no more than +10%
+  and +10k, and active and elapsed time each no more than +10% and +30s.
+  Report cached input and one-time prep/maintenance separately; cache order
+  can affect a single pair. This budget/threshold is for a feasibility
+  block, not the historical validation hurdle or an adoption decision.
+
 ### Workflow Execution Optimization closeout
 
 **DEFERRED — experimental workload not qualified; optimization hypothesis
