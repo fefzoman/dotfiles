@@ -30,7 +30,7 @@ calls; the saved round was between checks, not a removed check. The result
 does not establish prevalence, native failure equivalence, autonomous use,
 payback, or the separate historical validation hurdle.
 
-## Replication tranche — qualified offline, not authorized to run natively
+## Replication tranche — authorized; stopped in preflight
 
 Use two matched pairs (four attempts, no replacements). This checks repeatability
 on the original clean workflow and stop behavior on a distinct installer
@@ -97,6 +97,64 @@ pairs to pass their oracles with no new correctness regression; report the
 clean directional replication and seeded failure separately rather than
 pooling them into a generalized savings claim.
 
+### Authorized execution record — 2026-12-18
+
+**Stopped before the first launch.** The authorization covered only the two
+frozen pairs. The local CLI matched Codex 0.178.0, the controller session
+reported gpt-6.2-sol / medium, and Bash 5.3.20 and Python 3.13.18 matched
+offline qualification. This did not verify the effective child policy,
+account, sandbox or cancellation path. Source was clean at `3f9dfa4`; the
+clean and seeded source trees were `02dc42dd843ec88ebc9cb5d846c37fcb3d271330`
+and `8ba47fc605a0074de1ba568da696b668d949dcf7` respectively. No exports,
+seeded fixtures or final-state manifests were produced for this tranche.
+
+| Planned attempt | Native status | Arm measurements and independent verification |
+|---|---|---|
+| 1A: clean, ordinary | Not launched | No arm counters or oracle replay |
+| 1B: clean, explicit | Not launched | No arm counters or oracle replay |
+| 2B: seeded, explicit | Not launched | No arm counters or oracle replay |
+| 2A: seeded, ordinary | Not launched | No arm counters or oracle replay |
+
+**Cost ledger.** At the breach checkpoint, controller preflight charged to
+Pair 1 used **166,423 provider input** (135,808 cached; 30,615 uncached),
+8 completed responses and 8 native `exec` calls. The latter were controller
+dispatches, some batching multiple local probes, not arm calls or required
+child commands. `token-profiler codex session` matched the sums over unique
+provider response IDs; native calls were counted by issuance ID in the same
+controller rollout (`01a287f9-16e3-7dd2-a323-16c42fd8737f`). The checkpoint
+span was 49.085 s (session start to `07:07:08.792Z`); that is not a measure
+of active engineering time, which was not independently recorded. The
+prior checkpoint was 135.4k input: usage became visible after the response,
+overshooting the 150k pair ceiling by 16,423 even with zero native attempts.
+Reconciliation and the post-stop record/proposal are controller work, not
+arm spend. By `07:08:14.521Z` the same reconciled ledger recorded **319,707
+input** (281,984 cached; 37,723 uncached), 12 responses and 12 controller
+calls, over 114.814 s from session start. That adds 153,284 input (146,176
+cached; 7,108 uncached), 4 responses and 4 calls after the stop checkpoint.
+Including closeout, recorded spend already exceeded the 300k tranche
+envelope by 19,707. These are checkpoint totals, not final-turn totals.
+Pair 2 consumed no pair-specific execution or verification resources. No
+arm-side recipe retrieval, invocation, wait, recovery or verification took
+place. Prior recipe authoring and offline qualification were reused; their
+separate active time was not recorded. No cost per verified native outcome
+is finite at zero outcomes.
+
+**Gate and verdict.** Pair 1 failed the preflight budget gate; Pair 2 was
+withheld under the tranche stop rule. Neither pair can score correctness,
+response reduction, input savings, native-call or required-operation
+nonincrease, uncached-input overhead, active effort or elapsed overhead.
+The pilot still supplies one verified clean comparison: 9 responses,
+93,963 arm input (71,168 cached; 22,795 uncached), 7 native calls and 6
+required child commands across both arms. Its 154 s end-to-end included
+34.43 s of independent replay; its controller input and active effort
+remain uncertified. The replication found a cost-accounting failure mode,
+not evidence for or against repeatability or native failure equivalence.
+Offline failure qualification still stands; no adoption or discovery claim
+follows. Before seeking fresh authorization, pre-budget controller work
+and leave room for the next response before dispatching it. Use existing
+local receipts and a metered operator to establish isolation, cancellation
+and observer checks without spending the arm reserve.
+
 ## Prioritized non-verification surfaces
 
 The potential savings below are hypotheses relative to issuing each dependent
@@ -138,9 +196,71 @@ no-match (`1`, empty the first probe's inputs) and missing-file (`0/2`, omit
 regression test checks the evidence anchors and terminal receipts.
 No runner, installer, hook, maintained profile or global instruction changed.
 
+### Next experiment: explicit ownership discovery pair — proposal only
+
+At `3f9dfa4`, use two identical disposable exports with the reviewed
+recipe available in both, omitting research records and Git history from
+both. Run ordinary first (free to batch or find the recipe), then explicit
+(same brief plus the exact recipe command). Keep the runtime, tool access
+and policy identical. Start one fresh persisted session per arm and resume
+that same session once for the second brief; two attempts and four native
+CLI invocations total, no retries or replacements. Do not advertise the
+second brief early. Record convergence and cache order rather than forcing
+ordinary execution to be serial.
+
+1. **Discover, no edits.** Require exact file:line evidence for both clients'
+   writer, default target/value, installer and smoke wiring, test coverage,
+   and documented manual profile guidance. Read the enclosing code and
+   distinguish repository behavior from live precedence. In the explicit
+   arm require both probe results and terminal `complete` with `completed: 2`,
+   not just exit zero.
+2. **Use the evidence.** In the resumed session, ask for a one-paragraph
+   `ai/TOOLCHAIN.md` clarification that the full installer's copy-on-select
+   changes target the default homes. Preserve the existing manual guidance.
+   Permit warranted rechecks; neither force nor forbid them. No live
+   profile reads, installs or changes. This gives a concrete downstream
+   result and a fixed opportunity for reuse rather than a second lookup task.
+
+Before launching, freeze a file:line evidence checklist from the pinned
+sources independently of recipe output: both branches of
+`context_efficiency` and `context_efficient`, their installer/smoke call
+sites and default homes, the tests for values/preservation and default-only
+wiring, and the manual Codex `CODEX_HOME` and Claude `.claude.json` guidance.
+Reuse the existing offline controls above. A reviewer checks both discovery
+answers against that oracle and both final diffs against an independent
+outcome check: only the named paragraph changed, the clarification agrees
+with the call sites, manual paths and setting values are preserved, and
+whitespace and snapshot-manifest checks pass. Missing or clipped receipts
+withhold verification; no live precedence or installer behavior is inferred.
+
+Score four counters separately: nonfinal model responses per phase; native
+retrieval issuances (waits reported separately and charged); unique
+model-visible source lines outside the frozen evidence ranges and approved
+enclosing context; and phase-two retrievals that re-establish a relationship
+already verified in phase one, excluding reads needed to locate or verify
+the edit. Report repeated lines and underlying searches/reads separately;
+charge recipe selection, reading, invocation, waits, edits and verification.
+Claim a directional improvement on a counter only if both outcomes verify
+and the counter falls by at least one; a zero ordinary count leaves no room
+to improve it. Also report all-in provider input/cache, responses, calls,
+active effort and elapsed time. One pair cannot establish prevalence or
+payback.
+
+**Proposed authorization:** at most 2 attempts / 4 CLI invocations, 180k
+cumulative provider input, 20 completed responses, 36 native calls, 12 active
+minutes and 18 elapsed minutes. Per arm (both phases combined): 60k input,
+6 responses, 8 calls, 3 active minutes and 5 elapsed minutes. The balance
+(60k input, 8 responses, 20 calls, 6 active minutes and 8 elapsed minutes)
+covers prep, controller, observer and closeout; use an existing local
+operator path that does not require inference for observation. Freeze
+metering and cancellation before starting, stop if the next response cannot
+fit the remaining reserve, and retain incomplete charges. Existing isolation,
+permission, receipt and budget stop rules apply. Separate authorization is
+required; this is not the U/R/E applicability block and neither has run.
+
 ## Operational applicability — separate authorization required
 
-Run at most one three-arm block on the ownership task above. Preflight fresh
+Run at most one three-arm block on the read-only ownership lookup. Preflight fresh
 read-only task snapshots with identical relevant source, runner, native
 environment and policy. Omit research docs and Git history from all snapshots,
 so they cannot reveal the assignment or reconstruct the removed recipe. The
@@ -177,7 +297,8 @@ resource thresholds, with both arms covering the same required evidence (not
 necessarily the same search commands). These are exploratory criteria, not
 adoption gates; do not run the block on replication authorization alone.
 
-**Remaining blockers:** explicit authorization for either native tranche;
+**Remaining blockers:** fresh authorization after the stopped replication,
+separate authorization for ownership or applicability, and budgetable
 preflight of pinned runtime, isolation, observer and cost counters; verified
 native failure handling and discovery/reconstruction evidence. Adoption also
 requires replicated gains in naturally eligible work, measured frequency and
